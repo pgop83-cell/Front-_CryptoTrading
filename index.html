@@ -22,6 +22,10 @@
       <span class="pill pill-storm" id="storm-badge">TORMENTA: OFF</span>
     </div>
     <div class="topbar-right">
+      <div class="tf-group" role="group" aria-label="Moneda de referencia">
+        <button type="button" class="tf-btn currency-btn active" data-currency="EUR">EUR</button>
+        <button type="button" class="tf-btn currency-btn" data-currency="USD">USD</button>
+      </div>
       <div class="tf-group" role="group" aria-label="Ventana temporal">
         <button type="button" class="tf-btn" data-tf="1H">1H</button>
         <button type="button" class="tf-btn" data-tf="2H">2H</button>
@@ -66,7 +70,7 @@
           <div class="metric-box">
             <span class="metric-label">TRADES CERR / ABI</span>
             <strong class="metric-value" id="trades-summary">0 / 0</strong>
-            <span class="metric-sub" id="storm-window-sub">Bot 7: 0/100 (0,0%)</span>
+            <span class="metric-sub" id="storm-window-sub">Bot 7: 0/20 (0,0%)</span>
           </div>
           <div class="metric-box">
             <span class="metric-label">PARES ESC / FILT</span>
@@ -108,10 +112,22 @@
       </article>
     </section>
 
+    <section class="card recap-card" id="recap-panel">
+      <div class="card-header">
+        <span class="card-title" id="recap-headline">RESUMEN AL ABRIR / MATINAL</span>
+        <div class="recap-actions">
+          <input type="password" id="gemini-key-input" class="key-input mono" placeholder="API Key Gemini gratuita (opcional)" aria-label="Clave API gratuita de Gemini" />
+          <button type="button" class="btn-secondary" id="consult-status-btn">Consultar estado y mercado</button>
+        </div>
+      </div>
+      <ul class="recap-list mono" id="recap-list"></ul>
+      <div class="consult-box mono" id="consult-output">Consulta gratuita lista: pulsa "Consultar estado y mercado" para ver cómo está trabajando el sistema y el pulso de mercado (con resumen local gratuito o vía Gemini si añades clave).</div>
+    </section>
+
     <section class="card pipeline-card">
       <div class="card-header">
         <span class="card-title">PIPELINE DE BOTS (6 OPERATIVOS + BOT 7 MODO TORMENTA)</span>
-        <span class="muted mono">SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA &gt;= 80% / 100 OPS</span>
+        <span class="muted mono" id="pipeline-rule-hint">SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA &gt;= 60% / 20 OPS (PRUEBAS)</span>
       </div>
       <div class="pipeline-grid" id="agents-pipeline"></div>
     </section>

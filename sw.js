@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cryptotrading-v1';
+const CACHE_NAME = 'cryptotrading-v1.1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Siempre red primero para state/latest.json para evitar datos obsoletos
   if (url.pathname.endsWith('/state/latest.json')) {
     event.respondWith(
       fetch(event.request).catch(() => caches.match(event.request))

@@ -10,8 +10,8 @@ export function computeRiskMetrics(state) {
   const shouldEnterStorm = current < protectionFloor;
 
   const storm = state?.stormMode || {};
-  const windowSize = Number(storm.windowSize ?? 100);
-  const exitThreshold = Number(storm.exitThreshold ?? 0.80);
+  const windowSize = Number(storm.windowSize ?? 20);
+  const exitThreshold = Number(storm.exitThreshold ?? 0.60);
   const fictionalCount = Number(storm.fictionalCount ?? 0);
   const fictionalWins = Number(storm.fictionalWins ?? 0);
   const fictionalWinRate = Number(storm.fictionalWinRate ?? 0);

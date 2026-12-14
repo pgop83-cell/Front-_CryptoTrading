@@ -1,65 +1,205 @@
 {
-  "version": "fase-8-paper",
-  "mode": "PAPER",
-  "run_id": "init-0",
-  "cycle": 0,
-  "timestamp": "2026-12-14T11:58:00.000Z",
-  "capital_total": 200.0,
-  "play_capital": 120.0,
-  "reserve_capital": 80.0,
-  "peak_capital": 200.0,
-  "stop_floor": 180.0,
-  "return_ceiling": 400.0,
-  "return_floor": 360.0,
-  "pnl_eur": 0.0,
-  "pnl_pct": 0.0,
-  "win_rate": 0.0,
-  "pairs_scanned": 0,
-  "pairs_passed": 0,
-  "trades_closed": 0,
-  "wins": 0,
-  "losses": 0,
-  "fees_eur": 0.0,
-  "slippage_eur": 0.0,
-  "max_drawdown_pct": 0.0,
-  "profit_factor": 0.0,
-  "best_trade_eur": 0.0,
-  "worst_trade_eur": 0.0,
-  "sentinel": {
-    "state": "VIGILANCIA PREVENTIVA",
-    "frozen": false,
-    "shadow_trades": 0,
-    "shadow_win_rate": 0.0,
-    "shadow_pnl_eur": 0.0,
-    "stability_index": 0
+  "meta": {
+    "appName": "CryptoTrading Autonomous Desk",
+    "version": "1.1.0-phase1",
+    "sessionLabel": "Sesión pruebas · 6 Bots + Bot 7 Tormenta (20 ops / 60%)",
+    "currency": "EUR",
+    "updatedAt": "2026-12-14T12:30:00.000Z",
+    "rangeStart": "2026-12-14T04:30:00.000Z",
+    "rangeEnd": "2026-12-14T12:30:00.000Z",
+    "config": {
+      "stormWindowSize": 20,
+      "stormExitWinRate": 0.6,
+      "drawdownLimitPct": 0.1,
+      "importantGainPct": 0.15
+    }
   },
-  "storm_firewall": {
+  "capital": {
+    "initial": 200.0,
+    "current": 256.26,
+    "augmentedCapital": 256.26,
+    "drawdownLimitPct": 0.1,
+    "protectionFloor": 230.63,
+    "periodPnlUsd": 56.26,
+    "periodPnlPct": 28.13,
+    "totalPnlUsd": 56.26,
+    "totalPnlPct": 28.13
+  },
+  "stormMode": {
     "active": false,
-    "reason": "Guardia OK · Cortafuegos en calma (solo simulación PAPER)."
+    "botName": "BOT 7 (TORMENTA)",
+    "windowSize": 20,
+    "exitThreshold": 0.6,
+    "fictionalCount": 0,
+    "fictionalWins": 0,
+    "fictionalWinRate": 0.0,
+    "lastEvaluation": "Operativa real activa · Umbral 10% sobre 256.26 = 230.63 (Bot 7 en pruebas: 20 ops / >=60%)"
   },
-  "stages": {
-    "scout": "Listo",
-    "filter": "Listo",
-    "analyst": "Listo",
-    "risk": "Guardia OK",
-    "executor": "En espera",
-    "logger": "Activo",
-    "sentinel": "Vigilancia"
+  "marketPulse": {
+    "source": "DexScreener (consulta gratuita)",
+    "query": "solana",
+    "status": "LISTO_PARA_FASE_2",
+    "summary": "Fase 1 en simulación/paper con reglas consolidadas; DexScreener gratuito definido para consulta de mercado en Fase 2."
   },
-  "equity_curve": [
+  "morningRecap": {
+    "generatedAt": "2026-12-14T12:30:00.000Z",
+    "headline": "Resumen de sesión y protección de capital",
+    "highlights": [
+      "Capital aumentado (techo ascendente): 256,26 | Suelo (-10%): 230,63",
+      "Bot 7 en pruebas: ventana móvil de 20 operaciones ficticias y umbral de salida >= 60% (ajustable)",
+      "Al entrar en modo tormenta se liquidan posiciones abiertas salvo subida importante"
+    ]
+  },
+  "counters": {
+    "scannedPairs": 24,
+    "filteredPairs": 8,
+    "closedTrades": 93,
+    "openTrades": 8,
+    "wins": 30,
+    "losses": 63,
+    "winRate": 32.26,
+    "feesUsd": 43.32,
+    "slippageUsd": 33.15
+  },
+  "agents": [
     {
-      "label": "Inicio",
-      "value": 200.0,
-      "type": "BASE"
+      "id": "SCOUT",
+      "name": "SCOUT",
+      "count": 24,
+      "status": "OK",
+      "summary": "24 pares escaneados"
+    },
+    {
+      "id": "FILTER",
+      "name": "FILTER",
+      "count": 8,
+      "status": "OK",
+      "summary": "8/24 pasan filtro volumen"
+    },
+    {
+      "id": "ANALYST",
+      "name": "ANALYST",
+      "count": 101,
+      "status": "OK",
+      "summary": "Ordena candidatos por volumen 1h"
+    },
+    {
+      "id": "EXECUTOR",
+      "name": "EXECUTOR",
+      "count": 101,
+      "status": "OK",
+      "summary": "10% del capital disponible"
+    },
+    {
+      "id": "RISK",
+      "name": "RISK",
+      "count": 94,
+      "status": "GUARD",
+      "summary": "Suelo -10% sobre cap. aumentado (230.63)"
+    },
+    {
+      "id": "LOGGER",
+      "name": "LOGGER",
+      "count": 609,
+      "status": "OK",
+      "summary": "Registro completo y trazabilidad"
+    },
+    {
+      "id": "BOT7_STORM",
+      "name": "BOT 7 · TORMENTA",
+      "count": 0,
+      "status": "IDLE",
+      "summary": "Ventana móvil 20 ops ficticias · Salida >= 60% (ajustable)"
     }
   ],
-  "positions": [],
-  "trades": [],
-  "agents_log": [
+  "equityCurve": [
     {
-      "time": "11:58:00",
-      "agent": "LOGGER",
-      "message": "Fase 8 inicializada en modo PAPER estricto. Sin conexión a APIs reales ni dinero real."
+      "time": "2026-12-14T04:30:00.000Z",
+      "equity": 200.0,
+      "augmentedCapital": 200.0,
+      "protectionFloor": 180.0,
+      "stormActive": false,
+      "eventType": "CAPITAL_INICIAL",
+      "label": "Inicio"
+    },
+    {
+      "time": "2026-12-14T06:00:00.000Z",
+      "equity": 224.5,
+      "augmentedCapital": 224.5,
+      "protectionFloor": 202.05,
+      "stormActive": false,
+      "eventType": "TRADE_CLOSE",
+      "label": "Cierre +"
+    },
+    {
+      "time": "2026-12-14T08:30:00.000Z",
+      "equity": 256.26,
+      "augmentedCapital": 256.26,
+      "protectionFloor": 230.63,
+      "stormActive": false,
+      "eventType": "TRADE_CLOSE",
+      "label": "Máximo"
+    },
+    {
+      "time": "2026-12-14T12:30:00.000Z",
+      "equity": 256.26,
+      "augmentedCapital": 256.26,
+      "protectionFloor": 230.63,
+      "stormActive": false,
+      "eventType": "HEARTBEAT",
+      "label": "Actual"
+    }
+  ],
+  "trades": [
+    {
+      "id": "B0236",
+      "entryTime": "2026-12-14T09:47:00.000Z",
+      "token": "SOLA_X1",
+      "dex": "pumpswap",
+      "invested": 34.4,
+      "netUsd": 3.96,
+      "netPct": 11.5,
+      "costsUsd": 2.24,
+      "status": "GANADORA",
+      "reason": "Trailing stop: retroceso controlado desde máximo"
+    },
+    {
+      "id": "B0241",
+      "entryTime": "2026-12-14T10:12:00.000Z",
+      "token": "NOVA_K9",
+      "dex": "pumpswap",
+      "invested": 25.62,
+      "netUsd": -2.05,
+      "netPct": -8.0,
+      "costsUsd": 1.18,
+      "status": "PERDEDORA",
+      "reason": "Stop loss -8% ejecutado"
+    },
+    {
+      "id": "B0255",
+      "entryTime": "2026-12-14T11:15:00.000Z",
+      "token": "PULSE_V2",
+      "dex": "pumpswap",
+      "invested": 25.63,
+      "netUsd": 0.84,
+      "netPct": 3.28,
+      "costsUsd": 0.92,
+      "status": "ABIERTA",
+      "reason": "Posición abierta bajo vigilancia de RISK"
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-12-14T12:30:00.000Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Capital aumentado=256.26 | Suelo protección (-10%)=230.63 | Modo Tormenta=INACTIVO"
+    },
+    {
+      "timestamp": "2026-12-14T12:25:00.000Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Bot 7 en espera (modo pruebas): ventana de 20 ops ficticias y salida >= 60% configuradas."
     }
   ]
 }

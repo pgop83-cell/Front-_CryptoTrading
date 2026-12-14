@@ -2,6 +2,7 @@ import { computeRiskMetrics, filterTradesByTab, filterCurveByTimeframe } from '.
 
 const uiState = {
   timeframe: '8H',
+  currency: 'EUR',
   view: 'RESUMEN',
   tradeTab: 'TODAS',
   agentFilter: 'ALL',
@@ -13,14 +14,93 @@ async function loadState() {
   const res = await fetch(`./state/latest.json?t=${Date.now()}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Error cargando state/latest.json: ${res.status}`);
   uiState.data = await res.json();
+  if (uiState.data?.meta?.currency && !localStorage.getItem('ct_currency')) {
+    uiState.currency = uiState.data.meta.currency;
+  } else if (localStorage.getItem('ct_currency')) {
+    uiState.currency = localStorage.getItem('ct_currency');
+  }
+  syncCurrencyButtons();
   render();
 }
 
+function syncCurrencyButtons() {
+  document.querySelectorAll('.currency-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.currency === uiState.currency);
+  });
+}
+
 function fmtMoney(val) {
-  return Number(val || 0).toLocaleString('es-ES', {
+  const symbol = uiState.currency === 'USD' ? '$' : '€';
+  const formatted = Number(val || 0).toLocaleString('es-ES', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
+  return `${formatted} ${symbol}`;
+}
+
+function renderRecapAndPulse(data, risk) {
+  const recap = data.morningRecap || {};
+  const pulse = data.marketPulse || {};
+  document.getElementById('recap-headline').textContent =
+    recap.headline || 'RESUMEN DE SESIÓN · AL ABRIR / MATINAL';
+
+  const items = Array.isArray(recap.highlights) && recap.highlights.length
+    ? recap.highlights
+    : [
+        `Capital aumentado: ${fmtMoney(risk.augmentedCapital)} · Suelo protección: ${fmtMoney(risk.protectionFloor)}`,
+        `Bot 7 ventana: ${risk.fictionalCount}/${risk.windowSize} (${risk.fictionalWinRate}%) · Salida >= ${roundPct(risk.exitThreshold)}%`,
+        `Mercado/fuente: ${pulse.source || 'DexScreener'} · ${pulse.summary || 'Modo pruebas activo'}`
+      ];
+
+  document.getElementById('recap-list').innerHTML = items.map((line) => `<li>${line}</li>`).join('');
+}
+
+function roundPct(p) {
+  return Math.round(Number(p || 0) * 100);
+}
+
+async function runFreeStatusConsult() {
+  const out = document.getElementById('consult-output');
+  const data = uiState.data;
+  if (!data) {
+    out.textContent = 'Sin datos cargados todavía.';
+    return;
+  }
+
+  const risk = computeRiskMetrics(data);
+  const pulse = data.marketPulse || {};
+  const localSummary =
+    `Estado del trabajo: ${risk.stormActive ? 'MODO TORMENTA ACTIVO (Bot 7 evaluando en ventana de ' + risk.windowSize + ' ops / objetivo >= ' + roundPct(risk.exitThreshold) + '%)' : 'Operativa normal / vigilancia activa (Bot 7 en espera)'}. ` +
+    `Saldo=${fmtMoney(risk.current)}, Capital aumentado=${fmtMoney(risk.augmentedCapital)}, Suelo=${fmtMoney(risk.protectionFloor)}. ` +
+    `Mercado (${pulse.source || 'DexScreener'}): ${pulse.summary || 'Consulta gratuita preparada sin coste.'}`;
+
+  const apiKey = (document.getElementById('gemini-key-input')?.value || '').trim();
+  if (!apiKey) {
+    out.textContent = `${localSummary} [Resumen local gratuito · Sin coste]`;
+    return;
+  }
+
+  out.textContent = 'Consultando resumen gratuito con Gemini...';
+  try {
+    const prompt =
+      `Resume en español en 3 frases claras y breves cómo está trabajando el bot de trading y el estado actual del mercado con estos datos: ${localSummary}`;
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const json = await resp.json();
+    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    out.textContent = text ? `${text} [Gemini]` : localSummary;
+  } catch (err) {
+    out.textContent = `${localSummary} [Respaldo local gratuito · Error Gemini: ${err.message}]`;
+  }
 }
 
 function render() {
@@ -59,9 +139,12 @@ function render() {
   document.getElementById('fees-total').textContent = fmtMoney(c.feesUsd || 0);
   document.getElementById('slippage-total').textContent = fmtMoney(c.slippageUsd || 0);
   document.getElementById('storm-status-text').textContent = risk.stormActive
-    ? 'BOT 7 SIMULANDO (OBJ. >= 80%)'
+    ? `BOT 7 SIMULANDO (OBJ. >= ${roundPct(risk.exitThreshold)}%)`
     : 'BOT 7 EN ESPERA';
+  document.getElementById('pipeline-rule-hint').textContent =
+    `SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA >= ${roundPct(risk.exitThreshold)}% / ${risk.windowSize} OPS`;
 
+  renderRecapAndPulse(data, risk);
   renderAgents(data.agents || []);
   renderLogs(data.logs || []);
   renderTrades(data.trades || []);
@@ -157,7 +240,7 @@ function drawEquityChart(points, risk) {
 
   if (!points || points.length === 0) return;
 
-  const pad = { top: 16, right: 16, bottom: 24, left: 54 };
+  const pad = { top: 16, right: 16, bottom: 24, left: 62 };
   const plotW = Math.max(40, width - pad.left - pad.right);
   const plotH = Math.max(40, height - pad.top - pad.bottom);
 
@@ -170,7 +253,6 @@ function drawEquityChart(points, risk) {
   const xFor = (i) =>
     points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
 
-  // Línea de suelo de protección (-10% sobre capital aumentado)
   const floorY = yFor(risk.protectionFloor);
   ctx.save();
   ctx.setLineDash([5, 4]);
@@ -182,13 +264,11 @@ function drawEquityChart(points, risk) {
   ctx.stroke();
   ctx.restore();
 
-  // Eje Y mínimo y máximo
   ctx.fillStyle = '#8b98a8';
   ctx.font = '10px monospace';
   ctx.fillText(fmtMoney(maxVal), 6, pad.top + 8);
   ctx.fillText(fmtMoney(minVal), 6, pad.top + plotH);
 
-  // Curva de capital
   ctx.strokeStyle = '#22c55e';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -202,9 +282,18 @@ function drawEquityChart(points, risk) {
 }
 
 function bindEvents() {
-  document.querySelectorAll('.tf-btn').forEach((btn) => {
+  document.querySelectorAll('.currency-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tf-btn').forEach((b) => b.classList.remove('active'));
+      uiState.currency = btn.dataset.currency;
+      localStorage.setItem('ct_currency', uiState.currency);
+      syncCurrencyButtons();
+      render();
+    });
+  });
+
+  document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       uiState.timeframe = btn.dataset.tf;
       render();
@@ -242,6 +331,10 @@ function bindEvents() {
 
   document.getElementById('refresh-btn').addEventListener('click', () => {
     loadState().catch((err) => console.error(err));
+  });
+
+  document.getElementById('consult-status-btn').addEventListener('click', () => {
+    runFreeStatusConsult();
   });
 
   window.addEventListener('resize', () => {
