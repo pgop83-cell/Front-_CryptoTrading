@@ -2,317 +2,505 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AUTONOMOUS DESK · 7 AGENTS — Fase 8 (PAPER)</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
-  <meta name="theme-color" content="#090d14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CryptoTrading · Fase 7 (Online 100%, Capital de Juego, Sizing Dinámico & Jupiter/Phantom)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="theme-dark">
-  <div id="vaultModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span class="badge">FASE 8 · CONEXIÓN A WORKER PRIVADO</span>
-          <h2>AUTONOMOUS DESK · 7 AGENTS</h2>
-          <p class="muted">
-            Interfaz pública conectada a tu repositorio privado de GitHub Actions. El token nunca se guarda en código ni en el repo público.
-            En ordenadores ajenos o si hay riesgo de robo, usa <strong>Solo Sesión</strong> o <strong>Solo Lectura</strong> y pulsa <strong>Bloquear</strong> al salir.
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="brand-title">AUTONOMOUS DESK · FASE 7</span>
+        <span class="badge-net" id="feed-badge">Solana · Paper Mode</span>
+        <span class="badge-net online-pill" id="net-status-pill">ONLINE 100%</span>
+        <span class="session-info">Sesión · <strong id="session-clock">00:00:00</strong> · <strong id="status-pill" class="pill-idle">MOTOR EN ESPERA</strong></span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mode-switch" role="group" aria-label="Modo de Ejecución">
+          <button class="btn-chip active" id="btn-mode-paper" data-exec-mode="PAPER">🧪 PAPER</button>
+          <button class="btn-chip" id="btn-mode-live" data-exec-mode="LIVE">⚡ REAL (JUPITER)</button>
+        </div>
+        <div class="range-group" role="group" aria-label="Rango temporal">
+          <button class="btn-chip active" data-range="1H">1H</button>
+          <button class="btn-chip" data-range="2H">2H</button>
+          <button class="btn-chip" data-range="4H">4H</button>
+          <button class="btn-chip" data-range="8H">8H</button>
+        </div>
+        <div class="storm-banner" id="storm-banner" title="Cortafuegos del 20% sobre el Capital de Juego">
+          <span class="storm-dot"></span>
+          <span id="storm-status-text">GUARDIA OK · Stop -20% sobre Cap. Juego</span>
+        </div>
+        <div class="view-tabs">
+          <button class="btn-tab active" data-view="online">ONLINE</button>
+          <button class="btn-tab" data-view="configuracion">CONFIGURACIÓN</button>
+          <button class="btn-tab" data-view="log">LOG</button>
+          <button class="btn-chip" id="btn-export-csv" title="Exportar operaciones a CSV">⬇ CSV</button>
+          <button class="btn-chip" id="btn-export-recap" title="Exportar recap/auditoría JSON">⬇ Recap</button>
+          <button class="btn-chip" id="btn-open-config" title="Modal rápido de reglas, wallet Phantom y RPC">⚙ Reglas &amp; Wallet</button>
+          <button class="btn-install" id="btn-install" hidden>Instalar PWA</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SUB BAR -->
+    <div class="subbar">
+      <div class="subbar-left">
+        <span>FEED <strong id="feed-source-label">Solana Live / AutoNet</strong></span>
+        <span>· WALLET <strong id="sub-wallet-status" class="blue-text">SIN CONECTAR (PAPER)</strong></span>
+        <span>· CAP. JUEGO <strong id="sub-cap-acum" class="green-text">200,00 EUR</strong></span>
+        <span>· UMBRAL (-20%) <strong id="sub-storm-floor" class="amber-text">160,00 EUR</strong></span>
+        <span>· CICLO <strong id="poll-label">15s</strong></span>
+      </div>
+      <div class="subbar-right">
+        <button class="btn-chip" id="btn-connect-wallet" title="Conectar Phantom / Solflare para cotización Jupiter y firma real">👻 Conectar Phantom</button>
+        <button class="btn-sim" id="btn-toggle-auto">▶ Iniciar Auto-Pipeline</button>
+        <button class="btn-sim" id="btn-run-once" title="Ejecutar 1 ciclo completo">⚡ Ejecutar 1 Ciclo</button>
+        <button class="btn-chip" id="btn-force-analyzer-pass" title="Confirmar que el bot analizador valida el fin de la tormenta y reajusta capital de juego" hidden>✅ Analizador: Fin Tormenta</button>
+        <button class="btn-sim warn" id="btn-sim-storm" title="Activar o desactivar modo tormenta manualmente">🌪 Tormenta Manual</button>
+        <button class="btn-chip" id="btn-reset-session" title="Reiniciar sesión">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- PANEL SUPERIOR COMPACTO SENTINEL -->
+    <section class="panel sentinel-lab" id="sentinel-lab-panel">
+      <div class="sentinel-lab-left">
+        <div class="sentinel-badge-title">
+          <span class="sentinel-pulse" id="sentinel-pulse-dot"></span>
+          <strong>FASE 7 · PROTECCIÓN DE BLOQUE (-20%), SIZING DINÁMICO POR SCORE &amp; ENRUTADOR JUPITER</strong>
+          <span class="muted" id="sentinel-timer-badge">ESTADO: VIGILANCIA ACTIVA</span>
+        </div>
+        <p class="sentinel-desc" id="sentinel-desc-text">
+          El <strong>Capital de Juego</strong> sube únicamente con beneficios netos y nunca baja en pérdidas. Si la cartera retrocede un <strong>20%</strong> respecto a él, se activa <strong>TORMENTA</strong> hasta que el <strong>bot analizador</strong> confirme que ha pasado y reajuste el capital de juego al nuevo valor.
+        </p>
+      </div>
+      <div class="sentinel-lab-metrics">
+        <div class="s-kpi">
+          <span class="micro-label">ANALIZADOR MERCADO</span>
+          <strong id="kpi-analyzer-status">ESTABLE (0/3)</strong>
+        </div>
+        <div class="s-kpi">
+          <span class="micro-label">BLOQUE ACTUAL</span>
+          <strong id="kpi-block-number">BLOQUE #1</strong>
+        </div>
+        <div class="s-kpi">
+          <span class="micro-label">ROUTER JUPITER</span>
+          <strong id="kpi-jupiter-status" class="blue-text">QUOTE V6 LISTO</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTANA PRINCIPAL: ONLINE (PANTALLA COMPLETA FASE 6 EN FASE 7) -->
+    <main class="dashboard-grid" id="view-online">
+      <div class="main-col">
+        <!-- FILA SUPERIOR: CAPITAL DE JUEGO & CAPITAL EN MOVIMIENTO -->
+        <div class="top-metrics-row capital-game-row">
+          <!-- TARJETA IZQUIERDA: CAPITAL DE JUEGO (VARIABLE GUARDADA) -->
+          <section class="panel card-pnl card-game-cap">
+            <div class="panel-header">
+              <span>Capital de Juego <small>BASE GUARDADA</small></span>
+              <span class="muted" id="cap-game-badge">ANCLADO · SOLO SUBE</span>
+            </div>
+            <div class="balance-big green-text" id="cap-game-display">200,00 <span class="currency">EUR</span></div>
+            <div class="pnl-box positive" id="cap-game-box">
+              <div class="pnl-box-label">COLCHÓN HASTA TORMENTA (-<span id="cap-game-stop-pct">20</span>%)</div>
+              <div class="pnl-box-val" id="cap-game-buffer-val">▲ +40,00 EUR &nbsp; (+20,00 %)</div>
+            </div>
+            <div class="pnl-footer">
+              <div>
+                <div class="micro-label">SUELO TORMENTA (-20%)</div>
+                <div class="amber-text" id="cap-game-floor-val">160,00 EUR</div>
+              </div>
+              <div class="text-right">
+                <div class="micro-label">CRECIMIENTO BASE</div>
+                <div class="green-text" id="cap-game-growth-val">+0,00 EUR (+0,0 %)</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TARJETA DERECHA: CAPITAL EN MOVIMIENTO & DESGLOSE DE RIESGO -->
+          <section class="panel card-counters card-game-telemetry">
+            <div class="panel-header">
+              <span>Capital en Movimiento &amp; Riesgo de Bloque</span>
+              <span class="muted" id="cap-game-health-header">EXPOSICIÓN 0,0 % · RIESGO EN JUEGO 0,00 EUR</span>
+            </div>
+            <div class="counters-body">
+              <div class="winrate-wrap">
+                <svg class="donut" viewBox="0 0 100 100">
+                  <circle class="donut-bg" cx="50" cy="50" r="38"></circle>
+                  <circle class="donut-moving" id="donut-moving-arc" cx="50" cy="50" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"></circle>
+                </svg>
+                <div class="donut-center blue-text" id="moving-pct">0,0 %</div>
+              </div>
+              <div class="winrate-meta">
+                <div class="micro-label">EN MOVIMIENTO</div>
+                <div class="winrate-ratio blue-text" id="moving-eur-big">0,00 €</div>
+                <div class="muted small" id="moving-slots-summary">0 / 6 posiciones activas</div>
+              </div>
+              <div class="kpi-mini-grid">
+                <div class="kpi-mini">
+                  <div class="micro-label">CAPITAL EN MOVIMIENTO</div>
+                  <div class="kpi-num blue-text" id="kpi-moving-eur">0,00 EUR</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">LIQUIDEZ EN RESERVA</div>
+                  <div class="kpi-num green-text" id="kpi-reserve-eur">200,00 EUR</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">RIESGO EXPUESTO (SL)</div>
+                  <div class="kpi-num amber-text" id="kpi-risk-at-stop">0,00 EUR</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">LOTE ADAPTATIVO (SCORE)</div>
+                  <div class="kpi-num" id="kpi-next-lot">12,00 – 24,00 €</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">BENEFICIO CONSOLIDADO</div>
+                  <div class="kpi-num green-text" id="kpi-consolidated-gain">+0,00 EUR</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">ESTADO CORTAFUEGOS</div>
+                  <div class="kpi-num" id="kpi-shield-state">ARMADO (-20%)</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- FILA PRINCIPAL: SALDO PNL + CONTADORES & ANALÍTICA CUANTITATIVA -->
+        <div class="top-metrics-row">
+          <section class="panel card-pnl">
+            <div class="panel-header">
+              <span>Saldo <small>PNL</small></span>
+              <span class="muted" id="last-tick-time">SIN CICLOS AÚN</span>
+            </div>
+            <div class="balance-big" id="equity-display">200,00 <span class="currency">EUR</span></div>
+            <div class="pnl-box positive" id="pnl-tramo-box">
+              <div class="pnl-box-label">PNL ACUMULADO SESIÓN</div>
+              <div class="pnl-box-val" id="pnl-tramo-val">▲ +0,00 EUR &nbsp; +0,00 %</div>
+            </div>
+            <div class="pnl-footer">
+              <div>
+                <div class="micro-label">LIQUIDEZ LIBRE / INVERTIDO</div>
+                <div class="green-text" id="cash-locked-val">200,00 / 0,00 EUR</div>
+              </div>
+              <div class="text-right">
+                <div class="micro-label">INICIAL / PICO MÁX</div>
+                <div id="capital-ref-val">200,00 / 200,00 EUR</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel card-counters">
+            <div class="panel-header">
+              <span>Contadores &amp; Analítica Cuantitativa</span>
+              <span class="muted" id="rules-summary-header">Vol1h ≥ 40k · Top10 ≤ 25% · Sizing 6-12% · SL -8% · Trail +15%/-10%</span>
+            </div>
+            <div class="counters-body">
+              <div class="winrate-wrap">
+                <svg class="donut" viewBox="0 0 100 100">
+                  <circle class="donut-bg" cx="50" cy="50" r="38"></circle>
+                  <circle class="donut-loss" cx="50" cy="50" r="38" stroke-dasharray="238.76" stroke-dashoffset="0"></circle>
+                  <circle class="donut-win" id="donut-win-arc" cx="50" cy="50" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"></circle>
+                </svg>
+                <div class="donut-center" id="winrate-pct">0,0 %</div>
+              </div>
+              <div class="winrate-meta">
+                <div class="micro-label">WIN RATE</div>
+                <div class="winrate-ratio"><span class="green-text" id="wins-count">0</span> / <span class="red-text" id="losses-count">0</span></div>
+                <div class="muted small" id="trades-state-summary">0 cerradas · 0 abiertas</div>
+              </div>
+              <div class="kpi-mini-grid">
+                <div class="kpi-mini">
+                  <div class="micro-label">PARES ESCANEADOS</div>
+                  <div class="kpi-num" id="kpi-scanned">0</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">PASAN LOS FILTROS</div>
+                  <div class="kpi-num" id="kpi-filtered">0</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">PROFIT FACTOR</div>
+                  <div class="kpi-num" id="kpi-pf-inline">0,00</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">EXPECTANCY / TRADE</div>
+                  <div class="kpi-num" id="kpi-expectancy">0,00 EUR</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">MAX DRAWDOWN</div>
+                  <div class="kpi-num red-text" id="kpi-dd-inline">0,0 %</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="micro-label">COMISIONES + SLIP</div>
+                  <div class="kpi-num red-text" id="kpi-costs-inline">0,00 EUR</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PIPELINE DE AGENTES -->
+        <section class="panel card-pipeline">
+          <div class="panel-header">
+            <span>Agentes <small>PIPELINE EN CADENA (6 OPERATIVOS + SENTINEL &amp; ANALIZADOR)</small></span>
+            <span class="muted" id="pipeline-activity-time">ESPERANDO PRIMER CICLO</span>
+          </div>
+          <div class="agents-grid" id="agents-grid"></div>
+        </section>
+
+        <!-- CURVA DE CAPITAL -->
+        <section class="panel card-chart">
+          <div class="panel-header">
+            <span>Curva de capital <small id="chart-subtitle">CAPITAL DE JUEGO (SOLO SUBE EN GANANCIAS) · LÍNEA ÁMBAR = DISPARO -20%</small></span>
+            <div class="legend">
+              <span><i class="leg-dot green"></i> CIERRE / TICK +</span>
+              <span><i class="leg-dot red"></i> CIERRE / TICK -</span>
+              <span><i class="leg-dot amber"></i> TORMENTA (-20%)</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="equity-canvas" height="190"></canvas>
+          </div>
+        </section>
+
+        <!-- AUDITORÍA DE BLOQUES E HISTORIAL DE TORMENTAS -->
+        <section class="panel card-audit">
+          <div class="panel-header">
+            <span>Auditoría de sesión &amp; Bloques de Capital <small>MÉTRICAS DE RIESGO, DEX Y RECALIBRACIONES</small></span>
+            <span class="muted" id="session-badge-state">SESIÓN ACTIVA</span>
+          </div>
+          <div class="audit-grid">
+            <div class="audit-box">
+              <div class="micro-label">MAX DRAWDOWN</div>
+              <div class="audit-val red-text" id="audit-max-dd">0,00 %</div>
+            </div>
+            <div class="audit-box">
+              <div class="micro-label">PROFIT FACTOR</div>
+              <div class="audit-val" id="audit-pf">0,00</div>
+            </div>
+            <div class="audit-box">
+              <div class="micro-label">MEJOR / PEOR TRADE</div>
+              <div class="audit-val" id="audit-best-worst">+0,00 / +0,00 €</div>
+            </div>
+            <div class="audit-box">
+              <div class="micro-label">COSTES TOTALES</div>
+              <div class="audit-val red-text" id="audit-costs">0,00 EUR</div>
+            </div>
+          </div>
+          <div class="blocks-ledger" id="blocks-ledger"></div>
+        </section>
+
+        <!-- TABLA OPERACIONES -->
+        <section class="panel card-trades">
+          <div class="panel-header">
+            <span>Operaciones <small id="trades-count-badge">0 EN EL TRAMO</small></span>
+            <div class="trade-filters" role="group" aria-label="Filtrar operaciones">
+              <button class="btn-chip active" data-trade-filter="TODAS">TODAS</button>
+              <button class="btn-chip" data-trade-filter="GANADORAS">GANADORAS</button>
+              <button class="btn-chip" data-trade-filter="PERDEDORAS">PERDEDORAS</button>
+              <button class="btn-chip" data-trade-filter="ABIERTAS">ABIERTAS</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>ENTRADA</th>
+                  <th>TOKEN</th>
+                  <th>DEX</th>
+                  <th>SCORE</th>
+                  <th>INVERTIDO</th>
+                  <th>NETO EUR</th>
+                  <th>%</th>
+                  <th>COSTES</th>
+                  <th>ESTADO</th>
+                  <th>MOTIVO / RUTA</th>
+                </tr>
+              </thead>
+              <tbody id="trades-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT SIDEBAR: LOG DE AGENTES -->
+      <aside class="panel card-logs" id="logs-aside">
+        <div class="panel-header">
+          <span>Log de agentes <small>AGENTS.LOG</small></span>
+          <span class="muted" id="log-lines-count">0 LÍNEAS</span>
+        </div>
+        <div class="log-filters" id="log-agent-filters">
+          <button class="btn-chip active" data-agent="TODOS">TODOS</button>
+          <button class="btn-chip" data-agent="SCOUT">SCOUT</button>
+          <button class="btn-chip" data-agent="FILTER">FILTER</button>
+          <button class="btn-chip" data-agent="ANALYST">ANALYST</button>
+          <button class="btn-chip" data-agent="EXECUTOR">EXECUTOR</button>
+          <button class="btn-chip" data-agent="RISK">RISK</button>
+          <button class="btn-chip" data-agent="LOGGER">LOGGER</button>
+          <button class="btn-chip sentinel-chip" data-agent="SENTINEL">SENTINEL</button>
+        </div>
+        <div class="log-search-wrap">
+          <input type="search" id="log-search" placeholder="buscar (token, jupiter, score, tormenta, bloque...)" />
+        </div>
+        <div class="log-stream" id="log-stream"></div>
+      </aside>
+    </main>
+
+    <!-- PANTALLA DE CONFIGURACIÓN (PANTALLA ACTUAL DE FASE 7 MOVIDA A PESTAÑA CONFIGURACIÓN) -->
+    <section class="config-view" id="view-configuracion" hidden>
+      <div class="config-view-grid">
+        <section class="panel config-hero-panel">
+          <div class="panel-header">
+            <span>Configuración General · Fase 7 <small>PARÁMETROS DE MOTOR, WALLET Y CONEXIÓN ONLINE</small></span>
+            <span class="badge-net online-pill">MODO 100% ONLINE</span>
+          </div>
+          <p class="sentinel-desc config-intro">
+            Ajusta el capital inicial, el umbral de tormenta sobre el Capital de Juego, los ciclos del bot analizador, los filtros de liquidez y holders, el tamaño de lote adaptativo, el stop duro, el slippage de Jupiter v6, el intervalo de ciclo y tu endpoint RPC de Solana.
           </p>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-vault-tab="unlock">Desbloquear</button>
-        <button type="button" class="tab-btn" data-vault-tab="setup">Configurar / Renovar</button>
-      </div>
-
-      <div id="vaultTabUnlock" class="vault-panel active">
-        <form id="unlockForm" class="form-grid">
-          <label>
-            Usuario operador
-            <input type="text" id="unlockUser" placeholder="pgop83-cell" autocomplete="username" required />
-          </label>
-          <label>
-            Clave maestra
-            <input type="password" id="unlockPass" placeholder="Clave maestra (si guardaste bóveda)" autocomplete="current-password" />
-          </label>
-          <div id="unlockStatus" class="status-line"></div>
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary">🔓 Desbloquear Bóveda</button>
-            <button type="button" id="btnReadOnlyMode" class="btn btn-secondary">👁️ Solo Lectura (sin token)</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="vaultTabSetup" class="vault-panel">
-        <form id="setupVaultForm" class="form-grid">
-          <div class="form-2col">
+          <form id="page-config-form" class="config-grid page-config-grid">
             <label>
-              GitHub Owner (repo privado del worker)
-              <input type="text" id="cfgOwner" value="pgop83-cell" required />
+              <span>Capital Inicial (EUR)</span>
+              <input type="number" step="10" min="50" id="pcfg-initialCapital" required />
             </label>
             <label>
-              GitHub Repo (privado)
-              <input type="text" id="cfgRepo" value="CryptoTrading" required />
-            </label>
-          </div>
-
-          <div class="form-2col">
-            <label>
-              Workflow file (.yml)
-              <input type="text" id="cfgWorkflow" value="worker-pipeline.yml" required />
+              <span>Pérdida Máxima en Bloque (%)</span>
+              <input type="number" step="1" min="5" max="50" id="pcfg-stormDrawdownPct" required />
             </label>
             <label>
-              Branch
-              <input type="text" id="cfgBranch" value="main" required />
-            </label>
-          </div>
-
-          <label>
-            Fine-grained Personal Access Token (github_pat_... con Actions + Contents Read/Write)
-            <input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off" required />
-          </label>
-
-          <div class="form-2col">
-            <label>
-              Usuario operador (opcional si usas Solo Sesión)
-              <input type="text" id="setupUser" placeholder="pgop83-cell" />
+              <span>Ciclos Analizador Limpios Fin Tormenta</span>
+              <input type="number" step="1" min="1" max="10" id="pcfg-analyzerClearCycles" required />
             </label>
             <label>
-              Clave maestra (opcional si marcas "Solo en memoria")
-              <input type="password" id="setupPass" placeholder="Mín. 8 caracteres si guardas cifrado" minlength="8" />
+              <span>Volumen 1h Mínimo Filter ($)</span>
+              <input type="number" step="5000" min="5000" id="pcfg-minVol1hUsd" required />
             </label>
-          </div>
-
-          <div id="setupStatus" class="status-line"></div>
-          <div class="btn-row">
-            <button type="submit" id="btnSaveEncrypted" class="btn btn-primary">💾 Cifrar y Guardar en Navegador</button>
-            <button type="button" id="btnSessionOnly" class="btn btn-success">⚡ Usar Solo en Esta Pestaña (No Guardar)</button>
-            <button type="button" id="btnClearVault" class="btn btn-danger">🗑️ Borrar Bóveda Local</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span class="desk-title">AUTONOMOUS DESK · 7 AGENTS</span>
-      <span class="chip chip-cyan">PAPER · Simulación Estricta</span>
-      <span id="sessionStatusChip" class="chip chip-locked">🔒 Bloqueado</span>
-      <span id="repoBadge" class="mono muted">pgop83-cell/CryptoTrading@main</span>
-    </div>
-
-    <div class="topbar-right">
-      <button type="button" id="btnOpenVault" class="btn btn-ghost btn-sm">🔑 Conexión / Bóveda</button>
-      <button type="button" id="btnLockVault" class="btn btn-danger btn-sm">🔒 Bloquear</button>
-      <span class="guard-pill">● GUARDIA OK · Stop 180€ / Peak 400→360€</span>
-    </div>
-  </header>
-
-  <section class="subbar">
-    <div class="subbar-info">
-      <strong>MODO PAPER</strong> · Ciclo del worker en GitHub Actions · Sin dinero real ni APIs de exchange conectadas
-    </div>
-
-    <div class="subbar-controls">
-      <label class="inline-label">
-        Ciclos:
-        <select id="cycleCountSelect">
-          <option value="1" selected>1 ciclo</option>
-          <option value="2">2 ciclos</option>
-          <option value="3">3 ciclos</option>
-          <option value="5">5 ciclos</option>
-        </select>
-      </label>
-
-      <button type="button" id="btnStartWorker" class="btn btn-success btn-sm">▶ Arrancar Worker GH</button>
-      <button type="button" id="btnRefreshState" class="btn btn-primary btn-sm">🔄 Leer Estado y Logs</button>
-      <button type="button" id="btnStopWorker" class="btn btn-warning btn-sm">⏹ Parar Worker GH</button>
-      <button type="button" id="btnExportJson" class="btn btn-ghost btn-sm">⬇ JSON</button>
-    </div>
-  </section>
-
-  <div id="actionBanner" class="banner">
-    Listo en Fase 8. Configura o desbloquea la conexión con tu repositorio privado para arrancar el worker y leer su log real (AGENTS.LOG).
-  </div>
-
-  <section class="sentinel-bar">
-    <div class="sentinel-main">
-      <div class="sentinel-title">
-        <span class="dot-green"></span>
-        <strong>SENTINEL · LABORATORIO DE SIMULACIÓN EN SOMBRA</strong>
-        <span id="sentinelStateLabel" class="sentinel-state">ESTADO: VIGILANCIA PREVENTIVA</span>
-      </div>
-      <p class="sentinel-desc">
-        Cuando el capital cae a 180,00 EUR o retrocede a 360,00 EUR tras alcanzar 400,00 EUR, las compras en simulación se congelan y Sentinel opera en sombra para verificar si el mercado vuelve a ser rentable.
-      </p>
-    </div>
-
-    <div class="sentinel-metrics">
-      <div class="mini-box">
-        <span>TRADES SOMBRA</span>
-        <strong id="sentinelTrades">0 / 4 mín</strong>
-      </div>
-      <div class="mini-box">
-        <span>WIN RATE SOMBRA</span>
-        <strong id="sentinelWinRate">0,0 %</strong>
-      </div>
-      <div class="mini-box">
-        <span>PNL SIMULADO</span>
-        <strong id="sentinelPnl" class="pos">+0,00 EUR</strong>
-      </div>
-      <div class="mini-box">
-        <span>ÍNDICE ESTABILIDAD</span>
-        <strong id="sentinelStability">0 / 100</strong>
-      </div>
-    </div>
-  </section>
-
-  <main class="desk-grid">
-    <div class="desk-main-col">
-      <div class="row-top">
-        <section class="panel saldo-panel">
-          <div class="panel-head">
-            <span>SALDO · PNL (PAPER)</span>
-            <span id="runMetaBadge" class="mono muted">RUN: —</span>
-          </div>
-          <div id="kpiBalance" class="balance-big">200,00 <small>EUR</small></div>
-          <div id="kpiPnlBox" class="pnl-box">▲ +0,00 EUR · +0,00 %</div>
-          <div class="saldo-foot">
-            <div><span>LIQUIDEZ / RESERVA</span><strong id="kpiPlayReserve">120,00 / 80,00 EUR</strong></div>
-            <div><span>INICIAL / PICO MÁX</span><strong id="kpiPeak">200,00 / 200,00 EUR</strong></div>
-          </div>
+            <label>
+              <span>Top 10 Holders Máximo (%)</span>
+              <input type="number" step="1" min="5" max="80" id="pcfg-maxTop10Pct" required />
+            </label>
+            <label>
+              <span>Tamaño Base por Trade (% Equity)</span>
+              <input type="number" step="1" min="2" max="20" id="pcfg-maxPositionPct" required />
+            </label>
+            <label>
+              <span>Stop Loss Duro (%)</span>
+              <input type="number" step="1" min="2" max="25" id="pcfg-hardStopPct" required />
+            </label>
+            <label>
+              <span>Slippage Máx. Jupiter (bps)</span>
+              <input type="number" step="10" min="10" max="500" id="pcfg-slippageBps" required />
+            </label>
+            <label>
+              <span>Intervalo Auto-Pipeline (seg)</span>
+              <input type="number" step="1" min="5" max="120" id="pcfg-pollIntervalSec" required />
+            </label>
+            <label class="full-span">
+              <span>Endpoint RPC Solana (para ejecución real con Phantom)</span>
+              <input type="url" id="pcfg-rpcUrl" placeholder="https://api.mainnet-beta.solana.com" required />
+            </label>
+            <div class="config-actions">
+              <button type="button" class="btn-chip" id="btn-pcfg-connect-wallet">👻 Conectar / Revisar Phantom</button>
+              <button type="button" class="btn-chip" id="btn-pcfg-back-online">← Volver a ONLINE</button>
+              <button type="submit" class="btn-sim">Guardar Configuración</button>
+            </div>
+          </form>
         </section>
 
-        <section class="panel counters-panel">
-          <div class="panel-head">
-            <span>CONTADORES DEL WORKER</span>
-            <span class="mono muted">Filtros PAPER · SL -8% · Trail +15%/-10%</span>
+        <section class="panel config-status-panel">
+          <div class="panel-header">
+            <span>Estado de Conexión y Sesión</span>
+            <span class="muted" id="pcfg-exec-badge">PAPER</span>
           </div>
-          <div class="counters-body">
-            <div class="winrate-circle">
-              <div id="kpiWinRate" class="winrate-val">0,0 %</div>
-              <div class="winrate-sub">WIN RATE</div>
-              <div id="kpiClosedOpen" class="winrate-foot">0 cerradas · 0 abiertas</div>
+          <div class="config-summary-list">
+            <div class="s-kpi">
+              <span class="micro-label">ESTADO DE RED</span>
+              <strong id="pcfg-net-state" class="green-text">ONLINE 100%</strong>
             </div>
-            <div class="metrics-2x3">
-              <div class="metric-cell"><span>PARES ESCANEADOS</span><strong id="cntScanned">0</strong></div>
-              <div class="metric-cell"><span>PASAN LOS FILTROS</span><strong id="cntPassed" class="cyan">0</strong></div>
-              <div class="metric-cell"><span>TRADES CERRADOS</span><strong id="cntClosed">0</strong></div>
-              <div class="metric-cell"><span>GANADAS / PERDIDAS</span><strong id="cntWinLoss"><span class="pos">0</span> / <span class="neg">0</span></strong></div>
-              <div class="metric-cell"><span>COMISIONES</span><strong id="cntFees" class="amber">0,00 EUR</strong></div>
-              <div class="metric-cell"><span>SLIPPAGE</span><strong id="cntSlippage" class="amber">0,00 EUR</strong></div>
+            <div class="s-kpi">
+              <span class="micro-label">WALLET PHANTOM</span>
+              <strong id="pcfg-wallet-state" class="blue-text">SIN CONECTAR</strong>
+            </div>
+            <div class="s-kpi">
+              <span class="micro-label">CAPITAL DE JUEGO</span>
+              <strong id="pcfg-cap-game" class="green-text">200,00 EUR</strong>
+            </div>
+            <div class="s-kpi">
+              <span class="micro-label">DISPARO TORMENTA</span>
+              <strong id="pcfg-storm-trigger" class="amber-text">160,00 EUR</strong>
             </div>
           </div>
         </section>
       </div>
+    </section>
+  </div>
 
-      <section class="panel">
-        <div class="panel-head">
-          <span>AGENTES · PIPELINE EN CADENA (6 OPERATIVOS + SENTINEL)</span>
-          <span id="lastUpdateLabel" class="mono muted">ESPERANDO LECTURA</span>
+  <!-- MODAL DE CONFIGURACIÓN RÁPIDA -->
+  <div class="modal-backdrop" id="config-modal" hidden>
+    <div class="modal-card">
+      <div class="panel-header">
+        <span>⚙ Fase 7 · Reglas de Capital de Juego, Sizing Dinámico y Conexión Solana</span>
+        <button class="btn-chip" id="btn-close-config">✕</button>
+      </div>
+      <form id="config-form" class="config-grid">
+        <label>
+          <span>Capital Inicial (EUR)</span>
+          <input type="number" step="10" min="50" id="cfg-initialCapital" required />
+        </label>
+        <label>
+          <span>Pérdida Máxima en Bloque (%)</span>
+          <input type="number" step="1" min="5" max="50" id="cfg-stormDrawdownPct" required />
+        </label>
+        <label>
+          <span>Ciclos Analizador Limpios Fin Tormenta</span>
+          <input type="number" step="1" min="1" max="10" id="cfg-analyzerClearCycles" required />
+        </label>
+        <label>
+          <span>Volumen 1h Mínimo Filter ($)</span>
+          <input type="number" step="5000" min="5000" id="cfg-minVol1hUsd" required />
+        </label>
+        <label>
+          <span>Tamaño Base por Trade (% Equity)</span>
+          <input type="number" step="1" min="2" max="20" id="cfg-maxPositionPct" required />
+        </label>
+        <label>
+          <span>Stop Loss Duro (%)</span>
+          <input type="number" step="1" min="2" max="25" id="cfg-hardStopPct" required />
+        </label>
+        <label>
+          <span>Slippage Máx. Jupiter (bps)</span>
+          <input type="number" step="10" min="10" max="500" id="cfg-slippageBps" required />
+        </label>
+        <label>
+          <span>Intervalo Auto-Pipeline (seg)</span>
+          <input type="number" step="1" min="5" max="120" id="cfg-pollIntervalSec" required />
+        </label>
+        <label class="full-span">
+          <span>Endpoint RPC Solana (para ejecución real con Phantom)</span>
+          <input type="url" id="cfg-rpcUrl" placeholder="https://api.mainnet-beta.solana.com" required />
+        </label>
+        <div class="config-actions">
+          <button type="button" class="btn-chip" id="btn-cancel-config">Cancelar</button>
+          <button type="submit" class="btn-sim">Guardar Configuración</button>
         </div>
-        <div class="agents-strip" id="agentsStrip">
-          <div class="agent-pill"><span>1. SCOUT</span><strong id="agScout">Listo</strong></div>
-          <div class="agent-pill"><span>2. FILTER</span><strong id="agFilter">Listo</strong></div>
-          <div class="agent-pill"><span>3. ANALYST</span><strong id="agAnalyst">Listo</strong></div>
-          <div class="agent-pill"><span>4. RISK</span><strong id="agRisk">Guardia OK</strong></div>
-          <div class="agent-pill"><span>5. EXECUTOR</span><strong id="agExecutor">En espera</strong></div>
-          <div class="agent-pill"><span>6. LOGGER</span><strong id="agLogger">Activo</strong></div>
-          <div class="agent-pill"><span>7. SENTINEL</span><strong id="agSentinel">Vigilancia</strong></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <span>CURVA DE CAPITAL · BASE 200 EUR · SUELO STOP 180 EUR · TECHO 400→360 EUR</span>
-          <span class="legend">
-            <i class="lg-pos"></i> SUBE
-            <i class="lg-neg"></i> BAJA
-            <i class="lg-base"></i> INICIAL
-          </span>
-        </div>
-        <div id="equityCurveBox" class="curve-list">
-          <div class="curve-point"><span>Inicio</span><strong>200,00 EUR</strong></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <span>AUDITORÍA DE SESIÓN · MÉTRICAS DE RIESGO Y RECAP</span>
-          <span class="mono muted">MODO PAPER</span>
-        </div>
-        <div class="audit-grid">
-          <div class="audit-box"><span>MAX DRAWDOWN</span><strong id="audDrawdown" class="neg">0,00 %</strong></div>
-          <div class="audit-box"><span>PROFIT FACTOR</span><strong id="audPf">0,00</strong></div>
-          <div class="audit-box"><span>MEJOR / PEOR TRADE</span><strong id="audBestWorst">+0,00 / +0,00 €</strong></div>
-          <div class="audit-box"><span>COSTES TOTALES</span><strong id="audCosts" class="amber">0,00 EUR</strong></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <span>OPERACIONES (PAPER)</span>
-          <div class="filter-pills" id="tradeFilterGroup">
-            <button type="button" class="f-btn active" data-filter="ALL">TODAS</button>
-            <button type="button" class="f-btn" data-filter="WIN">GANADORAS</button>
-            <button type="button" class="f-btn" data-filter="LOSS">PERDEDORAS</button>
-            <button type="button" class="f-btn" data-filter="OPEN">ABIERTAS</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>TOKEN</th>
-                <th>LADO</th>
-                <th>INVERTIDO</th>
-                <th>NETO EUR</th>
-                <th>%</th>
-                <th>COSTES</th>
-                <th>ESTADO</th>
-                <th>MOTIVO</th>
-              </tr>
-            </thead>
-            <tbody id="tradesTableBody">
-              <tr><td colspan="9" class="muted center">Sin operaciones registradas todavía. Ejecuta el worker y pulsa "Leer Estado y Logs".</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      </form>
     </div>
+  </div>
 
-    <aside class="desk-side-col">
-      <section class="panel log-panel">
-        <div class="panel-head">
-          <span>LOG DE AGENTES · AGENTS.LOG</span>
-          <span id="logLineCount" class="mono muted">1 LÍNEA</span>
-        </div>
-
-        <div class="agent-filters" id="agentFilterGroup">
-          <button type="button" class="af-btn active" data-agent="ALL">TODOS</button>
-          <button type="button" class="af-btn" data-agent="SCOUT">SCOUT</button>
-          <button type="button" class="af-btn" data-agent="FILTER">FILTER</button>
-          <button type="button" class="af-btn" data-agent="ANALYST">ANALYST</button>
-          <button type="button" class="af-btn" data-agent="RISK">RISK</button>
-          <button type="button" class="af-btn" data-agent="EXECUTOR">EXECUTOR</button>
-          <button type="button" class="af-btn" data-agent="LOGGER">LOGGER</button>
-          <button type="button" class="af-btn" data-agent="SENTINEL">SENTINEL</button>
-        </div>
-
-        <input type="text" id="logSearchInput" class="log-search" placeholder="buscar (token, sombra, tormenta, ciclo...)" />
-
-        <div id="agentsLogList" class="log-stream"></div>
-      </section>
-    </aside>
-  </main>
-
-  <script src="./engine.js"></script>
-  <script src="./app.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
