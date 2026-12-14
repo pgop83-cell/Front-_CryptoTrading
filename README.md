@@ -1,9 +1,8 @@
-# CryptoTrading PWA — Repositorio Público de Interfaz
+# CryptoTrading — PWA Pública
 
-Sube estos archivos a un **repositorio público** en GitHub para servir la interfaz PWA mediante **GitHub Pages**.
+Interfaz web y motor de visualización/simulación para `CryptoTrading`:
 
-En la bóveda de la PWA configura:
-- **GitHub Owner:** `pgop83-cell`
-- **GitHub Repo:** `CryptoTrading` (tu repositorio **privado** donde está el worker)
-- **Workflow file:** `worker-pipeline.yml`
-- **Branch:** `main`
+- Estética oscura de terminal con tipografía monoespaciada y acentos en verde/rojo.
+- Seguimiento de capital inicial, **capital aumentado** (máximo histórico que solo sube) y límite de pérdida del **10 %**.
+- Estado del **modo tormenta** y **Bot 7** (ventana móvil de 100 operaciones ficticias buscando >= 80 % de rentabilidad).
+- Filtros temporales (`1H`, `2H`, `4H`, `8H`, rango de fechas), vistas `RESUMEN` / `LOG`, curva de capital y tabla de operaciones (`TODAS`, `GANADORAS`, `PERDEDORAS`, `ABIERTAS`).
