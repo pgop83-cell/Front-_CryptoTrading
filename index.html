@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoTrading PWA — Fase 7 (Consola)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <meta name="theme-color" content="#0b0f17" />
+</head>
+<body class="theme-dark">
+  <div id="vaultModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-cyan">BÓVEDA LOCAL CIFRADA</span>
+          <h2>CryptoTrading Fase 7</h2>
+          <p class="muted">Cifrado local en navegador con PBKDF2 (250.000 iteraciones) + AES-256-GCM. El token nunca se guarda en código ni en el repositorio.</p>
+        </div>
+      </div>
+
+      <div class="tabs modal-tabs">
+        <button class="tab-btn active" data-vault-tab="unlock">Desbloquear</button>
+        <button class="tab-btn" data-vault-tab="setup">Configurar / Renovar Bóveda</button>
+      </div>
+
+      <div id="vaultTabUnlock" class="vault-panel active">
+        <form id="unlockForm" class="form-grid">
+          <label>
+            Usuario operador
+            <input type="text" id="unlockUser" placeholder="ej. pgop83-cell" autocomplete="username" required />
+          </label>
+          <label>
+            Clave maestra
+            <input type="password" id="unlockPass" placeholder="Introduce tu clave maestra" autocomplete="current-password" required />
+          </label>
+          <div id="unlockStatus" class="status-line"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">🔓 Desbloquear Bóveda</button>
+            <button type="button" id="btnReadOnlyMode" class="btn btn-secondary">👁️ Modo Local / Lectura sin Token</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="vaultTabSetup" class="vault-panel">
+        <form id="setupVaultForm" class="form-grid">
+          <div class="form-2col">
+            <label>
+              Usuario operador
+              <input type="text" id="setupUser" placeholder="pgop83-cell" required />
+            </label>
+            <label>
+              Clave maestra nueva
+              <input type="password" id="setupPass" placeholder="Mínimo 8 caracteres" minlength="8" required />
+            </label>
+          </div>
+
+          <div class="form-2col">
+            <label>
+              GitHub Owner (repo del worker)
+              <input type="text" id="cfgOwner" value="pgop83-cell" required />
+            </label>
+            <label>
+              GitHub Repo (repo privado del worker)
+              <input type="text" id="cfgRepo" value="CryptoTrading" required />
+            </label>
+          </div>
+
+          <div class="form-2col">
+            <label>
+              Workflow file (.yml)
+              <input type="text" id="cfgWorkflow" value="worker-pipeline.yml" required />
+            </label>
+            <label>
+              Branch
+              <input type="text" id="cfgBranch" value="main" required />
+            </label>
+          </div>
+
+          <label>
+            Fine-grained Personal Access Token (github_pat_...)
+            <input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off" required />
+          </label>
+
+          <div id="setupStatus" class="status-line"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">💾 Cifrar y Guardar en Navegador</button>
+            <button type="button" id="btnClearVault" class="btn btn-danger">🗑️ Borrar Bóveda Local</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icons/icon.svg" alt="CryptoTrading" class="brand-logo" />
+      <div>
+        <div class="brand-title">CryptoTrading <span class="badge">FASE 7 • PAPER</span></div>
+        <div id="sessionIndicator" class="brand-sub">Sesión: Bloqueada</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="vaultStateBadge" class="pill pill-locked">🔒 Bóveda bloqueada</span>
+      <button id="btnOpenVault" class="btn btn-ghost">⚙️ Bóveda / Config</button>
+      <button id="btnLockVault" class="btn btn-danger">🔒 Bloquear</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Control Remoto Worker (GitHub Actions)</h2>
+          <p class="muted">Dispara, cancela o consulta el estado del worker en tu repositorio privado.</p>
+        </div>
+        <div id="repoTargetLabel" class="mono muted">pgop83-cell/CryptoTrading @ main</div>
+      </div>
+
+      <div class="control-grid">
+        <label>
+          Ciclos por ejecución
+          <select id="cycleCountSelect">
+            <option value="1" selected>1 ciclo rápido</option>
+            <option value="2">2 ciclos</option>
+            <option value="3">3 ciclos</option>
+            <option value="5">5 ciclos</option>
+          </select>
+        </label>
+
+        <label>
+          Modo operativo
+          <select id="modeSelect">
+            <option value="PAPER" selected>PAPER (Simulación segura)</option>
+          </select>
+        </label>
+
+        <div class="action-buttons">
+          <button id="btnStartWorker" class="btn btn-success">🚀 Arrancar Worker GH</button>
+          <button id="btnStopWorker" class="btn btn-warning">🛑 Parar Worker GH</button>
+          <button id="btnRefreshState" class="btn btn-primary">🔄 Leer Estado Worker</button>
+        </div>
+      </div>
+
+      <div id="actionBanner" class="banner info">Listo. Desbloquea la bóveda con tu token para operar o usa el Modo Local / Lectura.</div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Capital Total (PAPER)</div>
+        <div id="kpiCapital" class="kpi-value">1.000,00 €</div>
+        <div id="kpiPnl" class="kpi-sub">PnL: +0,00 € (+0,00%)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Capital de Juego Activo</div>
+        <div id="kpiPlayCapital" class="kpi-value">600,00 €</div>
+        <div id="kpiReserveCapital" class="kpi-sub">Reserva / Cortafuegos: 400,00 €</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Estado Tormenta / Riesgo</div>
+        <div id="kpiStorm" class="kpi-value">CALMA</div>
+        <div id="kpiRiskMsg" class="kpi-sub">Cortafuegos nominal</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Último Ciclo Worker</div>
+        <div id="kpiLastRun" class="kpi-value">—</div>
+        <div id="kpiRunId" class="kpi-sub">Run ID: —</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3>Pipeline del Worker (state/latest.json)</h3>
+        <div class="pipeline-list" id="pipelineStages">
+          <div class="stage-item"><span>SCOUT</span><strong id="stageScout">En espera</strong></div>
+          <div class="stage-item"><span>FILTER</span><strong id="stageFilter">En espera</strong></div>
+          <div class="stage-item"><span>RISK &amp; TORMENTA</span><strong id="stageRisk">En espera</strong></div>
+          <div class="stage-item"><span>EXECUTOR</span><strong id="stageExecutor">En espera</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Posiciones PAPER &amp; Señales Recientes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Par</th>
+                <th>Lado</th>
+                <th>Tamaño</th>
+                <th>Entrada</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="positionsTableBody">
+              <tr><td colspan="5" class="muted center">Sin posiciones activas en state/latest.json</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Consola de Eventos y Diagnóstico</h3>
+        <button id="btnClearLogs" class="btn btn-ghost">Limpiar consola</button>
+      </div>
+      <pre id="eventConsole" class="console-box">[INFO] CryptoTrading PWA Fase 7 inicializada.
+</pre>
+    </section>
+  </main>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
