@@ -1,334 +1,230 @@
+<!--
+CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14)
+Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
+-->
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b0f" />
-  <title>CryptoTrading · Autonomous Desk v1.5</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <style>
-    :root {
-      --bg-app: #080b0f;
-      --bg-card: #0e131a;
-      --bg-card-alt: #131a24;
-      --border: #1e2836;
-      --text-main: #e6edf3;
-      --text-muted: #8b98a8;
-      --accent-green: #22c55e;
-      --accent-red: #ef4444;
-      --accent-amber: #f59e0b;
-      --accent-cyan: #38bdf8;
-      --font-sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg-app); color: var(--text-main); font-family: var(--font-sans); font-size: 14px; line-height: 1.4; }
-    .mono { font-family: var(--font-mono); }
-    .muted { color: var(--text-muted); }
-    .hidden { display: none !important; }
-    .positive { color: var(--accent-green); }
-    .negative { color: var(--accent-red); }
-    .warn-text { color: var(--accent-amber); }
-
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 16px; background: var(--bg-card); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 30;
-    }
-    .topbar-left, .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .status-dots { display: inline-flex; gap: 5px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .dot-red { background: #ef4444; }
-    .dot-amber { background: #f59e0b; }
-    .dot-green { background: #22c55e; }
-    .brand-title { font-weight: 700; letter-spacing: 0.06em; font-size: 13px; }
-    .pill {
-      font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: var(--bg-card-alt); border: 1px solid var(--border); color: var(--text-muted);
-    }
-    .pill-storm.active {
-      background: rgba(245, 158, 11, 0.16); border-color: var(--accent-amber); color: var(--accent-amber); font-weight: 700;
-    }
-    .pill-source-live { border-color: #16a34a; color: #4ade80; }
-    .pill-source-local { border-color: #0284c7; color: #38bdf8; }
-
-    .tf-group, .view-group, .tabs {
-      display: inline-flex; background: var(--bg-app); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px;
-    }
-    .tf-btn, .view-btn, .tab-btn, .btn-secondary {
-      background: transparent; color: var(--text-muted); border: 0; border-radius: 5px;
-      padding: 5px 9px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
-    }
-    .tf-btn.active, .view-btn.active, .tab-btn.active {
-      background: var(--bg-card-alt); color: var(--text-main); font-weight: 600;
-    }
-    .btn-secondary { border: 1px solid var(--border); background: var(--bg-card-alt); color: var(--text-main); }
-    .btn-secondary:hover { border-color: #334155; }
-    .btn-green { background: #15803d; border: 1px solid #16a34a; color: #fff; font-weight: 600; }
-    .btn-amber { background: #92400e; border: 1px solid #d97706; color: #fff; font-weight: 600; }
-    .btn-cyan { background: #0c4a6e; border: 1px solid #0284c7; color: #fff; font-weight: 600; }
-
-    .container { max-width: 1560px; margin: 0 auto; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
-    .top-grid { display: grid; grid-template-columns: 300px 1fr 410px; gap: 12px; }
-    @media (max-width: 1240px) { .top-grid { grid-template-columns: 1fr; } }
-
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .card-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-muted); }
-
-    .balance-main { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
-    .pnl-delta { font-size: 14px; font-weight: 600; margin: 4px 0 12px; }
-    .capital-meta { display: flex; flex-direction: column; gap: 4px; font-size: 11px; border-top: 1px solid var(--border); padding-top: 8px; }
-
-    .counters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
-    .metric-box { background: var(--bg-app); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
-    .metric-label { font-size: 10px; color: var(--text-muted); }
-    .metric-value { font-size: 15px; }
-    .metric-sub { font-size: 10px; color: var(--text-muted); }
-
-    .log-filters { display: flex; gap: 6px; margin-bottom: 8px; }
-    .log-filters select, .log-filters input, .input-dark {
-      background: var(--bg-app); border: 1px solid var(--border); color: var(--text-main);
-      border-radius: 5px; padding: 6px 9px; font-family: var(--font-mono); font-size: 11px;
-    }
-    .log-filters input { flex: 1; }
-    .log-stream { max-height: 175px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
-    .log-stream-full { max-height: 65vh; }
-    .log-line { padding: 4px 6px; border-radius: 4px; background: var(--bg-app); border-left: 2px solid var(--accent-cyan); word-break: break-word; }
-    .log-line.WARN { border-left-color: var(--accent-amber); }
-
-    .recap-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .key-input { background: var(--bg-app); border: 1px solid var(--border); color: var(--text-main); border-radius: 5px; padding: 5px 8px; font-size: 11px; width: 220px; }
-    .recap-list { margin: 0 0 8px; padding-left: 18px; font-size: 11px; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; }
-    .consult-box { background: var(--bg-app); border: 1px solid var(--border); border-left: 3px solid var(--accent-cyan); border-radius: 6px; padding: 8px 10px; font-size: 11px; color: var(--text-main); }
-
-    .control-subbox { margin-top: 12px; padding: 12px; border: 1px solid #263241; border-radius: 8px; background: #0b1017; }
-    .sim-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-
-    .pipeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
-    .agent-box { background: var(--bg-app); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .agent-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
-    .agent-count { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
-    .agent-summary { font-size: 11px; color: var(--text-muted); }
-
-    canvas { width: 100%; display: block; }
-    .table-wrap { overflow-x: auto; }
-    .trades-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .trades-table th, .trades-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    .trades-table th { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
-    textarea.code-area {
-      width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #263241;
-      background: #05080c; color: #93c5fd; font-family: var(--font-mono); font-size: 11px;
-    }
-  </style>
+  <meta name="theme-color" content="#090d14" />
+  <title>CryptoTrading · Autonomous Desk v2.1</title>
+  <link rel="manifest" href="./manifest.json?v=2.1.0" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=2.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="status-dots" aria-hidden="true">
-        <i class="dot dot-red"></i>
-        <i class="dot dot-amber"></i>
-        <i class="dot dot-green"></i>
-      </span>
-      <span class="brand-title">CRYPTOTRADING DESK</span>
-      <span class="pill" id="session-badge">Sesión activa</span>
-      <span class="pill pill-storm" id="storm-badge">TORMENTA: OFF</span>
-      <span class="pill pill-source-live" id="data-source-badge">ORIGEN: CARGANDO...</span>
-    </div>
-    <div class="topbar-right">
-      <div class="tf-group" role="group" aria-label="Moneda">
-        <button type="button" class="tf-btn currency-btn active" data-currency="EUR">EUR</button>
-        <button type="button" class="tf-btn currency-btn" data-currency="USD">USD</button>
-      </div>
-      <div class="tf-group" role="group" aria-label="Ventana temporal">
-        <button type="button" class="tf-btn" data-tf="1H">1H</button>
-        <button type="button" class="tf-btn" data-tf="2H">2H</button>
-        <button type="button" class="tf-btn" data-tf="4H">4H</button>
-        <button type="button" class="tf-btn active" data-tf="8H">8H</button>
-      </div>
-      <div class="view-group" role="group" aria-label="Modo de vista">
-        <button type="button" class="view-btn active" data-view="RESUMEN">RESUMEN</button>
-        <button type="button" class="view-btn" data-view="LOG">LOG</button>
-      </div>
-      <button type="button" class="btn-secondary" id="refresh-btn">Actualizar</button>
-    </div>
-  </header>
-
-  <main class="container" id="view-resumen">
-    <section class="top-grid">
-      <article class="card balance-card">
-        <div class="card-header">
-          <span class="card-title">SALDO &amp; PNL</span>
-          <span class="muted mono" id="updated-clock">--:--:--</span>
+  <div class="app-shell">
+    <!-- CABECERA SUPERIOR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="window-dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
         </div>
-        <div class="balance-main mono" id="current-equity">0,00 €</div>
-        <div class="pnl-delta mono positive" id="period-pnl">+0,00 € (+0,00 %)</div>
-        <div class="capital-meta mono">
-          <div><span class="muted">CAPITAL INICIAL:</span> <span id="initial-capital">200,00 €</span></div>
-          <div><span class="muted">CAP. AUMENTADO:</span> <span id="augmented-capital">200,00 €</span></div>
-          <div><span class="muted">SUELO -10%:</span> <span id="protection-floor">180,00 €</span></div>
+        <h1 class="brand-title">CRYPTOTRADING DESK</h1>
+        <span class="version-pill" id="appVersionBadge">VERSIÓN 2.1 · LOG COMPLETO</span>
+        <span class="session-sub" id="sessionLabel">DexScreener real (solana) · 6 Bots + Bot 7 Tormenta</span>
+        <span class="status-pill" id="stormBadge">TORMENTA: OFF</span>
+        <span class="status-pill live" id="sourceBadge">ORIGEN: STATE/LATEST.JSON</span>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn-log-download" id="btnDownloadFullLog" title="Descarga un archivo JSON con toda la telemetría del Worker y del Frontend">
+          Descargar LOG completo (Worker + Frontend)
+        </button>
+        <div class="segmented" id="currencySwitch">
+          <button class="seg-btn active" data-curr="EUR">EUR</button>
+          <button class="seg-btn" data-curr="USD">USD</button>
+        </div>
+        <div class="segmented" id="rangeSwitch">
+          <button class="seg-btn" data-range="1H">1H</button>
+          <button class="seg-btn" data-range="2H">2H</button>
+          <button class="seg-btn" data-range="4H">4H</button>
+          <button class="seg-btn active" data-range="8H">8H</button>
+        </div>
+        <div class="segmented" id="viewSwitch">
+          <button class="seg-btn active" data-view="RESUMEN">RESUMEN</button>
+          <button class="seg-btn" data-view="LOG">LOG</button>
+        </div>
+        <button class="btn-refresh" id="btnRefresh">Actualizar</button>
+      </div>
+    </header>
+
+    <!-- FILA PRINCIPAL SUPERIOR: SALDO + CONTADORES + LOG DE AGENTES -->
+    <section class="grid-top">
+      <!-- PANEL SALDO & PNL -->
+      <article class="card card-balance">
+        <div class="card-header">
+          <span>SALDO &amp; PNL</span>
+          <span class="mono muted" id="lastUpdateTime">14:52:00</span>
+        </div>
+        <div class="balance-main mono" id="currentBalance">200,00 €</div>
+        <div class="pnl-line mono pos" id="periodPnl">+0,00 € (+0,00 %)</div>
+        <div class="balance-meta mono">
+          <div>CAPITAL INICIAL: <strong id="initialCapital">200,00 €</strong></div>
+          <div>CAP. AUMENTADO: <strong id="augmentedCapital">200,00 €</strong></div>
+          <div>SUELO -10%: <strong id="protectionFloor">180,00 €</strong></div>
         </div>
       </article>
 
-      <article class="card counters-card">
+      <!-- PANEL CONTADORES & RIESGO -->
+      <article class="card card-counters">
         <div class="card-header">
-          <span class="card-title">CONTADORES &amp; RIESGO</span>
-          <span class="muted mono" id="storm-status-text">BOT 7 EN ESPERA</span>
+          <span>CONTADORES &amp; RIESGO</span>
+          <span class="mono muted" id="bot7StatusHeader">BOT 7 EN ESPERA</span>
         </div>
-        <div class="counters-grid mono">
-          <div class="metric-box">
-            <span class="metric-label">WIN RATE</span>
-            <strong class="metric-value" id="win-rate">0,0 %</strong>
-            <span class="metric-sub" id="win-loss-ratio">0G / 0P</span>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">WIN RATE</div>
+            <div class="kpi-value mono" id="kpiWinRate">0,0 %</div>
+            <div class="kpi-sub mono" id="kpiWinLoss">0G / 0P</div>
           </div>
-          <div class="metric-box">
-            <span class="metric-label">TRADES CERR / ABI</span>
-            <strong class="metric-value" id="trades-summary">0 / 0</strong>
-            <span class="metric-sub" id="storm-window-sub">Bot 7: 0/20 (0,0%)</span>
+          <div class="kpi-box">
+            <div class="kpi-label">TRADES CERR / ABI</div>
+            <div class="kpi-value mono" id="kpiTrades">0 / 0</div>
+            <div class="kpi-sub mono" id="kpiBot7Window">Bot 7: 0/20 (0,0%)</div>
           </div>
-          <div class="metric-box">
-            <span class="metric-label">PARES ESC / FILT</span>
-            <strong class="metric-value" id="pairs-summary">0 / 0</strong>
-            <span class="metric-sub">Volumen 1h &gt;= $40k</span>
+          <div class="kpi-box">
+            <div class="kpi-label">PARES ESC / FILT</div>
+            <div class="kpi-value mono" id="kpiPairs">0 / 0</div>
+            <div class="kpi-sub mono">Volumen 1h &gt;= $40k</div>
           </div>
-          <div class="metric-box">
-            <span class="metric-label">COMISIONES</span>
-            <strong class="metric-value warn-text" id="fees-total">0,00 €</strong>
-            <span class="metric-sub">Coste red / DEX</span>
+          <div class="kpi-box">
+            <div class="kpi-label">COMISIONES</div>
+            <div class="kpi-value mono" id="kpiFees">0,00 €</div>
+            <div class="kpi-sub mono">Coste red / DEX</div>
           </div>
-          <div class="metric-box">
-            <span class="metric-label">SLIPPAGE</span>
-            <strong class="metric-value warn-text" id="slippage-total">0,00 €</strong>
-            <span class="metric-sub">Deslizamiento est.</span>
+          <div class="kpi-box">
+            <div class="kpi-label">SLIPPAGE</div>
+            <div class="kpi-value mono" id="kpiSlippage">0,00 €</div>
+            <div class="kpi-sub mono">Deslizamiento est.</div>
           </div>
         </div>
       </article>
 
-      <article class="card log-card">
+      <!-- PANEL LOG DE AGENTES -->
+      <article class="card card-agent-log">
         <div class="card-header">
-          <span class="card-title">LOG DE AGENTES</span>
-          <span class="muted mono" id="log-count">0 LÍNEAS</span>
+          <span>LOG DE AGENTES</span>
+          <span class="mono muted" id="logCountLabel">1 LÍNEAS</span>
         </div>
-        <div class="log-filters">
-          <select id="agent-filter" aria-label="Filtrar por agente">
-            <option value="ALL">TODOS</option>
+        <div class="log-controls">
+          <select id="agentFilter" class="input-dark">
+            <option value="TODOS">TODOS</option>
             <option value="SCOUT">SCOUT</option>
             <option value="FILTER">FILTER</option>
             <option value="ANALYST">ANALYST</option>
             <option value="EXECUTOR">EXECUTOR</option>
             <option value="RISK">RISK</option>
             <option value="LOGGER">LOGGER</option>
-            <option value="BOT7_STORM">BOT 7</option>
+            <option value="BOT7_STORM">BOT7_STORM</option>
           </select>
-          <input type="text" id="log-search" placeholder="Buscar traza, capital, tormenta..." aria-label="Buscar en log" />
+          <input type="text" id="logSearchInput" class="input-dark" placeholder="Buscar traza, capital, tormenta..." />
         </div>
-        <div class="log-stream mono" id="log-stream"></div>
+        <div class="agent-log-list mono" id="agentLogList"></div>
       </article>
     </section>
 
-    <section class="card recap-card" id="recap-panel">
-      <div class="card-header">
-        <span class="card-title" id="recap-headline">RESUMEN DE SESIÓN Y PROTECCIÓN DE CAPITAL</span>
+    <!-- RESUMEN DE MERCADO & CONSULTA GEMINI -->
+    <section class="card card-recap">
+      <div class="recap-top">
+        <strong id="recapHeadline">Resumen v2.1 · Listo para datos reales de DexScreener</strong>
         <div class="recap-actions">
-          <input type="password" id="gemini-key-input" class="key-input mono" placeholder="API Key Gemini gratuita (opcional)" />
-          <button type="button" class="btn-secondary" id="consult-status-btn">Consultar estado y mercado</button>
+          <input type="password" id="geminiApiKeyInput" class="input-dark" placeholder="API Key Gemini gratuita (opcional)" />
+          <button class="btn-secondary" id="btnAskMarketPulse">Consultar estado y mercado</button>
         </div>
       </div>
-      <ul class="recap-list mono" id="recap-list"></ul>
-      <div class="consult-box mono" id="consult-output">Consulta gratuita lista: pulsa "Consultar estado y mercado" para ver cómo está trabajando el sistema y el pulso de mercado.</div>
-
-      <div class="control-subbox">
-        <div class="card-title" style="margin-bottom:6px;">ARRANQUE DEL WORKER EN GITHUB ACTIONS + SIMULACIÓN INTERACTIVA EN VIVO</div>
-        <div class="muted" style="font-size:12px;margin-bottom:8px;">
-          Conecta tu repo privado (<code>usuario/repo</code>, ej. <code>pgop83-cell/CryptoTrading</code>) con un Fine-grained PAT (<code>Actions: Read and write</code>) o prueba el motor directamente en pantalla.
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <input id="gh-repo-input" class="input-dark" type="text" placeholder="pgop83-cell/CryptoTrading" style="flex:1;min-width:170px;" />
-          <input id="gh-workflow-input" class="input-dark" type="text" placeholder="worker-pipeline.yml" style="width:180px;" />
-          <input id="gh-token-input" class="input-dark" type="password" placeholder="Token GitHub (github_pat_...)" style="flex:1;min-width:190px;" />
-          <button id="save-gh-config-btn" type="button" class="btn-secondary">Guardar</button>
-          <button id="trigger-worker-btn" type="button" class="btn-secondary btn-green">Arrancar worker</button>
-        </div>
-        <div id="gh-worker-status" class="mono muted" style="margin-top:8px;font-size:11px;">Listo para configurar o arrancar.</div>
-
-        <div class="sim-bar">
-          <button type="button" class="btn-secondary btn-cyan" id="sim-cycle-btn">Simular ciclo normal (+)</button>
-          <button type="button" class="btn-secondary btn-amber" id="sim-drop-btn">Simular caída &gt;10% (Activar Tormenta)</button>
-          <button type="button" class="btn-secondary" id="sim-bot7-btn">Simular op ficticia Bot 7</button>
-          <button type="button" class="btn-secondary" id="sim-auto-btn">Auto-ciclo: OFF</button>
-          <button type="button" class="btn-secondary" id="reset-json-btn">Volver a state/latest.json real</button>
-        </div>
-
-        <details style="margin-top:10px;border-top:1px solid #1e293b;padding-top:8px;">
-          <summary class="mono" style="cursor:pointer;font-size:11px;color:#fbbf24;">Editor / Importador JSON en vivo + Log técnico diagnóstico</summary>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <button id="apply-json-btn" type="button" class="btn-secondary btn-green">Aplicar JSON editado a pantalla</button>
-            <button id="copy-diag-btn" type="button" class="btn-secondary">Copiar informe diagnóstico</button>
-          </div>
-          <textarea id="diag-json-textarea" class="code-area" rows="12"></textarea>
-        </details>
+      <ul class="recap-list" id="recapHighlights"></ul>
+      <div class="pulse-banner mono" id="marketPulseBanner">
+        Consulta gratuita lista: pulsa "Consultar estado y mercado" o descarga el LOG completo (Worker + Frontend) en v2.1.
       </div>
     </section>
 
-    <section class="card pipeline-card">
+    <!-- ARRANQUE DEL WORKER EN GITHUB ACTIONS + SIMULACIÓN INTERACTIVA EN VIVO -->
+    <section class="card card-worker">
       <div class="card-header">
-        <span class="card-title">PIPELINE DE BOTS (6 OPERATIVOS + BOT 7 MODO TORMENTA)</span>
-        <span class="muted mono" id="pipeline-rule-hint">SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA &gt;= 60% / 20 OPS</span>
+        <span>ARRANQUE DEL WORKER EN GITHUB ACTIONS + SIMULACIÓN INTERACTIVA EN VIVO (v2.1)</span>
+        <span class="mono muted" id="workerTelemetryBadge">TELEMETRÍA ACTIVA</span>
       </div>
-      <div class="pipeline-grid" id="agents-pipeline"></div>
-    </section>
-
-    <section class="card chart-card">
-      <div class="card-header">
-        <span class="card-title">CURVA DE CAPITAL · CAPITAL AUMENTADO &amp; SUELO -10%</span>
-        <span class="muted mono">Sólida: Saldo · Discontinua: Suelo protección (-10% cap. aumentado)</span>
+      <p class="helper-text">
+        Conecta tu repo privado (usuario/repo, ej. <code>pgop83-cell/CryptoTrading</code>) con un Fine-grained PAT (Actions: Read and write) o prueba el motor directamente en pantalla.
+      </p>
+      <div class="worker-form">
+        <input type="text" id="ghRepoInput" class="input-dark" value="pgop83-cell/CryptoTrading" placeholder="usuario/repo-privado" />
+        <input type="text" id="ghWorkflowInput" class="input-dark" value="worker-pipeline.yml" placeholder="worker-pipeline.yml" />
+        <input type="password" id="ghTokenInput" class="input-dark" placeholder="GitHub Fine-grained PAT (ghp_... / github_pat_...)" />
+        <button class="btn-secondary" id="btnSaveGhConfig">Guardar</button>
+        <button class="btn-primary" id="btnTriggerWorker">Arrancar worker</button>
       </div>
-      <canvas id="equity-canvas" height="210"></canvas>
-    </section>
+      <div class="sim-toolbar">
+        <button class="btn-sim blue" id="btnSimNormal">Simular ciclo normal (+)</button>
+        <button class="btn-sim orange" id="btnSimStorm">Simular caída &gt;10% (Activar Tormenta)</button>
+        <button class="btn-sim slate" id="btnSimBot7">Simular op ficticia Bot 7</button>
+        <button class="btn-sim slate" id="btnToggleAutoSim">Auto-ciclo: OFF</button>
+        <button class="btn-sim slate" id="btnResetRemote">Volver a state/latest.json real</button>
+      </div>
+      <div class="feedback-line mono" id="actionFeedback">v2.1 lista · Telemetría Worker + Frontend habilitada.</div>
 
-    <section class="card trades-card">
-      <div class="card-header trades-header">
-        <span class="card-title">OPERACIONES</span>
-        <div class="tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="TODAS">TODAS</button>
-          <button type="button" class="tab-btn" data-tab="GANADORAS">GANADORAS</button>
-          <button type="button" class="tab-btn" data-tab="PERDEDORAS">PERDEDORAS</button>
-          <button type="button" class="tab-btn" data-tab="ABIERTAS">ABIERTAS</button>
+      <!-- EDITOR / IMPORTADOR JSON EN VIVO + LOG TÉCNICO DIAGNÓSTICO -->
+      <details class="diag-details" open>
+        <summary>Editor / Importador JSON en vivo + Log técnico diagnóstico v2.1</summary>
+        <div class="diag-actions">
+          <button class="btn-secondary" id="btnApplyJson">Aplicar JSON editado a pantalla</button>
+          <button class="btn-secondary" id="btnCopyDiag">Copiar informe diagnóstico</button>
+          <button class="btn-log-download small" id="btnDownloadFullLog2">Descargar LOG completo (.json)</button>
         </div>
+        <textarea id="diagJsonBox" class="diag-textarea mono" rows="10" spellcheck="false"></textarea>
+      </details>
+    </section>
+
+    <!-- PIPELINE DE BOTS -->
+    <section class="card card-pipeline">
+      <div class="card-header">
+        <span>PIPELINE DE BOTS (6 OPERATIVOS + BOT 7 MODO TORMENTA)</span>
+        <span class="mono muted">SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA &gt;= 60% / 20 OPS</span>
+      </div>
+      <div class="bots-grid" id="botsGrid"></div>
+    </section>
+
+    <!-- CURVA DE CAPITAL -->
+    <section class="card card-chart">
+      <div class="card-header">
+        <span>CURVA DE CAPITAL · CAPITAL AUMENTADO &amp; SUELO -10%</span>
+        <span class="mono muted">Sólida: Saldo · Discontinua: Suelo protección (-10% cap. aumentado)</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="equityCanvas" width="1200" height="260"></canvas>
+      </div>
+    </section>
+
+    <!-- TABLA DE OPERACIONES -->
+    <section class="card card-trades" id="tradesSection">
+      <div class="card-header">
+        <span>HISTORIAL DE OPERACIONES &amp; AUDITORÍA DE EJECUCIÓN</span>
+        <span class="mono muted" id="tradesTableSummary">0 operaciones registradas</span>
       </div>
       <div class="table-wrap">
         <table class="trades-table mono">
           <thead>
             <tr>
-              <th>ID</th>
+              <th>HORA</th>
+              <th>PAR</th>
+              <th>BOT / MODO</th>
               <th>ENTRADA</th>
-              <th>TOKEN</th>
-              <th>DEX</th>
-              <th>INVERTIDO</th>
-              <th>NETO</th>
-              <th>%</th>
-              <th>COSTES</th>
-              <th>ESTADO</th>
+              <th>SALIDA</th>
+              <th>PNL NETO</th>
               <th>MOTIVO</th>
             </tr>
           </thead>
-          <tbody id="trades-tbody"></tbody>
+          <tbody id="tradesTableBody"></tbody>
         </table>
       </div>
     </section>
-  </main>
+  </div>
 
-  <main class="container hidden" id="view-log">
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">CONSOLA COMPLETA DE LOGS</span>
-        <span class="muted mono" id="full-log-count">0 ENTRADAS</span>
-      </div>
-      <div class="log-stream log-stream-full mono" id="full-log-stream"></div>
-    </section>
-  </main>
-
-  <script type="module" src="./app.js"></script>
+  <script src="./engine.js?v=2.1.0"></script>
+  <script src="./app.js?v=2.1.0"></script>
 </body>
 </html>

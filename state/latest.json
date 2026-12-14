@@ -1,12 +1,13 @@
 {
+  "_intro": "CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14) - Estado inicial sincronizado v2.1.0",
   "meta": {
     "appName": "CryptoTrading Autonomous Desk",
-    "version": "2.0.0-dexscreener-live",
-    "sessionLabel": "DexScreener real (solana) · 6 Bots + Bot 7 Tormenta",
+    "version": "2.1.0-log-completo",
+    "sessionLabel": "DexScreener real (solana) · 6 Bots + Bot 7 Tormenta · v2.1",
     "currency": "EUR",
-    "updatedAt": "2026-12-14T14:52:00.000Z",
-    "rangeStart": "2026-12-14T13:52:00.000Z",
-    "rangeEnd": "2026-12-14T14:52:00.000Z",
+    "updatedAt": "2026-12-14T15:45:00.000Z",
+    "rangeStart": "2026-12-14T07:45:00.000Z",
+    "rangeEnd": "2026-12-14T15:45:00.000Z",
     "config": {
       "stormWindowSize": 20,
       "stormExitWinRate": 0.6,
@@ -16,15 +17,15 @@
     }
   },
   "capital": {
-    "initial": 200.0,
-    "current": 200.0,
-    "augmentedCapital": 200.0,
+    "initial": 200,
+    "current": 200,
+    "augmentedCapital": 200,
     "drawdownLimitPct": 0.1,
-    "protectionFloor": 180.0,
-    "periodPnlUsd": 0.0,
-    "periodPnlPct": 0.0,
-    "totalPnlUsd": 0.0,
-    "totalPnlPct": 0.0
+    "protectionFloor": 180,
+    "periodPnlUsd": 0,
+    "periodPnlPct": 0,
+    "totalPnlUsd": 0,
+    "totalPnlPct": 0
   },
   "stormMode": {
     "active": false,
@@ -34,18 +35,18 @@
     "fictionalTrades": [],
     "fictionalCount": 0,
     "fictionalWins": 0,
-    "fictionalWinRate": 0.0,
-    "lastEvaluation": "Operativa normal habilitada · Listo para leer DexScreener real"
+    "fictionalWinRate": 0,
+    "lastEvaluation": "Operativa normal habilitada · v2.1 lista para DexScreener real"
   },
   "marketPulse": {
     "source": "DexScreener API pública (en vivo)",
     "query": "solana",
     "status": "LISTO_PARA_ARRANCAR",
-    "summary": "Configurado para consultar pares reales en DexScreener al ejecutar el worker."
+    "summary": "Versión 2.1 lista para escanear pares reales y registrar telemetría completa."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-14T14:52:00.000Z",
-    "headline": "Resumen · Listo para datos reales de DexScreener",
+    "generatedAt": "2026-12-14T15:45:00.000Z",
+    "headline": "Resumen v2.1 · Listo para datos reales de DexScreener",
     "highlights": [
       "Saldo inicial: 200,00 | Capital aumentado: 200,00 | Suelo (-10%): 180,00",
       "Escanea pares reales en DexScreener (filtro volumen 1h >= $40.000 y liquidez >= $25.000)",
@@ -59,9 +60,9 @@
     "openTrades": 0,
     "wins": 0,
     "losses": 0,
-    "winRate": 0.0,
-    "feesUsd": 0.0,
-    "slippageUsd": 0.0
+    "winRate": 0,
+    "feesUsd": 0,
+    "slippageUsd": 0
   },
   "agents": [
     {
@@ -104,7 +105,7 @@
       "name": "LOGGER",
       "count": 1,
       "status": "OK",
-      "summary": "Registro limpio listo para datos reales"
+      "summary": "Registro v2.1 listo con log completo"
     },
     {
       "id": "BOT7_STORM",
@@ -116,22 +117,29 @@
   ],
   "equityCurve": [
     {
-      "time": "2026-12-14T14:52:00.000Z",
-      "equity": 200.0,
-      "augmentedCapital": 200.0,
-      "protectionFloor": 180.0,
+      "time": "2026-12-14T15:45:00.000Z",
+      "equity": 200,
+      "augmentedCapital": 200,
+      "protectionFloor": 180,
       "stormActive": false,
       "eventType": "CAPITAL_INICIAL",
-      "label": "Inicio real"
+      "label": "Inicio v2.1"
     }
   ],
   "trades": [],
   "logs": [
     {
-      "timestamp": "2026-12-14T14:52:00.000Z",
+      "timestamp": "2026-12-14T15:45:00.000Z",
       "agent": "LOGGER",
       "level": "INFO",
-      "message": "Estado limpio inicializado (200.00, suelo 180.00) listo para recibir datos reales de DexScreener."
+      "message": "Versión 2.1 desplegada (200.00, suelo 180.00). Telemetría Worker + Frontend lista."
     }
-  ]
+  ],
+  "workerTelemetry": {
+    "workerVersion": "2.1.0",
+    "lastRunAt": null,
+    "httpRequests": [],
+    "candidateSample": [],
+    "notes": "Se rellenará automáticamente en la próxima ejecución de pipeline-worker.js"
+  }
 }
