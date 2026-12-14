@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "2.1.0";
+  const APP_VERSION = "3.0.0";
   const STORAGE_GH_KEY = "cryptotrading_gh_config_v21";
   const STORAGE_GEMINI_KEY = "cryptotrading_gemini_key_v21";
 
@@ -56,7 +56,7 @@
   function downloadFullLogFile() {
     const report = buildFullDiagnosticReport();
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const filename = `cryptotrading-v2.1-full-log-${stamp}.json`;
+    const filename = `cryptotrading-v${APP_VERSION}-full-log-${stamp}.json`;
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -68,6 +68,53 @@
     URL.revokeObjectURL(url);
     setFeedback(`LOG completo descargado: ${filename}`);
     pushDiag("DOWNLOAD_FULL_LOG", { filename, bytes: blob.size });
+  }
+
+  // Todo texto que viene de fuera (nombres de token de DexScreener, logs del worker)
+  // se escapa antes de insertarlo con innerHTML: un token puede llamarse "<img onerror=...>".
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtPrice(p) {
+    const n = Number(p) || 0;
+    if (n === 0) return "0";
+    if (n >= 1) return n.toFixed(4);
+    return n.toPrecision(4);
+  }
+
+  function renderPositions(s) {
+    const body = document.getElementById("positionsTableBody");
+    if (!body) return;
+    const cfg = (s.meta && s.meta.config) || {};
+    const sl = Number(cfg.stopLossPct || 0.08), trail = Number(cfg.trailRetracePct || 0.1);
+    const fee = Number(cfg.feePct || 0.0035), slip = Number(cfg.slippagePct || 0.004);
+    const rows = [...s.positions, ...s.fictionalPositions];
+    document.getElementById("positionsSummary").textContent =
+      `${s.positions.length} abiertas${s.fictionalPositions.length ? ` · ${s.fictionalPositions.length} ficticias (Bot 7)` : ""}`;
+    body.innerHTML = rows.length ? rows.map(p => {
+      const value = Number(p.qty) * Number(p.lastPrice) * (1 - slip) * (1 - fee);
+      const pnl = value - Number(p.cost);
+      const pct = Number(p.cost) > 0 ? (pnl / Number(p.cost)) * 100 : 0;
+      const exitLvl = p.trailingActive
+        ? `Trailing ${fmtPrice(p.highPrice * (1 - trail))}`
+        : `Stop ${fmtPrice(p.entryPrice * (1 - sl))}`;
+      const link = p.url && /^https:\/\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.pair)}</a>` : esc(p.pair);
+      return `
+        <tr>
+          <td>${esc((p.openedAt || "").slice(5, 16).replace("T", " "))}</td>
+          <td>${link}</td>
+          <td>${p.fictional ? "BOT7 FICTICIA" : "SIMULADA"}</td>
+          <td>${fmtMoney(p.cost)}</td>
+          <td>${fmtPrice(p.entryPrice)}</td>
+          <td>${fmtPrice(p.lastPrice)}</td>
+          <td>${fmtPrice(p.highPrice)}</td>
+          <td class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)} (${pct.toFixed(1).replace(".", ",")} %)</td>
+          <td>${esc(exitLvl)}</td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="9" class="muted">Sin posiciones abiertas.</td></tr>`;
   }
 
   function setFeedback(msg) {
@@ -188,14 +235,14 @@
     const logList = document.getElementById("agentLogList");
     logList.innerHTML = filteredLogs.map(l => {
       const hhmmss = (l.timestamp || "").slice(11, 19) || "--:--:--";
-      return `<div>[${hhmmss}] [${l.agent}] ${l.message}</div>`;
+      return `<div>[${esc(hhmmss)}] [${esc(l.agent)}] ${esc(l.message)}</div>`;
     }).join("");
 
     // Recap
     if (s.morningRecap) {
-      document.getElementById("recapHeadline").textContent = s.morningRecap.headline || "Resumen v2.1";
+      document.getElementById("recapHeadline").textContent = s.morningRecap.headline || "Resumen";
       const ul = document.getElementById("recapHighlights");
-      ul.innerHTML = (s.morningRecap.highlights || []).map(h => `<li>${h}</li>`).join("");
+      ul.innerHTML = (s.morningRecap.highlights || []).map(h => `<li>${esc(h)}</li>`).join("");
     }
 
     // Pipeline de bots
@@ -203,11 +250,11 @@
     botsGrid.innerHTML = s.agents.map(bot => `
       <div class="bot-card">
         <div class="bot-card-top">
-          <span>${bot.name}</span>
-          <span class="muted">${bot.status}</span>
+          <span>${esc(bot.name)}</span>
+          <span class="muted">${esc(bot.status)}</span>
         </div>
-        <div class="bot-count mono">${bot.count}</div>
-        <div class="bot-summary">${bot.summary}</div>
+        <div class="bot-count mono">${esc(bot.count)}</div>
+        <div class="bot-summary">${esc(bot.summary)}</div>
       </div>
     `).join("");
 
@@ -217,17 +264,18 @@
     tbody.innerHTML = s.trades.length
       ? s.trades.slice(0, 30).map(t => `
           <tr>
-            <td>${(t.time || "").slice(11, 19)}</td>
-            <td>${t.pair}</td>
-            <td>${t.mode}</td>
+            <td>${esc((t.time || "").slice(5, 16).replace("T", " "))}</td>
+            <td>${esc(t.pair)}</td>
+            <td>${esc(t.mode)}</td>
             <td>${fmtMoney(t.entryAmount)}</td>
             <td>${fmtMoney(t.exitAmount)}</td>
             <td class="${Number(t.pnlNet) >= 0 ? "pos" : "neg"}">${Number(t.pnlNet) >= 0 ? "+" : ""}${fmtMoney(t.pnlNet)}</td>
-            <td>${t.reason}</td>
+            <td>${esc(t.reason)}</td>
           </tr>
         `).join("")
       : `<tr><td colspan="7" class="muted">Sin operaciones registradas todavía. Pulsa "Arrancar worker" o usa los botones de simulación.</td></tr>`;
 
+    renderPositions(s);
     renderChart(s);
     updateDiagBox();
     pushDiag("RENDER_DONE", { current: s.capital.current, stormActive: s.stormMode.active });

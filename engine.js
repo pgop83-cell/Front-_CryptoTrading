@@ -19,7 +19,7 @@
     const s = cloneState(rawState || {});
     s.meta = s.meta || {};
     s.meta.appName = s.meta.appName || "CryptoTrading Autonomous Desk";
-    s.meta.version = "2.1.0-log-completo";
+    s.meta.version = s.meta.version || "desconocida";
     s.meta.sessionLabel = s.meta.sessionLabel || "DexScreener real (solana) · 6 Bots + Bot 7 Tormenta";
     s.meta.currency = s.meta.currency || "EUR";
     s.meta.config = Object.assign({
@@ -77,6 +77,8 @@
     ];
 
     s.equityCurve = Array.isArray(s.equityCurve) ? s.equityCurve : [];
+    s.positions = Array.isArray(s.positions) ? s.positions : [];
+    s.fictionalPositions = Array.isArray(s.fictionalPositions) ? s.fictionalPositions : [];
     s.trades = Array.isArray(s.trades) ? s.trades : [];
     s.logs = Array.isArray(s.logs) ? s.logs : [];
     return s;

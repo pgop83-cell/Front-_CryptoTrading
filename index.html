@@ -1,6 +1,6 @@
 <!--
 CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14)
-Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
+v3.0: simulación de la estrategia de 6 agentes (pump.fun graduados) + Bot 7
 -->
 <!DOCTYPE html>
 <html lang="es">
@@ -8,10 +8,10 @@ Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090d14" />
-  <title>CryptoTrading · Autonomous Desk v2.1</title>
-  <link rel="manifest" href="./manifest.json?v=2.1.0" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=2.1.0" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
+  <title>CryptoTrading · Autonomous Desk v3.0</title>
+  <link rel="manifest" href="./manifest.json?v=3.0.0" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=3.0.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -24,7 +24,7 @@ Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
           <span class="dot green"></span>
         </div>
         <h1 class="brand-title">CRYPTOTRADING DESK</h1>
-        <span class="version-pill" id="appVersionBadge">VERSIÓN 2.1 · LOG COMPLETO</span>
+        <span class="version-pill" id="appVersionBadge">VERSIÓN 3.0 · SIMULADO</span>
         <span class="session-sub" id="sessionLabel">DexScreener real (solana) · 6 Bots + Bot 7 Tormenta</span>
         <span class="status-pill" id="stormBadge">TORMENTA: OFF</span>
         <span class="status-pill live" id="sourceBadge">ORIGEN: STATE/LATEST.JSON</span>
@@ -199,6 +199,32 @@ Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
       </div>
     </section>
 
+    <!-- POSICIONES ABIERTAS (SIMULADAS) -->
+    <section class="card card-trades" id="positionsSection">
+      <div class="card-header">
+        <span>POSICIONES ABIERTAS (SIMULADAS)</span>
+        <span class="mono muted" id="positionsSummary">0 abiertas</span>
+      </div>
+      <div class="table-wrap">
+        <table class="trades-table mono">
+          <thead>
+            <tr>
+              <th>DESDE</th>
+              <th>PAR</th>
+              <th>TIPO</th>
+              <th>INVERTIDO</th>
+              <th>ENTRADA</th>
+              <th>ÚLTIMO</th>
+              <th>MÁXIMO</th>
+              <th>RESULTADO</th>
+              <th>SALIDA</th>
+            </tr>
+          </thead>
+          <tbody id="positionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- TABLA DE OPERACIONES -->
     <section class="card card-trades" id="tradesSection">
       <div class="card-header">
@@ -224,7 +250,7 @@ Archivo nuevo generado para subida limpia a GitHub Pages (Front-_CryptoTrading)
     </section>
   </div>
 
-  <script src="./engine.js?v=2.1.0"></script>
-  <script src="./app.js?v=2.1.0"></script>
+  <script src="./engine.js?v=3.0.0"></script>
+  <script src="./app.js?v=3.0.0"></script>
 </body>
 </html>

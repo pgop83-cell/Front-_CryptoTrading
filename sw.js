@@ -2,15 +2,15 @@
  * CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14)
  * Service Worker v2.1.0 - Fuerza refresco de activos y nunca cachea state/latest.json
  */
-const CACHE_NAME = "cryptotrading-desk-v2.1.0";
+const CACHE_NAME = "cryptotrading-desk-v3.0.0";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=2.1.0",
-  "./engine.js?v=2.1.0",
-  "./app.js?v=2.1.0",
-  "./manifest.json?v=2.1.0",
-  "./icons/icon.svg?v=2.1.0"
+  "./styles.css?v=3.0.0",
+  "./engine.js?v=3.0.0",
+  "./app.js?v=3.0.0",
+  "./manifest.json?v=3.0.0",
+  "./icons/icon.svg?v=3.0.0"
 ];
 
 self.addEventListener("install", (event) => {
