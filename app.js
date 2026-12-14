@@ -113,14 +113,15 @@ function injectWorkerControlBox() {
   box.style.cssText = 'margin-top:14px;padding:12px;border:1px solid #263241;border-radius:8px;background:#0b1017;';
   box.innerHTML = `
     <div style="font-size:11px;letter-spacing:0.06em;color:#9fb0c3;margin-bottom:6px;font-weight:600;">
-      ARRANQUE MANUAL DEL WORKER (GITHUB ACTIONS)
+      ARRANQUE DEL WORKER DESDE LA PWA (GITHUB ACTIONS)
     </div>
     <div style="font-size:12px;color:#8b98a8;margin-bottom:10px;">
-      Pega aquí el repositorio privado (ej. <code>usuario/repo-worker</code>), el fichero workflow (<code>worker-pipeline.yml</code>) y tu token de GitHub con permiso <em>Actions: Read and write</em>.
+      1) Crea o usa un <strong>Fine-grained PAT</strong> con permiso <em>Actions: Read and write</em> en tu repo privado.<br/>
+      2) Indica tu repo privado (ej. <code>pgop83-cell/tu-repo-privado</code>), el workflow (<code>worker-pipeline.yml</code>) y pega el token aquí.
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <input id="gh-repo-input" type="text" placeholder="usuario/repo-privado" style="flex:1;min-width:170px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
-      <input id="gh-workflow-input" type="text" placeholder="worker-pipeline.yml" style="width:175px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
+      <input id="gh-repo-input" type="text" placeholder="pgop83-cell/repo-privado" style="flex:1;min-width:170px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
+      <input id="gh-workflow-input" type="text" placeholder="worker-pipeline.yml" style="width:180px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
       <input id="gh-token-input" type="password" placeholder="Token GitHub (github_pat_...)" style="flex:1;min-width:190px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
       <button id="save-gh-config-btn" type="button" style="padding:7px 12px;border-radius:6px;border:1px solid #334155;background:#16202c;color:#e6edf3;cursor:pointer;">Guardar</button>
       <button id="trigger-worker-btn" type="button" style="padding:7px 14px;border-radius:6px;border:1px solid #16a34a;background:#15803d;color:#ffffff;font-weight:600;cursor:pointer;">Arrancar worker</button>
@@ -443,7 +444,7 @@ function bindEvents() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => console.error('SW error:', err));
+    navigator.serviceWorker.register('./sw.js?v=1.2').catch((err) => console.error('SW error:', err));
   }
 }
 
