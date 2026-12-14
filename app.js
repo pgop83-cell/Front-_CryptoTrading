@@ -7,13 +7,151 @@ const uiState = {
   tradeTab: 'TODAS',
   agentFilter: 'ALL',
   searchQuery: '',
-  data: null
+  data: null,
+  diagLogs: [],
+  lastFetchMeta: null
 };
 
+function pushDiag(step, info) {
+  const entry = {
+    seq: uiState.diagLogs.length + 1,
+    ts: new Date().toISOString(),
+    localTime: new Date().toLocaleTimeString('es-ES'),
+    step,
+    info
+  };
+  uiState.diagLogs.push(entry);
+  if (uiState.diagLogs.length > 300) uiState.diagLogs.shift();
+  renderDiagPanel();
+}
+
+function renderDiagPanel() {
+  let panel = document.getElementById('diag-debug-panel');
+  if (!panel) {
+    const anchor = document.body;
+    panel = document.createElement('section');
+    panel.id = 'diag-debug-panel';
+    panel.style.cssText = 'margin:16px;padding:14px;border:2px solid #f59e0b;border-radius:10px;background:#070a0e;color:#e6edf3;font-family:monospace;font-size:12px;';
+    panel.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <strong style="color:#fbbf24;">LOG DIAGNÓSTICO COMPLETO (FRONTEND + FETCH + ESTADO)</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="diag-run-fetch-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#fff;cursor:pointer;">Forzar fetch JSON ahora</button>
+          <button id="diag-copy-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #22c55e;background:#14532d;color:#fff;cursor:pointer;">Copiar informe completo</button>
+          <button id="diag-clear-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #64748b;background:#1e293b;color:#fff;cursor:pointer;">Limpiar log</button>
+        </div>
+      </div>
+      <div id="diag-summary-box" style="padding:8px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;margin-bottom:8px;white-space:pre-wrap;word-break:break-all;"></div>
+      <textarea id="diag-dump-textarea" readonly rows="18" style="width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:#030508;color:#a7f3d0;font-family:monospace;font-size:11px;"></textarea>
+    `;
+    anchor.appendChild(panel);
+
+    document.getElementById('diag-run-fetch-btn').addEventListener('click', () => {
+      pushDiag('MANUAL_BTN', 'Botón Forzar fetch JSON pulsado');
+      loadState().catch((e) => pushDiag('MANUAL_BTN_ERR', e.message));
+    });
+
+    document.getElementById('diag-copy-btn').addEventListener('click', async () => {
+      const ta = document.getElementById('diag-dump-textarea');
+      if (!ta) return;
+      ta.select();
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        pushDiag('CLIPBOARD', 'Informe copiado al portapapeles');
+      } catch {
+        document.execCommand('copy');
+        pushDiag('CLIPBOARD', 'Informe seleccionado/copiado');
+      }
+    });
+
+    document.getElementById('diag-clear-btn').addEventListener('click', () => {
+      uiState.diagLogs = [];
+      renderDiagPanel();
+    });
+  }
+
+  const d = uiState.data || {};
+  const m = uiState.lastFetchMeta || {};
+  const summaryLines = [
+    `URL actual: ${location.href}`,
+    `UserAgent: ${navigator.userAgent}`,
+    `ServiceWorker controller: ${navigator.serviceWorker?.controller?.scriptURL || 'NINGUNO'}`,
+    `Último fetch JSON: status=${m.status ?? 'N/A'} | ok=${m.ok ?? 'N/A'} | url=${m.url ?? 'N/A'} | bytes=${m.bytes ?? 'N/A'}`,
+    `Headers respuesta JSON: ${JSON.stringify(m.headers || {})}`,
+    `JSON meta: ${JSON.stringify(d.meta || {})}`,
+    `JSON capital: ${JSON.stringify(d.capital || {})}`,
+    `JSON stormMode: ${JSON.stringify(d.stormMode || {})}`,
+    `JSON counters: ${JSON.stringify(d.counters || {})}`,
+    `JSON logs length: ${Array.isArray(d.logs) ? d.logs.length : 0} | último log: ${JSON.stringify((d.logs || []).slice(-1)[0] || null)}`,
+    `JSON equityCurve length: ${Array.isArray(d.equityCurve) ? d.equityCurve.length : 0} | último punto: ${JSON.stringify((d.equityCurve || []).slice(-1)[0] || null)}`
+  ];
+  document.getElementById('diag-summary-box').textContent = summaryLines.join('
+');
+
+  const fullDump = {
+    generatedAt: new Date().toISOString(),
+    locationHref: location.href,
+    lastFetchMeta: uiState.lastFetchMeta,
+    uiStateSnapshot: {
+      timeframe: uiState.timeframe,
+      currency: uiState.currency,
+      view: uiState.view,
+      tradeTab: uiState.tradeTab,
+      agentFilter: uiState.agentFilter,
+      searchQuery: uiState.searchQuery
+    },
+    localStorageKeys: Object.keys(localStorage).reduce((acc, k) => {
+      acc[k] = k.toLowerCase().includes('token') || k.toLowerCase().includes('key')
+        ? `[MASKED len=${String(localStorage.getItem(k) || '').length}]`
+        : localStorage.getItem(k);
+      return acc;
+    }, {}),
+    loadedJsonFull: uiState.data,
+    diagLogs: uiState.diagLogs
+  };
+  document.getElementById('diag-dump-textarea').value = JSON.stringify(fullDump, null, 2);
+}
+
 async function loadState() {
-  const res = await fetch(`./state/latest.json?t=${Date.now()}`, { cache: 'no-store' });
+  const fetchUrl = `./state/latest.json?t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
+  pushDiag('FETCH_START', { fetchUrl });
+  const res = await fetch(fetchUrl, {
+    cache: 'no-store',
+    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', Pragma: 'no-cache' }
+  });
+  const rawText = await res.text();
+  const hdrs = {};
+  res.headers.forEach((v, k) => { hdrs[k] = v; });
+  uiState.lastFetchMeta = {
+    url: res.url || fetchUrl,
+    status: res.status,
+    ok: res.ok,
+    bytes: rawText.length,
+    headers: hdrs,
+    fetchedAt: new Date().toISOString()
+  };
+  pushDiag('FETCH_DONE', {
+    status: res.status,
+    ok: res.ok,
+    bytes: rawText.length,
+    etag: hdrs.etag || null,
+    lastModified: hdrs['last-modified'] || null,
+    age: hdrs.age || null,
+    xGithubRequestId: hdrs['x-github-request-id'] || null
+  });
+
   if (!res.ok) throw new Error(`Error cargando state/latest.json: ${res.status}`);
-  uiState.data = await res.json();
+  uiState.data = JSON.parse(rawText);
+  pushDiag('JSON_PARSED', {
+    updatedAt: uiState.data?.meta?.updatedAt,
+    current: uiState.data?.capital?.current,
+    augmentedCapital: uiState.data?.capital?.augmentedCapital,
+    protectionFloor: uiState.data?.capital?.protectionFloor,
+    stormActive: uiState.data?.stormMode?.active,
+    fictionalCount: uiState.data?.stormMode?.fictionalCount,
+    logsLen: (uiState.data?.logs || []).length
+  });
+
   if (uiState.data?.meta?.currency && !localStorage.getItem('ct_currency')) {
     uiState.currency = uiState.data.meta.currency;
   } else if (localStorage.getItem('ct_currency')) {
@@ -21,6 +159,7 @@ async function loadState() {
   }
   syncCurrencyButtons();
   render();
+  renderDiagPanel();
 }
 
 function syncCurrencyButtons() {
@@ -146,11 +285,15 @@ function injectWorkerControlBox() {
     localStorage.setItem('ct_gh_wf', wfInput.value.trim() || 'worker-pipeline.yml');
     localStorage.setItem('ct_gh_token', tokenInput.value.trim());
     statusEl.textContent = 'Configuración guardada en este navegador.';
+    pushDiag('SAVE_CFG', { repo: repoInput.value.trim(), wf: wfInput.value.trim() });
   });
 
   runBtn.addEventListener('click', async () => {
-    const repo = repoInput.value.trim();
-    const wf = wfInput.value.trim() || 'worker-pipeline.yml';
+    let repo = repoInput.value.trim();
+    repo = repo.replace(/^https?:\/\/github\.com\//i, '').replace(/\/(?:tree|blob)\/.*$/, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    repoInput.value = repo;
+    let wf = (wfInput.value.trim() || 'worker-pipeline.yml').replace(/^\.github\/workflows\//i, '').replace(/^\/+/, '');
+    wfInput.value = wf;
     const token = tokenInput.value.trim();
 
     if (!repo || !token) {
@@ -163,6 +306,7 @@ function injectWorkerControlBox() {
     localStorage.setItem('ct_gh_token', token);
 
     statusEl.textContent = 'Enviando orden de arranque a GitHub Actions...';
+    pushDiag('DISPATCH_START', { repo, wf });
     try {
       const res = await fetch(
         `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`,
@@ -177,6 +321,7 @@ function injectWorkerControlBox() {
         }
       );
 
+      pushDiag('DISPATCH_DONE', { status: res.status, ok: res.ok });
       if (res.status === 204) {
         statusEl.textContent = 'Worker arrancado en GitHub Actions. Esperando ~18s para recargar datos...';
         setTimeout(() => {
@@ -193,6 +338,7 @@ function injectWorkerControlBox() {
         statusEl.textContent = `Error al arrancar (${res.status}): ${errBody || 'revisa permisos Actions: write y el nombre del workflow'}`;
       }
     } catch (err) {
+      pushDiag('DISPATCH_ERR', err.message);
       statusEl.textContent = `Error de red: ${err.message}`;
     }
   });
@@ -425,7 +571,11 @@ function bindEvents() {
   });
 
   document.getElementById('refresh-btn').addEventListener('click', () => {
-    loadState().catch((err) => console.error(err));
+    pushDiag('REFRESH_BTN', 'Botón Actualizar de cabecera pulsado');
+    loadState().catch((err) => {
+      pushDiag('REFRESH_ERR', err.message);
+      console.error(err);
+    });
   });
 
   document.getElementById('consult-status-btn').addEventListener('click', () => {
@@ -444,14 +594,22 @@ function bindEvents() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=1.2').catch((err) => console.error('SW error:', err));
+    navigator.serviceWorker.register('./sw.js?v=1.3').then((reg) => {
+      pushDiag('SW_REGISTERED', { scope: reg.scope });
+    }).catch((err) => {
+      pushDiag('SW_ERR', err.message);
+      console.error('SW error:', err);
+    });
   }
 }
 
+renderDiagPanel();
+pushDiag('INIT', 'Iniciando app.js v1.3 con diagnóstico completo');
 injectWorkerControlBox();
 bindEvents();
 registerServiceWorker();
 loadState().catch((err) => {
+  pushDiag('LOAD_STATE_ERR', err.message);
   console.error(err);
   document.getElementById('log-stream').innerHTML =
     `<div class="log-line WARN">No se pudo cargar state/latest.json (${err.message}).</div>`;
