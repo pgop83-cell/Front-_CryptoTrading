@@ -1,4 +1,4 @@
-import { computeRiskMetrics, filterTradesByTab, filterCurveByTimeframe } from './engine.js';
+import { computeRiskMetrics, filterTradesByTab, filterCurveByTimeframe, round2 } from './engine.js';
 
 const uiState = {
   timeframe: '8H',
@@ -8,150 +8,47 @@ const uiState = {
   agentFilter: 'ALL',
   searchQuery: '',
   data: null,
-  diagLogs: [],
-  lastFetchMeta: null
+  sourceMode: 'CARGANDO',
+  autoTimer: null,
+  lastFetchMeta: null,
+  diagLogs: []
 };
 
-function pushDiag(step, info) {
-  const entry = {
-    seq: uiState.diagLogs.length + 1,
-    ts: new Date().toISOString(),
-    localTime: new Date().toLocaleTimeString('es-ES'),
-    step,
-    info
-  };
-  uiState.diagLogs.push(entry);
-  if (uiState.diagLogs.length > 300) uiState.diagLogs.shift();
-  renderDiagPanel();
-}
-
-function renderDiagPanel() {
-  let panel = document.getElementById('diag-debug-panel');
-  if (!panel) {
-    const anchor = document.body;
-    panel = document.createElement('section');
-    panel.id = 'diag-debug-panel';
-    panel.style.cssText = 'margin:16px;padding:14px;border:2px solid #f59e0b;border-radius:10px;background:#070a0e;color:#e6edf3;font-family:monospace;font-size:12px;';
-    panel.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <strong style="color:#fbbf24;">LOG DIAGNÓSTICO COMPLETO (FRONTEND + FETCH + ESTADO)</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="diag-run-fetch-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#fff;cursor:pointer;">Forzar fetch JSON ahora</button>
-          <button id="diag-copy-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #22c55e;background:#14532d;color:#fff;cursor:pointer;">Copiar informe completo</button>
-          <button id="diag-clear-btn" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #64748b;background:#1e293b;color:#fff;cursor:pointer;">Limpiar log</button>
-        </div>
-      </div>
-      <div id="diag-summary-box" style="padding:8px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;margin-bottom:8px;white-space:pre-wrap;word-break:break-all;"></div>
-      <textarea id="diag-dump-textarea" readonly rows="18" style="width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:#030508;color:#a7f3d0;font-family:monospace;font-size:11px;"></textarea>
-    `;
-    anchor.appendChild(panel);
-
-    document.getElementById('diag-run-fetch-btn').addEventListener('click', () => {
-      pushDiag('MANUAL_BTN', 'Botón Forzar fetch JSON pulsado');
-      loadState().catch((e) => pushDiag('MANUAL_BTN_ERR', e.message));
-    });
-
-    document.getElementById('diag-copy-btn').addEventListener('click', async () => {
-      const ta = document.getElementById('diag-dump-textarea');
-      if (!ta) return;
-      ta.select();
-      try {
-        await navigator.clipboard.writeText(ta.value);
-        pushDiag('CLIPBOARD', 'Informe copiado al portapapeles');
-      } catch {
-        document.execCommand('copy');
-        pushDiag('CLIPBOARD', 'Informe seleccionado/copiado');
-      }
-    });
-
-    document.getElementById('diag-clear-btn').addEventListener('click', () => {
-      uiState.diagLogs = [];
-      renderDiagPanel();
-    });
+function logDiag(step, detail) {
+  uiState.diagLogs.push({ ts: new Date().toISOString(), step, detail });
+  if (uiState.diagLogs.length > 100) uiState.diagLogs.shift();
+  const ta = document.getElementById('diag-json-textarea');
+  if (ta && document.activeElement !== ta) {
+    ta.value = JSON.stringify({
+      locationHref: location.href,
+      sourceMode: uiState.sourceMode,
+      lastFetchMeta: uiState.lastFetchMeta,
+      state: uiState.data,
+      diagLogs: uiState.diagLogs
+    }, null, 2);
   }
-
-  const d = uiState.data || {};
-  const m = uiState.lastFetchMeta || {};
-  const summaryLines = [
-    `URL actual: ${location.href}`,
-    `UserAgent: ${navigator.userAgent}`,
-    `ServiceWorker controller: ${navigator.serviceWorker?.controller?.scriptURL || 'NINGUNO'}`,
-    `Último fetch JSON: status=${m.status ?? 'N/A'} | ok=${m.ok ?? 'N/A'} | url=${m.url ?? 'N/A'} | bytes=${m.bytes ?? 'N/A'}`,
-    `Headers respuesta JSON: ${JSON.stringify(m.headers || {})}`,
-    `JSON meta: ${JSON.stringify(d.meta || {})}`,
-    `JSON capital: ${JSON.stringify(d.capital || {})}`,
-    `JSON stormMode: ${JSON.stringify(d.stormMode || {})}`,
-    `JSON counters: ${JSON.stringify(d.counters || {})}`,
-    `JSON logs length: ${Array.isArray(d.logs) ? d.logs.length : 0} | último log: ${JSON.stringify((d.logs || []).slice(-1)[0] || null)}`,
-    `JSON equityCurve length: ${Array.isArray(d.equityCurve) ? d.equityCurve.length : 0} | último punto: ${JSON.stringify((d.equityCurve || []).slice(-1)[0] || null)}`
-  ];
-  document.getElementById('diag-summary-box').textContent = summaryLines.join('
-');
-
-  const fullDump = {
-    generatedAt: new Date().toISOString(),
-    locationHref: location.href,
-    lastFetchMeta: uiState.lastFetchMeta,
-    uiStateSnapshot: {
-      timeframe: uiState.timeframe,
-      currency: uiState.currency,
-      view: uiState.view,
-      tradeTab: uiState.tradeTab,
-      agentFilter: uiState.agentFilter,
-      searchQuery: uiState.searchQuery
-    },
-    localStorageKeys: Object.keys(localStorage).reduce((acc, k) => {
-      acc[k] = k.toLowerCase().includes('token') || k.toLowerCase().includes('key')
-        ? `[MASKED len=${String(localStorage.getItem(k) || '').length}]`
-        : localStorage.getItem(k);
-      return acc;
-    }, {}),
-    loadedJsonFull: uiState.data,
-    diagLogs: uiState.diagLogs
-  };
-  document.getElementById('diag-dump-textarea').value = JSON.stringify(fullDump, null, 2);
 }
 
 async function loadState() {
-  const fetchUrl = `./state/latest.json?t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
-  pushDiag('FETCH_START', { fetchUrl });
+  const fetchUrl = `./state/latest.json?v=${Date.now()}&r=${Math.random().toString(36).slice(2, 7)}`;
+  logDiag('FETCH_START', fetchUrl);
   const res = await fetch(fetchUrl, {
     cache: 'no-store',
-    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', Pragma: 'no-cache' }
+    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
   });
-  const rawText = await res.text();
-  const hdrs = {};
-  res.headers.forEach((v, k) => { hdrs[k] = v; });
+  const text = await res.text();
   uiState.lastFetchMeta = {
+    status: res.status,
+    ok: res.ok,
     url: res.url || fetchUrl,
-    status: res.status,
-    ok: res.ok,
-    bytes: rawText.length,
-    headers: hdrs,
-    fetchedAt: new Date().toISOString()
+    bytes: text.length,
+    etag: res.headers.get('etag') || null,
+    lastModified: res.headers.get('last-modified') || null
   };
-  pushDiag('FETCH_DONE', {
-    status: res.status,
-    ok: res.ok,
-    bytes: rawText.length,
-    etag: hdrs.etag || null,
-    lastModified: hdrs['last-modified'] || null,
-    age: hdrs.age || null,
-    xGithubRequestId: hdrs['x-github-request-id'] || null
-  });
-
-  if (!res.ok) throw new Error(`Error cargando state/latest.json: ${res.status}`);
-  uiState.data = JSON.parse(rawText);
-  pushDiag('JSON_PARSED', {
-    updatedAt: uiState.data?.meta?.updatedAt,
-    current: uiState.data?.capital?.current,
-    augmentedCapital: uiState.data?.capital?.augmentedCapital,
-    protectionFloor: uiState.data?.capital?.protectionFloor,
-    stormActive: uiState.data?.stormMode?.active,
-    fictionalCount: uiState.data?.stormMode?.fictionalCount,
-    logsLen: (uiState.data?.logs || []).length
-  });
-
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  uiState.data = JSON.parse(text);
+  uiState.sourceMode = 'JSON_REMOTO_LIVE';
+  updateSourceBadge();
   if (uiState.data?.meta?.currency && !localStorage.getItem('ct_currency')) {
     uiState.currency = uiState.data.meta.currency;
   } else if (localStorage.getItem('ct_currency')) {
@@ -159,7 +56,19 @@ async function loadState() {
   }
   syncCurrencyButtons();
   render();
-  renderDiagPanel();
+  logDiag('FETCH_OK', { updatedAt: uiState.data?.meta?.updatedAt, current: uiState.data?.capital?.current });
+}
+
+function updateSourceBadge() {
+  const badge = document.getElementById('data-source-badge');
+  if (!badge) return;
+  if (uiState.sourceMode === 'SIMULACION_LOCAL') {
+    badge.textContent = 'ORIGEN: SIMULACIÓN LOCAL';
+    badge.className = 'pill pill-source-local';
+  } else {
+    badge.textContent = 'ORIGEN: STATE/LATEST.JSON';
+    badge.className = 'pill pill-source-live';
+  }
 }
 
 function syncCurrencyButtons() {
@@ -177,34 +86,32 @@ function fmtMoney(val) {
   return `${formatted} ${symbol}`;
 }
 
+function roundPct(p) {
+  return Math.round(Number(p || 0) * 100);
+}
+
 function renderRecapAndPulse(data, risk) {
   const recap = data.morningRecap || {};
   const pulse = data.marketPulse || {};
-  document.getElementById('recap-headline').textContent =
-    recap.headline || 'RESUMEN DE SESIÓN · AL ABRIR / MATINAL';
+  const headlineEl = document.getElementById('recap-headline');
+  if (headlineEl) headlineEl.textContent = recap.headline || 'RESUMEN DE SESIÓN Y PROTECCIÓN DE CAPITAL';
 
   const items = Array.isArray(recap.highlights) && recap.highlights.length
     ? recap.highlights
     : [
-        `Capital aumentado: ${fmtMoney(risk.augmentedCapital)} · Suelo protección: ${fmtMoney(risk.protectionFloor)}`,
-        `Bot 7 ventana: ${risk.fictionalCount}/${risk.windowSize} (${risk.fictionalWinRate}%) · Salida >= ${roundPct(risk.exitThreshold)}%`,
-        `Mercado/fuente: ${pulse.source || 'DexScreener'} · ${pulse.summary || 'Modo pruebas activo'}`
+        `Capital aumentado (techo ascendente): ${fmtMoney(risk.augmentedCapital)} | Suelo (-10%): ${fmtMoney(risk.protectionFloor)}`,
+        `Bot 7 en pruebas: ventana móvil de ${risk.windowSize} operaciones ficticias (${risk.fictionalCount}/${risk.windowSize}) y umbral de salida >= ${roundPct(risk.exitThreshold)}%`,
+        `Mercado/fuente: ${pulse.source || 'DexScreener'} · ${pulse.summary || 'Operativa activa'}`
       ];
 
-  document.getElementById('recap-list').innerHTML = items.map((line) => `<li>${line}</li>`).join('');
-}
-
-function roundPct(p) {
-  return Math.round(Number(p || 0) * 100);
+  const listEl = document.getElementById('recap-list');
+  if (listEl) listEl.innerHTML = items.map((line) => `<li>${line}</li>`).join('');
 }
 
 async function runFreeStatusConsult() {
   const out = document.getElementById('consult-output');
   const data = uiState.data;
-  if (!data) {
-    out.textContent = 'Sin datos cargados todavía.';
-    return;
-  }
+  if (!data) return;
 
   const risk = computeRiskMetrics(data);
   const pulse = data.marketPulse || {};
@@ -221,16 +128,13 @@ async function runFreeStatusConsult() {
 
   out.textContent = 'Consultando resumen gratuito con Gemini...';
   try {
-    const prompt =
-      `Resume en español en 3 frases claras y breves cómo está trabajando el bot de trading y el estado actual del mercado con estos datos: ${localSummary}`;
+    const prompt = `Resume en español en 3 frases claras y breves cómo está trabajando el bot de trading y el estado actual del mercado con estos datos: ${localSummary}`;
     const resp = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       }
     );
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -242,59 +146,179 @@ async function runFreeStatusConsult() {
   }
 }
 
-function injectWorkerControlBox() {
-  if (document.getElementById('worker-control-box')) return;
-  const anchor = document.getElementById('consult-output')?.parentElement || document.querySelector('main') || document.body;
-  if (!anchor) return;
+function normalizeRepoInput(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\/(?:tree|blob)\/.*$/, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+}
 
-  const box = document.createElement('div');
-  box.id = 'worker-control-box';
-  box.style.cssText = 'margin-top:14px;padding:12px;border:1px solid #263241;border-radius:8px;background:#0b1017;';
-  box.innerHTML = `
-    <div style="font-size:11px;letter-spacing:0.06em;color:#9fb0c3;margin-bottom:6px;font-weight:600;">
-      ARRANQUE DEL WORKER DESDE LA PWA (GITHUB ACTIONS)
-    </div>
-    <div style="font-size:12px;color:#8b98a8;margin-bottom:10px;">
-      1) Crea o usa un <strong>Fine-grained PAT</strong> con permiso <em>Actions: Read and write</em> en tu repo privado.<br/>
-      2) Indica tu repo privado (ej. <code>pgop83-cell/tu-repo-privado</code>), el workflow (<code>worker-pipeline.yml</code>) y pega el token aquí.
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <input id="gh-repo-input" type="text" placeholder="pgop83-cell/repo-privado" style="flex:1;min-width:170px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
-      <input id="gh-workflow-input" type="text" placeholder="worker-pipeline.yml" style="width:180px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
-      <input id="gh-token-input" type="password" placeholder="Token GitHub (github_pat_...)" style="flex:1;min-width:190px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
-      <button id="save-gh-config-btn" type="button" style="padding:7px 12px;border-radius:6px;border:1px solid #334155;background:#16202c;color:#e6edf3;cursor:pointer;">Guardar</button>
-      <button id="trigger-worker-btn" type="button" style="padding:7px 14px;border-radius:6px;border:1px solid #16a34a;background:#15803d;color:#ffffff;font-weight:600;cursor:pointer;">Arrancar worker</button>
-    </div>
-    <div id="gh-worker-status" style="margin-top:8px;font-size:12px;color:#9fb0c3;">Listo para configurar o arrancar.</div>
-  `;
-  anchor.appendChild(box);
+function normalizeWorkflowInput(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^\.github\/workflows\//i, '')
+    .replace(/^\/+/, '') || 'worker-pipeline.yml';
+}
 
+function simulateStep(mode) {
+  if (!uiState.data) return;
+  uiState.sourceMode = 'SIMULACION_LOCAL';
+  updateSourceBadge();
+
+  const d = uiState.data;
+  const nowIso = new Date().toISOString();
+  d.meta = d.meta || {};
+  d.meta.updatedAt = nowIso;
+
+  const initial = Number(d.capital?.initial ?? 200);
+  let current = Number(d.capital?.current ?? 256.26);
+  let augmented = Number(d.capital?.augmentedCapital ?? Math.max(initial, current));
+  const ddPct = Number(d.capital?.drawdownLimitPct ?? 0.10);
+
+  d.stormMode = d.stormMode || { active: false, windowSize: 20, exitThreshold: 0.6, fictionalTrades: [], fictionalCount: 0, fictionalWins: 0, fictionalWinRate: 0 };
+  d.logs = Array.isArray(d.logs) ? d.logs : [];
+  d.equityCurve = Array.isArray(d.equityCurve) ? d.equityCurve : [];
+  d.trades = Array.isArray(d.trades) ? d.trades : [];
+  d.counters = d.counters || { scannedPairs: 24, filteredPairs: 8, closedTrades: 93, openTrades: 2, wins: 30, losses: 63, winRate: 32.26, feesUsd: 43.32, slippageUsd: 33.15 };
+
+  if (mode === 'DROP') {
+    const floorBefore = round2(augmented * (1 - ddPct));
+    current = round2(floorBefore - 1.85);
+    d.stormMode.active = true;
+    // Liquidar posiciones abiertas salvo subida importante (>=15%)
+    d.trades.forEach((t) => {
+      if (String(t.status).toUpperCase() === 'ABIERTA') {
+        if (Number(t.netPct || 0) >= 15) {
+          t.reason = 'Conservada en Tormenta por subida importante (>=15%)';
+        } else {
+          t.status = 'PERDEDORA';
+          t.reason = 'Liquidada al entrar en Modo Tormenta';
+        }
+      }
+    });
+    d.logs.push({
+      timestamp: nowIso,
+      agent: 'RISK',
+      level: 'WARN',
+      message: `ALERTA TORMENTA: Saldo=${current} < Suelo=${floorBefore} (Cap. aumentado fijo en ${augmented}). Bot 7 activado.`
+    });
+  } else if (mode === 'BOT7' || d.stormMode.active) {
+    d.stormMode.active = true;
+    const win = Math.random() >= 0.35;
+    const list = Array.isArray(d.stormMode.fictionalTrades) ? d.stormMode.fictionalTrades : [];
+    list.push({ time: nowIso, win, pnlPct: win ? 14.2 : -6.5 });
+    if (list.length > 20) list.shift();
+    d.stormMode.fictionalTrades = list;
+    const wins = list.filter((x) => x.win).length;
+    const wr = list.length ? round2((wins / list.length) * 100) : 0;
+    d.stormMode.fictionalCount = list.length;
+    d.stormMode.fictionalWins = wins;
+    d.stormMode.fictionalWinRate = wr;
+
+    d.logs.push({
+      timestamp: nowIso,
+      agent: 'BOT7_STORM',
+      level: 'INFO',
+      message: `Bot 7 op ficticia #${list.length}/20 (${win ? 'GANADORA' : 'PERDEDORA'}) · Acierto ventana=${wr}% (objetivo >=60%).`
+    });
+
+    if (list.length >= 20 && wr >= 60) {
+      d.stormMode.active = false;
+      d.logs.push({
+        timestamp: nowIso,
+        agent: 'BOT7_STORM',
+        level: 'INFO',
+        message: `SALIDA MODO TORMENTA: Bot 7 alcanza ${wr}% >= 60% en 20 ops ficticias. Reanudando operativa real.`
+      });
+    }
+  } else {
+    const delta = round2((Math.random() * 4.5) - 1.2);
+    current = round2(Math.max(10, current + delta));
+    if (current > augmented) {
+      augmented = current;
+    }
+    d.counters.closedTrades += 1;
+    if (delta >= 0) d.counters.wins += 1;
+    else d.counters.losses += 1;
+    d.counters.winRate = round2((d.counters.wins / Math.max(1, d.counters.wins + d.counters.losses)) * 100);
+
+    const floorNow = round2(augmented * (1 - ddPct));
+    if (current < floorNow) {
+      d.stormMode.active = true;
+      d.logs.push({
+        timestamp: nowIso,
+        agent: 'RISK',
+        level: 'WARN',
+        message: `Caída >10% detectada (${current} < ${floorNow}). Activando Modo Tormenta y Bot 7.`
+      });
+    } else {
+      d.logs.push({
+        timestamp: nowIso,
+        agent: 'LOGGER',
+        level: 'INFO',
+        message: `Ciclo simulado: saldo=${current}, capAumentado=${augmented}, suelo=${floorNow}, tormenta=OFF.`
+      });
+    }
+  }
+
+  const floorFinal = round2(augmented * (1 - ddPct));
+  d.capital.current = current;
+  d.capital.augmentedCapital = augmented;
+  d.capital.protectionFloor = floorFinal;
+  d.capital.periodPnlUsd = round2(current - initial);
+  d.capital.periodPnlPct = round2(((current - initial) / initial) * 100);
+
+  d.equityCurve.push({
+    time: nowIso,
+    equity: current,
+    augmentedCapital: augmented,
+    protectionFloor: floorFinal,
+    stormActive: Boolean(d.stormMode.active),
+    eventType: 'SIM',
+    label: 'Sim'
+  });
+  if (d.equityCurve.length > 60) d.equityCurve.shift();
+
+  const bot7Agent = (d.agents || []).find((a) => a.id === 'BOT7_STORM');
+  if (bot7Agent) {
+    bot7Agent.count = d.stormMode.fictionalCount || 0;
+    bot7Agent.status = d.stormMode.active ? 'ACTIVE' : 'IDLE';
+    bot7Agent.summary = `Ventana ${d.stormMode.fictionalCount || 0}/20 (${d.stormMode.fictionalWinRate || 0}%) · Salida >=60%`;
+  }
+
+  render();
+  logDiag('SIM_STEP', { mode, current, augmented, floorFinal, stormActive: d.stormMode.active });
+}
+
+function bindControls() {
   const repoInput = document.getElementById('gh-repo-input');
   const wfInput = document.getElementById('gh-workflow-input');
   const tokenInput = document.getElementById('gh-token-input');
-  const saveBtn = document.getElementById('save-gh-config-btn');
-  const runBtn = document.getElementById('trigger-worker-btn');
   const statusEl = document.getElementById('gh-worker-status');
 
-  repoInput.value = localStorage.getItem('ct_gh_repo') || '';
+  repoInput.value = localStorage.getItem('ct_gh_repo') || 'pgop83-cell/CryptoTrading';
   wfInput.value = localStorage.getItem('ct_gh_wf') || 'worker-pipeline.yml';
   tokenInput.value = localStorage.getItem('ct_gh_token') || '';
 
-  saveBtn.addEventListener('click', () => {
-    localStorage.setItem('ct_gh_repo', repoInput.value.trim());
-    localStorage.setItem('ct_gh_wf', wfInput.value.trim() || 'worker-pipeline.yml');
+  document.getElementById('save-gh-config-btn')?.addEventListener('click', () => {
+    const cleanRepo = normalizeRepoInput(repoInput.value);
+    const cleanWf = normalizeWorkflowInput(wfInput.value);
+    repoInput.value = cleanRepo;
+    wfInput.value = cleanWf;
+    localStorage.setItem('ct_gh_repo', cleanRepo);
+    localStorage.setItem('ct_gh_wf', cleanWf);
     localStorage.setItem('ct_gh_token', tokenInput.value.trim());
     statusEl.textContent = 'Configuración guardada en este navegador.';
-    pushDiag('SAVE_CFG', { repo: repoInput.value.trim(), wf: wfInput.value.trim() });
   });
 
-  runBtn.addEventListener('click', async () => {
-    let repo = repoInput.value.trim();
-    repo = repo.replace(/^https?:\/\/github\.com\//i, '').replace(/\/(?:tree|blob)\/.*$/, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-    repoInput.value = repo;
-    let wf = (wfInput.value.trim() || 'worker-pipeline.yml').replace(/^\.github\/workflows\//i, '').replace(/^\/+/, '');
-    wfInput.value = wf;
+  document.getElementById('trigger-worker-btn')?.addEventListener('click', async () => {
+    const repo = normalizeRepoInput(repoInput.value);
+    const wf = normalizeWorkflowInput(wfInput.value);
     const token = tokenInput.value.trim();
+    repoInput.value = repo;
+    wfInput.value = wf;
 
     if (!repo || !token) {
       statusEl.textContent = 'Introduce el repo privado (usuario/repo) y tu token de GitHub.';
@@ -304,9 +328,8 @@ function injectWorkerControlBox() {
     localStorage.setItem('ct_gh_repo', repo);
     localStorage.setItem('ct_gh_wf', wf);
     localStorage.setItem('ct_gh_token', token);
-
     statusEl.textContent = 'Enviando orden de arranque a GitHub Actions...';
-    pushDiag('DISPATCH_START', { repo, wf });
+
     try {
       const res = await fetch(
         `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`,
@@ -320,26 +343,126 @@ function injectWorkerControlBox() {
           body: JSON.stringify({ ref: 'main' })
         }
       );
-
-      pushDiag('DISPATCH_DONE', { status: res.status, ok: res.ok });
       if (res.status === 204) {
-        statusEl.textContent = 'Worker arrancado en GitHub Actions. Esperando ~18s para recargar datos...';
-        setTimeout(() => {
-          loadState()
-            .then(() => {
-              statusEl.textContent = 'Datos recargados tras la ejecución del worker.';
-            })
-            .catch(() => {
-              statusEl.textContent = 'Worker disparado. Pulsa Actualizar en unos segundos si aún está terminando.';
-            });
-        }, 18000);
+        statusEl.textContent = 'Worker disparado en GitHub Actions (HTTP 204). Recargando state/latest.json en 18s y 40s...';
+        setTimeout(() => loadState().catch(() => {}), 18000);
+        setTimeout(() => loadState().then(() => { statusEl.textContent = 'Datos recargados desde state/latest.json.'; }).catch(() => {}), 40000);
       } else {
         const errBody = await res.text();
-        statusEl.textContent = `Error al arrancar (${res.status}): ${errBody || 'revisa permisos Actions: write y el nombre del workflow'}`;
+        statusEl.textContent = `Error al arrancar (${res.status}): ${errBody || 'revisa permisos Actions: write y secretos PUBLIC_REPO_SLUG / PUBLIC_REPO_TOKEN'}`;
       }
     } catch (err) {
-      pushDiag('DISPATCH_ERR', err.message);
       statusEl.textContent = `Error de red: ${err.message}`;
+    }
+  });
+
+  document.getElementById('sim-cycle-btn')?.addEventListener('click', () => simulateStep('NORMAL'));
+  document.getElementById('sim-drop-btn')?.addEventListener('click', () => simulateStep('DROP'));
+  document.getElementById('sim-bot7-btn')?.addEventListener('click', () => simulateStep('BOT7'));
+
+  const autoBtn = document.getElementById('sim-auto-btn');
+  autoBtn?.addEventListener('click', () => {
+    if (uiState.autoTimer) {
+      clearInterval(uiState.autoTimer);
+      uiState.autoTimer = null;
+      autoBtn.textContent = 'Auto-ciclo: OFF';
+    } else {
+      simulateStep('NORMAL');
+      uiState.autoTimer = setInterval(() => simulateStep('NORMAL'), 3000);
+      autoBtn.textContent = 'Auto-ciclo: ON (3s)';
+    }
+  });
+
+  document.getElementById('reset-json-btn')?.addEventListener('click', () => {
+    if (uiState.autoTimer) {
+      clearInterval(uiState.autoTimer);
+      uiState.autoTimer = null;
+      if (autoBtn) autoBtn.textContent = 'Auto-ciclo: OFF';
+    }
+    loadState().catch((e) => logDiag('RESET_ERR', e.message));
+  });
+
+  document.getElementById('apply-json-btn')?.addEventListener('click', () => {
+    const ta = document.getElementById('diag-json-textarea');
+    if (!ta) return;
+    try {
+      const parsed = JSON.parse(ta.value);
+      uiState.data = parsed.state ? parsed.state : parsed;
+      uiState.sourceMode = 'SIMULACION_LOCAL';
+      updateSourceBadge();
+      render();
+      statusEl.textContent = 'JSON personalizado aplicado a la pantalla.';
+    } catch (e) {
+      statusEl.textContent = `JSON inválido: ${e.message}`;
+    }
+  });
+
+  document.getElementById('copy-diag-btn')?.addEventListener('click', async () => {
+    const ta = document.getElementById('diag-json-textarea');
+    if (!ta) return;
+    ta.select();
+    try { await navigator.clipboard.writeText(ta.value); } catch { document.execCommand('copy'); }
+    statusEl.textContent = 'Informe copiado al portapapeles.';
+  });
+
+  document.querySelectorAll('.currency-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.currency = btn.dataset.currency;
+      localStorage.setItem('ct_currency', uiState.currency);
+      syncCurrencyButtons();
+      render();
+    });
+  });
+
+  document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      uiState.timeframe = btn.dataset.tf;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      uiState.view = btn.dataset.view;
+      document.getElementById('view-resumen')?.classList.toggle('hidden', uiState.view !== 'RESUMEN');
+      document.getElementById('view-log')?.classList.toggle('hidden', uiState.view !== 'LOG');
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      uiState.tradeTab = btn.dataset.tab;
+      renderTrades(uiState.data?.trades || []);
+    });
+  });
+
+  document.getElementById('agent-filter')?.addEventListener('change', (e) => {
+    uiState.agentFilter = e.target.value;
+    renderLogs(uiState.data?.logs || []);
+  });
+
+  document.getElementById('log-search')?.addEventListener('input', (e) => {
+    uiState.searchQuery = e.target.value;
+    renderLogs(uiState.data?.logs || []);
+  });
+
+  document.getElementById('refresh-btn')?.addEventListener('click', () => {
+    loadState().catch((err) => logDiag('REFRESH_ERR', err.message));
+  });
+
+  document.getElementById('consult-status-btn')?.addEventListener('click', () => {
+    runFreeStatusConsult();
+  });
+
+  window.addEventListener('resize', () => {
+    if (uiState.data) {
+      drawEquityChart(filterCurveByTimeframe(uiState.data.equityCurve || [], uiState.timeframe), computeRiskMetrics(uiState.data));
     }
   });
 }
@@ -352,125 +475,117 @@ function render() {
   const pnlUsd = Number(data.capital?.periodPnlUsd ?? (risk.current - risk.initial));
   const pnlPct = Number(data.capital?.periodPnlPct ?? (risk.initial > 0 ? (pnlUsd / risk.initial) * 100 : 0));
 
-  document.getElementById('session-badge').textContent = data.meta?.sessionLabel || 'Sesión activa';
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  setText('session-badge', data.meta?.sessionLabel || 'Sesión activa');
   const stormBadge = document.getElementById('storm-badge');
-  stormBadge.textContent = risk.stormActive ? 'TORMENTA: BOT 7 ACTIVO' : 'TORMENTA: OFF';
-  stormBadge.classList.toggle('active', risk.stormActive);
+  if (stormBadge) {
+    stormBadge.textContent = risk.stormActive ? 'TORMENTA: BOT 7 ACTIVO' : 'TORMENTA: OFF';
+    stormBadge.classList.toggle('active', risk.stormActive);
+  }
 
-  document.getElementById('updated-clock').textContent =
-    data.meta?.updatedAt ? new Date(data.meta.updatedAt).toLocaleTimeString('es-ES') : '--:--:--';
+  setText('updated-clock', data.meta?.updatedAt ? new Date(data.meta.updatedAt).toLocaleTimeString('es-ES') : '--:--:--');
+  setText('current-equity', fmtMoney(risk.current));
 
-  document.getElementById('current-equity').textContent = fmtMoney(risk.current);
   const pnlEl = document.getElementById('period-pnl');
   const sign = pnlUsd >= 0 ? '+' : '';
-  pnlEl.textContent = `${sign}${fmtMoney(pnlUsd)} (${sign}${pnlPct.toFixed(2).replace('.', ',')} %)`;
-  pnlEl.className = `pnl-delta mono ${pnlUsd >= 0 ? 'positive' : 'negative'}`;
+  if (pnlEl) {
+    pnlEl.textContent = `${sign}${fmtMoney(pnlUsd)} (${sign}${pnlPct.toFixed(2).replace('.', ',')} %)`;
+    pnlEl.className = `pnl-delta mono ${pnlUsd >= 0 ? 'positive' : 'negative'}`;
+  }
 
-  document.getElementById('initial-capital').textContent = fmtMoney(risk.initial);
-  document.getElementById('augmented-capital').textContent = fmtMoney(risk.augmentedCapital);
-  document.getElementById('protection-floor').textContent = fmtMoney(risk.protectionFloor);
+  setText('initial-capital', fmtMoney(risk.initial));
+  setText('augmented-capital', fmtMoney(risk.augmentedCapital));
+  setText('protection-floor', fmtMoney(risk.protectionFloor));
 
   const c = data.counters || {};
-  document.getElementById('win-rate').textContent = `${Number(c.winRate || 0).toFixed(1).replace('.', ',')} %`;
-  document.getElementById('win-loss-ratio').textContent = `${c.wins || 0}G / ${c.losses || 0}P`;
-  document.getElementById('trades-summary').textContent = `${c.closedTrades || 0} / ${c.openTrades || 0}`;
-  document.getElementById('storm-window-sub').textContent =
-    `Bot 7: ${risk.fictionalCount}/${risk.windowSize} (${risk.fictionalWinRate.toFixed(1).replace('.', ',')}%)`;
-  document.getElementById('pairs-summary').textContent = `${c.scannedPairs || 0} / ${c.filteredPairs || 0}`;
-  document.getElementById('fees-total').textContent = fmtMoney(c.feesUsd || 0);
-  document.getElementById('slippage-total').textContent = fmtMoney(c.slippageUsd || 0);
-  document.getElementById('storm-status-text').textContent = risk.stormActive
-    ? `BOT 7 SIMULANDO (OBJ. >= ${roundPct(risk.exitThreshold)}%)`
-    : 'BOT 7 EN ESPERA';
-  document.getElementById('pipeline-rule-hint').textContent =
-    `SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA >= ${roundPct(risk.exitThreshold)}% / ${risk.windowSize} OPS`;
+  setText('win-rate', `${Number(c.winRate || 0).toFixed(1).replace('.', ',')} %`);
+  setText('win-loss-ratio', `${c.wins || 0}G / ${c.losses || 0}P`);
+  setText('trades-summary', `${c.closedTrades || 0} / ${c.openTrades || 0}`);
+  setText('storm-window-sub', `Bot 7: ${risk.fictionalCount}/${risk.windowSize} (${risk.fictionalWinRate.toFixed(1).replace('.', ',')}%)`);
+  setText('pairs-summary', `${c.scannedPairs || 0} / ${c.filteredPairs || 0}`);
+  setText('fees-total', fmtMoney(c.feesUsd || 0));
+  setText('slippage-total', fmtMoney(c.slippageUsd || 0));
+  setText('storm-status-text', risk.stormActive ? `BOT 7 SIMULANDO (OBJ. >= ${roundPct(risk.exitThreshold)}%)` : 'BOT 7 EN ESPERA');
+  setText('pipeline-rule-hint', `SOLO SUBE CAP. AUMENTADO · SALIDA TORMENTA >= ${roundPct(risk.exitThreshold)}% / ${risk.windowSize} OPS`);
 
   renderRecapAndPulse(data, risk);
   renderAgents(data.agents || []);
   renderLogs(data.logs || []);
   renderTrades(data.trades || []);
   drawEquityChart(filterCurveByTimeframe(data.equityCurve || [], uiState.timeframe), risk);
+  logDiag('RENDER_DONE', { current: risk.current, stormActive: risk.stormActive });
 }
 
 function renderAgents(agents) {
   const container = document.getElementById('agents-pipeline');
-  container.innerHTML = agents
-    .map(
-      (ag) => `
-      <div class="agent-box">
-        <div class="agent-top">
-          <span>${ag.name}</span>
-          <span class="muted">${ag.status}</span>
-        </div>
-        <div class="agent-count">${ag.count ?? 0}</div>
-        <div class="agent-summary">${ag.summary || ''}</div>
-      </div>`
-    )
-    .join('');
+  if (!container) return;
+  container.innerHTML = agents.map((ag) => `
+    <div class="agent-box">
+      <div class="agent-top"><span>${ag.name}</span><span class="muted">${ag.status}</span></div>
+      <div class="agent-count">${ag.count ?? 0}</div>
+      <div class="agent-summary">${ag.summary || ''}</div>
+    </div>`).join('');
 }
 
 function renderLogs(logs) {
   const q = uiState.searchQuery.trim().toLowerCase();
   const filtered = logs.filter((entry) => {
     const matchAgent = uiState.agentFilter === 'ALL' || entry.agent === uiState.agentFilter;
-    const matchText =
-      !q ||
-      String(entry.message || '').toLowerCase().includes(q) ||
-      String(entry.agent || '').toLowerCase().includes(q);
+    const matchText = !q || String(entry.message || '').toLowerCase().includes(q) || String(entry.agent || '').toLowerCase().includes(q);
     return matchAgent && matchText;
   });
 
-  document.getElementById('log-count').textContent = `${filtered.length} LÍNEAS`;
-  document.getElementById('full-log-count').textContent = `${filtered.length} ENTRADAS`;
+  const logCountEl = document.getElementById('log-count');
+  if (logCountEl) logCountEl.textContent = `${filtered.length} LÍNEAS`;
+  const fullLogCountEl = document.getElementById('full-log-count');
+  if (fullLogCountEl) fullLogCountEl.textContent = `${filtered.length} ENTRADAS`;
 
-  const html = filtered
-    .slice()
-    .reverse()
-    .map((entry) => {
-      const timeStr = entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString('es-ES') : '';
-      return `<div class="log-line ${entry.level || 'INFO'}">[${timeStr}] [${entry.agent}] ${entry.message}</div>`;
-    })
-    .join('');
+  const html = filtered.slice().reverse().map((entry) => {
+    const timeStr = entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString('es-ES') : '';
+    return `<div class="log-line ${entry.level || 'INFO'}">[${timeStr}] [${entry.agent}] ${entry.message}</div>`;
+  }).join('');
 
-  document.getElementById('log-stream').innerHTML = html;
-  document.getElementById('full-log-stream').innerHTML = html;
+  const streamEl = document.getElementById('log-stream');
+  if (streamEl) streamEl.innerHTML = html;
+  const fullStreamEl = document.getElementById('full-log-stream');
+  if (fullStreamEl) fullStreamEl.innerHTML = html;
 }
 
 function renderTrades(trades) {
   const rows = filterTradesByTab(trades, uiState.tradeTab);
   const tbody = document.getElementById('trades-tbody');
+  if (!tbody) return;
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="10" class="muted">Sin operaciones en este filtro.</td></tr>`;
     return;
   }
-
-  tbody.innerHTML = rows
-    .map((t) => {
-      const net = Number(t.netUsd || 0);
-      const cls = net > 0 ? 'positive' : net < 0 ? 'negative' : '';
-      const sign = net > 0 ? '+' : '';
-      return `
-        <tr>
-          <td>${t.id}</td>
-          <td>${t.entryTime ? new Date(t.entryTime).toLocaleTimeString('es-ES') : '--'}</td>
-          <td>${t.token}</td>
-          <td>${t.dex || '-'}</td>
-          <td>${fmtMoney(t.invested)}</td>
-          <td class="${cls}">${sign}${fmtMoney(net)}</td>
-          <td class="${cls}">${sign}${Number(t.netPct || 0).toFixed(1).replace('.', ',')} %</td>
-          <td>${fmtMoney(t.costsUsd)}</td>
-          <td>${t.status}</td>
-          <td>${t.reason || ''}</td>
-        </tr>`;
-    })
-    .join('');
+  tbody.innerHTML = rows.map((t) => {
+    const net = Number(t.netUsd || 0);
+    const cls = net > 0 ? 'positive' : net < 0 ? 'negative' : '';
+    const sign = net > 0 ? '+' : '';
+    return `
+      <tr>
+        <td>${t.id}</td>
+        <td>${t.entryTime ? new Date(t.entryTime).toLocaleTimeString('es-ES') : '--'}</td>
+        <td>${t.token}</td>
+        <td>${t.dex || '-'}</td>
+        <td>${fmtMoney(t.invested)}</td>
+        <td class="${cls}">${sign}${fmtMoney(net)}</td>
+        <td class="${cls}">${sign}${Number(t.netPct || 0).toFixed(1).replace('.', ',')} %</td>
+        <td>${fmtMoney(t.costsUsd)}</td>
+        <td>${t.status}</td>
+        <td>${t.reason || ''}</td>
+      </tr>`;
+  }).join('');
 }
 
 function drawEquityChart(points, risk) {
   const canvas = document.getElementById('equity-canvas');
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const rect = canvas.getBoundingClientRect();
-  const width = Math.max(300, Math.floor(rect.width || canvas.parentElement.clientWidth || 800));
+  const width = Math.max(300, Math.floor(rect.width || canvas.parentElement?.clientWidth || 800));
   const height = 210;
   canvas.width = width;
   canvas.height = height;
@@ -478,7 +593,6 @@ function drawEquityChart(points, risk) {
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#080b0f';
   ctx.fillRect(0, 0, width, height);
-
   if (!points || points.length === 0) return;
 
   const pad = { top: 16, right: 16, bottom: 24, left: 62 };
@@ -491,8 +605,7 @@ function drawEquityChart(points, risk) {
   const span = Math.max(1, maxVal - minVal);
 
   const yFor = (v) => pad.top + plotH - ((v - minVal) / span) * plotH;
-  const xFor = (i) =>
-    points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
+  const xFor = (i) => points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
 
   const floorY = yFor(risk.protectionFloor);
   ctx.save();
@@ -522,95 +635,16 @@ function drawEquityChart(points, risk) {
   ctx.stroke();
 }
 
-function bindEvents() {
-  document.querySelectorAll('.currency-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      uiState.currency = btn.dataset.currency;
-      localStorage.setItem('ct_currency', uiState.currency);
-      syncCurrencyButtons();
-      render();
-    });
-  });
-
-  document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tf-btn:not(.currency-btn)').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      uiState.timeframe = btn.dataset.tf;
-      render();
-    });
-  });
-
-  document.querySelectorAll('.view-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.view-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      uiState.view = btn.dataset.view;
-      document.getElementById('view-resumen').classList.toggle('hidden', uiState.view !== 'RESUMEN');
-      document.getElementById('view-log').classList.toggle('hidden', uiState.view !== 'LOG');
-    });
-  });
-
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      uiState.tradeTab = btn.dataset.tab;
-      renderTrades(uiState.data?.trades || []);
-    });
-  });
-
-  document.getElementById('agent-filter').addEventListener('change', (e) => {
-    uiState.agentFilter = e.target.value;
-    renderLogs(uiState.data?.logs || []);
-  });
-
-  document.getElementById('log-search').addEventListener('input', (e) => {
-    uiState.searchQuery = e.target.value;
-    renderLogs(uiState.data?.logs || []);
-  });
-
-  document.getElementById('refresh-btn').addEventListener('click', () => {
-    pushDiag('REFRESH_BTN', 'Botón Actualizar de cabecera pulsado');
-    loadState().catch((err) => {
-      pushDiag('REFRESH_ERR', err.message);
-      console.error(err);
-    });
-  });
-
-  document.getElementById('consult-status-btn').addEventListener('click', () => {
-    runFreeStatusConsult();
-  });
-
-  window.addEventListener('resize', () => {
-    if (uiState.data) {
-      drawEquityChart(
-        filterCurveByTimeframe(uiState.data.equityCurve || [], uiState.timeframe),
-        computeRiskMetrics(uiState.data)
-      );
-    }
-  });
-}
-
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=1.3').then((reg) => {
-      pushDiag('SW_REGISTERED', { scope: reg.scope });
-    }).catch((err) => {
-      pushDiag('SW_ERR', err.message);
-      console.error('SW error:', err);
-    });
+    navigator.serviceWorker.register('./sw.js?v=1.5').catch((err) => console.error('SW error:', err));
   }
 }
 
-renderDiagPanel();
-pushDiag('INIT', 'Iniciando app.js v1.3 con diagnóstico completo');
-injectWorkerControlBox();
-bindEvents();
+bindControls();
 registerServiceWorker();
 loadState().catch((err) => {
-  pushDiag('LOAD_STATE_ERR', err.message);
-  console.error(err);
-  document.getElementById('log-stream').innerHTML =
-    `<div class="log-line WARN">No se pudo cargar state/latest.json (${err.message}).</div>`;
+  logDiag('INIT_ERR', err.message);
+  const el = document.getElementById('log-stream');
+  if (el) el.innerHTML = `<div class="log-line WARN">No se pudo cargar state/latest.json (${err.message}).</div>`;
 });

@@ -1,8 +1,7 @@
-const CACHE_NAME = 'cryptotrading-v1.3';
+const CACHE_NAME = 'cryptotrading-v1.5';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css',
   './app.js',
   './engine.js',
   './manifest.json',
@@ -31,8 +30,13 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
