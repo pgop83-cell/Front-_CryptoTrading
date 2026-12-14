@@ -3,42 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CryptoTrading PWA — Fase 7 (Consola)</title>
+  <title>AUTONOMOUS DESK · 7 AGENTS — Fase 8 (PAPER)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#090d14" />
 </head>
 <body class="theme-dark">
   <div id="vaultModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="badge badge-cyan">BÓVEDA LOCAL CIFRADA</span>
-          <h2>CryptoTrading Fase 7</h2>
-          <p class="muted">Cifrado local en navegador con PBKDF2 (250.000 iteraciones) + AES-256-GCM. El token nunca se guarda en código ni en el repositorio.</p>
+          <span class="badge">FASE 8 · CONEXIÓN A WORKER PRIVADO</span>
+          <h2>AUTONOMOUS DESK · 7 AGENTS</h2>
+          <p class="muted">
+            Interfaz pública conectada a tu repositorio privado de GitHub Actions. El token nunca se guarda en código ni en el repo público.
+            En ordenadores ajenos o si hay riesgo de robo, usa <strong>Solo Sesión</strong> o <strong>Solo Lectura</strong> y pulsa <strong>Bloquear</strong> al salir.
+          </p>
         </div>
       </div>
 
-      <div class="tabs modal-tabs">
-        <button class="tab-btn active" data-vault-tab="unlock">Desbloquear</button>
-        <button class="tab-btn" data-vault-tab="setup">Configurar / Renovar Bóveda</button>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-vault-tab="unlock">Desbloquear</button>
+        <button type="button" class="tab-btn" data-vault-tab="setup">Configurar / Renovar</button>
       </div>
 
       <div id="vaultTabUnlock" class="vault-panel active">
         <form id="unlockForm" class="form-grid">
           <label>
             Usuario operador
-            <input type="text" id="unlockUser" placeholder="ej. pgop83-cell" autocomplete="username" required />
+            <input type="text" id="unlockUser" placeholder="pgop83-cell" autocomplete="username" required />
           </label>
           <label>
             Clave maestra
-            <input type="password" id="unlockPass" placeholder="Introduce tu clave maestra" autocomplete="current-password" required />
+            <input type="password" id="unlockPass" placeholder="Clave maestra (si guardaste bóveda)" autocomplete="current-password" />
           </label>
           <div id="unlockStatus" class="status-line"></div>
           <div class="btn-row">
             <button type="submit" class="btn btn-primary">🔓 Desbloquear Bóveda</button>
-            <button type="button" id="btnReadOnlyMode" class="btn btn-secondary">👁️ Modo Local / Lectura sin Token</button>
+            <button type="button" id="btnReadOnlyMode" class="btn btn-secondary">👁️ Solo Lectura (sin token)</button>
           </div>
         </form>
       </div>
@@ -47,22 +50,11 @@
         <form id="setupVaultForm" class="form-grid">
           <div class="form-2col">
             <label>
-              Usuario operador
-              <input type="text" id="setupUser" placeholder="pgop83-cell" required />
-            </label>
-            <label>
-              Clave maestra nueva
-              <input type="password" id="setupPass" placeholder="Mínimo 8 caracteres" minlength="8" required />
-            </label>
-          </div>
-
-          <div class="form-2col">
-            <label>
-              GitHub Owner (repo del worker)
+              GitHub Owner (repo privado del worker)
               <input type="text" id="cfgOwner" value="pgop83-cell" required />
             </label>
             <label>
-              GitHub Repo (repo privado del worker)
+              GitHub Repo (privado)
               <input type="text" id="cfgRepo" value="CryptoTrading" required />
             </label>
           </div>
@@ -79,13 +71,25 @@
           </div>
 
           <label>
-            Fine-grained Personal Access Token (github_pat_...)
+            Fine-grained Personal Access Token (github_pat_... con Actions + Contents Read/Write)
             <input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off" required />
           </label>
 
+          <div class="form-2col">
+            <label>
+              Usuario operador (opcional si usas Solo Sesión)
+              <input type="text" id="setupUser" placeholder="pgop83-cell" />
+            </label>
+            <label>
+              Clave maestra (opcional si marcas "Solo en memoria")
+              <input type="password" id="setupPass" placeholder="Mín. 8 caracteres si guardas cifrado" minlength="8" />
+            </label>
+          </div>
+
           <div id="setupStatus" class="status-line"></div>
           <div class="btn-row">
-            <button type="submit" class="btn btn-primary">💾 Cifrar y Guardar en Navegador</button>
+            <button type="submit" id="btnSaveEncrypted" class="btn btn-primary">💾 Cifrar y Guardar en Navegador</button>
+            <button type="button" id="btnSessionOnly" class="btn btn-success">⚡ Usar Solo en Esta Pestaña (No Guardar)</button>
             <button type="button" id="btnClearVault" class="btn btn-danger">🗑️ Borrar Bóveda Local</button>
           </div>
         </form>
@@ -94,125 +98,218 @@
   </div>
 
   <header class="topbar">
-    <div class="brand">
-      <img src="./icons/icon.svg" alt="CryptoTrading" class="brand-logo" />
-      <div>
-        <div class="brand-title">CryptoTrading <span class="badge">FASE 7 • PAPER</span></div>
-        <div id="sessionIndicator" class="brand-sub">Sesión: Bloqueada</div>
-      </div>
+    <div class="topbar-left">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="desk-title">AUTONOMOUS DESK · 7 AGENTS</span>
+      <span class="chip chip-cyan">PAPER · Simulación Estricta</span>
+      <span id="sessionStatusChip" class="chip chip-locked">🔒 Bloqueado</span>
+      <span id="repoBadge" class="mono muted">pgop83-cell/CryptoTrading@main</span>
     </div>
 
-    <div class="topbar-actions">
-      <span id="vaultStateBadge" class="pill pill-locked">🔒 Bóveda bloqueada</span>
-      <button id="btnOpenVault" class="btn btn-ghost">⚙️ Bóveda / Config</button>
-      <button id="btnLockVault" class="btn btn-danger">🔒 Bloquear</button>
+    <div class="topbar-right">
+      <button type="button" id="btnOpenVault" class="btn btn-ghost btn-sm">🔑 Conexión / Bóveda</button>
+      <button type="button" id="btnLockVault" class="btn btn-danger btn-sm">🔒 Bloquear</button>
+      <span class="guard-pill">● GUARDIA OK · Stop 180€ / Peak 400→360€</span>
     </div>
   </header>
 
-  <main class="container">
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2>Control Remoto Worker (GitHub Actions)</h2>
-          <p class="muted">Dispara, cancela o consulta el estado del worker en tu repositorio privado.</p>
+  <section class="subbar">
+    <div class="subbar-info">
+      <strong>MODO PAPER</strong> · Ciclo del worker en GitHub Actions · Sin dinero real ni APIs de exchange conectadas
+    </div>
+
+    <div class="subbar-controls">
+      <label class="inline-label">
+        Ciclos:
+        <select id="cycleCountSelect">
+          <option value="1" selected>1 ciclo</option>
+          <option value="2">2 ciclos</option>
+          <option value="3">3 ciclos</option>
+          <option value="5">5 ciclos</option>
+        </select>
+      </label>
+
+      <button type="button" id="btnStartWorker" class="btn btn-success btn-sm">▶ Arrancar Worker GH</button>
+      <button type="button" id="btnRefreshState" class="btn btn-primary btn-sm">🔄 Leer Estado y Logs</button>
+      <button type="button" id="btnStopWorker" class="btn btn-warning btn-sm">⏹ Parar Worker GH</button>
+      <button type="button" id="btnExportJson" class="btn btn-ghost btn-sm">⬇ JSON</button>
+    </div>
+  </section>
+
+  <div id="actionBanner" class="banner">
+    Listo en Fase 8. Configura o desbloquea la conexión con tu repositorio privado para arrancar el worker y leer su log real (AGENTS.LOG).
+  </div>
+
+  <section class="sentinel-bar">
+    <div class="sentinel-main">
+      <div class="sentinel-title">
+        <span class="dot-green"></span>
+        <strong>SENTINEL · LABORATORIO DE SIMULACIÓN EN SOMBRA</strong>
+        <span id="sentinelStateLabel" class="sentinel-state">ESTADO: VIGILANCIA PREVENTIVA</span>
+      </div>
+      <p class="sentinel-desc">
+        Cuando el capital cae a 180,00 EUR o retrocede a 360,00 EUR tras alcanzar 400,00 EUR, las compras en simulación se congelan y Sentinel opera en sombra para verificar si el mercado vuelve a ser rentable.
+      </p>
+    </div>
+
+    <div class="sentinel-metrics">
+      <div class="mini-box">
+        <span>TRADES SOMBRA</span>
+        <strong id="sentinelTrades">0 / 4 mín</strong>
+      </div>
+      <div class="mini-box">
+        <span>WIN RATE SOMBRA</span>
+        <strong id="sentinelWinRate">0,0 %</strong>
+      </div>
+      <div class="mini-box">
+        <span>PNL SIMULADO</span>
+        <strong id="sentinelPnl" class="pos">+0,00 EUR</strong>
+      </div>
+      <div class="mini-box">
+        <span>ÍNDICE ESTABILIDAD</span>
+        <strong id="sentinelStability">0 / 100</strong>
+      </div>
+    </div>
+  </section>
+
+  <main class="desk-grid">
+    <div class="desk-main-col">
+      <div class="row-top">
+        <section class="panel saldo-panel">
+          <div class="panel-head">
+            <span>SALDO · PNL (PAPER)</span>
+            <span id="runMetaBadge" class="mono muted">RUN: —</span>
+          </div>
+          <div id="kpiBalance" class="balance-big">200,00 <small>EUR</small></div>
+          <div id="kpiPnlBox" class="pnl-box">▲ +0,00 EUR · +0,00 %</div>
+          <div class="saldo-foot">
+            <div><span>LIQUIDEZ / RESERVA</span><strong id="kpiPlayReserve">120,00 / 80,00 EUR</strong></div>
+            <div><span>INICIAL / PICO MÁX</span><strong id="kpiPeak">200,00 / 200,00 EUR</strong></div>
+          </div>
+        </section>
+
+        <section class="panel counters-panel">
+          <div class="panel-head">
+            <span>CONTADORES DEL WORKER</span>
+            <span class="mono muted">Filtros PAPER · SL -8% · Trail +15%/-10%</span>
+          </div>
+          <div class="counters-body">
+            <div class="winrate-circle">
+              <div id="kpiWinRate" class="winrate-val">0,0 %</div>
+              <div class="winrate-sub">WIN RATE</div>
+              <div id="kpiClosedOpen" class="winrate-foot">0 cerradas · 0 abiertas</div>
+            </div>
+            <div class="metrics-2x3">
+              <div class="metric-cell"><span>PARES ESCANEADOS</span><strong id="cntScanned">0</strong></div>
+              <div class="metric-cell"><span>PASAN LOS FILTROS</span><strong id="cntPassed" class="cyan">0</strong></div>
+              <div class="metric-cell"><span>TRADES CERRADOS</span><strong id="cntClosed">0</strong></div>
+              <div class="metric-cell"><span>GANADAS / PERDIDAS</span><strong id="cntWinLoss"><span class="pos">0</span> / <span class="neg">0</span></strong></div>
+              <div class="metric-cell"><span>COMISIONES</span><strong id="cntFees" class="amber">0,00 EUR</strong></div>
+              <div class="metric-cell"><span>SLIPPAGE</span><strong id="cntSlippage" class="amber">0,00 EUR</strong></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span>AGENTES · PIPELINE EN CADENA (6 OPERATIVOS + SENTINEL)</span>
+          <span id="lastUpdateLabel" class="mono muted">ESPERANDO LECTURA</span>
         </div>
-        <div id="repoTargetLabel" class="mono muted">pgop83-cell/CryptoTrading @ main</div>
-      </div>
-
-      <div class="control-grid">
-        <label>
-          Ciclos por ejecución
-          <select id="cycleCountSelect">
-            <option value="1" selected>1 ciclo rápido</option>
-            <option value="2">2 ciclos</option>
-            <option value="3">3 ciclos</option>
-            <option value="5">5 ciclos</option>
-          </select>
-        </label>
-
-        <label>
-          Modo operativo
-          <select id="modeSelect">
-            <option value="PAPER" selected>PAPER (Simulación segura)</option>
-          </select>
-        </label>
-
-        <div class="action-buttons">
-          <button id="btnStartWorker" class="btn btn-success">🚀 Arrancar Worker GH</button>
-          <button id="btnStopWorker" class="btn btn-warning">🛑 Parar Worker GH</button>
-          <button id="btnRefreshState" class="btn btn-primary">🔄 Leer Estado Worker</button>
+        <div class="agents-strip" id="agentsStrip">
+          <div class="agent-pill"><span>1. SCOUT</span><strong id="agScout">Listo</strong></div>
+          <div class="agent-pill"><span>2. FILTER</span><strong id="agFilter">Listo</strong></div>
+          <div class="agent-pill"><span>3. ANALYST</span><strong id="agAnalyst">Listo</strong></div>
+          <div class="agent-pill"><span>4. RISK</span><strong id="agRisk">Guardia OK</strong></div>
+          <div class="agent-pill"><span>5. EXECUTOR</span><strong id="agExecutor">En espera</strong></div>
+          <div class="agent-pill"><span>6. LOGGER</span><strong id="agLogger">Activo</strong></div>
+          <div class="agent-pill"><span>7. SENTINEL</span><strong id="agSentinel">Vigilancia</strong></div>
         </div>
-      </div>
+      </section>
 
-      <div id="actionBanner" class="banner info">Listo. Desbloquea la bóveda con tu token para operar o usa el Modo Local / Lectura.</div>
-    </section>
-
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Capital Total (PAPER)</div>
-        <div id="kpiCapital" class="kpi-value">1.000,00 €</div>
-        <div id="kpiPnl" class="kpi-sub">PnL: +0,00 € (+0,00%)</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Capital de Juego Activo</div>
-        <div id="kpiPlayCapital" class="kpi-value">600,00 €</div>
-        <div id="kpiReserveCapital" class="kpi-sub">Reserva / Cortafuegos: 400,00 €</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Estado Tormenta / Riesgo</div>
-        <div id="kpiStorm" class="kpi-value">CALMA</div>
-        <div id="kpiRiskMsg" class="kpi-sub">Cortafuegos nominal</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Último Ciclo Worker</div>
-        <div id="kpiLastRun" class="kpi-value">—</div>
-        <div id="kpiRunId" class="kpi-sub">Run ID: —</div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <h3>Pipeline del Worker (state/latest.json)</h3>
-        <div class="pipeline-list" id="pipelineStages">
-          <div class="stage-item"><span>SCOUT</span><strong id="stageScout">En espera</strong></div>
-          <div class="stage-item"><span>FILTER</span><strong id="stageFilter">En espera</strong></div>
-          <div class="stage-item"><span>RISK &amp; TORMENTA</span><strong id="stageRisk">En espera</strong></div>
-          <div class="stage-item"><span>EXECUTOR</span><strong id="stageExecutor">En espera</strong></div>
+      <section class="panel">
+        <div class="panel-head">
+          <span>CURVA DE CAPITAL · BASE 200 EUR · SUELO STOP 180 EUR · TECHO 400→360 EUR</span>
+          <span class="legend">
+            <i class="lg-pos"></i> SUBE
+            <i class="lg-neg"></i> BAJA
+            <i class="lg-base"></i> INICIAL
+          </span>
         </div>
-      </div>
+        <div id="equityCurveBox" class="curve-list">
+          <div class="curve-point"><span>Inicio</span><strong>200,00 EUR</strong></div>
+        </div>
+      </section>
 
-      <div class="card">
-        <h3>Posiciones PAPER &amp; Señales Recientes</h3>
+      <section class="panel">
+        <div class="panel-head">
+          <span>AUDITORÍA DE SESIÓN · MÉTRICAS DE RIESGO Y RECAP</span>
+          <span class="mono muted">MODO PAPER</span>
+        </div>
+        <div class="audit-grid">
+          <div class="audit-box"><span>MAX DRAWDOWN</span><strong id="audDrawdown" class="neg">0,00 %</strong></div>
+          <div class="audit-box"><span>PROFIT FACTOR</span><strong id="audPf">0,00</strong></div>
+          <div class="audit-box"><span>MEJOR / PEOR TRADE</span><strong id="audBestWorst">+0,00 / +0,00 €</strong></div>
+          <div class="audit-box"><span>COSTES TOTALES</span><strong id="audCosts" class="amber">0,00 EUR</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span>OPERACIONES (PAPER)</span>
+          <div class="filter-pills" id="tradeFilterGroup">
+            <button type="button" class="f-btn active" data-filter="ALL">TODAS</button>
+            <button type="button" class="f-btn" data-filter="WIN">GANADORAS</button>
+            <button type="button" class="f-btn" data-filter="LOSS">PERDEDORAS</button>
+            <button type="button" class="f-btn" data-filter="OPEN">ABIERTAS</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Par</th>
-                <th>Lado</th>
-                <th>Tamaño</th>
-                <th>Entrada</th>
-                <th>Estado</th>
+                <th>ID</th>
+                <th>TOKEN</th>
+                <th>LADO</th>
+                <th>INVERTIDO</th>
+                <th>NETO EUR</th>
+                <th>%</th>
+                <th>COSTES</th>
+                <th>ESTADO</th>
+                <th>MOTIVO</th>
               </tr>
             </thead>
-            <tbody id="positionsTableBody">
-              <tr><td colspan="5" class="muted center">Sin posiciones activas en state/latest.json</td></tr>
+            <tbody id="tradesTableBody">
+              <tr><td colspan="9" class="muted center">Sin operaciones registradas todavía. Ejecuta el worker y pulsa "Leer Estado y Logs".</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="card">
-      <div class="card-header">
-        <h3>Consola de Eventos y Diagnóstico</h3>
-        <button id="btnClearLogs" class="btn btn-ghost">Limpiar consola</button>
-      </div>
-      <pre id="eventConsole" class="console-box">[INFO] CryptoTrading PWA Fase 7 inicializada.
-</pre>
-    </section>
+    <aside class="desk-side-col">
+      <section class="panel log-panel">
+        <div class="panel-head">
+          <span>LOG DE AGENTES · AGENTS.LOG</span>
+          <span id="logLineCount" class="mono muted">1 LÍNEA</span>
+        </div>
+
+        <div class="agent-filters" id="agentFilterGroup">
+          <button type="button" class="af-btn active" data-agent="ALL">TODOS</button>
+          <button type="button" class="af-btn" data-agent="SCOUT">SCOUT</button>
+          <button type="button" class="af-btn" data-agent="FILTER">FILTER</button>
+          <button type="button" class="af-btn" data-agent="ANALYST">ANALYST</button>
+          <button type="button" class="af-btn" data-agent="RISK">RISK</button>
+          <button type="button" class="af-btn" data-agent="EXECUTOR">EXECUTOR</button>
+          <button type="button" class="af-btn" data-agent="LOGGER">LOGGER</button>
+          <button type="button" class="af-btn" data-agent="SENTINEL">SENTINEL</button>
+        </div>
+
+        <input type="text" id="logSearchInput" class="log-search" placeholder="buscar (token, sombra, tormenta, ciclo...)" />
+
+        <div id="agentsLogList" class="log-stream"></div>
+      </section>
+    </aside>
   </main>
 
   <script src="./engine.js"></script>

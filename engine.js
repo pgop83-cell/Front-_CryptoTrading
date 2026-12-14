@@ -1,4 +1,4 @@
-const VAULT_STORAGE_KEY = "cryptotrading_fase7_vault_v1";
+const VAULT_STORAGE_KEY = "cryptotrading_fase8_vault_v1";
 const PBKDF2_ITERATIONS = 250000;
 
 function bytesToB64(bytes) {
@@ -76,11 +76,11 @@ const VaultEngine = {
     );
 
     const payload = {
-      v: 1,
+      v: 8,
       kdf: "PBKDF2-SHA256",
       iterations: PBKDF2_ITERATIONS,
       cipher: "AES-256-GCM",
-      operatorUser: operatorUser.trim(),
+      operatorUser: (operatorUser || "operador").trim(),
       salt: bytesToB64(salt),
       iv: bytesToB64(iv),
       ciphertext: bytesToB64(cipherBuf),
@@ -99,17 +99,17 @@ const VaultEngine = {
 
   async unlockVault(operatorUser, passphrase) {
     const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-    if (!raw) throw new Error("No existe bóveda cifrada guardada en este navegador.");
+    if (!raw) throw new Error("No hay bóveda cifrada guardada en este navegador.");
     const parsed = JSON.parse(raw);
 
-    if (parsed.operatorUser && operatorUser.trim() !== parsed.operatorUser) {
-      throw new Error("El usuario operador no coincide con la bóveda almacenada.");
+    if (parsed.operatorUser && operatorUser.trim() && operatorUser.trim() !== parsed.operatorUser) {
+      throw new Error("El usuario operador no coincide con la bóveda guardada.");
     }
 
     const salt = b64ToBytes(parsed.salt);
     const iv = b64ToBytes(parsed.iv);
     const ct = b64ToBytes(parsed.ciphertext);
-    const key = await deriveAesKey(operatorUser, passphrase, salt);
+    const key = await deriveAesKey(parsed.operatorUser || operatorUser, passphrase, salt);
 
     try {
       const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
@@ -140,7 +140,7 @@ const GitHubWorkerClient = {
   },
 
   async dispatchWorkflow({ token, owner, repo, workflow, ref, cycles, mode }) {
-    if (!token) throw new Error("Se requiere token desbloqueado en memoria para disparar el workflow.");
+    if (!token) throw new Error("Introduce tu token en Conexión / Bóveda para arrancar el worker.");
     const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;
     const res = await fetch(url, {
       method: "POST",
@@ -149,19 +149,19 @@ const GitHubWorkerClient = {
         ref: ref || "main",
         inputs: {
           cycles: String(cycles || 1),
-          mode: mode || "PAPER"
+          mode: "PAPER"
         }
       })
     });
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`Error workflow_dispatch (${res.status}): ${errText}`);
+      throw new Error(`Error al arrancar workflow (${res.status}): ${errText}`);
     }
     return true;
   },
 
   async cancelActiveRuns({ token, owner, repo, workflow }) {
-    if (!token) throw new Error("Se requiere token desbloqueado en memoria para cancelar ejecuciones.");
+    if (!token) throw new Error("Introduce tu token en Conexión / Bóveda para parar ejecuciones.");
     const listUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?status=in_progress`;
     const res = await fetch(listUrl, { headers: this.headers(token) });
     if (!res.ok) {
@@ -179,6 +179,14 @@ const GitHubWorkerClient = {
     return { totalActive: runs.length, cancelled };
   },
 
+  async fetchRecentRuns({ token, owner, repo, workflow }) {
+    const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?per_page=5`;
+    const res = await fetch(url, { headers: this.headers(token) });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.workflow_runs || [];
+  },
+
   async readLatestState({ token, owner, repo, branch }) {
     const path = "state/latest.json";
     if (token) {
@@ -186,7 +194,7 @@ const GitHubWorkerClient = {
       const res = await fetch(apiUrl, { headers: this.headers(token) });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`Error leyendo ${path} vía API (${res.status}): ${errText}`);
+        throw new Error(`Error leyendo ${path} (${res.status}): ${errText}`);
       }
       const json = await res.json();
       const decoded = atob(json.content.replace(/\n/g, ""));
@@ -198,7 +206,7 @@ const GitHubWorkerClient = {
     const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch || "main"}/${path}?t=${Date.now()}`;
     const res = await fetch(rawUrl);
     if (!res.ok) {
-      throw new Error(`No se pudo leer ${path} en modo lectura (${res.status}). Desbloquea la bóveda si el repo es privado.`);
+      throw new Error(`No se pudo leer ${path} sin token (${res.status}). Desbloquea con tu token si el repo es privado.`);
     }
     return res.json();
   }

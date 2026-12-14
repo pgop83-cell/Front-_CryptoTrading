@@ -1,4 +1,4 @@
-const CACHE_NAME = "cryptotrading-fase7-pwa-v2";
+const CACHE_NAME = "cryptotrading-fase8-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,8 +28,5 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.hostname === "api.github.com") return;
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+  event.respondWith(caches.match(event.request).then((c) => c || fetch(event.request)));
 });

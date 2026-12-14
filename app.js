@@ -2,6 +2,10 @@ const SessionState = {
   token: null,
   operatorUser: null,
   readOnly: false,
+  tradeFilter: "ALL",
+  agentFilter: "ALL",
+  searchQuery: "",
+  latestState: null,
   config: {
     owner: "pgop83-cell",
     repo: "CryptoTrading",
@@ -10,55 +14,46 @@ const SessionState = {
   }
 };
 
-function logConsole(msg, level = "INFO") {
-  const el = document.getElementById("eventConsole");
-  const stamp = new Date().toLocaleTimeString("es-ES");
-  el.textContent += `[${stamp}] [${level}] ${msg}\n`;
-  el.scrollTop = el.scrollHeight;
+function fmtEur(n) {
+  return Number(n || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function setBanner(text) {
-  document.getElementById("actionBanner").textContent = text;
+function setBanner(msg) {
+  document.getElementById("actionBanner").textContent = msg;
 }
 
 function syncSessionUI() {
-  const badge = document.getElementById("vaultStateBadge");
-  const sub = document.getElementById("sessionIndicator");
-  const target = document.getElementById("repoTargetLabel");
-
-  target.textContent = `${SessionState.config.owner}/${SessionState.config.repo} @ ${SessionState.config.branch}`;
+  const chip = document.getElementById("sessionStatusChip");
+  const badge = document.getElementById("repoBadge");
+  badge.textContent = `${SessionState.config.owner}/${SessionState.config.repo}@${SessionState.config.branch}`;
 
   if (SessionState.token) {
-    badge.className = "pill pill-unlocked";
-    badge.textContent = "🔓 Bóveda desbloqueada";
-    sub.textContent = `Operador: ${SessionState.operatorUser || "activo"} • Control remoto habilitado`;
+    chip.className = "chip chip-unlocked";
+    chip.textContent = "🔓 Conectado (en memoria)";
   } else if (SessionState.readOnly) {
-    badge.className = "pill pill-readonly";
-    badge.textContent = "👁️ Modo lectura / local";
-    sub.textContent = "Sin token en memoria • Solo lectura de estado";
+    chip.className = "chip chip-readonly";
+    chip.textContent = "👁️ Solo lectura";
   } else {
-    badge.className = "pill pill-locked";
-    badge.textContent = "🔒 Bóveda bloqueada";
-    sub.textContent = "Sesión: Bloqueada";
+    chip.className = "chip chip-locked";
+    chip.textContent = "🔒 Bloqueado";
   }
 }
 
-function openVaultModal(defaultTab = "unlock") {
+function openVaultModal(tab = "unlock") {
   const meta = VaultEngine.getStoredMeta();
   if (meta?.config) {
     SessionState.config = { ...SessionState.config, ...meta.config };
-    document.getElementById("cfgOwner").value = SessionState.config.owner;
-    document.getElementById("cfgRepo").value = SessionState.config.repo;
-    document.getElementById("cfgWorkflow").value = SessionState.config.workflow;
-    document.getElementById("cfgBranch").value = SessionState.config.branch;
   }
+  document.getElementById("cfgOwner").value = SessionState.config.owner;
+  document.getElementById("cfgRepo").value = SessionState.config.repo;
+  document.getElementById("cfgWorkflow").value = SessionState.config.workflow;
+  document.getElementById("cfgBranch").value = SessionState.config.branch;
   if (meta?.operatorUser) {
     document.getElementById("unlockUser").value = meta.operatorUser;
     document.getElementById("setupUser").value = meta.operatorUser;
   }
 
-  const chosenTab = !VaultEngine.hasStoredVault() ? "setup" : defaultTab;
-  switchVaultTab(chosenTab);
+  switchVaultTab(!VaultEngine.hasStoredVault() ? "setup" : tab);
   document.getElementById("vaultModal").classList.remove("hidden");
   syncSessionUI();
 }
@@ -67,205 +62,339 @@ function closeVaultModal() {
   document.getElementById("vaultModal").classList.add("hidden");
 }
 
-function switchVaultTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.vaultTab === tabName);
-  });
-  document.getElementById("vaultTabUnlock").classList.toggle("active", tabName === "unlock");
-  document.getElementById("vaultTabSetup").classList.toggle("active", tabName === "setup");
+function switchVaultTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.vaultTab === tab));
+  document.getElementById("vaultTabUnlock").classList.toggle("active", tab === "unlock");
+  document.getElementById("vaultTabSetup").classList.toggle("active", tab === "setup");
 }
 
-function lockVault() {
+function lockSession() {
   SessionState.token = null;
   SessionState.readOnly = false;
   document.getElementById("unlockPass").value = "";
   syncSessionUI();
-  logConsole("Token limpiado de memoria y bóveda bloqueada.", "WARN");
+  setBanner("Sesión bloqueada y token borrado de memoria.");
   openVaultModal("unlock");
 }
 
-function renderWorkerState(state) {
-  if (!state) return;
-  const cap = Number(state.capital_total ?? 1000);
-  const pnl = Number(state.pnl_eur ?? 0);
-  const pnlPct = Number(state.pnl_pct ?? 0);
-  const playCap = Number(state.play_capital ?? 600);
-  const reserveCap = Number(state.reserve_capital ?? 400);
+function renderLogs(logs) {
+  const container = document.getElementById("agentsLogList");
+  const list = Array.isArray(logs) ? logs : [];
+  const filtered = list.filter((item) => {
+    const agOk = SessionState.agentFilter === "ALL" || (item.agent || "").toUpperCase() === SessionState.agentFilter;
+    const q = SessionState.searchQuery.trim().toLowerCase();
+    const qOk = !q || `${item.agent || ""} ${item.message || ""} ${item.time || ""}`.toLowerCase().includes(q);
+    return agOk && qOk;
+  });
 
-  document.getElementById("kpiCapital").textContent = `${cap.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-  document.getElementById("kpiPnl").textContent = `PnL: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} € (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)`;
-  document.getElementById("kpiPlayCapital").textContent = `${playCap.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-  document.getElementById("kpiReserveCapital").textContent = `Reserva / Cortafuegos: ${reserveCap.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  document.getElementById("logLineCount").textContent = `${filtered.length} LÍNEAS`;
 
-  const storm = state.storm_firewall || {};
-  document.getElementById("kpiStorm").textContent = storm.active ? "TORMENTA ACTIVA" : "CALMA";
-  document.getElementById("kpiRiskMsg").textContent = storm.reason || "Cortafuegos nominal";
-
-  document.getElementById("kpiLastRun").textContent = state.timestamp ? new Date(state.timestamp).toLocaleString("es-ES") : "—";
-  document.getElementById("kpiRunId").textContent = `Run ID: ${state.run_id || "—"} • Modo: ${state.mode || "PAPER"}`;
-
-  const stages = state.stages || {};
-  document.getElementById("stageScout").textContent = stages.scout || "OK";
-  document.getElementById("stageFilter").textContent = stages.filter || "OK";
-  document.getElementById("stageRisk").textContent = stages.risk || "OK";
-  document.getElementById("stageExecutor").textContent = stages.executor || "OK";
-
-  const tbody = document.getElementById("positionsTableBody");
-  const positions = Array.isArray(state.positions) ? state.positions : [];
-  if (!positions.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="muted center">Sin posiciones abiertas en state/latest.json</td></tr>`;
-  } else {
-    tbody.innerHTML = positions.map((p) => `
-      <tr>
-        <td class="mono">${p.symbol || "—"}</td>
-        <td>${p.side || "LONG"}</td>
-        <td>${Number(p.size_eur || 0).toFixed(2)} €</td>
-        <td>${Number(p.entry_price || 0).toFixed(2)}</td>
-        <td>${p.status || "OPEN"}</td>
-      </tr>
-    `).join("");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="muted center" style="padding:14px;">Sin líneas que coincidan con el filtro.</div>`;
+    return;
   }
+
+  container.innerHTML = filtered.map((item) => `
+    <div class="log-entry">
+      <div class="log-meta"><strong>${item.agent || "LOGGER"}</strong> · ${item.time || "—"}</div>
+      <div>${item.message || ""}</div>
+    </div>
+  `).join("");
+}
+
+function renderTrades(trades) {
+  const tbody = document.getElementById("tradesTableBody");
+  const list = Array.isArray(trades) ? trades : [];
+  const filtered = list.filter((t) => {
+    if (SessionState.tradeFilter === "WIN") return Number(t.net_eur || 0) > 0;
+    if (SessionState.tradeFilter === "LOSS") return Number(t.net_eur || 0) < 0;
+    if (SessionState.tradeFilter === "OPEN") return (t.status || "").toUpperCase() === "OPEN";
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="muted center">Sin operaciones en este filtro.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((t) => {
+    const net = Number(t.net_eur || 0);
+    const cls = net > 0 ? "pos" : net < 0 ? "neg" : "";
+    return `
+      <tr>
+        <td class="mono">${t.id || "—"}</td>
+        <td class="mono">${t.symbol || "—"}</td>
+        <td>${t.side || "LONG"}</td>
+        <td>${fmtEur(t.size_eur)} €</td>
+        <td class="${cls}"><strong>${net >= 0 ? "+" : ""}${fmtEur(net)} €</strong></td>
+        <td class="${cls}">${Number(t.pnl_pct || 0) >= 0 ? "+" : ""}${Number(t.pnl_pct || 0).toFixed(2)}%</td>
+        <td class="amber">${fmtEur(t.costs_eur)} €</td>
+        <td>${t.status || "CLOSED"}</td>
+        <td>${t.reason || "Simulación PAPER"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderState(st, runs = []) {
+  if (!st) return;
+  SessionState.latestState = st;
+
+  const cap = Number(st.capital_total ?? 200);
+  const pnl = Number(st.pnl_eur ?? 0);
+  const pnlPct = Number(st.pnl_pct ?? 0);
+  const play = Number(st.play_capital ?? 120);
+  const reserve = Number(st.reserve_capital ?? 80);
+  const peak = Number(st.peak_capital ?? cap);
+
+  document.getElementById("kpiBalance").innerHTML = `${fmtEur(cap)} <small>EUR</small>`;
+  const pnlBox = document.getElementById("kpiPnlBox");
+  pnlBox.textContent = `${pnl >= 0 ? "▲" : "▼"} ${pnl >= 0 ? "+" : ""}${fmtEur(pnl)} EUR · ${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)} %`;
+  document.getElementById("kpiPlayReserve").textContent = `${fmtEur(play)} / ${fmtEur(reserve)} EUR`;
+  document.getElementById("kpiPeak").textContent = `200,00 / ${fmtEur(peak)} EUR`;
+  document.getElementById("runMetaBadge").textContent = `RUN #${st.run_id || "—"} · CICLO ${st.cycle ?? 0}`;
+
+  const wr = Number(st.win_rate ?? 0);
+  document.getElementById("kpiWinRate").textContent = `${wr.toFixed(1)} %`;
+  const closed = Number(st.trades_closed ?? 0);
+  const openCount = Array.isArray(st.positions) ? st.positions.length : 0;
+  document.getElementById("kpiClosedOpen").textContent = `${closed} cerradas · ${openCount} abiertas`;
+
+  document.getElementById("cntScanned").textContent = st.pairs_scanned ?? 0;
+  document.getElementById("cntPassed").textContent = st.pairs_passed ?? 0;
+  document.getElementById("cntClosed").textContent = closed;
+  document.getElementById("cntWinLoss").innerHTML = `<span class="pos">${st.wins ?? 0}</span> / <span class="neg">${st.losses ?? 0}</span>`;
+  document.getElementById("cntFees").textContent = `${fmtEur(st.fees_eur)} EUR`;
+  document.getElementById("cntSlippage").textContent = `${fmtEur(st.slippage_eur)} EUR`;
+
+  const sen = st.sentinel || {};
+  document.getElementById("sentinelStateLabel").textContent = `ESTADO: ${sen.state || "VIGILANCIA PREVENTIVA"}`;
+  document.getElementById("sentinelTrades").textContent = `${sen.shadow_trades ?? 0} / 4 mín`;
+  document.getElementById("sentinelWinRate").textContent = `${Number(sen.shadow_win_rate ?? 0).toFixed(1)} %`;
+  document.getElementById("sentinelPnl").textContent = `${Number(sen.shadow_pnl_eur ?? 0) >= 0 ? "+" : ""}${fmtEur(sen.shadow_pnl_eur)} EUR`;
+  document.getElementById("sentinelStability").textContent = `${sen.stability_index ?? 0} / 100`;
+
+  const stages = st.stages || {};
+  document.getElementById("agScout").textContent = stages.scout || "OK";
+  document.getElementById("agFilter").textContent = stages.filter || "OK";
+  document.getElementById("agAnalyst").textContent = stages.analyst || "OK";
+  document.getElementById("agRisk").textContent = stages.risk || "OK";
+  document.getElementById("agExecutor").textContent = stages.executor || "OK";
+  document.getElementById("agLogger").textContent = stages.logger || "OK";
+  document.getElementById("agSentinel").textContent = stages.sentinel || "OK";
+
+  const curve = Array.isArray(st.equity_curve) ? st.equity_curve : [];
+  document.getElementById("equityCurveBox").innerHTML = curve.map((pt) => `
+    <div class="curve-point"><span>${pt.label || "Punto"}</span><strong>${fmtEur(pt.value)} EUR</strong></div>
+  `).join("");
+
+  document.getElementById("audDrawdown").textContent = `${Number(st.max_drawdown_pct ?? 0).toFixed(2)} %`;
+  document.getElementById("audPf").textContent = Number(st.profit_factor ?? 0).toFixed(2);
+  document.getElementById("audBestWorst").textContent = `+${fmtEur(st.best_trade_eur)} / ${fmtEur(st.worst_trade_eur)} €`;
+  document.getElementById("audCosts").textContent = `${fmtEur(Number(st.fees_eur || 0) + Number(st.slippage_eur || 0))} EUR`;
+
+  renderTrades(st.trades || []);
+
+  const combinedLogs = [...(st.agents_log || [])];
+  if (runs.length) {
+    runs.forEach((r) => {
+      combinedLogs.unshift({
+        time: new Date(r.updated_at || r.created_at).toLocaleTimeString("es-ES"),
+        agent: "LOGGER",
+        message: `GitHub Action #${r.run_number}: ${r.name} · estado=${r.status} · conclusión=${r.conclusion || "en curso"}`
+      });
+    });
+  }
+  renderLogs(combinedLogs);
+
+  document.getElementById("lastUpdateLabel").textContent = st.timestamp
+    ? `ACTUALIZADO: ${new Date(st.timestamp).toLocaleTimeString("es-ES")}`
+    : "ACTUALIZADO";
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   const meta = VaultEngine.getStoredMeta();
   if (meta?.config) SessionState.config = { ...SessionState.config, ...meta.config };
   syncSessionUI();
+
+  try {
+    const localSt = await GitHubWorkerClient.readLatestState({
+      token: null,
+      owner: SessionState.config.owner,
+      repo: SessionState.config.repo,
+      branch: SessionState.config.branch
+    }).catch(() => null);
+    if (localSt) renderState(localSt);
+  } catch {}
+
   openVaultModal("unlock");
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchVaultTab(btn.dataset.vaultTab));
-  });
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchVaultTab(b.dataset.vaultTab)));
 
   document.getElementById("unlockForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const statusEl = document.getElementById("unlockStatus");
-    const user = document.getElementById("unlockUser").value;
-    const pass = document.getElementById("unlockPass").value;
     try {
-      const unlocked = await VaultEngine.unlockVault(user, pass);
-      SessionState.token = unlocked.token;
-      SessionState.operatorUser = unlocked.operatorUser;
+      const u = await VaultEngine.unlockVault(
+        document.getElementById("unlockUser").value,
+        document.getElementById("unlockPass").value
+      );
+      SessionState.token = u.token;
+      SessionState.operatorUser = u.operatorUser;
       SessionState.readOnly = false;
-      SessionState.config = { ...SessionState.config, ...unlocked.config };
+      SessionState.config = { ...SessionState.config, ...u.config };
       statusEl.textContent = "";
       closeVaultModal();
       syncSessionUI();
-      logConsole(`Bóveda desbloqueada para ${SessionState.operatorUser}.`, "OK");
-      setBanner("Bóveda desbloqueada en memoria. Ya puedes arrancar/parar el worker o leer su estado.");
+      setBanner("Bóveda desbloqueada. Pulsa 'Leer Estado y Logs' para ver el último ciclo del worker.");
     } catch (err) {
       statusEl.textContent = err.message;
-      logConsole(err.message, "ERROR");
     }
   });
 
-  document.getElementById("btnReadOnlyMode").addEventListener("click", async () => {
+  document.getElementById("btnReadOnlyMode").addEventListener("click", () => {
     SessionState.token = null;
     SessionState.readOnly = true;
     closeVaultModal();
     syncSessionUI();
-    logConsole("Entrando en Modo Local / Lectura sin Token.", "INFO");
-    setBanner("Modo Local / Lectura activo (sin token en memoria).");
-    try {
-      const st = await GitHubWorkerClient.readLatestState({ token: null, ...SessionState.config });
-      renderWorkerState(st);
-    } catch (err) {
-      logConsole(err.message, "WARN");
-    }
+    setBanner("Modo Solo Lectura activo. Para arrancar o parar el worker, abre Conexión / Bóveda.");
   });
 
   document.getElementById("setupVaultForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const statusEl = document.getElementById("setupStatus");
-    const operatorUser = document.getElementById("setupUser").value;
-    const passphrase = document.getElementById("setupPass").value;
-    const token = document.getElementById("cfgToken").value;
-    const config = {
+    const cfg = {
       owner: document.getElementById("cfgOwner").value,
       repo: document.getElementById("cfgRepo").value,
       workflow: document.getElementById("cfgWorkflow").value,
       branch: document.getElementById("cfgBranch").value
     };
+    const token = document.getElementById("cfgToken").value.trim();
+    const pass = document.getElementById("setupPass").value;
+    const user = document.getElementById("setupUser").value || "operador";
 
     try {
-      await VaultEngine.saveEncryptedVault({ operatorUser, passphrase, token, config });
-      SessionState.token = token.trim();
-      SessionState.operatorUser = operatorUser.trim();
+      if (pass && pass.length >= 8) {
+        await VaultEngine.saveEncryptedVault({ operatorUser: user, passphrase: pass, token, config: cfg });
+        setBanner("Bóveda cifrada guardada en este navegador y desbloqueada en memoria.");
+      } else {
+        setBanner("Token cargado solo en esta sesión (no guardado en disco).");
+      }
+      SessionState.token = token;
+      SessionState.operatorUser = user;
       SessionState.readOnly = false;
-      SessionState.config = config;
+      SessionState.config = cfg;
       document.getElementById("cfgToken").value = "";
       document.getElementById("setupPass").value = "";
       statusEl.textContent = "";
       closeVaultModal();
       syncSessionUI();
-      logConsole("Bóveda cifrada con PBKDF2 + AES-256-GCM y guardada en localStorage.", "OK");
-      setBanner("Bóveda guardada y desbloqueada en memoria.");
     } catch (err) {
       statusEl.textContent = err.message;
-      logConsole(err.message, "ERROR");
     }
+  });
+
+  document.getElementById("btnSessionOnly").addEventListener("click", () => {
+    const token = document.getElementById("cfgToken").value.trim();
+    if (!token) {
+      document.getElementById("setupStatus").textContent = "Pega primero tu token github_pat_...";
+      return;
+    }
+    SessionState.token = token;
+    SessionState.readOnly = false;
+    SessionState.config = {
+      owner: document.getElementById("cfgOwner").value,
+      repo: document.getElementById("cfgRepo").value,
+      workflow: document.getElementById("cfgWorkflow").value,
+      branch: document.getElementById("cfgBranch").value
+    };
+    document.getElementById("cfgToken").value = "";
+    closeVaultModal();
+    syncSessionUI();
+    setBanner("Token activo solo en esta pestaña (no se guardará en el navegador).");
   });
 
   document.getElementById("btnClearVault").addEventListener("click", () => {
     VaultEngine.wipeStoredVault();
     SessionState.token = null;
-    SessionState.readOnly = false;
     syncSessionUI();
-    document.getElementById("setupStatus").textContent = "Bóveda local eliminada.";
-    logConsole("Bóveda cifrada eliminada del navegador.", "WARN");
+    document.getElementById("setupStatus").textContent = "Bóveda local eliminada de este navegador.";
   });
 
   document.getElementById("btnOpenVault").addEventListener("click", () => openVaultModal("unlock"));
-  document.getElementById("btnLockVault").addEventListener("click", lockVault);
+  document.getElementById("btnLockVault").addEventListener("click", lockSession);
 
   document.getElementById("btnStartWorker").addEventListener("click", async () => {
     const cycles = document.getElementById("cycleCountSelect").value;
-    const mode = document.getElementById("modeSelect").value;
     try {
       await GitHubWorkerClient.dispatchWorkflow({
         token: SessionState.token,
         ...SessionState.config,
         cycles,
-        mode
+        mode: "PAPER"
       });
-      setBanner(`Workflow ${SessionState.config.workflow} disparado (${cycles} ciclo(s), modo ${mode}).`);
-      logConsole(`workflow_dispatch enviado (${cycles} ciclos, ${mode}).`, "OK");
+      setBanner(`Worker disparado en GitHub Actions (${cycles} ciclo(s), modo PAPER). Espera ~20s y pulsa 'Leer Estado y Logs'.`);
     } catch (err) {
       setBanner(err.message);
-      logConsole(err.message, "ERROR");
     }
   });
 
   document.getElementById("btnStopWorker").addEventListener("click", async () => {
     try {
-      const res = await GitHubWorkerClient.cancelActiveRuns({
+      const r = await GitHubWorkerClient.cancelActiveRuns({
         token: SessionState.token,
         ...SessionState.config
       });
-      setBanner(`Runs activos detectados: ${res.totalActive}. Cancelados: ${res.cancelled}.`);
-      logConsole(`Cancelación ejecutada: ${res.cancelled}/${res.totalActive} runs en curso.`, "WARN");
+      setBanner(`Runs activos: ${r.totalActive} · Cancelados: ${r.cancelled}.`);
     } catch (err) {
       setBanner(err.message);
-      logConsole(err.message, "ERROR");
     }
   });
 
   document.getElementById("btnRefreshState").addEventListener("click", async () => {
     try {
-      const st = await GitHubWorkerClient.readLatestState({
-        token: SessionState.token,
-        ...SessionState.config
-      });
-      renderWorkerState(st);
-      setBanner(`Estado leído desde state/latest.json (${st.timestamp || "sin fecha"}).`);
-      logConsole("state/latest.json actualizado en pantalla.", "OK");
+      const [st, runs] = await Promise.all([
+        GitHubWorkerClient.readLatestState({ token: SessionState.token, ...SessionState.config }),
+        SessionState.token ? GitHubWorkerClient.fetchRecentRuns({ token: SessionState.token, ...SessionState.config }) : Promise.resolve([])
+      ]);
+      renderState(st, runs);
+      setBanner(`Estado y log actualizados desde ${SessionState.config.owner}/${SessionState.config.repo} (Run #${st.run_id || "—"}).`);
     } catch (err) {
       setBanner(err.message);
-      logConsole(err.message, "ERROR");
     }
   });
 
-  document.getElementById("btnClearLogs").addEventListener("click", () => {
-    document.getElementById("eventConsole").textContent = "";
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const data = JSON.stringify(SessionState.latestState || {}, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cryptotrading-fase8-state-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.querySelectorAll(".f-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".f-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      SessionState.tradeFilter = b.dataset.filter;
+      renderTrades(SessionState.latestState?.trades || []);
+    });
+  });
+
+  document.querySelectorAll(".af-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".af-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      SessionState.agentFilter = b.dataset.agent;
+      renderLogs(SessionState.latestState?.agents_log || []);
+    });
+  });
+
+  document.getElementById("logSearchInput").addEventListener("input", (e) => {
+    SessionState.searchQuery = e.target.value;
+    renderLogs(SessionState.latestState?.agents_log || []);
   });
 });

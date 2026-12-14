@@ -1,22 +1,65 @@
 {
+  "version": "fase-8-paper",
   "mode": "PAPER",
   "run_id": "init-0",
   "cycle": 0,
-  "timestamp": "2026-12-14T10:00:00.000Z",
-  "capital_total": 1000.0,
-  "play_capital": 600.0,
-  "reserve_capital": 400.0,
+  "timestamp": "2026-12-14T11:58:00.000Z",
+  "capital_total": 200.0,
+  "play_capital": 120.0,
+  "reserve_capital": 80.0,
+  "peak_capital": 200.0,
+  "stop_floor": 180.0,
+  "return_ceiling": 400.0,
+  "return_floor": 360.0,
   "pnl_eur": 0.0,
   "pnl_pct": 0.0,
+  "win_rate": 0.0,
+  "pairs_scanned": 0,
+  "pairs_passed": 0,
+  "trades_closed": 0,
+  "wins": 0,
+  "losses": 0,
+  "fees_eur": 0.0,
+  "slippage_eur": 0.0,
+  "max_drawdown_pct": 0.0,
+  "profit_factor": 0.0,
+  "best_trade_eur": 0.0,
+  "worst_trade_eur": 0.0,
+  "sentinel": {
+    "state": "VIGILANCIA PREVENTIVA",
+    "frozen": false,
+    "shadow_trades": 0,
+    "shadow_win_rate": 0.0,
+    "shadow_pnl_eur": 0.0,
+    "stability_index": 0
+  },
   "storm_firewall": {
     "active": false,
-    "reason": "Cortafuegos nominal; listo para primer ciclo PAPER."
+    "reason": "Guardia OK · Cortafuegos en calma (solo simulación PAPER)."
   },
   "stages": {
     "scout": "Listo",
     "filter": "Listo",
-    "risk": "Nominal",
-    "executor": "En espera"
+    "analyst": "Listo",
+    "risk": "Guardia OK",
+    "executor": "En espera",
+    "logger": "Activo",
+    "sentinel": "Vigilancia"
   },
-  "positions": []
+  "equity_curve": [
+    {
+      "label": "Inicio",
+      "value": 200.0,
+      "type": "BASE"
+    }
+  ],
+  "positions": [],
+  "trades": [],
+  "agents_log": [
+    {
+      "time": "11:58:00",
+      "agent": "LOGGER",
+      "message": "Fase 8 inicializada en modo PAPER estricto. Sin conexión a APIs reales ni dinero real."
+    }
+  ]
 }
