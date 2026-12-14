@@ -103,6 +103,100 @@ async function runFreeStatusConsult() {
   }
 }
 
+function injectWorkerControlBox() {
+  if (document.getElementById('worker-control-box')) return;
+  const anchor = document.getElementById('consult-output')?.parentElement || document.querySelector('main') || document.body;
+  if (!anchor) return;
+
+  const box = document.createElement('div');
+  box.id = 'worker-control-box';
+  box.style.cssText = 'margin-top:14px;padding:12px;border:1px solid #263241;border-radius:8px;background:#0b1017;';
+  box.innerHTML = `
+    <div style="font-size:11px;letter-spacing:0.06em;color:#9fb0c3;margin-bottom:6px;font-weight:600;">
+      ARRANQUE MANUAL DEL WORKER (GITHUB ACTIONS)
+    </div>
+    <div style="font-size:12px;color:#8b98a8;margin-bottom:10px;">
+      Pega aquí el repositorio privado (ej. <code>usuario/repo-worker</code>), el fichero workflow (<code>worker-pipeline.yml</code>) y tu token de GitHub con permiso <em>Actions: Read and write</em>.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <input id="gh-repo-input" type="text" placeholder="usuario/repo-privado" style="flex:1;min-width:170px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
+      <input id="gh-workflow-input" type="text" placeholder="worker-pipeline.yml" style="width:175px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
+      <input id="gh-token-input" type="password" placeholder="Token GitHub (github_pat_...)" style="flex:1;min-width:190px;padding:7px 10px;border-radius:6px;border:1px solid #2b3848;background:#080b0f;color:#e6edf3;" />
+      <button id="save-gh-config-btn" type="button" style="padding:7px 12px;border-radius:6px;border:1px solid #334155;background:#16202c;color:#e6edf3;cursor:pointer;">Guardar</button>
+      <button id="trigger-worker-btn" type="button" style="padding:7px 14px;border-radius:6px;border:1px solid #16a34a;background:#15803d;color:#ffffff;font-weight:600;cursor:pointer;">Arrancar worker</button>
+    </div>
+    <div id="gh-worker-status" style="margin-top:8px;font-size:12px;color:#9fb0c3;">Listo para configurar o arrancar.</div>
+  `;
+  anchor.appendChild(box);
+
+  const repoInput = document.getElementById('gh-repo-input');
+  const wfInput = document.getElementById('gh-workflow-input');
+  const tokenInput = document.getElementById('gh-token-input');
+  const saveBtn = document.getElementById('save-gh-config-btn');
+  const runBtn = document.getElementById('trigger-worker-btn');
+  const statusEl = document.getElementById('gh-worker-status');
+
+  repoInput.value = localStorage.getItem('ct_gh_repo') || '';
+  wfInput.value = localStorage.getItem('ct_gh_wf') || 'worker-pipeline.yml';
+  tokenInput.value = localStorage.getItem('ct_gh_token') || '';
+
+  saveBtn.addEventListener('click', () => {
+    localStorage.setItem('ct_gh_repo', repoInput.value.trim());
+    localStorage.setItem('ct_gh_wf', wfInput.value.trim() || 'worker-pipeline.yml');
+    localStorage.setItem('ct_gh_token', tokenInput.value.trim());
+    statusEl.textContent = 'Configuración guardada en este navegador.';
+  });
+
+  runBtn.addEventListener('click', async () => {
+    const repo = repoInput.value.trim();
+    const wf = wfInput.value.trim() || 'worker-pipeline.yml';
+    const token = tokenInput.value.trim();
+
+    if (!repo || !token) {
+      statusEl.textContent = 'Introduce el repo privado (usuario/repo) y tu token de GitHub.';
+      return;
+    }
+
+    localStorage.setItem('ct_gh_repo', repo);
+    localStorage.setItem('ct_gh_wf', wf);
+    localStorage.setItem('ct_gh_token', token);
+
+    statusEl.textContent = 'Enviando orden de arranque a GitHub Actions...';
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        }
+      );
+
+      if (res.status === 204) {
+        statusEl.textContent = 'Worker arrancado en GitHub Actions. Esperando ~18s para recargar datos...';
+        setTimeout(() => {
+          loadState()
+            .then(() => {
+              statusEl.textContent = 'Datos recargados tras la ejecución del worker.';
+            })
+            .catch(() => {
+              statusEl.textContent = 'Worker disparado. Pulsa Actualizar en unos segundos si aún está terminando.';
+            });
+        }, 18000);
+      } else {
+        const errBody = await res.text();
+        statusEl.textContent = `Error al arrancar (${res.status}): ${errBody || 'revisa permisos Actions: write y el nombre del workflow'}`;
+      }
+    } catch (err) {
+      statusEl.textContent = `Error de red: ${err.message}`;
+    }
+  });
+}
+
 function render() {
   const data = uiState.data;
   if (!data) return;
@@ -353,6 +447,7 @@ function registerServiceWorker() {
   }
 }
 
+injectWorkerControlBox();
 bindEvents();
 registerServiceWorker();
 loadState().catch((err) => {
