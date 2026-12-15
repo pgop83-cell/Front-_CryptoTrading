@@ -56,7 +56,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <button class="btn btn-green mono" id="btnPause">❚❚ Pausar auto-refresco</button>
         <button class="btn btn-amber-o mono" id="btnRefresh">⚡ Actualizar ahora</button>
         <button class="btn mono" id="btnWorker" title="Lanza un ciclo del worker en GitHub Actions">▶ Ejecutar 1 ciclo</button>
-        <button class="btn btn-amber-o mono" id="btnBot" title="Pausa o reanuda el bot en el PC de casa" hidden>❚❚ Pausar bot</button>
+        <button class="btn btn-amber-o mono" id="btnBot" title="Enciende o apaga el bot en el PC de casa" hidden>⏻ Apagar bot</button>
         <button class="btn mono" id="btnScan" title="Busca candidatas ahora en el PC de casa" hidden>⟳ Buscar ahora</button>
       </div>
     </section>
@@ -82,6 +82,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       <div class="sentinel-text">
         <div class="mono small"><i class="dot-ok" id="sentinelDot"></i> <b class="amber">BOT 7 · SENTINEL</b> <span class="muted">· MODO TORMENTA ·</span> <span class="muted">ESTADO:</span> <span id="sentinelState">VIGILANCIA PREVENTIVA</span></div>
         <div id="sentinelDesc" class="sentinel-desc">Cortafuegos armado.</div>
+        <button class="btn btn-green mono" id="btnStormExit" title="Termina la tormenta a mano en el PC de casa" hidden>☀ Salir de tormenta</button>
       </div>
       <div class="tiles">
         <div class="tile"><div class="lbl">OPS SOMBRA</div><div class="val mono" id="tShadowOps">0 / 20</div></div>
@@ -247,13 +248,16 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       <div class="card-h"><b>Reglas de la estrategia y ajustes</b><button class="btn mono" id="btnCloseRules">✕</button></div>
       <ul class="rules mono" id="rulesList"></ul>
       <h4>Bot en el PC de casa</h4>
-      <p class="muted small">Cuando el PC está encendido, la web lee el estado directamente de él cada pocos segundos y los botones «Pausar bot» y «Buscar ahora» actúan sobre él. Para verlo en vivo y usar los botones, escribe la clave del PC (está en <span class="mono">local\config.json</span> del bot). La dirección la encuentra sola; rellénala solo si quieres forzar otra. Se guarda solo en este navegador.</p>
+      <p class="muted small">Cuando el PC está encendido, la web lee el estado directamente de él cada pocos segundos y los botones «Encender/Apagar bot», «Buscar ahora» y «Salir de tormenta» actúan sobre él. Apagado no compra nada, pero sigue vigilando lo abierto (stop y trailing) hasta venderlo. Para verlo en vivo y usar los botones, escribe la clave del PC (está en <span class="mono">local\config.json</span> del bot). La dirección la encuentra sola; rellénala solo si quieres forzar otra. Se guarda solo en este navegador.</p>
       <div class="form">
         <input id="pcToken" class="search mono" type="password" placeholder="clave del PC" autocomplete="off" />
         <input id="pcUrl" class="search mono" placeholder="https://….trycloudflare.com (automática)" autocomplete="off" />
         <button class="btn btn-green mono" id="btnSavePc">Guardar</button>
       </div>
       <div class="muted small mono" id="pcFeedback"></div>
+      <h4>Avisos al móvil</h4>
+      <p class="muted small">El bot avisa al móvil cuando salta o termina el modo tormenta y cuando se enciende o apaga. Instala la app gratuita <b>ntfy</b> (App Store o Google Play) y suscríbete a este canal. No lo compartas: quien lo tenga verá los avisos.</p>
+      <div class="small" id="notifyBox"></div>
       <h4>Lanzar el worker desde aquí (opcional)</h4>
       <p class="muted small">Con un Fine-grained PAT (Actions: Read and write) sobre el repo del worker, el botón «Ejecutar 1 ciclo» lanza el workflow sin esperar a los minutos :07 y :37. El token solo se guarda en este navegador.</p>
       <div class="form">
