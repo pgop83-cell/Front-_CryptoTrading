@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.3.0";
+  const APP_VERSION = "3.2.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
