@@ -282,3 +282,158 @@ body.view-log .log-list { max-height: calc(100vh - 330px); }
 @media (max-width: 1280px) { .cap-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cap-total { grid-column: span 3; } }
 @media (max-width: 640px) { .pos-chips { grid-template-columns: 1fr; } .cap-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cap-total { grid-column: span 2; } .cap-big { font-size: 26px; } }
 .cap-sub.pos { color: var(--green); } .cap-sub.neg { color: var(--red); }
+
+/* =====================================================================
+ * v3.4 · VISTA MÓVIL (≤ 700 px)
+ * Patrón de las apps de cartera (Coinbase, Delta, CoinStats): el capital
+ * grande arriba, las posiciones justo debajo, la curva, las operaciones como
+ * tarjetas y la parte técnica (motor, botones) al final. Navegación inferior.
+ * ===================================================================== */
+.mnav { display: none; }
+html { scroll-behavior: smooth; }
+
+@media (max-width: 700px) {
+  body { font-size: 15px; -webkit-text-size-adjust: 100%; }
+  .shell { padding: 8px 8px calc(72px + env(safe-area-inset-bottom)); gap: 10px; }
+  .card, .bar { border-radius: 12px; padding: 14px; }
+  .card-h { margin-bottom: 12px; }
+  .card-h b { font-size: 17px; }
+  .lbl { font-size: 11px; letter-spacing: .03em; }
+  section[id], aside[id] { scroll-margin-top: 64px; }
+
+  /* Orden de lectura en el móvil */
+  .topbar { order: 0; }
+  .capital { order: 1; }
+  .grid { order: 2; }
+  .sentinel { order: 3; }
+  .feedbar { order: 4; }
+  .enginebar { order: 5; }
+  .foot { order: 6; }
+  .col-main > .row-chart { order: 1; }
+  .col-main > .ops { order: 2; }
+  .col-main > .row-top { order: 3; }
+  .col-main > .agents { order: 4; }
+
+  /* Cabecera compacta y fija */
+  .topbar { position: sticky; top: 0; z-index: 30; padding: 10px 12px; gap: 8px; background: rgba(16,21,30,.96); backdrop-filter: blur(8px); }
+  .topbar .row:first-child { flex-wrap: nowrap; width: 100%; gap: 8px; }
+  .topbar .dots, .topbar .chip-blue, .topbar .row:first-child > .muted { display: none; }
+  .brand { font-size: 14px; letter-spacing: .02em; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand > .muted { display: none; }
+  #liveChip { font-size: 12px; padding: 5px 9px; }
+  .topbar .row:last-child { width: 100%; flex-wrap: nowrap; gap: 6px; }
+  #rangeSwitch, #viewSwitch, #btnCsv, #btnJson { display: none; }
+  #guardChip { flex: 1; min-width: 0; font-size: 12px; padding: 6px 9px; white-space: normal; line-height: 1.3; }
+  #btnRules { padding: 8px 10px; font-size: 12px; }
+
+  /* Capital de un vistazo: lo primero y lo más grande */
+  .capital .card-h > span:first-child .lbl { display: none; }
+  #capDayLabel { font-size: 11px; }
+  .cap-tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cap-total { grid-column: span 2; padding: 14px; }
+  .cap-big { font-size: 40px; letter-spacing: -.01em; }
+  .cap-val { font-size: 22px; }
+  .cap-sub { font-size: 12.5px; }
+  .cap-hint { display: block; margin-top: 2px; }
+  .cap-legend { font-size: 12px; }
+  #capDayStats { display: block; width: 100%; line-height: 1.5; }
+  .pos-chips { grid-template-columns: 1fr; }
+  .pos-chip { padding: 10px 12px; }
+  .pc-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 13px; }
+  .pc-top { font-size: 15px; }
+  .pc-val, .pc-pnl { font-size: 13.5px; }
+  .spark { width: 72px; flex-basis: 72px; height: 28px; }
+
+  /* El saldo repite el capital total: fuera en el móvil */
+  .card.balance { display: none; }
+  .row-top { grid-template-columns: 1fr; }
+
+  /* Curva */
+  .chart .card-h { flex-direction: column; align-items: stretch; }
+  .chart .card-h .row { justify-content: space-between; }
+  #chartSub, .chart .legend { display: none; }
+  .chart-clock { font-size: 13px; }
+  #chartRange button { padding: 6px 10px; font-size: 12px; }
+  .chart-box { height: 220px; }
+  .row-chart { grid-template-columns: 1fr; }
+
+  /* Operaciones como tarjetas */
+  .ops .card-h { flex-direction: column; align-items: stretch; }
+  #opsFilter { display: grid; grid-template-columns: repeat(4, 1fr); }
+  #opsFilter button { padding: 7px 4px; font-size: 11px; }
+  .ops .table-wrap { max-height: none; overflow: visible; }
+  .ops table, .ops tbody { display: block; }
+  .ops thead { display: none; }
+  .ops tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "tok tok net" "st time pct" "why why why"; gap: 4px 10px; padding: 12px 2px; border-bottom: 1px solid var(--border); align-items: center; }
+  .ops td { display: block; padding: 0; border: 0; white-space: normal; background: none !important; }
+  .ops .c-id, .ops .c-dex, .ops .c-inv, .ops .c-cost { display: none; }
+  .ops .c-tok { grid-area: tok; font-size: 16px; }
+  .ops .c-net { grid-area: net; font-size: 16px; font-weight: 700; text-align: right; }
+  .ops .c-net::after { content: " $"; }
+  .ops .c-st { grid-area: st; }
+  .ops .c-time { grid-area: time; color: var(--muted); font-size: 13px; }
+  .ops .c-pct { grid-area: pct; text-align: right; font-size: 13px; }
+  .ops td.why { grid-area: why; font-size: 12.5px; min-width: 0; color: var(--muted); }
+  .st { font-size: 11px; padding: 3px 7px; }
+
+  /* Analítica */
+  .counters .card-h { flex-direction: column; align-items: flex-start; }
+  #rulesLine { font-size: 10.5px; line-height: 1.5; }
+  .counters-body { flex-direction: row; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .kv { font-size: 18px; }
+
+  /* Agentes: carrusel horizontal */
+  .agents .card-h > span:first-child .lbl { display: none; }
+  .agents-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .agent { scroll-snap-align: start; padding: 12px; }
+  .agent .name { font-size: 12px; }
+  .agent .num { font-size: 22px; }
+  .agent .sub { font-size: 12px; }
+  .agent .last { font-size: 12px; -webkit-line-clamp: 4; }
+
+  /* Bot 7: compacto, sin el capital aumentado repetido */
+  .sentinel { flex-direction: column; align-items: stretch; }
+  .sentinel-text { flex: none; }
+  .sentinel-text .mono.small { font-size: 12.5px; line-height: 1.5; }
+  .sentinel-desc { font-size: 14px; line-height: 1.5; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tile { min-width: 0; padding: 8px 10px; }
+  .tile .val { font-size: 16px; }
+  .tile-aug { display: none; }
+
+  /* Log */
+  .log { max-height: none; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .chips button { font-size: 12px; padding: 6px 10px; flex: 0 0 auto; }
+  .search { font-size: 15px; padding: 10px 12px; }
+  .log-list { font-size: 13px; max-height: 65vh; min-height: 200px; }
+  .log-line { padding: 8px 0; line-height: 1.45; }
+
+  /* Controles y motor al final, con botones fáciles de pulsar */
+  .feed-text { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .feedbar .row { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .feedbar .btn { min-height: 44px; font-size: 13px; white-space: normal; }
+  .feedbar .btn[hidden] { display: none; }
+  .enginebar { font-size: 12.5px; line-height: 1.5; }
+  .enginebar > .row:first-child { flex-wrap: wrap; }
+  .engine-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; width: 100%; }
+
+  .foot { font-size: 11px; line-height: 1.5; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; }
+
+  /* Navegación inferior */
+  .mnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(13,17,25,.97); backdrop-filter: blur(10px); border-top: 1px solid var(--border-2); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .mnav a { border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 11px; padding: 4px 0; text-decoration: none; }
+  .mnav a .mi { font-size: 18px; line-height: 1.1; }
+  .mnav a.on { color: var(--green); }
+
+  /* LOG view no aplica en móvil */
+  body.view-log .col-main, body.view-log .sentinel { display: revert; }
+}
+
+@media (max-width: 380px) {
+  .cap-big { font-size: 34px; }
+  .cap-val { font-size: 19px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+}

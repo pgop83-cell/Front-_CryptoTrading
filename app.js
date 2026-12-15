@@ -775,15 +775,15 @@
       const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.sym)}</b></a>` : `<b>${esc(r.sym)}</b>`;
       const cls = r.net >= 0 ? "pos" : "neg";
       return `<tr>
-        <td><b>OP${String(r.id).padStart(3, "0")}</b></td>
-        <td>${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
-        <td>${tok}</td>
-        <td class="muted">${esc(r.dex)}</td>
-        <td>${f2(r.invested)}</td>
-        <td class="${cls}">${sgn(r.net)}${f2(r.net)}</td>
-        <td class="${cls}">${sgn(r.pct)}${f1(r.pct)} %</td>
-        <td class="muted">${f2(r.costs)}</td>
-        <td><span class="st ${stCls(r.status)}">${esc(r.status)}</span></td>
+        <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
+        <td class="c-time">${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
+        <td class="c-tok">${tok}</td>
+        <td class="c-dex muted">${esc(r.dex)}</td>
+        <td class="c-inv">${f2(r.invested)}</td>
+        <td class="c-net ${cls}">${sgn(r.net)}${f2(r.net)}</td>
+        <td class="c-pct ${cls}">${sgn(r.pct)}${f1(r.pct)} %</td>
+        <td class="c-cost muted">${f2(r.costs)}</td>
+        <td class="c-st"><span class="st ${stCls(r.status)}">${esc(r.status)}</span></td>
         <td class="why">${esc(r.why)}</td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
@@ -848,7 +848,7 @@
     setText("capCashPct", `${f1(cashPct)} % del total`);
     setText("capInv", usd(inv), "up");
     const openPnl = v.pos.reduce((a, p) => a + p.pnl, 0);
-    setText("capInvSub", `${v.pos.length} posición${v.pos.length === 1 ? "" : "es"} · ${sUsd(openPnl)} latente`);
+    setText("capInvSub", `${v.pos.length} ${v.pos.length === 1 ? "posición" : "posiciones"} · ${sUsd(openPnl)} latente`);
     $("capInvSub").className = `cap-sub mono ${openPnl >= 0 ? "pos" : "neg"}`;
     $("capBarCash").style.width = `${cashPct.toFixed(1)}%`;
     $("capBarInv").style.width = `${(100 - cashPct).toFixed(1)}%`;
@@ -1243,7 +1243,22 @@
     if ("ResizeObserver" in window) new ResizeObserver(() => lastView && renderChart(lastView)).observe($("equityCanvas").parentElement);
   }
 
+  // Navegación inferior del móvil: marca la sección visible.
+  function bindMobileNav() {
+    const nav = $("mnav");
+    if (!nav || !("IntersectionObserver" in window)) return;
+    const links = [...nav.querySelectorAll("a")];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
+      }
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    links.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
+    bindMobileNav();
     bind();
     renderLogChips();
     tick();
