@@ -47,7 +47,7 @@ CryptoTrading Autonomous Desk v3.2 - Rediseño "terminal" + auto-refresco contin
     <section class="bar feedbar">
       <div class="feed-text">
         FEED <b class="amber">DEXSCREENER</b> <b>EN VIVO</b>
-        <span class="sep">·</span> WORKER <b>CADA 30 MIN</b>
+        <span class="sep">·</span> WORKER <b id="feedWorker">CADA 30 MIN</b>
         <span class="sep">·</span> SIZING <b class="blue" id="feedSizing">10%</b>
         <span class="sep">·</span> POLL <b id="feedPoll">15s</b>
         <span class="sep">·</span> MÁX <b id="feedMaxPos">3</b> POSICIONES
@@ -56,6 +56,8 @@ CryptoTrading Autonomous Desk v3.2 - Rediseño "terminal" + auto-refresco contin
         <button class="btn btn-green mono" id="btnPause">❚❚ Pausar auto-refresco</button>
         <button class="btn btn-amber-o mono" id="btnRefresh">⚡ Actualizar ahora</button>
         <button class="btn mono" id="btnWorker" title="Lanza un ciclo del worker en GitHub Actions">▶ Ejecutar 1 ciclo</button>
+        <button class="btn btn-amber-o mono" id="btnBot" title="Pausa o reanuda el bot en el PC de casa" hidden>❚❚ Pausar bot</button>
+        <button class="btn mono" id="btnScan" title="Busca candidatas ahora en el PC de casa" hidden>⟳ Buscar ahora</button>
       </div>
     </section>
 
@@ -204,6 +206,14 @@ CryptoTrading Autonomous Desk v3.2 - Rediseño "terminal" + auto-refresco contin
     <div class="modal-card">
       <div class="card-h"><b>Reglas de la estrategia y ajustes</b><button class="btn mono" id="btnCloseRules">✕</button></div>
       <ul class="rules mono" id="rulesList"></ul>
+      <h4>Bot en el PC de casa</h4>
+      <p class="muted small">Cuando el PC está encendido, la web lee el estado directamente de él cada pocos segundos y los botones «Pausar bot» y «Buscar ahora» actúan sobre él. Para usarlos, escribe la clave del PC (está en <span class="mono">local\config.json</span> del bot). La dirección la encuentra sola; rellénala solo si quieres forzar otra. Se guarda solo en este navegador.</p>
+      <div class="form">
+        <input id="pcToken" class="search mono" type="password" placeholder="clave del PC" autocomplete="off" />
+        <input id="pcUrl" class="search mono" placeholder="https://….trycloudflare.com (automática)" autocomplete="off" />
+        <button class="btn btn-green mono" id="btnSavePc">Guardar</button>
+      </div>
+      <div class="muted small mono" id="pcFeedback"></div>
       <h4>Lanzar el worker desde aquí (opcional)</h4>
       <p class="muted small">Con un Fine-grained PAT (Actions: Read and write) sobre el repo del worker, el botón «Ejecutar 1 ciclo» lanza el workflow sin esperar a los minutos :07 y :37. El token solo se guarda en este navegador.</p>
       <div class="form">

@@ -34,6 +34,13 @@
     retries: 0
   };
   const secPoints = [];         // un punto por segundo (solo en memoria)
+
+  // ---- bot en el PC de casa (worker/daemon.js publicado con un túnel de Cloudflare)
+  // La URL del túnel cambia en cada arranque del PC: el propio PC la publica en state/endpoint.json.
+  const STORAGE_PC_KEY = "cryptotrading_pc_v33";
+  const PC_POLL_MS = 3000;
+  const PC_ENDPOINT_REFRESH_MS = 5 * 60e3;
+  const pc = { url: null, host: null, etag: null, fails: 0, lastOk: 0, latency: null, endpointAt: 0, consoleAfter: 0, lines: [], info: null, busy: false };
   const seenLogKeys = new Set();
   let firstLogRender = true;
   const diag = [];
@@ -142,8 +149,72 @@
     net[kind].timer = setTimeout(fn, delay);
   }
 
+  function pcConfig() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_PC_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  function pcUrl() { return String(pcConfig().url || pc.url || "").trim().replace(/\/+$/, ""); }
+  function pcLive() { return !!pcUrl() && !!pc.info && Date.now() - pc.lastOk < 30000; }
+
+  async function loadEndpoint(force) {
+    if (!force && Date.now() - pc.endpointAt < PC_ENDPOINT_REFRESH_MS) return;
+    pc.endpointAt = Date.now();
+    try {
+      const res = await fetchWithTimeout(`./state/endpoint.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const j = await res.json();
+      if ((j.url || null) !== pc.url) { pc.url = j.url || null; pc.etag = null; pc.fails = 0; pc.consoleAfter = 0; }
+      pc.host = j.host || null;
+    } catch (_) { /* sin endpoint: se sigue con GitHub Pages */ }
+  }
+
+  /** Lee el estado y la consola directamente del PC. Devuelve true si respondió. */
+  async function pollPc() {
+    const base = pcUrl();
+    if (!base) return false;
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(`${base}/api/state`, { cache: "no-store", headers: pc.etag ? { "If-None-Match": pc.etag } : {} });
+      if (res.status !== 304) {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const etag = res.headers.get("ETag");
+        const j = await res.json();
+        pc.info = j.live || pc.info;
+        pc.etag = etag;
+        applyRemote(j);
+      }
+      const rc = await fetchWithTimeout(`${base}/api/console?after=${pc.consoleAfter}`, { cache: "no-store" });
+      if (rc.ok) {
+        const c = await rc.json();
+        if (c.last < pc.consoleAfter) pc.lines = []; // el PC se reinició
+        for (const l of c.lines || []) pc.lines.unshift({ timestamp: l.t, agent: "PC", level: l.level === "ERROR" ? "ERROR" : (l.level === "WARN" ? "WARN" : "INFO"), message: l.msg });
+        if (pc.lines.length > 300) pc.lines.length = 300;
+        if ((c.lines || []).length && ui.view === "log") renderLog();
+        pc.consoleAfter = c.last || pc.consoleAfter;
+      }
+      pc.latency = Math.round(performance.now() - t0);
+      pc.lastOk = Date.now();
+      pc.fails = 0;
+      return true;
+    } catch (err) {
+      pc.fails++;
+      pushDiag("PC_FETCH_FAIL", String(err));
+      if (pc.fails % 3 === 0) loadEndpoint(true);
+      return false;
+    }
+  }
+
   async function pollState() {
     if (ui.paused || document.hidden) return;
+    await loadEndpoint(false);
+    if (await pollPc()) {
+      net.state.latency = pc.latency;
+      net.state.lastOk = pc.lastOk;
+      net.state.fails = 0;
+      net.state.syncs++;
+      renderEngine();
+      if (!ui.paused) schedule("state", pollState, PC_POLL_MS);
+      return;
+    }
     const t0 = performance.now();
     try {
       const res = await fetchWithTimeout(`./state/latest.json?t=${Date.now()}`, { cache: "no-store" });
@@ -221,7 +292,9 @@
     const s = window.CryptoTradingEngine.ensureDefaults(raw);
     const key = `${s.meta.updatedAt}|${(s.workerTelemetry && s.workerTelemetry.githubRunId) || ""}`;
     if (key === remoteKey) return;
-    const isUpdate = remoteKey !== null;
+    // Si el PC deja de responder no se vuelve a una foto más antigua de GitHub Pages.
+    if (remote && (Date.parse(s.meta.updatedAt) || 0) < (Date.parse(remote.meta.updatedAt) || 0)) return;
+    const isUpdate = remoteKey !== null && !raw.live;
     remote = s;
     remoteKey = key;
     if (live.key !== key) {
@@ -701,12 +774,12 @@
   // ---- log de agentes
   function mergedLogs() {
     if (!remote) return [];
-    return [...live.logs, ...remote.logs]
+    return [...live.logs, ...pc.lines, ...remote.logs]
       .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
   }
 
   function renderLogChips() {
-    const ids = ["TODOS", ...AGENTS, "LIVE"];
+    const ids = ["TODOS", ...AGENTS, "LIVE", "PC"];
     setHTML("logChips", ids.map(id => `<button data-agent="${id}" class="${ui.logAgent === id ? "on" : ""}">${id === "BOT7_STORM" ? "SENTINEL" : id}</button>`).join(""));
   }
 
@@ -761,7 +834,11 @@
       setText("liveChipText", "CONECTANDO…");
     } else {
       const upd = Date.parse(remote.meta.updatedAt) || 0;
-      const parts = [`Datos del worker de las ${hhmm(upd)} (hace ${ago(now - upd)})`];
+      const onPc = pcLive();
+      const parts = [onPc
+        ? `EN VIVO desde ${pc.info.host}: ${pc.info.paused ? "BOT EN PAUSA" : `bot en marcha, última revisión hace ${ago(now - upd)}`}`
+        : `Datos del worker de las ${hhmm(upd)} (hace ${ago(now - upd)})`];
+      if (!onPc && pcUrl() && pc.fails) parts.push("el PC de casa no responde: se muestra la última foto publicada");
       if (net.price.total) {
         parts.push(net.price.lastOk && net.price.fails === 0
           ? `precios en vivo hace ${ago(now - net.price.lastOk)}`
@@ -770,12 +847,12 @@
         parts.push("sin posiciones abiertas que seguir");
       }
       if (stateDown) parts.push(navigator.onLine ? "reconectando con GitHub Pages" : "sin conexión: se reanuda solo al volver la red");
-      if (now - upd > 75 * 60e3) parts.push("el worker lleva un rato sin publicar (GitHub retrasa a veces los cron)");
+      if (!onPc && now - upd > 75 * 60e3) parts.push("el worker lleva un rato sin publicar (GitHub retrasa a veces los cron)");
       status = parts.join(" · ");
       const warn = stateDown; // un DexScreener bloqueado no es una avería: se sigue con el precio del worker
       dot.className = `pulse amber-dot${warn ? " warn" : ""}`;
       chip.className = `chip ${warn ? "chip-amber" : "chip-green"} mono`;
-      setText("liveChipText", warn ? "RECONECTANDO…" : "AUTO-REFRESCO ACTIVO");
+      setText("liveChipText", warn ? "RECONECTANDO…" : (onPc ? `EN VIVO · ${pc.info.host}` : "AUTO-REFRESCO ACTIVO"));
     }
     bar.classList.toggle("warn", net.state.fails > 0 || net.price.fails > 0);
     setText("engineStatus", status);
@@ -784,8 +861,10 @@
     setText("engSyncs", net.state.syncs);
     setText("engPrices", net.price.total ? `${net.price.ok}/${net.price.total}` : "–");
     setText("engRetries", net.retries);
-    const slot = nextWorkerSlot(now);
-    setText("engNext", `${hhmm(slot)} (en ${ago(slot - now)})`);
+    const pcNext = pcLive() && !pc.info.paused && Date.parse(pc.info.nextFullAt);
+    const slot = pcNext || nextWorkerSlot(now);
+    setText("engNext", pcLive() && pc.info.paused ? "en pausa" : `${hhmmss(slot)} (en ${ago(Math.max(0, slot - now))})`);
+    renderPcControls();
     if (remote) setText("footData", `worker v${esc(remote.meta.version)} · run #${(remote.workerTelemetry && remote.workerTelemetry.githubRunNumber) || "–"} · ${remote.meta.updatedAt}`);
   }
 
@@ -817,6 +896,62 @@
       refreshNow();
     }
     renderEngine();
+  }
+
+  function renderPcControls() {
+    const on = pcLive();
+    const paused = on && pc.info.paused;
+    const bot = $("btnBot"), scan = $("btnScan");
+    bot.hidden = !on;
+    scan.hidden = !on || paused;
+    $("btnWorker").hidden = on;
+    bot.disabled = scan.disabled = pc.busy;
+    bot.textContent = paused ? "▶ Reanudar bot" : "❚❚ Pausar bot";
+    bot.className = `btn mono ${paused ? "btn-green" : "btn-amber-o"}`;
+    setText("feedWorker", on ? `EN ${pc.info.host} · ${pc.info.fastSeconds} S / ${Math.round(pc.info.scanSeconds / 60)} MIN${paused ? " · PAUSA" : ""}` : "CADA 30 MIN");
+    setText("feedPoll", on ? `${PC_POLL_MS / 1000}s` : `${POLL_MS / 1000}s`);
+  }
+
+  function deviceLabel() {
+    const ua = navigator.userAgent;
+    if (/iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
+    if (/iPhone|Android/.test(ua)) return "móvil";
+    return "navegador";
+  }
+
+  async function pcControl(action) {
+    const base = pcUrl();
+    const token = pcConfig().token;
+    if (!base || !pcLive()) { toast("El PC de casa no responde ahora mismo."); return; }
+    if (!token) {
+      openRules();
+      setText("pcFeedback", "Escribe la clave del PC para usar los botones del bot.");
+      return;
+    }
+    pc.busy = true;
+    renderPcControls();
+    try {
+      const res = await fetchWithTimeout(`${base}/api/control`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action, device: deviceLabel() })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 401) { toast("Clave del PC incorrecta. Revísala en ⚙ Reglas."); openRules(); }
+      else if (!res.ok) toast(j.error || `El PC respondió HTTP ${res.status}.`);
+      else {
+        pc.info = Object.assign({}, pc.info, j);
+        pc.etag = null;
+        toast(action === "pause" ? "Bot en pausa en el PC." : action === "resume" ? "Bot reanudado: busca candidatas ahora mismo." : "Búsqueda lanzada en el PC.");
+      }
+      pushDiag("PC_CONTROL", { action, status: res.status });
+    } catch (err) {
+      toast("No se pudo contactar con el PC. Prueba de nuevo en un momento.");
+      pushDiag("PC_CONTROL_FAIL", String(err));
+    } finally {
+      pc.busy = false;
+      refreshNow();
+    }
   }
 
   function download(name, text, type) {
@@ -896,6 +1031,10 @@
     if (g.repo) $("ghRepo").value = g.repo;
     if (g.workflow) $("ghWorkflow").value = g.workflow;
     if (g.token) $("ghToken").value = g.token;
+    const pcc = pcConfig();
+    $("pcToken").value = pcc.token || "";
+    $("pcUrl").value = pcc.url || "";
+    setText("pcFeedback", pcLive() ? `Conectado con ${pc.info.host} (${pcUrl()}).` : (pcUrl() ? `El PC no responde en ${pcUrl()}.` : "El PC no ha publicado todavía su dirección."));
     $("rulesModal").hidden = false;
   }
 
@@ -903,6 +1042,14 @@
     $("btnPause").addEventListener("click", () => setPaused(!ui.paused));
     $("btnRefresh").addEventListener("click", () => { toast("Actualizando…"); refreshNow(); });
     $("btnWorker").addEventListener("click", launchWorker);
+    $("btnBot").addEventListener("click", () => pcControl(pc.info && pc.info.paused ? "resume" : "pause"));
+    $("btnScan").addEventListener("click", () => pcControl("scan-now"));
+    $("btnSavePc").addEventListener("click", () => {
+      localStorage.setItem(STORAGE_PC_KEY, JSON.stringify({ token: $("pcToken").value.trim(), url: $("pcUrl").value.trim() }));
+      pc.etag = null;
+      setText("pcFeedback", "Guardado en este navegador.");
+      refreshNow();
+    });
     $("btnCsv").addEventListener("click", exportCsv);
     $("btnJson").addEventListener("click", exportJson);
     $("btnRules").addEventListener("click", openRules);
