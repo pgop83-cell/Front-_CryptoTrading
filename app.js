@@ -1,5 +1,5 @@
 /**
- * CryptoTrading Autonomous Desk v3.2 - Reloj por segundos en la curva + buscador sin autorrelleno (2026-12-15)
+ * CryptoTrading Autonomous Desk v3.2.1 - Importes en dólares (USD), como los dan las APIs; antes decía EUR sin conversión (2026-12-15)
  *
  * Dos bucles de refresco independientes, silenciosos y con reintento:
  *  1. Estado del worker (state/latest.json, lo publica GitHub Actions cada ~30 min): se consulta
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.2.0";
+  const APP_VERSION = "3.2.1";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -367,13 +367,13 @@
     const chip = $("guardChip");
     if (s.stormMode.active) {
       chip.className = "chip chip-red mono";
-      setText("guardText", `TORMENTA ACTIVA · compras bloqueadas · Suelo ${nf0.format(floor)}€`);
+      setText("guardText", `TORMENTA ACTIVA · compras bloqueadas · Suelo ${nf0.format(floor)} $`);
     } else if (v.balance < floor * 1.03) {
       chip.className = "chip chip-amber mono";
-      setText("guardText", `GUARDIA ALERTA · Saldo cerca del suelo ${nf0.format(floor)}€`);
+      setText("guardText", `GUARDIA ALERTA · Saldo cerca del suelo ${nf0.format(floor)} $`);
     } else {
       chip.className = "chip chip-ghost mono";
-      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)}€ / Aum. ${nf0.format(aug)}€`);
+      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)} $ / Aum. ${nf0.format(aug)} $`);
     }
     chip.querySelector("i").className = s.stormMode.active ? "dot-bad" : (v.balance < floor * 1.03 ? "dot-warn" : "dot-ok");
     setText("feedSizing", `${nf0.format(c.allocPct * 100)}%`);
@@ -389,14 +389,14 @@
     document.querySelector(".sentinel").classList.toggle("storm", !!st.active);
     setText("sentinelState", st.active ? "TORMENTA ACTIVA" : "VIGILANCIA PREVENTIVA");
     setText("sentinelDesc", st.active
-      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} EUR. Bot 7 opera en sombra y reactiva la operativa al lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias. ${st.lastEvaluation || ""}`
-      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} EUR (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} EUR) se bloquean las compras y Bot 7 opera en sombra hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias.`);
+      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra y reactiva la operativa al lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias. ${st.lastEvaluation || ""}`
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias.`);
     setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
     setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
     const margin = v.balance - floor;
-    setText("tMargin", `${sgn(margin)}${f2(margin)} EUR`, margin >= 0 ? "up" : "down");
+    setText("tMargin", `${sgn(margin)}${f2(margin)} $`, margin >= 0 ? "up" : "down");
     $("tMargin").className = `val mono ${margin >= 0 ? "pos" : "neg"}`;
-    setText("tAug", `${f2(aug)} EUR`);
+    setText("tAug", `${f2(aug)} $`);
   }
 
   function renderBalance(v) {
@@ -407,7 +407,7 @@
     const pct = v.initial ? (pnl / v.initial) * 100 : 0;
     bal.parentElement.classList.toggle("down", pnl < 0);
     $("pnlBox").classList.toggle("down", pnl < 0);
-    setText("pnlLine", `${pnl >= 0 ? "▲" : "▼"} ${sgn(pnl)}${f2(pnl)} EUR ${sgn(pct)}${f2(pct)} %`, pnl >= 0 ? "up" : "down");
+    setText("pnlLine", `${pnl >= 0 ? "▲" : "▼"} ${sgn(pnl)}${f2(pnl)} $ ${sgn(pct)}${f2(pct)} %`, pnl >= 0 ? "up" : "down");
     $("pnlLine").className = `mono pnl ${pnl >= 0 ? "pos" : "neg"}`;
     setText("cash", f2(v.cash));
     setText("invested", f2(v.invested), "up");
@@ -431,10 +431,10 @@
     setText("kFiltered", nf0.format(n(s.counters.filteredPairs)), "up");
     setText("kPf", v.profitFactor == null ? "–" : (v.profitFactor === Infinity ? "∞" : f2(v.profitFactor)));
     $("kPf").className = `kv mono ${v.profitFactor != null && v.profitFactor >= 1 ? "pos" : "neg"}`;
-    setText("kExp", v.expectancy == null ? "–" : `${sgn(v.expectancy)}${f2(v.expectancy)} EUR`);
+    setText("kExp", v.expectancy == null ? "–" : `${sgn(v.expectancy)}${f2(v.expectancy)} $`);
     $("kExp").className = `kv mono ${n(v.expectancy) >= 0 ? "pos" : "neg"}`;
     setText("kDd", `-${f1(v.maxDd)} %`);
-    setText("kCosts", `${f2(v.costs)} EUR`);
+    setText("kCosts", `${f2(v.costs)} $`);
   }
 
   function lastLogOf(agent) {
@@ -454,7 +454,7 @@
       EXECUTOR: [`${buys} / ${sells}`, "compras / ventas"],
       RISK: [nf0.format(n(byId.RISK && byId.RISK.count)), "stops y trailings"],
       LOGGER: [nf0.format(s.logs.length), "líneas auditadas"],
-      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))}€ / aum. ${nf0.format(n(s.capital.augmentedCapital))}€`]
+      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))} $ / aum. ${nf0.format(n(s.capital.augmentedCapital))} $`]
     };
     const html = AGENTS.map(id => {
       const a = byId[id] || { name: id, summary: "" };
@@ -480,7 +480,7 @@
   function renderChart(v) {
     lastView = v;
     const s = remote;
-    setText("chartSub", `BASE ${nf0.format(v.initial)} EUR · SUELO ${nf0.format(n(s.capital.protectionFloor))} EUR · CAP. AUMENTADO ${nf0.format(n(s.capital.augmentedCapital))} EUR`);
+    setText("chartSub", `BASE ${nf0.format(v.initial)} $ · SUELO ${nf0.format(n(s.capital.protectionFloor))} $ · CAP. AUMENTADO ${nf0.format(n(s.capital.augmentedCapital))} $`);
     const canvas = $("equityCanvas");
     const box = canvas.parentElement;
     const dpr = window.devicePixelRatio || 1;
@@ -534,7 +534,7 @@
       const val = minV + ((maxV - minV) * i) / 4;
       const y = Math.round(Y(val)) + 0.5;
       ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
-      ctx.fillText(`${nf0.format(val)}€`, 6, y + 3);
+      ctx.fillText(`${nf0.format(val)} $`, 6, y + 3);
     }
     const ticks = Math.max(2, Math.min(7, Math.floor(pw / 90)));
     for (let i = 0; i <= ticks; i++) {
@@ -550,7 +550,7 @@
     ctx.strokeStyle = "rgba(200,210,225,0.35)";
     ctx.beginPath(); ctx.moveTo(L, Y(v.initial)); ctx.lineTo(W - R, Y(v.initial)); ctx.stroke();
     ctx.fillStyle = "#8492a6";
-    ctx.fillText(`inicial ${nf0.format(v.initial)}€`, W - R - 80, Y(v.initial) - 5);
+    ctx.fillText(`inicial ${nf0.format(v.initial)} $`, W - R - 80, Y(v.initial) - 5);
     // suelo
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = "rgba(245,176,65,0.75)";
@@ -645,7 +645,7 @@
     setHTML("dexList", rows.length ? rows.map(([d, a]) => {
       const wr = a.closed ? Math.round((a.w / a.closed) * 100) : 0;
       return `<div class="dex-item">
-        <div class="dex-top"><span><b>${esc(d)}</b> <span class="muted">(${a.n}t · WR ${wr}%)</span></span><span class="${a.pnl >= 0 ? "pos" : "neg"}">${sgn(a.pnl)}${f2(a.pnl)} EUR</span></div>
+        <div class="dex-top"><span><b>${esc(d)}</b> <span class="muted">(${a.n}t · WR ${wr}%)</span></span><span class="${a.pnl >= 0 ? "pos" : "neg"}">${sgn(a.pnl)}${f2(a.pnl)} $</span></div>
         <div class="dex-bar"><div style="width:${Math.max(3, (Math.abs(a.pnl) / maxAbs) * 100).toFixed(1)}%;background:${a.pnl >= 0 ? "var(--green)" : "var(--red)"}"></div></div>
       </div>`;
     }).join("") : `<div class="muted small">Aún no hay operaciones que atribuir.</div>`);
@@ -974,6 +974,6 @@
   });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.2.0").catch(() => null));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.2.1").catch(() => null));
   }
 })();

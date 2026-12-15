@@ -2,15 +2,15 @@
  * CryptoTrading Autonomous Desk v3.2 - Rediseño + auto-refresco continuo (2026-12-15)
  * Service Worker v2.1.0 - Fuerza refresco de activos y nunca cachea state/latest.json
  */
-const CACHE_NAME = "cryptotrading-desk-v3.2.0";
+const CACHE_NAME = "cryptotrading-desk-v3.2.1";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3.2.0",
-  "./engine.js?v=3.2.0",
-  "./app.js?v=3.2.0",
-  "./manifest.json?v=3.2.0",
-  "./icons/icon.svg?v=3.2.0"
+  "./styles.css?v=3.2.1",
+  "./engine.js?v=3.2.1",
+  "./app.js?v=3.2.1",
+  "./manifest.json?v=3.2.1",
+  "./icons/icon.svg?v=3.2.1"
 ];
 
 self.addEventListener("install", (event) => {

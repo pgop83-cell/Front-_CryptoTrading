@@ -21,7 +21,7 @@
     s.meta.appName = s.meta.appName || "CryptoTrading Autonomous Desk";
     s.meta.version = s.meta.version || "desconocida";
     s.meta.sessionLabel = s.meta.sessionLabel || "DexScreener real (solana) · 6 Bots + Bot 7 Tormenta";
-    s.meta.currency = s.meta.currency || "EUR";
+    s.meta.currency = s.meta.currency || "USD";
     s.meta.config = Object.assign({
       stormWindowSize: 20,
       stormExitWinRate: 0.6,
