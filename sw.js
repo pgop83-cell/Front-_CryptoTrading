@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Solo gestiona GET del propio sitio: las APIs externas (DexScreener, GitHub) van directas a la red.
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.includes("state/latest.json")) {
+  if (url.pathname.includes("state/latest.json") || url.pathname.includes("state/endpoint.json")) {
     event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }
