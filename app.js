@@ -1,486 +1,918 @@
 /**
- * CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14)
- * Controlador principal de la PWA CryptoTrading Autonomous Desk v2.1
+ * CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco continuo (2026-12-15)
+ *
+ * Dos bucles de refresco independientes, silenciosos y con reintento:
+ *  1. Estado del worker (state/latest.json, lo publica GitHub Actions cada ~30 min): se consulta
+ *     cada 15 s y solo se repinta cuando cambia.
+ *  2. Precios en vivo de las posiciones abiertas (DexScreener, API pública con CORS): cada 15 s.
+ *     Recalcula el saldo marcado a mercado, añade puntos a la curva y líneas LIVE al log.
+ * Si una petición falla se conservan los últimos datos buenos y se reintenta con espera creciente;
+ * nunca se vacía la pantalla ni se muestran errores en rojo por un fallo puntual de red.
  */
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.0.0";
+  const APP_VERSION = "3.1.0";
+  const POLL_MS = 15000;
+  const MAX_BACKOFF_MS = 120000;
+  const FETCH_TIMEOUT_MS = 9000;
   const STORAGE_GH_KEY = "cryptotrading_gh_config_v21";
-  const STORAGE_GEMINI_KEY = "cryptotrading_gemini_key_v21";
+  const STORAGE_LIVE_KEY = "cryptotrading_live_v31";
+  const DEX_API = "https://api.dexscreener.com/latest/dex/pairs/solana/";
+  const AGENTS = ["SCOUT", "FILTER", "ANALYST", "EXECUTOR", "RISK", "LOGGER", "BOT7_STORM"];
 
-  let currentState = null;
-  let sourceMode = "INICIALIZANDO";
-  let lastFetchMeta = null;
-  let currency = "EUR";
-  let autoSimTimer = null;
-  const diagLogs = [];
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------------------------------------------------------- estado
+  let remote = null;            // último latest.json bueno (normalizado)
+  let remoteKey = null;         // updatedAt + runId, para detectar cambios
+  let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
+  const ui = { rangeH: 8, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+  const net = {
+    state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
+    price: { fails: 0, lastOk: 0, latency: null, timer: null, ok: 0, total: 0 },
+    retries: 0
+  };
+  const seenLogKeys = new Set();
+  let firstLogRender = true;
+  const diag = [];
 
   function pushDiag(step, detail) {
-    diagLogs.push({
-      ts: new Date().toISOString(),
-      step,
-      detail
-    });
-    if (diagLogs.length > 400) diagLogs.shift();
-    updateDiagBox();
+    diag.push({ ts: new Date().toISOString(), step, detail });
+    if (diag.length > 300) diag.shift();
   }
 
-  function fmtMoney(valEur) {
-    const factor = currency === "USD" ? 1.08 : 1;
-    const sym = currency === "USD" ? "$" : "€";
-    const num = (Number(valEur) || 0) * factor;
-    return `${num.toFixed(2).replace(".", ",")} ${sym}`;
+  // ---------------------------------------------------------------- formato
+  const nf2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf1 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+  const n = (v) => Number(v) || 0;
+  const f2 = (v) => nf2.format(n(v));
+  const f1 = (v) => nf1.format(n(v));
+  const sgn = (v) => (n(v) >= 0 ? "+" : "");
+  const hhmmss = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const hhmm = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", hour12: false });
+  function fmtPrice(p) {
+    const v = n(p);
+    if (!v) return "0";
+    return v >= 1 ? v.toFixed(4) : v.toPrecision(4);
   }
-
-  function buildFullDiagnosticReport() {
-    return {
-      reportGeneratedAt: new Date().toISOString(),
-      frontendVersion: APP_VERSION,
-      locationHref: window.location.href,
-      userAgent: navigator.userAgent,
-      sourceMode,
-      lastFetchMeta,
-      state: currentState,
-      workerTelemetry: (currentState && currentState.workerTelemetry) || null,
-      diagLogs
-    };
+  function ago(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return `${s} s`;
+    const m = Math.round(s / 60);
+    if (m < 60) return `${m} min`;
+    return `${Math.floor(m / 60)} h ${m % 60} min`;
   }
-
-  function updateDiagBox() {
-    const box = document.getElementById("diagJsonBox");
-    if (!box) return;
-    box.value = JSON.stringify(buildFullDiagnosticReport(), null, 2);
-  }
-
-  function downloadFullLogFile() {
-    const report = buildFullDiagnosticReport();
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const filename = `cryptotrading-v${APP_VERSION}-full-log-${stamp}.json`;
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setFeedback(`LOG completo descargado: ${filename}`);
-    pushDiag("DOWNLOAD_FULL_LOG", { filename, bytes: blob.size });
-  }
-
-  // Todo texto que viene de fuera (nombres de token de DexScreener, logs del worker)
-  // se escapa antes de insertarlo con innerHTML: un token puede llamarse "<img onerror=...>".
   function esc(v) {
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+  const safeUrl = (u) => (u && /^https:\/\//.test(u) ? u : null);
 
-  function fmtPrice(p) {
-    const n = Number(p) || 0;
-    if (n === 0) return "0";
-    if (n >= 1) return n.toFixed(4);
-    return n.toPrecision(4);
+  // ---------------------------------------------------------------- DOM sin parpadeos
+  function setText(el, text, flashDir) {
+    if (typeof el === "string") el = $(el);
+    if (!el) return;
+    const t = String(text);
+    if (el.textContent === t) return;
+    const had = el.textContent !== "" && el.textContent !== "–";
+    el.textContent = t;
+    if (had && flashDir) flash(el, flashDir);
   }
-
-  function renderPositions(s) {
-    const body = document.getElementById("positionsTableBody");
-    if (!body) return;
-    const cfg = (s.meta && s.meta.config) || {};
-    const sl = Number(cfg.stopLossPct || 0.08), trail = Number(cfg.trailRetracePct || 0.1);
-    const fee = Number(cfg.feePct || 0.0035), slip = Number(cfg.slippagePct || 0.004);
-    const rows = [...s.positions, ...s.fictionalPositions];
-    document.getElementById("positionsSummary").textContent =
-      `${s.positions.length} abiertas${s.fictionalPositions.length ? ` · ${s.fictionalPositions.length} ficticias (Bot 7)` : ""}`;
-    body.innerHTML = rows.length ? rows.map(p => {
-      const value = Number(p.qty) * Number(p.lastPrice) * (1 - slip) * (1 - fee);
-      const pnl = value - Number(p.cost);
-      const pct = Number(p.cost) > 0 ? (pnl / Number(p.cost)) * 100 : 0;
-      const exitLvl = p.trailingActive
-        ? `Trailing ${fmtPrice(p.highPrice * (1 - trail))}`
-        : `Stop ${fmtPrice(p.entryPrice * (1 - sl))}`;
-      const link = p.url && /^https:\/\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.pair)}</a>` : esc(p.pair);
-      return `
-        <tr>
-          <td>${esc((p.openedAt || "").slice(5, 16).replace("T", " "))}</td>
-          <td>${link}</td>
-          <td>${p.fictional ? "BOT7 FICTICIA" : "SIMULADA"}</td>
-          <td>${fmtMoney(p.cost)}</td>
-          <td>${fmtPrice(p.entryPrice)}</td>
-          <td>${fmtPrice(p.lastPrice)}</td>
-          <td>${fmtPrice(p.highPrice)}</td>
-          <td class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)} (${pct.toFixed(1).replace(".", ",")} %)</td>
-          <td>${esc(exitLvl)}</td>
-        </tr>`;
-    }).join("") : `<tr><td colspan="9" class="muted">Sin posiciones abiertas.</td></tr>`;
+  function setHTML(el, html) {
+    if (typeof el === "string") el = $(el);
+    if (!el || el._html === html) return;
+    el._html = html;
+    el.innerHTML = html;
   }
-
-  function setFeedback(msg) {
-    const el = document.getElementById("actionFeedback");
-    if (el) el.textContent = msg;
+  function flash(el, dir) {
+    el.classList.remove("flash-up", "flash-down");
+    void el.offsetWidth;
+    el.classList.add(dir === "down" ? "flash-down" : "flash-up");
   }
-
-  function renderChart(state) {
-    const canvas = document.getElementById("equityCanvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const curve = (state.equityCurve && state.equityCurve.length)
-      ? state.equityCurve
-      : [{ equity: state.capital.current, protectionFloor: state.capital.protectionFloor }];
-
-    const values = curve.flatMap(p => [Number(p.equity || 200), Number(p.protectionFloor || 180)]);
-    const minV = Math.min(...values) * 0.96;
-    const maxV = Math.max(...values) * 1.04;
-    const span = Math.max(1, maxV - minV);
-
-    const padL = 64, padR = 20, padT = 20, padB = 26;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    const toX = (i) => curve.length === 1 ? padL + plotW / 2 : padL + (i / (curve.length - 1)) * plotW;
-    const toY = (v) => padT + plotH - ((v - minV) / span) * plotH;
-
-    // Ejes y etiquetas
-    ctx.fillStyle = "#8b9bb4";
-    ctx.font = "11px monospace";
-    ctx.fillText(fmtMoney(maxV), 8, padT + 6);
-    ctx.fillText(fmtMoney(minV), 8, padT + plotH);
-
-    // Línea discontinua de suelo de protección
-    ctx.save();
-    ctx.strokeStyle = "#f59e0b";
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    curve.forEach((pt, idx) => {
-      const x = toX(idx);
-      const y = toY(Number(pt.protectionFloor || state.capital.protectionFloor));
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    if (curve.length === 1) {
-      const y = toY(Number(curve[0].protectionFloor || state.capital.protectionFloor));
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // Línea sólida de saldo
-    ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    curve.forEach((pt, idx) => {
-      const x = toX(idx);
-      const y = toY(Number(pt.equity || state.capital.current));
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    if (curve.length === 1) {
-      const y = toY(Number(curve[0].equity || state.capital.current));
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
-    }
-    ctx.stroke();
-  }
-
-  function renderState(rawState) {
-    currentState = window.CryptoTradingEngine.ensureDefaults(rawState);
-    const s = currentState;
-
-    document.getElementById("sessionLabel").textContent = s.meta.sessionLabel;
-    const stormBadge = document.getElementById("stormBadge");
-    stormBadge.textContent = s.stormMode.active ? "TORMENTA: ON (BOT 7)" : "TORMENTA: OFF";
-    stormBadge.className = s.stormMode.active ? "status-pill storm" : "status-pill";
-
-    const sourceBadge = document.getElementById("sourceBadge");
-    sourceBadge.textContent = `ORIGEN: ${sourceMode}`;
-
-    document.getElementById("lastUpdateTime").textContent = (s.meta.updatedAt || new Date().toISOString()).slice(11, 19);
-    document.getElementById("currentBalance").textContent = fmtMoney(s.capital.current);
-
-    const pnlEl = document.getElementById("periodPnl");
-    const sign = s.capital.totalPnlUsd >= 0 ? "+" : "";
-    pnlEl.textContent = `${sign}${fmtMoney(s.capital.totalPnlUsd)} (${sign}${s.capital.totalPnlPct.toFixed(2).replace(".", ",")} %)`;
-    pnlEl.className = `pnl-line mono ${s.capital.totalPnlUsd >= 0 ? "pos" : "neg"}`;
-
-    document.getElementById("initialCapital").textContent = fmtMoney(s.capital.initial);
-    document.getElementById("augmentedCapital").textContent = fmtMoney(s.capital.augmentedCapital);
-    document.getElementById("protectionFloor").textContent = fmtMoney(s.capital.protectionFloor);
-
-    document.getElementById("bot7StatusHeader").textContent = s.stormMode.active ? "BOT 7 ACTIVO" : "BOT 7 EN ESPERA";
-    document.getElementById("kpiWinRate").textContent = `${Number(s.counters.winRate || 0).toFixed(1).replace(".", ",")} %`;
-    document.getElementById("kpiWinLoss").textContent = `${s.counters.wins}G / ${s.counters.losses}P`;
-    document.getElementById("kpiTrades").textContent = `${s.counters.closedTrades} / ${s.counters.openTrades}`;
-    document.getElementById("kpiBot7Window").textContent = `Bot 7: ${s.stormMode.fictionalWins}/${s.stormMode.windowSize} (${Number(s.stormMode.fictionalWinRate || 0).toFixed(1).replace(".", ",")}%)`;
-    document.getElementById("kpiPairs").textContent = `${s.counters.scannedPairs} / ${s.counters.filteredPairs}`;
-    document.getElementById("kpiFees").textContent = fmtMoney(s.counters.feesUsd);
-    document.getElementById("kpiSlippage").textContent = fmtMoney(s.counters.slippageUsd);
-
-    // Log de agentes
-    const agentFilter = document.getElementById("agentFilter").value;
-    const query = (document.getElementById("logSearchInput").value || "").toLowerCase();
-    const filteredLogs = s.logs.filter(item => {
-      const matchAgent = agentFilter === "TODOS" || item.agent === agentFilter;
-      const matchText = !query || JSON.stringify(item).toLowerCase().includes(query);
-      return matchAgent && matchText;
-    });
-    document.getElementById("logCountLabel").textContent = `${filteredLogs.length} LÍNEAS`;
-    const logList = document.getElementById("agentLogList");
-    logList.innerHTML = filteredLogs.map(l => {
-      const hhmmss = (l.timestamp || "").slice(11, 19) || "--:--:--";
-      return `<div>[${esc(hhmmss)}] [${esc(l.agent)}] ${esc(l.message)}</div>`;
-    }).join("");
-
-    // Recap
-    if (s.morningRecap) {
-      document.getElementById("recapHeadline").textContent = s.morningRecap.headline || "Resumen";
-      const ul = document.getElementById("recapHighlights");
-      ul.innerHTML = (s.morningRecap.highlights || []).map(h => `<li>${esc(h)}</li>`).join("");
-    }
-
-    // Pipeline de bots
-    const botsGrid = document.getElementById("botsGrid");
-    botsGrid.innerHTML = s.agents.map(bot => `
-      <div class="bot-card">
-        <div class="bot-card-top">
-          <span>${esc(bot.name)}</span>
-          <span class="muted">${esc(bot.status)}</span>
-        </div>
-        <div class="bot-count mono">${esc(bot.count)}</div>
-        <div class="bot-summary">${esc(bot.summary)}</div>
-      </div>
-    `).join("");
-
-    // Tabla de operaciones
-    document.getElementById("tradesTableSummary").textContent = `${s.trades.length} operaciones registradas`;
-    const tbody = document.getElementById("tradesTableBody");
-    tbody.innerHTML = s.trades.length
-      ? s.trades.slice(0, 30).map(t => `
-          <tr>
-            <td>${esc((t.time || "").slice(5, 16).replace("T", " "))}</td>
-            <td>${esc(t.pair)}</td>
-            <td>${esc(t.mode)}</td>
-            <td>${fmtMoney(t.entryAmount)}</td>
-            <td>${fmtMoney(t.exitAmount)}</td>
-            <td class="${Number(t.pnlNet) >= 0 ? "pos" : "neg"}">${Number(t.pnlNet) >= 0 ? "+" : ""}${fmtMoney(t.pnlNet)}</td>
-            <td>${esc(t.reason)}</td>
-          </tr>
-        `).join("")
-      : `<tr><td colspan="7" class="muted">Sin operaciones registradas todavía. Pulsa "Arrancar worker" o usa los botones de simulación.</td></tr>`;
-
-    renderPositions(s);
-    renderChart(s);
-    updateDiagBox();
-    pushDiag("RENDER_DONE", { current: s.capital.current, stormActive: s.stormMode.active });
-  }
-
-  async function fetchRemoteLatestJson() {
-    const nonce = Math.random().toString(36).slice(2, 7);
-    const relUrl = `./state/latest.json?v=${Date.now()}&r=${nonce}`;
-    pushDiag("FETCH_START", relUrl);
-    try {
-      const res = await fetch(relUrl, { cache: "no-store" });
-      const text = await res.text();
-      lastFetchMeta = {
-        status: res.status,
-        ok: res.ok,
-        url: res.url,
-        bytes: text.length,
-        etag: res.headers.get("etag"),
-        lastModified: res.headers.get("last-modified")
-      };
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const parsed = JSON.parse(text);
-      sourceMode = "JSON_REMOTO_LIVE";
-      renderState(parsed);
-      pushDiag("FETCH_OK", {
-        updatedAt: parsed.meta && parsed.meta.updatedAt,
-        current: parsed.capital && parsed.capital.current,
-        hasWorkerTelemetry: Boolean(parsed.workerTelemetry)
-      });
-      setFeedback(`Estado remoto cargado (HTTP ${res.status}, ${text.length} bytes).`);
-    } catch (err) {
-      sourceMode = "SIMULACION_LOCAL";
-      pushDiag("FETCH_ERROR", String(err));
-      if (!currentState) {
-        renderState({});
-      }
-      setFeedback(`No se pudo leer latest.json remoto (${err.message}). Modo local activo.`);
-    }
-  }
-
-  async function triggerGitHubWorker() {
-    const repo = document.getElementById("ghRepoInput").value.trim();
-    const workflow = document.getElementById("ghWorkflowInput").value.trim() || "worker-pipeline.yml";
-    const token = document.getElementById("ghTokenInput").value.trim();
-    if (!repo || !token) {
-      setFeedback("Introduce usuario/repo y tu GitHub Fine-grained PAT antes de arrancar el worker.");
+  const tweens = new WeakMap();
+  function tweenNumber(el, to, fmt) {
+    const from = tweens.has(el) ? tweens.get(el).value : null;
+    if (from === null || !isFinite(from)) {
+      tweens.set(el, { value: to });
+      el.textContent = fmt(to);
       return;
     }
-    const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`;
-    pushDiag("GH_DISPATCH_START", { repo, workflow });
-    setFeedback("Enviando orden workflow_dispatch a GitHub Actions...");
+    if (Math.abs(from - to) < 0.005) return;
+    flash(el, to >= from ? "up" : "down");
+    const start = performance.now(), dur = 700;
+    const state = { value: from };
+    tweens.set(el, state);
+    function step(now) {
+      const k = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      state.value = from + (to - from) * e;
+      el.textContent = fmt(state.value);
+      if (k < 1 && tweens.get(el) === state) requestAnimationFrame(step);
+      else state.value = to;
+    }
+    requestAnimationFrame(step);
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+  }
+
+  // ---------------------------------------------------------------- red
+  async function fetchWithTimeout(url, opts) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
     try {
-      const res = await fetch(url, {
+      return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const backoff = (fails) => (fails ? Math.min(MAX_BACKOFF_MS, POLL_MS * Math.pow(2, fails - 1)) : POLL_MS);
+
+  function schedule(kind, fn, delay) {
+    clearTimeout(net[kind].timer);
+    net[kind].timer = setTimeout(fn, delay);
+  }
+
+  async function pollState() {
+    if (ui.paused || document.hidden) return;
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(`./state/latest.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const parsed = await res.json();
+      net.state.latency = Math.round(performance.now() - t0);
+      net.state.lastOk = Date.now();
+      net.state.fails = 0;
+      net.state.syncs++;
+      applyRemote(parsed);
+    } catch (err) {
+      net.state.fails++;
+      net.retries++;
+      pushDiag("STATE_FETCH_FAIL", String(err));
+    }
+    renderEngine();
+    if (!ui.paused) schedule("state", pollState, backoff(net.state.fails));
+  }
+
+  async function pollPrices() {
+    if (ui.paused || document.hidden) return;
+    if (!remote) { schedule("price", pollPrices, 3000); return; }
+    const positions = allPositions();
+    const addrs = [...new Set(positions.map(p => p.pairAddress).filter(Boolean))].slice(0, 30);
+    if (!addrs.length) {
+      net.price.total = 0;
+      renderEngine();
+      schedule("price", pollPrices, POLL_MS);
+      return;
+    }
+    net.price.total = addrs.length;
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(DEX_API + addrs.join(","), { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const pairs = Array.isArray(data.pairs) ? data.pairs : (data.pair ? [data.pair] : []);
+      const now = Date.now();
+      let got = 0;
+      for (const pr of pairs) {
+        const price = n(pr && pr.priceUsd);
+        if (!price || !pr.pairAddress) continue;
+        const addr = pr.pairAddress.toLowerCase();
+        const prev = live.prices[addr];
+        live.prices[addr] = { price, ts: now };
+        live.highs[addr] = Math.max(n(live.highs[addr]), price);
+        got++;
+        noteLivePrice(addr, prev ? prev.price : null, price);
+      }
+      net.price.latency = Math.round(performance.now() - t0);
+      net.price.lastOk = now;
+      net.price.fails = 0;
+      net.price.ok = got;
+      net.price.total = addrs.length;
+      addLivePoint(now);
+      saveLive();
+      render();
+    } catch (err) {
+      net.price.fails++;
+      net.retries++;
+      pushDiag("PRICE_FETCH_FAIL", String(err));
+      renderEngine();
+    }
+    if (!ui.paused) schedule("price", pollPrices, backoff(net.price.fails));
+  }
+
+  function refreshNow() {
+    clearTimeout(net.state.timer);
+    clearTimeout(net.price.timer);
+    pollState().then(pollPrices);
+  }
+
+  // ---------------------------------------------------------------- datos
+  function applyRemote(raw) {
+    const s = window.CryptoTradingEngine.ensureDefaults(raw);
+    const key = `${s.meta.updatedAt}|${(s.workerTelemetry && s.workerTelemetry.githubRunId) || ""}`;
+    if (key === remoteKey) return;
+    const isUpdate = remoteKey !== null;
+    remote = s;
+    remoteKey = key;
+    if (live.key !== key) {
+      // Nuevo ciclo del worker: sus precios y su curva pasan a mandar; los puntos en vivo empiezan de cero.
+      live = { key, prices: {}, highs: {}, points: [], logs: live.logs.slice(0, 60) };
+      saveLive();
+    }
+    pushDiag("STATE_UPDATED", { updatedAt: s.meta.updatedAt, current: s.capital.current });
+    if (isUpdate) toast(`Nuevo ciclo del worker recibido (${hhmm(s.meta.updatedAt)}).`);
+    render();
+  }
+
+  function cfg() {
+    return Object.assign({ stopLossPct: 0.08, trailActivatePct: 0.15, trailRetracePct: 0.1, feePct: 0.0035, slippagePct: 0.004, allocPct: 0.1, maxOpenPositions: 3, minVolume1hUsd: 40000, minLiquidityUsd: 25000, stormWindowSize: 20, stormExitWinRate: 0.6, drawdownLimitPct: 0.1 },
+      (remote && remote.meta && remote.meta.config) || {});
+  }
+
+  function allPositions() {
+    if (!remote) return [];
+    return [...remote.positions, ...remote.fictionalPositions];
+  }
+
+  /** Posición con precio en vivo, valor marcado a mercado y nivel de salida. */
+  function livePosition(p) {
+    const c = cfg();
+    const addr = String(p.pairAddress || "").toLowerCase();
+    const lp = live.prices[addr];
+    const price = lp ? lp.price : n(p.lastPrice);
+    const high = Math.max(n(p.highPrice), n(live.highs[addr]), price);
+    const value = n(p.qty) * price * (1 - c.slippagePct) * (1 - c.feePct);
+    const pnl = value - n(p.cost);
+    const pct = n(p.cost) ? (pnl / n(p.cost)) * 100 : 0;
+    const trailing = p.trailingActive || high >= n(p.entryPrice) * (1 + c.trailActivatePct);
+    const stopLvl = n(p.entryPrice) * (1 - c.stopLossPct);
+    const trailLvl = high * (1 - c.trailRetracePct);
+    let status = trailing ? "TRAILING" : "ABIERTA";
+    if (!trailing && price <= stopLvl) status = "STOP PEND.";
+    if (trailing && price <= trailLvl) status = "TRAIL PEND.";
+    return Object.assign({}, p, { livePrice: price, liveTs: lp ? lp.ts : null, high, value, pnl, pct, trailing, stopLvl, trailLvl, status });
+  }
+
+  function computeView() {
+    const s = remote;
+    const pos = s.positions.map(livePosition);
+    const fpos = s.fictionalPositions.map(livePosition);
+    const hasLive = pos.some(p => p.liveTs);
+    const invested = pos.reduce((a, p) => a + p.value, 0);
+    const cash = s.capital.cash != null ? n(s.capital.cash) : n(s.capital.current) - n(s.capital.investedMtm);
+    const balance = hasLive ? cash + invested : n(s.capital.current);
+    const initial = n(s.capital.initial) || 200;
+    const curve = equityPoints(balance);
+    const peak = Math.max(n(s.capital.augmentedCapital), ...curve.map(p => p.equity));
+    const closed = s.trades.filter(t => !t.fictional);
+    const wins = closed.filter(t => n(t.pnlNet) > 0);
+    const losses = closed.filter(t => n(t.pnlNet) <= 0);
+    const grossW = wins.reduce((a, t) => a + n(t.pnlNet), 0);
+    const grossL = Math.abs(losses.reduce((a, t) => a + n(t.pnlNet), 0));
+    let maxDd = 0, runPeak = -Infinity;
+    for (const p of curve) {
+      runPeak = Math.max(runPeak, p.equity);
+      if (runPeak > 0) maxDd = Math.max(maxDd, (runPeak - p.equity) / runPeak);
+    }
+    return {
+      pos, fpos, hasLive, invested: hasLive ? invested : n(s.capital.investedMtm), cash, balance, initial, curve, peak,
+      closed, wins: wins.length, losses: losses.length,
+      winRate: closed.length ? (wins.length / closed.length) * 100 : 0,
+      profitFactor: grossL ? grossW / grossL : (grossW ? Infinity : null),
+      expectancy: closed.length ? closed.reduce((a, t) => a + n(t.pnlNet), 0) / closed.length : null,
+      maxDd: maxDd * 100,
+      costs: n(s.counters.feesUsd) + n(s.counters.slippageUsd)
+    };
+  }
+
+  function equityPoints(balanceNow) {
+    const s = remote;
+    const pts = s.equityCurve.map(p => ({ t: Date.parse(p.time), equity: n(p.equity), floor: n(p.protectionFloor) || n(s.capital.protectionFloor), live: false }))
+      .filter(p => isFinite(p.t));
+    const lastT = pts.length ? pts[pts.length - 1].t : 0;
+    for (const lp of live.points) if (lp.t > lastT) pts.push({ t: lp.t, equity: lp.equity, floor: n(s.capital.protectionFloor), live: true });
+    if (!pts.length) pts.push({ t: Date.now(), equity: balanceNow, floor: n(s.capital.protectionFloor), live: true });
+    return pts;
+  }
+
+  function addLivePoint(now) {
+    if (!remote) return;
+    const pos = remote.positions.map(livePosition);
+    if (!pos.some(p => p.liveTs)) return;
+    const cash = remote.capital.cash != null ? n(remote.capital.cash) : n(remote.capital.current) - n(remote.capital.investedMtm);
+    const equity = Math.round((cash + pos.reduce((a, p) => a + p.value, 0)) * 100) / 100;
+    live.points.push({ t: now, equity });
+    if (live.points.length > 1500) live.points.splice(0, live.points.length - 1500);
+  }
+
+  function noteLivePrice(addr, prevPrice, price) {
+    const p = allPositions().find(x => String(x.pairAddress).toLowerCase() === addr);
+    if (!p) return;
+    const lp = livePosition(p);
+    const ref = prevPrice || n(p.lastPrice);
+    const move = ref ? (price / ref - 1) * 100 : 0;
+    const key = `${addr}:${lp.status}`;
+    if (lp.status.includes("PEND") && !live.logs.some(l => l.k === key)) {
+      pushLiveLog("RISK", `${p.pair}: precio ${fmtPrice(price)} ${lp.status === "STOP PEND." ? `por debajo del stop ${fmtPrice(lp.stopLvl)}` : `por debajo del trailing ${fmtPrice(lp.trailLvl)}`}. El worker la cerrará en su próximo ciclo.`, "WARN", key);
+    } else if (Math.abs(move) >= 0.5) {
+      pushLiveLog("LIVE", `${p.pair} ${fmtPrice(ref)} → ${fmtPrice(price)} (${sgn(move)}${f1(move)} %) · ${sgn(lp.pct)}${f1(lp.pct)} % desde entrada`, "INFO");
+    }
+  }
+  function pushLiveLog(agent, message, level, k) {
+    live.logs.unshift({ timestamp: new Date().toISOString(), agent, level, message, k, local: true });
+    if (live.logs.length > 150) live.logs.length = 150;
+  }
+
+  function loadLive() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_LIVE_KEY) || "null");
+      if (raw && raw.prices && raw.points && raw.logs) return Object.assign({ highs: {} }, raw);
+    } catch (_) {}
+    return { key: null, prices: {}, highs: {}, points: [], logs: [] };
+  }
+  function saveLive() {
+    try { localStorage.setItem(STORAGE_LIVE_KEY, JSON.stringify(live)); } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    if (!remote) return;
+    const v = computeView();
+    renderHeader(v);
+    renderSentinel(v);
+    renderBalance(v);
+    renderCounters(v);
+    renderAgents(v);
+    renderChart(v);
+    renderDex(v);
+    renderOps(v);
+    renderLog();
+    renderEngine();
+  }
+
+  function renderHeader(v) {
+    const s = remote, c = cfg();
+    const floor = n(s.capital.protectionFloor), aug = n(s.capital.augmentedCapital);
+    const chip = $("guardChip");
+    if (s.stormMode.active) {
+      chip.className = "chip chip-red mono";
+      setText("guardText", `TORMENTA ACTIVA · compras bloqueadas · Suelo ${nf0.format(floor)}€`);
+    } else if (v.balance < floor * 1.03) {
+      chip.className = "chip chip-amber mono";
+      setText("guardText", `GUARDIA ALERTA · Saldo cerca del suelo ${nf0.format(floor)}€`);
+    } else {
+      chip.className = "chip chip-ghost mono";
+      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)}€ / Aum. ${nf0.format(aug)}€`);
+    }
+    chip.querySelector("i").className = s.stormMode.active ? "dot-bad" : (v.balance < floor * 1.03 ? "dot-warn" : "dot-ok");
+    setText("feedSizing", `${nf0.format(c.allocPct * 100)}%`);
+    setText("feedMaxPos", c.maxOpenPositions);
+    setText("feedPoll", `${POLL_MS / 1000}s`);
+    setText("rulesLine", `Vol1h ≥ ${nf0.format(c.minVolume1hUsd / 1000)}k · Liq ≥ ${nf0.format(c.minLiquidityUsd / 1000)}k · Base ${nf0.format(c.allocPct * 100)}% · SL -${nf0.format(c.stopLossPct * 100)}% · Trail +${nf0.format(c.trailActivatePct * 100)}%/-${nf0.format(c.trailRetracePct * 100)}%`);
+  }
+
+  function renderSentinel(v) {
+    const s = remote, st = s.stormMode, c = cfg();
+    const floor = n(s.capital.protectionFloor), aug = n(s.capital.augmentedCapital);
+    $("sentinelDot").className = st.active ? "dot-bad" : "dot-ok";
+    document.querySelector(".sentinel").classList.toggle("storm", !!st.active);
+    setText("sentinelState", st.active ? "TORMENTA ACTIVA" : "VIGILANCIA PREVENTIVA");
+    setText("sentinelDesc", st.active
+      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} EUR. Bot 7 opera en sombra y reactiva la operativa al lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias. ${st.lastEvaluation || ""}`
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} EUR (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} EUR) se bloquean las compras y Bot 7 opera en sombra hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias.`);
+    setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
+    setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
+    const margin = v.balance - floor;
+    setText("tMargin", `${sgn(margin)}${f2(margin)} EUR`, margin >= 0 ? "up" : "down");
+    $("tMargin").className = `val mono ${margin >= 0 ? "pos" : "neg"}`;
+    setText("tAug", `${f2(aug)} EUR`);
+  }
+
+  function renderBalance(v) {
+    const s = remote;
+    const bal = $("balance");
+    tweenNumber(bal, v.balance, f2);
+    const pnl = v.balance - v.initial;
+    const pct = v.initial ? (pnl / v.initial) * 100 : 0;
+    bal.parentElement.classList.toggle("down", pnl < 0);
+    $("pnlBox").classList.toggle("down", pnl < 0);
+    setText("pnlLine", `${pnl >= 0 ? "▲" : "▼"} ${sgn(pnl)}${f2(pnl)} EUR ${sgn(pct)}${f2(pct)} %`, pnl >= 0 ? "up" : "down");
+    $("pnlLine").className = `mono pnl ${pnl >= 0 ? "pos" : "neg"}`;
+    setText("cash", f2(v.cash));
+    setText("invested", f2(v.invested), "up");
+    setText("initial", f2(v.initial));
+    setText("peak", f2(v.peak));
+    const tick = Math.max(Date.parse(s.meta.updatedAt) || 0, net.price.lastOk || 0);
+    setText("lastTick", tick ? hhmmss(tick) : "--:--:--");
+  }
+
+  function renderCounters(v) {
+    const s = remote;
+    const C = 2 * Math.PI * 32;
+    $("donutFg").setAttribute("stroke-dasharray", `${(v.winRate / 100) * C} ${C}`);
+    $("donutFg").style.opacity = v.closed.length ? 1 : 0;
+    document.querySelector(".donut-bg").style.opacity = v.closed.length ? 0.85 : 0.2;
+    setText("donutLabel", `${f1(v.winRate)} %`);
+    setText("kWins", v.wins);
+    setText("kTotal", v.closed.length);
+    setText("kClosedOpen", `${v.closed.length} cerradas · ${s.positions.length} abiertas`);
+    setText("kScanned", nf0.format(n(s.counters.scannedPairs)), "up");
+    setText("kFiltered", nf0.format(n(s.counters.filteredPairs)), "up");
+    setText("kPf", v.profitFactor == null ? "–" : (v.profitFactor === Infinity ? "∞" : f2(v.profitFactor)));
+    $("kPf").className = `kv mono ${v.profitFactor != null && v.profitFactor >= 1 ? "pos" : "neg"}`;
+    setText("kExp", v.expectancy == null ? "–" : `${sgn(v.expectancy)}${f2(v.expectancy)} EUR`);
+    $("kExp").className = `kv mono ${n(v.expectancy) >= 0 ? "pos" : "neg"}`;
+    setText("kDd", `-${f1(v.maxDd)} %`);
+    setText("kCosts", `${f2(v.costs)} EUR`);
+  }
+
+  function lastLogOf(agent) {
+    const all = mergedLogs();
+    return all.find(l => l.agent === agent);
+  }
+
+  function renderAgents(v) {
+    const s = remote, k = s.counters;
+    const byId = Object.fromEntries(s.agents.map(a => [a.id, a]));
+    const buys = s.trades.filter(t => !t.fictional).length + s.positions.length;
+    const sells = s.trades.filter(t => !t.fictional).length;
+    const spec = {
+      SCOUT: [nf0.format(n(k.scannedPairs)), "pares escaneados"],
+      FILTER: [`${nf0.format(n(k.filteredPairs))} / ${nf0.format(Math.max(0, n(k.scannedPairs) - n(k.filteredPairs)))}`, "pasan / descartados"],
+      ANALYST: [nf0.format(n(byId.ANALYST && byId.ANALYST.count)), "candidatos puntuados"],
+      EXECUTOR: [`${buys} / ${sells}`, "compras / ventas"],
+      RISK: [nf0.format(n(byId.RISK && byId.RISK.count)), "stops y trailings"],
+      LOGGER: [nf0.format(s.logs.length), "líneas auditadas"],
+      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))}€ / aum. ${nf0.format(n(s.capital.augmentedCapital))}€`]
+    };
+    const html = AGENTS.map(id => {
+      const a = byId[id] || { name: id, summary: "" };
+      const last = lastLogOf(id);
+      const lastTxt = id === "BOT7_STORM"
+        ? (s.stormMode.lastEvaluation || a.summary)
+        : (last ? `${hhmm(last.timestamp)} ${last.message}` : a.summary);
+      const name = id === "BOT7_STORM" ? "SENTINEL · BOT 7" : a.name;
+      return `<div class="agent ${id === "BOT7_STORM" ? "sentinel-card" : ""}">
+        <div class="name"><i class="bg-${id}"></i><span>${esc(name)}</span></div>
+        <div class="num">${esc(spec[id][0])}</div>
+        <div class="sub">${esc(spec[id][1])}</div>
+        <div class="last" title="${esc(lastTxt)}">${esc(lastTxt)}</div>
+      </div>`;
+    }).join("");
+    setHTML("agentsGrid", html);
+    const lastAct = mergedLogs()[0];
+    setText("lastActivity", lastAct ? hhmmss(lastAct.timestamp) : "–");
+  }
+
+  // ---- curva de capital (canvas nítido con devicePixelRatio)
+  let lastView = null;
+  function renderChart(v) {
+    lastView = v;
+    const s = remote;
+    setText("chartSub", `BASE ${nf0.format(v.initial)} EUR · SUELO ${nf0.format(n(s.capital.protectionFloor))} EUR · CAP. AUMENTADO ${nf0.format(n(s.capital.augmentedCapital))} EUR`);
+    const canvas = $("equityCanvas");
+    const box = canvas.parentElement;
+    const dpr = window.devicePixelRatio || 1;
+    const W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const now = Date.now();
+    let pts = v.curve.slice();
+    if (ui.rangeH) {
+      const from = now - ui.rangeH * 3600e3;
+      const inRange = pts.filter(p => p.t >= from);
+      const before = pts.filter(p => p.t < from);
+      pts = before.length ? [before[before.length - 1], ...inRange] : inRange;
+      if (!pts.length) pts = v.curve.slice(-1);
+    }
+    // Último punto siempre "ahora" con el saldo vivo
+    const last = pts[pts.length - 1];
+    if (last && now - last.t > 5000) pts.push({ t: now, equity: v.balance, floor: last.floor, live: true });
+
+    const floorNow = n(s.capital.protectionFloor);
+    const vals = pts.flatMap(p => [p.equity, p.floor || floorNow]).concat([v.initial]);
+    let minV = Math.min(...vals), maxV = Math.max(...vals);
+    const padV = Math.max(4, (maxV - minV) * 0.12);
+    minV -= padV; maxV += padV;
+    const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 60e3);
+    const L = 52, R = 14, T = 12, B = 24;
+    const pw = W - L - R, ph = H - T - B;
+    const X = (t) => L + ((t - t0) / (t1 - t0)) * pw;
+    const Y = (val) => T + ph - ((val - minV) / (maxV - minV)) * ph;
+
+    ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillStyle = "#6b7789";
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const val = minV + ((maxV - minV) * i) / 4;
+      const y = Math.round(Y(val)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+      ctx.fillText(`${nf0.format(val)}€`, 6, y + 3);
+    }
+    const ticks = Math.max(2, Math.min(7, Math.floor(pw / 90)));
+    for (let i = 0; i <= ticks; i++) {
+      const t = t0 + ((t1 - t0) * i) / ticks;
+      const x = X(t);
+      const label = hhmm(t);
+      ctx.fillText(label, Math.min(W - R - 28, Math.max(L - 14, x - 14)), H - 6);
+    }
+    // inicial
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(200,210,225,0.35)";
+    ctx.beginPath(); ctx.moveTo(L, Y(v.initial)); ctx.lineTo(W - R, Y(v.initial)); ctx.stroke();
+    ctx.fillStyle = "#8492a6";
+    ctx.fillText(`inicial ${nf0.format(v.initial)}€`, W - R - 80, Y(v.initial) - 5);
+    // suelo
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(245,176,65,0.75)";
+    ctx.beginPath();
+    pts.forEach((p, i) => { const y = Y(p.floor || floorNow); if (i) ctx.lineTo(X(p.t), y); else ctx.moveTo(X(p.t), y); });
+    ctx.stroke();
+    ctx.restore();
+    // área + línea de saldo
+    const grad = ctx.createLinearGradient(0, T, 0, T + ph);
+    grad.addColorStop(0, "rgba(74,222,128,0.16)");
+    grad.addColorStop(1, "rgba(74,222,128,0)");
+    ctx.beginPath();
+    pts.forEach((p, i) => { if (i) ctx.lineTo(X(p.t), Y(p.equity)); else ctx.moveTo(X(p.t), Y(p.equity)); });
+    ctx.lineTo(X(pts[pts.length - 1].t), T + ph);
+    ctx.lineTo(X(pts[0].t), T + ph);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => { if (i) ctx.lineTo(X(p.t), Y(p.equity)); else ctx.moveTo(X(p.t), Y(p.equity)); });
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    // puntos de ciclo del worker
+    pts.forEach((p, i) => {
+      if (p.live) return;
+      const up = i === 0 || p.equity >= pts[i - 1].equity;
+      ctx.beginPath();
+      ctx.arc(X(p.t), Y(p.equity), 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = up ? "#4ade80" : "#f87171";
+      ctx.fill();
+    });
+    // punto "ahora"
+    const lp = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(X(lp.t), Y(lp.equity), 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#0a0e15";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = v.balance >= v.initial ? "#4ade80" : "#f87171";
+    ctx.stroke();
+  }
+
+  // ---- rendimiento por DEX
+  function dexLookup() {
+    const map = {};
+    const s = remote;
+    for (const p of allPositions()) if (p.pairAddress && p.dexId) map[p.pairAddress] = p.dexId;
+    const cands = (s.workerTelemetry && s.workerTelemetry.candidateSample) || [];
+    for (const c of cands) if (c.pairAddress && c.dexId) map[c.pairAddress] = c.dexId;
+    return (x) => x.dexId || map[x.pairAddress] || "otro";
+  }
+
+  function renderDex(v) {
+    const dexOf = dexLookup();
+    const agg = {};
+    for (const t of v.closed) {
+      const d = dexOf(t);
+      agg[d] = agg[d] || { n: 0, w: 0, closed: 0, pnl: 0 };
+      agg[d].n++; agg[d].closed++; agg[d].pnl += n(t.pnlNet);
+      if (n(t.pnlNet) > 0) agg[d].w++;
+    }
+    for (const p of v.pos) {
+      const d = dexOf(p);
+      agg[d] = agg[d] || { n: 0, w: 0, closed: 0, pnl: 0 };
+      agg[d].n++; agg[d].pnl += p.pnl;
+    }
+    const rows = Object.entries(agg).sort((a, b) => b[1].pnl - a[1].pnl);
+    const maxAbs = Math.max(1, ...rows.map(([, a]) => Math.abs(a.pnl)));
+    setText("dexTop", rows.length ? `TOP: ${rows[0][0].toUpperCase()}` : "–");
+    setHTML("dexList", rows.length ? rows.map(([d, a]) => {
+      const wr = a.closed ? Math.round((a.w / a.closed) * 100) : 0;
+      return `<div class="dex-item">
+        <div class="dex-top"><span><b>${esc(d)}</b> <span class="muted">(${a.n}t · WR ${wr}%)</span></span><span class="${a.pnl >= 0 ? "pos" : "neg"}">${sgn(a.pnl)}${f2(a.pnl)} EUR</span></div>
+        <div class="dex-bar"><div style="width:${Math.max(3, (Math.abs(a.pnl) / maxAbs) * 100).toFixed(1)}%;background:${a.pnl >= 0 ? "var(--green)" : "var(--red)"}"></div></div>
+      </div>`;
+    }).join("") : `<div class="muted small">Aún no hay operaciones que atribuir.</div>`);
+  }
+
+  // ---- tabla de operaciones (abiertas en vivo + cerradas)
+  function renderOps(v) {
+    const dexOf = dexLookup();
+    const from = ui.rangeH ? Date.now() - ui.rangeH * 3600e3 : 0;
+    const closedAll = remote.trades;
+    const total = closedAll.length + v.pos.length + v.fpos.length;
+    const openRows = [...v.pos, ...v.fpos].map((p, i) => ({
+      id: closedAll.length + i + 1,
+      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p),
+      invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
+      status: p.fictional ? "SOMBRA" : p.status, open: true,
+      why: p.status.includes("PEND")
+        ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
+        : `Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
+    }));
+    const closedRows = closedAll.filter(t => !from || Date.parse(t.time) >= from).map((t) => ({
+      id: closedAll.length - closedAll.indexOf(t),
+      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t),
+      invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
+      status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
+      open: false, why: `${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
+    }));
+    let rows = [...openRows, ...closedRows];
+    if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
+    if (ui.opsFilter === "loss") rows = rows.filter(r => !r.open && r.net <= 0);
+    if (ui.opsFilter === "open") rows = rows.filter(r => r.open);
+    setText("opsCount", `${openRows.length + closedRows.length} EN EL TRAMO · ${total} EN TOTAL`);
+    const stCls = (st) => st === "ABIERTA" ? "st-open" : st === "TRAILING" ? "st-trail" : st === "STOP" ? "st-stop" : st.includes("PEND") ? "st-pend" : "st-grey";
+    setHTML("opsBody", rows.length ? rows.map(r => {
+      const u = safeUrl(r.url);
+      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.sym)}</b></a>` : `<b>${esc(r.sym)}</b>`;
+      const cls = r.net >= 0 ? "pos" : "neg";
+      return `<tr>
+        <td><b>OP${String(r.id).padStart(3, "0")}</b></td>
+        <td>${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
+        <td>${tok}</td>
+        <td class="muted">${esc(r.dex)}</td>
+        <td>${f2(r.invested)}</td>
+        <td class="${cls}">${sgn(r.net)}${f2(r.net)}</td>
+        <td class="${cls}">${sgn(r.pct)}${f1(r.pct)} %</td>
+        <td class="muted">${f2(r.costs)}</td>
+        <td><span class="st ${stCls(r.status)}">${esc(r.status)}</span></td>
+        <td class="why">${esc(r.why)}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
+  }
+
+  // ---- log de agentes
+  function mergedLogs() {
+    if (!remote) return [];
+    return [...live.logs, ...remote.logs]
+      .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
+  }
+
+  function renderLogChips() {
+    const ids = ["TODOS", ...AGENTS, "LIVE"];
+    setHTML("logChips", ids.map(id => `<button data-agent="${id}" class="${ui.logAgent === id ? "on" : ""}">${id === "BOT7_STORM" ? "SENTINEL" : id}</button>`).join(""));
+  }
+
+  function renderLog() {
+    const q = ui.logQuery.toLowerCase();
+    const rows = mergedLogs().filter(l =>
+      (ui.logAgent === "TODOS" || l.agent === ui.logAgent) &&
+      (!q || `${l.agent} ${l.message}`.toLowerCase().includes(q))).slice(0, 400);
+    setText("logCount", `${rows.length} LÍNEAS`);
+    const list = $("logList");
+    const keepScroll = list.scrollTop > 8;
+    const prevH = list.scrollHeight, prevTop = list.scrollTop;
+    const html = rows.map(l => {
+      const key = `${l.timestamp}|${l.agent}|${l.message}`;
+      const fresh = !firstLogRender && !seenLogKeys.has(key);
+      seenLogKeys.add(key);
+      const label = l.agent === "BOT7_STORM" ? "SENTINEL" : l.agent;
+      return `<div class="log-line lv-${esc(l.level || "INFO")}${fresh ? " fresh" : ""}"><span class="t">${esc(hhmmss(l.timestamp))}</span><span class="a c-${esc(l.agent)}">[${esc(label)}]</span><span class="m">${esc(l.message)}</span></div>`;
+    }).join("") || `<div class="muted small">Sin líneas para este filtro.</div>`;
+    setHTML(list, html);
+    if (keepScroll) list.scrollTop = prevTop + (list.scrollHeight - prevH);
+    firstLogRender = false;
+  }
+
+  // ---- motor de refresco + reloj
+  function nextWorkerSlot(now) {
+    const d = new Date(now);
+    for (let i = 0; i < 3; i++) {
+      for (const m of [7, 37]) {
+        const c = new Date(d);
+        c.setHours(d.getHours() + i, m, 0, 0);
+        if (c.getTime() > now) return c.getTime();
+      }
+    }
+    return now + 30 * 60e3;
+  }
+
+  function renderEngine() {
+    const now = Date.now();
+    const bar = $("engineBar"), dot = $("engineDot"), chip = $("liveChip");
+    const stateDown = net.state.fails >= 3 || (!navigator.onLine);
+    let status;
+    if (ui.paused) {
+      status = "En pausa. Pulsa «Reanudar auto-refresco» para seguir sincronizando.";
+      dot.className = "pulse amber-dot idle";
+      chip.className = "chip chip-grey mono";
+      setText("liveChipText", "AUTO-REFRESCO EN PAUSA");
+    } else if (!remote) {
+      status = net.state.fails ? `Conectando con el estado del worker… (reintento ${net.state.fails})` : "Conectando con el estado del worker…";
+      dot.className = "pulse amber-dot warn";
+      chip.className = "chip chip-amber mono";
+      setText("liveChipText", "CONECTANDO…");
+    } else {
+      const upd = Date.parse(remote.meta.updatedAt) || 0;
+      const parts = [`Datos del worker de las ${hhmm(upd)} (hace ${ago(now - upd)})`];
+      if (net.price.total) {
+        parts.push(net.price.lastOk && net.price.fails === 0
+          ? `precios en vivo hace ${ago(now - net.price.lastOk)}`
+          : (net.price.lastOk ? `precios en vivo hace ${ago(now - net.price.lastOk)}, reintentando` : "precios en vivo: esperando a DexScreener; se muestra el último precio del worker"));
+      } else {
+        parts.push("sin posiciones abiertas que seguir");
+      }
+      if (stateDown) parts.push(navigator.onLine ? "reconectando con GitHub Pages" : "sin conexión: se reanuda solo al volver la red");
+      if (now - upd > 75 * 60e3) parts.push("el worker lleva un rato sin publicar (GitHub retrasa a veces los cron)");
+      status = parts.join(" · ");
+      const warn = stateDown; // un DexScreener bloqueado no es una avería: se sigue con el precio del worker
+      dot.className = `pulse amber-dot${warn ? " warn" : ""}`;
+      chip.className = `chip ${warn ? "chip-amber" : "chip-green"} mono`;
+      setText("liveChipText", warn ? "RECONECTANDO…" : "AUTO-REFRESCO ACTIVO");
+    }
+    bar.classList.toggle("warn", net.state.fails > 0 || net.price.fails > 0);
+    setText("engineStatus", status);
+    const lat = net.price.latency != null ? net.price.latency : net.state.latency;
+    setText("engLatency", lat != null ? `${lat} ms` : "–");
+    setText("engSyncs", net.state.syncs);
+    setText("engPrices", net.price.total ? `${net.price.ok}/${net.price.total}` : "–");
+    setText("engRetries", net.retries);
+    const slot = nextWorkerSlot(now);
+    setText("engNext", `${hhmm(slot)} (en ${ago(slot - now)})`);
+    if (remote) setText("footData", `worker v${esc(remote.meta.version)} · run #${(remote.workerTelemetry && remote.workerTelemetry.githubRunNumber) || "–"} · ${remote.meta.updatedAt}`);
+  }
+
+  function tick() {
+    setText("clock", hhmmss(Date.now()));
+    renderEngine();
+  }
+
+  // ---------------------------------------------------------------- acciones
+  function setPaused(p) {
+    ui.paused = p;
+    $("btnPause").textContent = p ? "▶ Reanudar auto-refresco" : "❚❚ Pausar auto-refresco";
+    $("btnPause").className = `btn mono ${p ? "btn-amber-o" : "btn-green"}`;
+    if (p) {
+      clearTimeout(net.state.timer);
+      clearTimeout(net.price.timer);
+    } else {
+      refreshNow();
+    }
+    renderEngine();
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
+
+  function exportCsv() {
+    if (!remote) return;
+    const cols = ["time", "openedAt", "pair", "dexId", "mode", "entryPrice", "exitPrice", "highPrice", "entryAmount", "exitAmount", "pnlNet", "pnlPct", "fees", "slippage", "exitReason", "reason"];
+    const q = (x) => `"${String(x == null ? "" : x).replace(/"/g, '""')}"`;
+    const dexOf = dexLookup();
+    const lines = [cols.join(";"), ...remote.trades.map(t => cols.map(c => q(c === "dexId" ? dexOf(t) : t[c])).join(";"))];
+    download(`cryptotrading-operaciones-${stamp()}.csv`, "﻿" + lines.join("\n"), "text/csv;charset=utf-8");
+  }
+
+  function exportJson() {
+    const report = {
+      reportGeneratedAt: new Date().toISOString(),
+      frontendVersion: APP_VERSION,
+      userAgent: navigator.userAgent,
+      network: { state: Object.assign({}, net.state, { timer: undefined }), price: Object.assign({}, net.price, { timer: undefined }), retries: net.retries },
+      live, state: remote, diagLogs: diag
+    };
+    download(`cryptotrading-v${APP_VERSION}-full-log-${stamp()}.json`, JSON.stringify(report, null, 2), "application/json;charset=utf-8");
+  }
+
+  function ghConfig() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_GH_KEY) || "{}"); } catch (_) { return {}; }
+  }
+
+  async function launchWorker() {
+    const c = ghConfig();
+    if (!c.repo || !c.token) {
+      openRules();
+      setText("ghFeedback", "Guarda el repo y un token para poder lanzar el worker desde aquí.");
+      return;
+    }
+    const btn = $("btnWorker");
+    btn.disabled = true;
+    try {
+      const res = await fetchWithTimeout(`https://api.github.com/repos/${c.repo}/actions/workflows/${c.workflow || "worker-pipeline.yml"}/dispatches`, {
         method: "POST",
-        headers: {
-          "Accept": "application/vnd.github+json",
-          "Authorization": `Bearer ${token}`,
-          "X-GitHub-Api-Version": "2022-11-28",
-          "Content-Type": "application/json"
-        },
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${c.token}`, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
         body: JSON.stringify({ ref: "main" })
       });
-      const bodyText = await res.text();
-      pushDiag("GH_DISPATCH_RESULT", { status: res.status, ok: res.ok, body: bodyText.slice(0, 300) });
-      if (res.status === 204 || res.ok) {
-        setFeedback("Worker lanzado en GitHub Actions (HTTP 204). Espera ~25s y pulsa Actualizar.");
-      } else {
-        setFeedback(`GitHub devolvió HTTP ${res.status}: ${bodyText || "revisa permisos Actions: Read and write"}`);
-      }
+      if (res.status === 204 || res.ok) toast("Ciclo lanzado en GitHub Actions. Los datos nuevos aparecerán solos en 1–2 minutos.");
+      else toast(`GitHub respondió HTTP ${res.status}. Revisa el token en ⚙ Reglas.`);
+      pushDiag("GH_DISPATCH", { status: res.status });
     } catch (err) {
-      pushDiag("GH_DISPATCH_ERROR", String(err));
-      setFeedback(`Error de red llamando a GitHub Actions: ${err.message}`);
+      toast("No se pudo contactar con GitHub. Prueba de nuevo en un momento.");
+      pushDiag("GH_DISPATCH_FAIL", String(err));
+    } finally {
+      setTimeout(() => { btn.disabled = false; }, 4000);
     }
   }
 
-  function bindEvents() {
-    document.getElementById("btnDownloadFullLog").addEventListener("click", downloadFullLogFile);
-    document.getElementById("btnDownloadFullLog2").addEventListener("click", downloadFullLogFile);
-    document.getElementById("btnRefresh").addEventListener("click", fetchRemoteLatestJson);
-    document.getElementById("btnResetRemote").addEventListener("click", fetchRemoteLatestJson);
-
-    document.getElementById("btnSimNormal").addEventListener("click", () => {
-      sourceMode = "SIMULACION_LOCAL";
-      const next = window.CryptoTradingEngine.simulateNormalCycle(currentState);
-      pushDiag("SIM_STEP", { mode: "NORMAL", current: next.capital.current, stormActive: next.stormMode.active });
-      renderState(next);
-    });
-
-    document.getElementById("btnSimStorm").addEventListener("click", () => {
-      sourceMode = "SIMULACION_LOCAL";
-      const next = window.CryptoTradingEngine.simulateStormDrop(currentState);
-      pushDiag("SIM_STORM", { current: next.capital.current, floor: next.capital.protectionFloor });
-      renderState(next);
-    });
-
-    document.getElementById("btnSimBot7").addEventListener("click", () => {
-      sourceMode = "SIMULACION_LOCAL";
-      const next = window.CryptoTradingEngine.simulateBot7FictionalTrade(currentState, true);
-      pushDiag("SIM_BOT7", { wins: next.stormMode.fictionalWins, count: next.stormMode.fictionalCount });
-      renderState(next);
-    });
-
-    document.getElementById("btnToggleAutoSim").addEventListener("click", (e) => {
-      if (autoSimTimer) {
-        clearInterval(autoSimTimer);
-        autoSimTimer = null;
-        e.target.textContent = "Auto-ciclo: OFF";
-      } else {
-        autoSimTimer = setInterval(() => {
-          sourceMode = "SIMULACION_LOCAL";
-          renderState(window.CryptoTradingEngine.simulateNormalCycle(currentState));
-        }, 3500);
-        e.target.textContent = "Auto-ciclo: ON";
-      }
-    });
-
-    document.getElementById("btnSaveGhConfig").addEventListener("click", () => {
-      const cfg = {
-        repo: document.getElementById("ghRepoInput").value.trim(),
-        workflow: document.getElementById("ghWorkflowInput").value.trim(),
-        token: document.getElementById("ghTokenInput").value.trim()
-      };
-      localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(cfg));
-      setFeedback("Configuración de GitHub Actions guardada en este navegador.");
-    });
-
-    document.getElementById("btnTriggerWorker").addEventListener("click", triggerGitHubWorker);
-
-    document.getElementById("btnApplyJson").addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(document.getElementById("diagJsonBox").value);
-        const st = parsed.state ? parsed.state : parsed;
-        sourceMode = "JSON_IMPORTADO";
-        renderState(st);
-        setFeedback("JSON aplicado manualmente a la pantalla.");
-      } catch (err) {
-        setFeedback(`JSON inválido: ${err.message}`);
-      }
-    });
-
-    document.getElementById("btnCopyDiag").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("diagJsonBox").value);
-        setFeedback("Informe diagnóstico copiado al portapapeles.");
-      } catch (_) {
-        setFeedback("No se pudo copiar automáticamente; usa Descargar LOG completo (.json).");
-      }
-    });
-
-    document.getElementById("btnAskMarketPulse").addEventListener("click", async () => {
-      const key = document.getElementById("geminiApiKeyInput").value.trim();
-      if (key) localStorage.setItem(STORAGE_GEMINI_KEY, key);
-      const banner = document.getElementById("marketPulseBanner");
-      const s = currentState;
-      if (!key) {
-        banner.textContent = `Pulso local v2.1: Saldo ${fmtMoney(s.capital.current)} | Cap. aumentado ${fmtMoney(s.capital.augmentedCapital)} | Suelo -10% ${fmtMoney(s.capital.protectionFloor)} | Tormenta: ${s.stormMode.active ? "ON" : "OFF"}.`;
-        return;
-      }
-      banner.textContent = "Consultando resumen breve a Gemini...";
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Resume en 2 frases en español el estado de este desk de trading: ${JSON.stringify(s.capital)} ${JSON.stringify(s.stormMode)}` }] }]
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta de Gemini.";
-        banner.textContent = reply;
-      } catch (err) {
-        banner.textContent = `Error consultando Gemini: ${err.message}`;
-      }
-    });
-
-    document.querySelectorAll("#currencySwitch .seg-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#currencySwitch .seg-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currency = btn.dataset.curr;
-        if (currentState) renderState(currentState);
-      });
-    });
-
-    document.getElementById("agentFilter").addEventListener("change", () => currentState && renderState(currentState));
-    document.getElementById("logSearchInput").addEventListener("input", () => currentState && renderState(currentState));
+  function openRules() {
+    const c = cfg();
+    const rules = [
+      `Universo: tokens graduados de pump.fun en Solana (DexScreener + GeckoTerminal).`,
+      `Filtro: volumen 1h ≥ $${nf0.format(c.minVolume1hUsd)} y liquidez ≥ $${nf0.format(c.minLiquidityUsd)}.`,
+      `Tamaño: ${nf0.format(c.allocPct * 100)} % del saldo por entrada · máximo ${c.maxOpenPositions} posiciones abiertas.`,
+      `Stop duro: −${nf0.format(c.stopLossPct * 100)} % desde la entrada.`,
+      `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
+      `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
+      `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
+      `Refresco: estado del worker y precios en vivo cada ${POLL_MS / 1000} s; el worker decide entradas y salidas cada ~30 min.`
+    ];
+    setHTML("rulesList", rules.map(r => `<li>${esc(r)}</li>`).join(""));
+    const g = ghConfig();
+    if (g.repo) $("ghRepo").value = g.repo;
+    if (g.workflow) $("ghWorkflow").value = g.workflow;
+    if (g.token) $("ghToken").value = g.token;
+    $("rulesModal").hidden = false;
   }
 
-  function restoreSavedConfig() {
-    try {
-      const raw = localStorage.getItem(STORAGE_GH_KEY);
-      if (raw) {
-        const cfg = JSON.parse(raw);
-        if (cfg.repo) document.getElementById("ghRepoInput").value = cfg.repo;
-        if (cfg.workflow) document.getElementById("ghWorkflowInput").value = cfg.workflow;
-        if (cfg.token) document.getElementById("ghTokenInput").value = cfg.token;
-      }
-      const gKey = localStorage.getItem(STORAGE_GEMINI_KEY);
-      if (gKey) document.getElementById("geminiApiKeyInput").value = gKey;
-    } catch (_) {}
+  function bind() {
+    $("btnPause").addEventListener("click", () => setPaused(!ui.paused));
+    $("btnRefresh").addEventListener("click", () => { toast("Actualizando…"); refreshNow(); });
+    $("btnWorker").addEventListener("click", launchWorker);
+    $("btnCsv").addEventListener("click", exportCsv);
+    $("btnJson").addEventListener("click", exportJson);
+    $("btnRules").addEventListener("click", openRules);
+    $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
+    $("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") $("rulesModal").hidden = true; });
+    $("btnSaveGh").addEventListener("click", () => {
+      localStorage.setItem(STORAGE_GH_KEY, JSON.stringify({ repo: $("ghRepo").value.trim(), workflow: $("ghWorkflow").value.trim(), token: $("ghToken").value.trim() }));
+      setText("ghFeedback", "Guardado en este navegador.");
+    });
+    $("rangeSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ui.rangeH = Number(b.dataset.range);
+      $("rangeSwitch").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      render();
+    });
+    $("viewSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ui.view = b.dataset.view;
+      $("viewSwitch").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      document.body.classList.toggle("view-log", ui.view === "log");
+      render();
+    });
+    $("opsFilter").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ui.opsFilter = b.dataset.f;
+      $("opsFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      render();
+    });
+    $("logChips").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ui.logAgent = b.dataset.agent;
+      renderLogChips();
+      renderLog();
+    });
+    $("logSearch").addEventListener("input", (e) => { ui.logQuery = e.target.value; renderLog(); });
+
+    // Pestaña oculta: no se consulta nada. Al volver, refresco inmediato.
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !ui.paused) refreshNow(); });
+    window.addEventListener("online", () => { if (!ui.paused) refreshNow(); });
+    window.addEventListener("offline", renderEngine);
+    if ("ResizeObserver" in window) new ResizeObserver(() => lastView && renderChart(lastView)).observe($("equityCanvas").parentElement);
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    restoreSavedConfig();
-    bindEvents();
-    fetchRemoteLatestJson();
+    bind();
+    renderLogChips();
+    tick();
+    setInterval(tick, 1000);
+    pollState().then(pollPrices);
   });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.1.0").catch(() => null));
+  }
 })();

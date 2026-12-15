@@ -1,16 +1,16 @@
 /**
- * CryptoTrading Autonomous Desk v2.1 - Full Telemetry & One-Click Log Build (2026-12-14)
+ * CryptoTrading Autonomous Desk v3.1 - Rediseño + auto-refresco continuo (2026-12-15)
  * Service Worker v2.1.0 - Fuerza refresco de activos y nunca cachea state/latest.json
  */
-const CACHE_NAME = "cryptotrading-desk-v3.0.0";
+const CACHE_NAME = "cryptotrading-desk-v3.1.0";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3.0.0",
-  "./engine.js?v=3.0.0",
-  "./app.js?v=3.0.0",
-  "./manifest.json?v=3.0.0",
-  "./icons/icon.svg?v=3.0.0"
+  "./styles.css?v=3.1.0",
+  "./engine.js?v=3.1.0",
+  "./app.js?v=3.1.0",
+  "./manifest.json?v=3.1.0",
+  "./icons/icon.svg?v=3.1.0"
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,6 +30,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  // Solo gestiona GET del propio sitio: las APIs externas (DexScreener, GitHub) van directas a la red.
+  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.includes("state/latest.json")) {
     event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
