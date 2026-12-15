@@ -40,7 +40,9 @@
   const STORAGE_PC_KEY = "cryptotrading_pc_v33";
   const PC_POLL_MS = 3000;
   const PC_ENDPOINT_REFRESH_MS = 5 * 60e3;
-  const pc = { url: null, host: null, etag: null, fails: 0, lastOk: 0, latency: null, endpointAt: 0, consoleAfter: 0, lines: [], info: null, busy: false, needsKey: false, alive: false };
+  const pc = { url: null, host: null, etag: null, fails: 0, lastOk: 0, latency: null, endpointAt: 0, consoleAfter: 0, lines: [], info: null, busy: false, needsKey: false, alive: false, skew: 0 };
+  /** Hora del bot cuando hay conexión con el PC; si no, la del dispositivo. */
+  const srvNow = () => Date.now() + (pc.info && Date.now() - pc.lastOk < 30000 ? pc.skew : 0);
   const seenLogKeys = new Set();
   let firstLogRender = true;
   const diag = [];
@@ -191,6 +193,8 @@
         const etag = res.headers.get("ETag");
         const j = await res.json();
         pc.info = j.live || pc.info;
+        // Hora del bot (corregida con hora de internet en el PC): la que manda en la pantalla.
+        if (j.live && j.live.serverNow) pc.skew = Date.parse(j.live.serverNow) + (performance.now() - t0) / 2 - Date.now();
         pc.etag = etag;
         applyRemote(j);
       }
@@ -581,7 +585,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    const now = Date.now();
+    const now = srvNow();
     let pts = v.curve.slice();
     const spanMs = ui.chartMin * 60e3;
     if (ui.chartMin) {
@@ -866,7 +870,7 @@
     setText("capDayStats", statsBits.join(" · "));
 
     // Fichas por posición
-    const now = Date.now();
+    const now = srvNow();
     const all = [...v.pos, ...v.fpos];
     for (const p of all) {
       const k = String(p.pairAddress || p.id).toLowerCase();
@@ -944,7 +948,7 @@
   }
 
   function renderEngine() {
-    const now = Date.now();
+    const now = srvNow();
     const bar = $("engineBar"), dot = $("engineDot"), chip = $("liveChip");
     const stateDown = net.state.fails >= 3 || (!navigator.onLine);
     let status;
@@ -996,7 +1000,7 @@
   }
 
   function tick() {
-    const now = Date.now();
+    const now = srvNow();
     setText("clock", hhmmss(now));
     setText("chartClock", hhmmss(now));
     renderEngine();
