@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.2.0";
+  const APP_VERSION = "3.3.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -443,6 +443,7 @@
     renderChart(v);
     renderDex(v);
     renderOps(v);
+    renderCapital(v);
     renderLog();
     renderEngine();
   }
@@ -782,6 +783,118 @@
         <td class="why">${esc(r.why)}</td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
+  }
+
+  // ---- capital de un vistazo (total, líquido, invertido, capital aumentado, hoy y fichas por posición)
+  const priceHist = {};          // addr -> [{t, p}] para el mini gráfico de cada ficha
+  const usd = (v) => `${f2(v)} $`;
+  const sUsd = (v) => `${sgn(v)}${f2(v)} $`;
+  const sPct = (v) => `${sgn(v)}${f2(v)} %`;
+  function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+
+  function dayStats(v) {
+    const s = remote, t0 = startOfToday();
+    // Saldo al empezar el día: último punto de la curva antes de las 00:00; si no hay, el primero de hoy; si no, el inicial.
+    const curve = s.equityCurve.map(p => ({ t: Date.parse(p.time), e: n(p.equity) })).filter(p => isFinite(p.t));
+    const before = curve.filter(p => p.t < t0);
+    const startEq = before.length ? before[before.length - 1].e : (curve.length ? curve[0].e : v.initial);
+    const startIsInitial = !before.length && (!curve.length || s.meta.rangeStart && Date.parse(s.meta.rangeStart) >= t0);
+    const base = startIsInitial ? v.initial : startEq;
+    const today = v.closed.filter(t => Date.parse(t.time) >= t0);
+    const realized = today.reduce((a, t) => a + n(t.pnlNet), 0);
+    const unrealized = v.pos.reduce((a, p) => a + p.pnl, 0);
+    const wins = today.filter(t => n(t.pnlNet) > 0).length;
+    const best = today.reduce((b, t) => (!b || n(t.pnlNet) > n(b.pnlNet) ? t : b), null);
+    const worst = today.reduce((b, t) => (!b || n(t.pnlNet) < n(b.pnlNet) ? t : b), null);
+    const pnl = v.balance - base;
+    return { base, pnl, pct: base ? (pnl / base) * 100 : 0, realized, unrealized, ops: today.length, wins, best, worst };
+  }
+
+  function tokenHue(sym) {
+    let h = 0;
+    for (const ch of String(sym)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return h;
+  }
+
+  function sparkline(points, up) {
+    if (!points || points.length < 2) return `<svg class="spark" viewBox="0 0 80 22"><line x1="0" y1="11" x2="80" y2="11" class="spark-flat"/></svg>`;
+    const ps = points.map(p => p.p);
+    const min = Math.min(...ps), max = Math.max(...ps), span = max - min || 1;
+    const d = ps.map((p, i) => `${((i / (ps.length - 1)) * 80).toFixed(1)},${(20 - ((p - min) / span) * 18).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 80 22" preserveAspectRatio="none"><polyline points="${d}" class="${up ? "spark-up" : "spark-down"}"/></svg>`;
+  }
+
+  function renderCapital(v) {
+    const s = remote;
+    const total = v.balance, cash = v.cash, inv = Math.max(0, total - cash);
+    const totalPnl = total - v.initial, totalPct = v.initial ? (totalPnl / v.initial) * 100 : 0;
+    const d = dayStats(v);
+    const aug = Math.max(n(s.capital.augmentedCapital), v.initial);
+    const floor = n(s.capital.protectionFloor);
+
+    const totEl = $("capTotal");
+    tweenNumber(totEl, total, (x) => `${f2(x)} $`);
+    totEl.classList.toggle("neg", totalPnl < 0);
+    totEl.classList.toggle("pos", totalPnl >= 0);
+    setText("capTotalSub", `${totalPnl >= 0 ? "▲" : "▼"} ${sUsd(totalPnl)} (${sPct(totalPct)}) desde ${f2(v.initial)} $`);
+    $("capTotalSub").className = `cap-sub mono ${totalPnl >= 0 ? "pos" : "neg"}`;
+
+    const cashPct = total ? (cash / total) * 100 : 100;
+    setText("capCash", usd(cash), "up");
+    setText("capCashPct", `${f1(cashPct)} % del total`);
+    setText("capInv", usd(inv), "up");
+    const openPnl = v.pos.reduce((a, p) => a + p.pnl, 0);
+    setText("capInvSub", `${v.pos.length} posición${v.pos.length === 1 ? "" : "es"} · ${sUsd(openPnl)} latente`);
+    $("capInvSub").className = `cap-sub mono ${openPnl >= 0 ? "pos" : "neg"}`;
+    $("capBarCash").style.width = `${cashPct.toFixed(1)}%`;
+    $("capBarInv").style.width = `${(100 - cashPct).toFixed(1)}%`;
+
+    setText("capAug", usd(aug));
+    const toAug = total - aug;
+    setText("capAugSub", `${toAug >= 0 ? "en máximos" : `${sUsd(toAug)} para volver a subir`} · suelo ${f2(floor)} $`);
+    $("capAugSub").className = `cap-sub mono ${toAug >= 0 ? "pos" : "muted"}`;
+
+    const dayEl = $("capDay");
+    setText(dayEl, `${d.pnl >= 0 ? "▲" : "▼"} ${sUsd(d.pnl)}`, d.pnl >= 0 ? "up" : "down");
+    dayEl.className = `cap-val mono ${d.pnl >= 0 ? "pos" : "neg"}`;
+    setText("capDaySub", `${sPct(d.pct)} · cerrado ${sUsd(d.realized)} · abierto ${sUsd(d.unrealized)}`);
+    setText("capDayLabel", `HOY ${new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).toUpperCase()}`);
+    const statsBits = [`${d.ops} cerradas hoy (${d.wins} G / ${d.ops - d.wins} P)`];
+    if (d.best && n(d.best.pnlNet) > 0) statsBits.push(`mejor ${esc(d.best.symbol || String(d.best.pair).split("/")[0])} ${sUsd(d.best.pnlNet)}`);
+    if (d.worst && n(d.worst.pnlNet) < 0) statsBits.push(`peor ${esc(d.worst.symbol || String(d.worst.pair).split("/")[0])} ${sUsd(d.worst.pnlNet)}`);
+    statsBits.push(`saldo al empezar el día ${f2(d.base)} $`);
+    setText("capDayStats", statsBits.join(" · "));
+
+    // Fichas por posición
+    const now = Date.now();
+    const all = [...v.pos, ...v.fpos];
+    for (const p of all) {
+      const k = String(p.pairAddress || p.id).toLowerCase();
+      const h = priceHist[k] || (priceHist[k] = [{ t: Date.parse(p.openedAt) || now, p: n(p.entryPrice) }]);
+      const last = h[h.length - 1];
+      if (p.livePrice && (now - last.t > 2000 || last.p !== p.livePrice)) h.push({ t: now, p: p.livePrice });
+      if (h.length > 120) h.splice(1, h.length - 120);
+    }
+    setHTML("posChips", all.length ? all.map(p => {
+      const k = String(p.pairAddress || p.id).toLowerCase();
+      const sym = p.symbol || String(p.pair || "").split("/")[0];
+      const up = p.pnl >= 0;
+      const hist = priceHist[k] || [];
+      const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
+      const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
+      const u = safeUrl(p.url);
+      const name = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(sym)}</a>` : esc(sym);
+      const tag = p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : ""));
+      return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}">
+        <div class="pc-icon" style="--h:${tokenHue(sym)}">${esc(sym.slice(0, 2).toUpperCase())}</div>
+        <div class="pc-body">
+          <div class="pc-top"><b>${name}</b>${tag}<span class="pc-dir ${up ? "pos" : "neg"}">${tickDir}</span></div>
+          <div class="pc-val mono">${f2(p.value)} $ <span class="muted">de ${f2(p.cost)} $</span></div>
+          <div class="pc-pnl mono ${up ? "pos" : "neg"}">${sUsd(p.pnl)} · ${sgn(p.pct)}${f1(p.pct)} %</div>
+        </div>
+        ${sparkline(hist, up)}
+      </div>`;
+    }).join("") : `<div class="muted small">Sin posiciones abiertas ahora mismo: todo el capital está líquido.</div>`);
   }
 
   // ---- log de agentes
