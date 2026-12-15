@@ -231,3 +231,13 @@ body.view-log .log-list { max-height: calc(100vh - 330px); }
   .big { font-size: 28px; }
   .engine-stats { gap: 8px 12px; }
 }
+
+/* v3.2: reloj de la curva y buscador sin autorrelleno */
+.chart-clock { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 12px; padding: 2px 8px; border: 1px solid rgba(74,222,128,.35); border-radius: 4px; background: rgba(74,222,128,.06); }
+.chart-clock b { font-weight: 700; letter-spacing: .04em; }
+.search-wrap { position: relative; }
+.search-wrap .search { padding-right: 26px; }
+.search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; }
+.search-clear:hover { color: var(--text); }
+.search::-webkit-search-cancel-button { display: none; }
+.search:-webkit-autofill, .search:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px #0c1119 inset; -webkit-text-fill-color: var(--text); }

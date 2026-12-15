@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <!--
-CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco continuo (2026-12-15)
+CryptoTrading Autonomous Desk v3.2 - Rediseño "terminal" + auto-refresco continuo (2026-12-15)
 -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0e15" />
-  <title>CryptoTrading · Autonomous Desk v3.1</title>
-  <link rel="manifest" href="./manifest.json?v=3.1.0" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.1.0" />
-  <link rel="stylesheet" href="./styles.css?v=3.1.0" />
+  <title>CryptoTrading · Autonomous Desk v3.2</title>
+  <link rel="manifest" href="./manifest.json?v=3.2.0" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=3.2.0" />
 </head>
 <body>
   <div class="shell">
@@ -19,7 +19,7 @@ CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco contin
     <header class="bar topbar">
       <div class="row">
         <span class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-        <span class="brand mono">AUTONOMOUS DESK · <span class="muted">CRYPTOTRADING</span> v3.1</span>
+        <span class="brand mono">AUTONOMOUS DESK · <span class="muted">CRYPTOTRADING</span> v3.2</span>
         <span class="chip chip-blue mono">Solana · pump.fun</span>
         <span class="muted mono small">Sesión · <span id="clock">--:--:--</span></span>
         <span class="chip chip-green mono" id="liveChip"><i class="pulse"></i><span id="liveChipText">AUTO-REFRESCO ACTIVO</span></span>
@@ -142,7 +142,17 @@ CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco contin
           <section class="card chart">
             <div class="card-h">
               <span><b>Curva de capital</b> <span class="lbl" id="chartSub">BASE 200 EUR · SUELO 180 EUR</span></span>
-              <span class="legend lbl"><i class="lg-g"></i> sube <i class="lg-r"></i> baja <i class="lg-a"></i> suelo</span>
+              <span class="row">
+                <span class="chart-clock mono"><i class="pulse"></i> <b id="chartClock">--:--:--</b></span>
+                <span class="legend lbl"><i class="lg-g"></i> sube <i class="lg-r"></i> baja <i class="lg-a"></i> suelo</span>
+                <span class="seg mono" id="chartRange">
+                  <button data-min="5">5M</button>
+                  <button data-min="15" class="on">15M</button>
+                  <button data-min="60">1H</button>
+                  <button data-min="480">8H</button>
+                  <button data-min="0">TODO</button>
+                </span>
+              </span>
             </div>
             <div class="chart-box"><canvas id="equityCanvas"></canvas></div>
           </section>
@@ -176,13 +186,16 @@ CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco contin
       <aside class="card log">
         <div class="card-h"><span><b>Log de agentes</b> <span class="lbl">AGENTS.LOG</span></span><span class="lbl" id="logCount">0 LÍNEAS</span></div>
         <div class="chips mono" id="logChips"></div>
-        <input id="logSearch" class="search mono" placeholder="buscar (token, agente, stop, tormenta…)" autocomplete="off" />
+        <div class="search-wrap">
+          <input id="logSearch" class="search mono" type="search" name="agents-log-filter" placeholder="buscar (token, agente, stop, tormenta…)" autocomplete="off" autocorrect="off" spellcheck="false" readonly />
+          <button class="search-clear" id="logSearchClear" title="Borrar búsqueda" hidden>✕</button>
+        </div>
         <div class="log-list mono" id="logList"></div>
       </aside>
     </main>
 
     <footer class="foot mono muted">
-      <span id="footVersion">Front v3.1.0</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
+      <span id="footVersion">Front v3.2.0</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
     </footer>
   </div>
 
@@ -205,7 +218,7 @@ CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco contin
 
   <div class="toast mono" id="toast" hidden></div>
 
-  <script src="./engine.js?v=3.1.0"></script>
-  <script src="./app.js?v=3.1.0"></script>
+  <script src="./engine.js?v=3.2.0"></script>
+  <script src="./app.js?v=3.2.0"></script>
 </body>
 </html>
