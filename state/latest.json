@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -8% · trailing +15%/-10%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-15T12:25:21.117Z",
+    "updatedAt": "2026-12-15T12:55:33.490Z",
     "rangeStart": "2026-12-15T07:50:19.563Z",
-    "rangeEnd": "2026-12-15T12:25:21.117Z",
+    "rangeEnd": "2026-12-15T12:55:33.490Z",
     "resetFrom": "2.1.0-log-completo",
     "config": {
       "initialCapital": 200,
@@ -35,17 +35,17 @@
     "runner": "daemon"
   },
   "capital": {
-    "cash": 135.79,
+    "cash": 153.39,
     "initial": 200,
-    "current": 194.31,
+    "current": 195.18,
     "augmentedCapital": 202.06,
     "drawdownLimitPct": 0.1,
     "protectionFloor": 181.85,
-    "investedMtm": 58.52,
-    "totalPnlUsd": -5.69,
-    "totalPnlPct": -2.84,
-    "periodPnlUsd": -5.69,
-    "periodPnlPct": -2.84
+    "investedMtm": 41.79,
+    "totalPnlUsd": -4.82,
+    "totalPnlPct": -2.41,
+    "periodPnlUsd": -4.82,
+    "periodPnlPct": -2.41
   },
   "stormMode": {
     "fictionalTrades": [],
@@ -63,36 +63,36 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 0; graduados 0; filtrados 0."
+    "summary": "Pares leídos 99; graduados 39; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-15T12:25:21.117Z",
-    "headline": "Resumen v3.0.0 (simulado) · 12:25:21 UTC",
+    "generatedAt": "2026-12-15T12:55:33.490Z",
+    "headline": "Resumen v3.0.0 (simulado) · 12:55:33 UTC",
     "highlights": [
-      "Saldo: 194.31 (liquidez 135.79 + posiciones 58.52)",
+      "Saldo: 195.18 (liquidez 153.39 + posiciones 41.79)",
       "Cap. aumentado: 202.06 | Suelo: 181.85",
-      "Operaciones: 11 cerradas (4G/7P, 36.36%) · 3 abiertas",
+      "Operaciones: 12 cerradas (4G/8P, 33.33%) · 2 abiertas",
       "Bot 7 Tormenta: EN ESPERA (0/0 de 20)"
     ]
   },
   "counters": {
-    "scannedPairs": 4949,
+    "scannedPairs": 5455,
     "filteredPairs": 19,
-    "closedTrades": 11,
-    "openTrades": 3,
+    "closedTrades": 12,
+    "openTrades": 2,
     "wins": 4,
-    "losses": 7,
-    "winRate": 36.36,
-    "feesUsd": 1.49,
-    "slippageUsd": 1.72
+    "losses": 8,
+    "winRate": 33.33,
+    "feesUsd": 1.62,
+    "slippageUsd": 1.87
   },
   "agents": [
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 4949,
+      "count": 5455,
       "status": "ACTIVE",
-      "summary": "Ciclo: 0 pares leídos, 0 graduados de pump.fun"
+      "summary": "Ciclo: 99 pares leídos, 39 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -111,23 +111,23 @@
     {
       "id": "EXECUTOR",
       "name": "EXECUTOR",
-      "count": 11,
+      "count": 12,
       "status": "READY",
-      "summary": "10% por entrada · 3/3 abiertas · aperturas ciclo: 0"
+      "summary": "10% por entrada · 2/3 abiertas · aperturas ciclo: 0"
     },
     {
       "id": "RISK",
       "name": "RISK",
-      "count": 7,
+      "count": 8,
       "status": "GUARD",
       "summary": "Stop -8% · trailing desde +15% cierra a -10% del máx"
     },
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 153,
+      "count": 210,
       "status": "OK",
-      "summary": "16 peticiones HTTP · 0 errores"
+      "summary": "14 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
@@ -155,19 +155,19 @@
       "cost": 20.2,
       "feeIn": 0.0707,
       "slippageIn": 0.0808,
-      "highPrice": 0.0051043844848363586,
+      "highPrice": 0.005467381942977402,
       "trailingActive": false,
-      "lastPrice": 0.004984,
-      "lastCandleTs": 1797337380000,
+      "lastPrice": 0.005439,
+      "lastCandleTs": 1797339240000,
       "volumeH1AtEntry": 250994.13,
       "liquidityAtEntry": 196498.77,
-      "lastCheckedAt": "2026-12-15T12:25:21.117Z",
+      "lastCheckedAt": "2026-12-15T12:55:33.490Z",
       "priceSource": "dexscreener",
       "path": {
         "low": 0.004703924126043042,
         "lowAt": 1797336360000,
-        "high": 0.0051043844848363586,
-        "highAt": 1797337020000,
+        "high": 0.005467381942977402,
+        "highAt": 1797339180000,
         "trailingAt": null,
         "samples": [
           [
@@ -351,223 +351,223 @@
             0.004981779043989161,
             0.004938758776600947,
             0.0049464949105477145
-          ]
-        ]
-      }
-    },
-    {
-      "id": "CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6-1797335787226",
-      "fictional": false,
-      "pair": "BI/SOL",
-      "symbol": "BI",
-      "tokenAddress": "DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump",
-      "pairAddress": "CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6",
-      "dexId": "pumpswap",
-      "url": "https://dexscreener.com/solana/chhqjakpgkg8qqe4grxrfqwc2jzu7kjh11grgau4wyn6",
-      "openedAt": "2026-12-15T11:56:27.226Z",
-      "openedAtMs": 1797335787226,
-      "entryPrice": 0.0001071,
-      "entryFill": 0.0001075284,
-      "qty": 180620.05014489195,
-      "cost": 19.49,
-      "feeIn": 0.068215,
-      "slippageIn": 0.07796,
-      "highPrice": 0.00012221919746352051,
-      "trailingActive": false,
-      "lastPrice": 0.0001063,
-      "lastCandleTs": 1797337380000,
-      "volumeH1AtEntry": 49131.52,
-      "liquidityAtEntry": 41286.69,
-      "lastCheckedAt": "2026-12-15T12:25:21.117Z",
-      "priceSource": "dexscreener",
-      "path": {
-        "low": 0.00010338516191127164,
-        "lowAt": 1797337380000,
-        "high": 0.00012221919746352051,
-        "highAt": 1797337140000,
-        "trailingAt": null,
-        "samples": [
-          [
-            1797335880000,
-            0.00010668586882426697,
-            0.00010736925779217638,
-            0.00010421454293080745,
-            0.00010736226109772567
           ],
           [
-            1797335940000,
-            0.00010736226109772567,
-            0.00010766856796507331,
-            0.000105841681729221,
-            0.00010747972811124489
+            1797337440000,
+            0.005030114313695275,
+            0.005035655012385102,
+            0.004958653025014159,
+            0.004958653025014159
           ],
           [
-            1797336000000,
-            0.00010769138607340183,
-            0.00011129293468803391,
-            0.0001070668827286129,
-            0.00011128233291007839
+            1797337500000,
+            0.004958653025014159,
+            0.004958653025014159,
+            0.0049450906819848844,
+            0.004947820579954068
           ],
           [
-            1797336060000,
-            0.00011128233291007839,
-            0.00011131492396051133,
-            0.00010976909988690621,
-            0.00010981400309198899
+            1797337560000,
+            0.004972829396728575,
+            0.005042664068219139,
+            0.004941878574655916,
+            0.005030763342434156
           ],
           [
-            1797336120000,
-            0.00011255640715910543,
-            0.00011376593742921439,
-            0.00011100145364473053,
-            0.00011212306636647606
+            1797337620000,
+            0.005030763342434156,
+            0.005093150786967378,
+            0.004916590819660556,
+            0.004962375738257195
           ],
           [
-            1797336180000,
-            0.00011472401057924058,
-            0.00011498020232282652,
-            0.0001116663018535896,
-            0.00011415740518578553
+            1797337680000,
+            0.004964120638661247,
+            0.004969729512626184,
+            0.004935743453325948,
+            0.004935743453325948
           ],
           [
-            1797336240000,
-            0.00011263943715864787,
-            0.00011414028832520052,
-            0.00011145321362786813,
-            0.00011328662049476512
+            1797337740000,
+            0.004935743453325948,
+            0.005036360335695333,
+            0.004935743453325948,
+            0.005001914107932763
           ],
           [
-            1797336300000,
-            0.00011328662049476512,
-            0.00011442932721978999,
-            0.00011147981967358098,
-            0.00011249171903596496
+            1797337800000,
+            0.005001914107932763,
+            0.005032262656774271,
+            0.004974825243664149,
+            0.004974825243664149
           ],
           [
-            1797336360000,
-            0.00011249171903596496,
-            0.00011430153436295909,
-            0.00011127366867145834,
-            0.00011343989929139096
+            1797337860000,
+            0.004974825243664149,
+            0.005145007047025708,
+            0.004905895712471734,
+            0.005118855019189158
           ],
           [
-            1797336420000,
-            0.00011343989929139096,
-            0.00011456694882682156,
-            0.00010557095862879479,
-            0.00010586052964883338
+            1797337920000,
+            0.005118855019189158,
+            0.005118855019189158,
+            0.0051076584927064895,
+            0.0051076584927064895
           ],
           [
-            1797336480000,
-            0.00010586052964883338,
-            0.00010738334697192554,
-            0.00010517471578207148,
-            0.00010661822938425402
+            1797337980000,
+            0.005078480217268307,
+            0.005102499233196142,
+            0.005078480217268307,
+            0.005091817039862472
           ],
           [
-            1797336540000,
-            0.00010881381747480282,
-            0.00011019691516891369,
-            0.00010719174111894605,
-            0.00011012818680641462
+            1797338040000,
+            0.005091817039862472,
+            0.005173514124060099,
+            0.005042991165933241,
+            0.005080620207607422
           ],
           [
-            1797336600000,
-            0.00011012818680641462,
-            0.0001107259328381058,
-            0.00010855737098184661,
-            0.00011058451978998449
+            1797338100000,
+            0.005080620207607422,
+            0.005085745159083725,
+            0.005032035601039828,
+            0.005032035601039828
           ],
           [
-            1797336660000,
-            0.00011035853125788555,
-            0.00011114012688203869,
-            0.00010713901406215134,
-            0.00010889584966746661
+            1797338160000,
+            0.005032035601039828,
+            0.0050729717590846605,
+            0.005032035601039828,
+            0.0050729717590846605
           ],
           [
-            1797336720000,
-            0.00010889584966746661,
-            0.00011336087852833667,
-            0.00010888018195954909,
-            0.00011154198157179363
+            1797338220000,
+            0.005053602258711452,
+            0.005172662862498841,
+            0.004986282313674162,
+            0.004986282313674162
           ],
           [
-            1797336780000,
-            0.00011154198157179363,
-            0.00011445356073688649,
-            0.00011027340327671258,
-            0.00011179926579073978
+            1797338280000,
+            0.004986282313674162,
+            0.005115424654564654,
+            0.00498239109502417,
+            0.005115424654564654
           ],
           [
-            1797336840000,
-            0.00011179926579073978,
-            0.00011183217145885163,
-            0.00010927266946391869,
-            0.00010927266946391869
+            1797338340000,
+            0.005118330144885949,
+            0.0051666352330850185,
+            0.00507449174018341,
+            0.005139442147525379
           ],
           [
-            1797336900000,
-            0.00011463744642710971,
-            0.00011868620470150497,
-            0.00011306751605827774,
-            0.00011859620811717768
+            1797338400000,
+            0.005139442147525379,
+            0.005175404006306974,
+            0.005139442147525379,
+            0.00515166937302596
           ],
           [
-            1797336960000,
-            0.00011859620811717768,
-            0.00011860643829584265,
-            0.00011547081022572232,
-            0.00011547081022572232
+            1797338460000,
+            0.005153661737239462,
+            0.005182984653580317,
+            0.005140502428146638,
+            0.005145597921082823
           ],
           [
-            1797337020000,
-            0.0001176929411895151,
-            0.00012044684424968744,
-            0.00011609175990403517,
-            0.000120254675761556
+            1797338520000,
+            0.005179783439751353,
+            0.0052205544250202894,
+            0.005151486632191309,
+            0.005152361823769265
           ],
           [
-            1797337080000,
-            0.000120254675761556,
-            0.00012109298822825045,
-            0.00011865621130549076,
-            0.00012109298822825045
+            1797338580000,
+            0.005152361823769265,
+            0.005192080277633451,
+            0.005106849627449603,
+            0.005115031822796907
           ],
           [
-            1797337140000,
-            0.00012164056555537992,
-            0.00012221919746352051,
-            0.00011462497777279093,
-            0.00011725965762610774
+            1797338640000,
+            0.005115031822796907,
+            0.005241529424658525,
+            0.005115031822796907,
+            0.005226574124240597
           ],
           [
-            1797337200000,
-            0.00011725965762610774,
-            0.00011789096530612019,
-            0.0001157902056341712,
-            0.00011625067904802753
+            1797338700000,
+            0.005226574124240597,
+            0.005235364914346524,
+            0.0050873329889763366,
+            0.005204276195673176
           ],
           [
-            1797337260000,
-            0.00011207943471915576,
-            0.00011343079866483024,
-            0.00010997362842218038,
-            0.00011186770286378874
+            1797338760000,
+            0.005204276195673176,
+            0.005283889459988692,
+            0.005204276195673176,
+            0.0052581295603606765
           ],
           [
-            1797337320000,
-            0.00011186770286378874,
-            0.0001134572572730242,
-            0.00010993262339035937,
-            0.00011147273919491084
+            1797338820000,
+            0.005394167045596329,
+            0.005437722142718006,
+            0.005334495221057587,
+            0.005356639402862927
           ],
           [
-            1797337380000,
-            0.00011147273919491084,
-            0.00011170186588086964,
-            0.00010338516191127164,
-            0.00010495386767988903
+            1797338880000,
+            0.005356639402862927,
+            0.005368165831500632,
+            0.005288701074660219,
+            0.00534067335510912
+          ],
+          [
+            1797338940000,
+            0.0053447217160663835,
+            0.005376394580236776,
+            0.005321681730429725,
+            0.005337920932680536
+          ],
+          [
+            1797339000000,
+            0.00533905807807811,
+            0.005346087205763668,
+            0.005232140490858053,
+            0.005281979526035344
+          ],
+          [
+            1797339060000,
+            0.005281979526035344,
+            0.005337099078904881,
+            0.005273751321397774,
+            0.005300400567463166
+          ],
+          [
+            1797339120000,
+            0.005353967244985787,
+            0.005369140668228913,
+            0.005307262451327324,
+            0.005369140668228913
+          ],
+          [
+            1797339180000,
+            0.00538619118596545,
+            0.005467381942977402,
+            0.005362328099850969,
+            0.005436345579823036
+          ],
+          [
+            1797339240000,
+            0.005436345579823036,
+            0.005456473854972772,
+            0.005402120326585369,
+            0.005434278755188988
           ]
         ]
       }
@@ -589,10 +589,10 @@
       "cost": 19.66,
       "feeIn": 0.06881,
       "slippageIn": 0.07864,
-      "highPrice": 0.007417,
+      "highPrice": 0.007665074537100436,
       "trailingActive": false,
-      "lastPrice": 0.007417,
-      "lastCandleTs": 1797337440000,
+      "lastPrice": 0.007609,
+      "lastCandleTs": 1797339120000,
       "volumeH1AtEntry": 115616.57,
       "liquidityAtEntry": 826798.95,
       "entrySnapshot": {
@@ -645,10 +645,10 @@
         "weekdayUtc": 2
       },
       "path": {
-        "low": 0.007329310601437988,
-        "lowAt": 1797337260000,
-        "high": 0.007417,
-        "highAt": 1797337501104,
+        "low": 0.007313,
+        "lowAt": 1797338061540,
+        "high": 0.007665074537100436,
+        "highAt": 1797338940000,
         "trailingAt": null,
         "samples": [
           [
@@ -678,6 +678,195 @@
             0.0074115926794455856,
             0.007374272759279251,
             0.0074115926794455856
+          ],
+          [
+            1797337500000,
+            0.00736504270853654,
+            0.00745613363121116,
+            0.00736504270853654,
+            0.007419102891059671
+          ],
+          [
+            1797337560000,
+            0.007419102891059671,
+            0.007419102891059671,
+            0.007394777790280931,
+            0.007394777790280931
+          ],
+          [
+            1797337620000,
+            0.007394777790280931,
+            0.007456806014910128,
+            0.007394777790280931,
+            0.007422222982353934
+          ],
+          [
+            1797337680000,
+            0.007422222982353934,
+            0.007422222982353934,
+            0.007379990365079093,
+            0.007379990365079093
+          ],
+          [
+            1797337740000,
+            0.007383403209225448,
+            0.007400731284574186,
+            0.007383403209225448,
+            0.007400731284574186
+          ],
+          [
+            1797337800000,
+            0.007400731284574186,
+            0.007400731284574186,
+            0.00740068462918762,
+            0.00740068462918762
+          ],
+          [
+            1797337860000,
+            0.007369045165973568,
+            0.007369045165973568,
+            0.007354848964293618,
+            0.007354848964293618
+          ],
+          [
+            1797337920000,
+            0.007354848964293618,
+            0.007391363071209446,
+            0.007354848964293618,
+            0.007391363071209446
+          ],
+          [
+            1797337980000,
+            0.007360064743446843,
+            0.007429308422238619,
+            0.0073522643379204024,
+            0.007402702069601173
+          ],
+          [
+            1797338040000,
+            0.007402702069601173,
+            0.007458495483737108,
+            0.007382431444121244,
+            0.007382431444121244
+          ],
+          [
+            1797338100000,
+            0.007382431444121244,
+            0.007433700793894278,
+            0.007382431444121244,
+            0.007391482854705184
+          ],
+          [
+            1797338220000,
+            0.007391482854705184,
+            0.007455287336446506,
+            0.007391482854705184,
+            0.007455287336446506
+          ],
+          [
+            1797338280000,
+            0.007455287336446506,
+            0.007455287336446506,
+            0.007454859774372015,
+            0.007454859774372015
+          ],
+          [
+            1797338340000,
+            0.007454859774372015,
+            0.0074588697545171345,
+            0.007454859774372015,
+            0.0074588697545171345
+          ],
+          [
+            1797338400000,
+            0.0074588697545171345,
+            0.007479172934447769,
+            0.007441683154277348,
+            0.007441683154277348
+          ],
+          [
+            1797338460000,
+            0.007469725356627096,
+            0.007532627988211095,
+            0.007469725356627096,
+            0.007500128651633278
+          ],
+          [
+            1797338520000,
+            0.007500128651633278,
+            0.007537991572123445,
+            0.007500128651633278,
+            0.007537991572123445
+          ],
+          [
+            1797338580000,
+            0.007537991572123445,
+            0.00755912797354378,
+            0.007504942280661619,
+            0.007523063137938913
+          ],
+          [
+            1797338640000,
+            0.007523063137938913,
+            0.007523063137938913,
+            0.00752285193059873,
+            0.00752285193059873
+          ],
+          [
+            1797338700000,
+            0.007547699006012954,
+            0.007603406158331284,
+            0.007547337829797497,
+            0.007595192389223613
+          ],
+          [
+            1797338760000,
+            0.007595192389223613,
+            0.0075975663555215645,
+            0.007595192389223613,
+            0.0075975663555215645
+          ],
+          [
+            1797338820000,
+            0.007599848255207805,
+            0.007599973158258744,
+            0.007599755813954901,
+            0.007599957244587701
+          ],
+          [
+            1797338880000,
+            0.007599957244587701,
+            0.007655980303501523,
+            0.007599957244587701,
+            0.007620801429948027
+          ],
+          [
+            1797338940000,
+            0.007623930592986517,
+            0.007665074537100436,
+            0.007623930592986517,
+            0.007629062754244312
+          ],
+          [
+            1797339000000,
+            0.007629062754244312,
+            0.007629062754244312,
+            0.007599287458618058,
+            0.007599287458618058
+          ],
+          [
+            1797339060000,
+            0.007599287458618058,
+            0.007599287458618058,
+            0.007581565412065681,
+            0.007581565412065681
+          ],
+          [
+            1797339120000,
+            0.007581565412065681,
+            0.00764399470558768,
+            0.007581565412065681,
+            0.00764399470558768
           ]
         ]
       },
@@ -710,7 +899,7 @@
           "price": 0.007374
         }
       },
-      "lastCheckedAt": "2026-12-15T12:25:21.117Z",
+      "lastCheckedAt": "2026-12-15T12:55:33.490Z",
       "priceSource": "dexscreener"
     }
   ],
@@ -1265,9 +1454,215 @@
       "stormActive": false,
       "openPositions": 3,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:27:01.220Z",
+      "equity": 194.88,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:29:11.359Z",
+      "equity": 195.08,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:31:21.456Z",
+      "equity": 195.01,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:33:31.586Z",
+      "equity": 194.71,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:35:11.582Z",
+      "equity": 194.18,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:36:41.669Z",
+      "equity": 193.3,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:38:01.709Z",
+      "equity": 193.07,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:39:31.766Z",
+      "equity": 193.9,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:41:11.825Z",
+      "equity": 194.55,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:43:21.928Z",
+      "equity": 194.4,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:45:33.036Z",
+      "equity": 195.37,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:47:43.151Z",
+      "equity": 195.07,
+      "cash": 135.79,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:49:13.230Z",
+      "equity": 194.64,
+      "cash": 153.39,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 2,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:50:43.276Z",
+      "equity": 194.58,
+      "cash": 153.39,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 2,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:52:13.351Z",
+      "equity": 194.87,
+      "cash": 153.39,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 2,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:53:53.428Z",
+      "equity": 194.82,
+      "cash": 153.39,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 2,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T12:55:13.466Z",
+      "equity": 195.08,
+      "cash": 153.39,
+      "augmentedCapital": 202.06,
+      "protectionFloor": 181.85,
+      "stormActive": false,
+      "openPositions": 2,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [
+    {
+      "id": "CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6-1797335787226",
+      "time": "2026-12-15T12:47:00.000Z",
+      "timeMs": 1797338820000,
+      "detectedAt": "2026-12-15T12:49:13.230Z",
+      "exitSource": "vela-1m",
+      "exitCandle": {
+        "o": 0.00009816387596302468,
+        "h": 0.00010078064816680772,
+        "l": 0.0000976172365175625,
+        "c": 0.00010078064816680772
+      },
+      "exitLevel": 0.00009853200000000001,
+      "gap": true,
+      "holdMinutes": 51,
+      "openedAt": "2026-12-15T11:56:27.226Z",
+      "pair": "BI/SOL",
+      "symbol": "BI",
+      "tokenAddress": "DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump",
+      "pairAddress": "CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6",
+      "dexId": "pumpswap",
+      "url": "https://dexscreener.com/solana/chhqjakpgkg8qqe4grxrfqwc2jzu7kjh11grgau4wyn6",
+      "mode": "SIMULADA",
+      "fictional": false,
+      "entryPrice": 0.0001071,
+      "exitPrice": 0.00009816387596302468,
+      "highPrice": 0.00012221919746352051,
+      "entryAmount": 19.49,
+      "exitAmount": 17.6,
+      "pnlNet": -1.89,
+      "pnlPct": -9.71,
+      "fees": 0.13,
+      "slippage": 0.15,
+      "reason": "Stop -8 % · hueco: abrió a -8.34 % de la entrada · máx 14.12 %",
+      "exitReason": "STOP_LOSS"
+    },
     {
       "time": "2026-12-15T11:53:17.110Z",
       "timeMs": 1797335597110,
@@ -1587,6 +1982,348 @@
   ],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-15T12:55:13.466Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "39 graduados: 0 pasan, 39 descartados (37 por vol 1h < $40000, 15 por liq < $25000, 1 ya abiertas, 3 en pausa de recompra, 1 sin precio). Mayores descartados: TWO (ya abierta) · LUCI (liq $22981 < $25000, pausa de recompra 120 min) · BI (vol 1h $38629 < $40000, pausa de recompra 120 min)."
+    },
+    {
+      "timestamp": "2026-12-15T12:55:13.466Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "99 tokens de 7 fuentes → 99 pares leídos → 39 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T12:55:13.466Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 195.08 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:55:13.466Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 2 posiciones minuto a minuto: 0 cierres, 2 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:53:53.428Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "40 graduados: 0 pasan, 40 descartados (38 por vol 1h < $40000, 16 por liq < $25000, 1 ya abiertas, 3 en pausa de recompra, 2 sin precio). Mayores descartados: TWO (ya abierta) · LUCI (liq $22244 < $25000, pausa de recompra 120 min) · BI (vol 1h $36810 < $40000, pausa de recompra 120 min)."
+    },
+    {
+      "timestamp": "2026-12-15T12:53:53.428Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "90 tokens de 7 fuentes → 89 pares leídos → 40 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T12:53:53.428Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.82 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:53:53.428Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 2 posiciones minuto a minuto: 0 cierres, 2 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:52:13.351Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "39 graduados: 0 pasan, 39 descartados (37 por vol 1h < $40000, 15 por liq < $25000, 1 ya abiertas, 3 en pausa de recompra, 2 sin precio). Mayores descartados: TWO (ya abierta) · LUCI (liq $21801 < $25000, pausa de recompra 120 min) · BASILISK (vol 1h $38463 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-15T12:52:13.351Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "101 tokens de 7 fuentes → 100 pares leídos → 39 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T12:52:13.351Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.87 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:52:13.351Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 2 posiciones minuto a minuto: 0 cierres, 2 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:50:43.276Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "39 graduados: 0 pasan, 39 descartados (37 por vol 1h < $40000, 15 por liq < $25000, 1 ya abiertas, 3 en pausa de recompra, 2 sin precio). Mayores descartados: TWO (ya abierta) · LUCI (liq $22326 < $25000, pausa de recompra 120 min) · BASILISK (vol 1h $38336 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-15T12:50:43.276Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "110 tokens de 7 fuentes → 109 pares leídos → 39 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T12:50:43.276Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.58 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:50:43.276Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 2 posiciones minuto a minuto: 0 cierres, 2 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:49:13.230Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "39 graduados: 0 pasan, 39 descartados (36 por vol 1h < $40000, 15 por liq < $25000, 1 ya abiertas, 3 en pausa de recompra, 2 sin precio). Mayores descartados: TWO (ya abierta) · LUCI (liq $21739 < $25000, pausa de recompra 120 min) · HAMX (pausa de recompra 120 min)."
+    },
+    {
+      "timestamp": "2026-12-15T12:49:13.230Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "111 tokens de 7 fuentes → 109 pares leídos → 39 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T12:49:13.230Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.64 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:49:13.230Z",
+      "agent": "RISK",
+      "level": "WARN",
+      "message": "Cierre BI/SOL (vela 12:47 UTC): -1.89 (-9.71%) · Stop -8 % · hueco: abrió a -8.34 % de la entrada · máx 14.12 %"
+    },
+    {
+      "timestamp": "2026-12-15T12:49:13.230Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 1 cierres, 2 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:47:43.151Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:47:43.151Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 195.07 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:47:43.151Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:45:33.036Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:45:33.036Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 195.37 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:45:33.036Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:43:21.928Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:43:21.928Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.40 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:43:21.928Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:41:11.825Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:41:11.825Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.55 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:41:11.825Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:39:31.766Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:39:31.766Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 193.90 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:39:31.766Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:38:01.709Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:38:01.709Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 193.07 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:38:01.709Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:36:41.669Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:36:41.669Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 193.30 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:36:41.669Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:35:11.582Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:35:11.582Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.18 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:35:11.582Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:33:31.586Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:33:31.586Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.71 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:33:31.586Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:31:21.456Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:31:21.456Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 195.01 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:31:21.456Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:29:11.359Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:29:11.359Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 195.08 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:29:11.359Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
+    {
+      "timestamp": "2026-12-15T12:27:01.220Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Sin hueco: 3/3 posiciones abiertas. SCOUT no busca candidatos este ciclo."
+    },
+    {
+      "timestamp": "2026-12-15T12:27:01.220Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 194.88 $ ≥ suelo 181.85 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-15T12:27:01.220Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
     {
       "timestamp": "2026-12-15T12:25:11.116Z",
       "agent": "EXECUTOR",
@@ -2509,148 +3246,140 @@
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-15T12:27:36.876Z",
-    "runFinishedAt": "2026-12-15T12:25:11.116Z",
+    "runFinishedAt": "2026-12-15T12:55:13.466Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo/ohlcv/minute?aggregate=1&limit=8&currency=usd&token=base",
-        "startedAt": "2026-12-15T12:27:37.008Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo/ohlcv/minute?aggregate=1&limit=6&currency=usd&token=base",
+        "startedAt": "2026-12-15T12:58:20.592Z",
         "status": 200,
-        "durationMs": 442,
-        "bytes": 1331,
+        "durationMs": 259,
+        "bytes": 1095,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6/ohlcv/minute?aggregate=1&limit=8&currency=usd&token=base",
-        "startedAt": "2026-12-15T12:27:43.516Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu/ohlcv/minute?aggregate=1&limit=6&currency=usd&token=base",
+        "startedAt": "2026-12-15T12:58:27.097Z",
         "status": 200,
-        "durationMs": 285,
-        "bytes": 1376,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-15T12:27:50.028Z",
-        "status": 429,
-        "durationMs": 59,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 30 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-15T12:28:26.606Z",
-        "status": 200,
-        "durationMs": 420,
-        "bytes": 1216,
+        "durationMs": 289,
+        "bytes": 1100,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-profiles/latest/v1",
-        "startedAt": "2026-12-15T12:28:27.027Z",
+        "startedAt": "2026-12-15T12:58:27.386Z",
         "status": 200,
-        "durationMs": 47,
-        "bytes": 23676,
+        "durationMs": 53,
+        "bytes": 23811,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/latest/v1",
-        "startedAt": "2026-12-15T12:28:27.074Z",
+        "startedAt": "2026-12-15T12:58:27.440Z",
         "status": 200,
-        "durationMs": 18,
-        "bytes": 9552,
+        "durationMs": 23,
+        "bytes": 11082,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/top/v1",
-        "startedAt": "2026-12-15T12:28:27.092Z",
+        "startedAt": "2026-12-15T12:58:27.463Z",
         "status": 200,
-        "durationMs": 29,
-        "bytes": 10305,
+        "durationMs": 20,
+        "bytes": 10898,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/latest/dex/search?q=pumpswap",
-        "startedAt": "2026-12-15T12:28:27.121Z",
+        "startedAt": "2026-12-15T12:58:27.483Z",
         "status": 200,
-        "durationMs": 16,
-        "bytes": 42047,
+        "durationMs": 20,
+        "bytes": 41918,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1",
-        "startedAt": "2026-12-15T12:28:33.119Z",
+        "startedAt": "2026-12-15T12:58:33.597Z",
         "status": 200,
-        "durationMs": 57,
-        "bytes": 32233,
+        "durationMs": 44,
+        "bytes": 31935,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-15T12:28:39.621Z",
+        "startedAt": "2026-12-15T12:58:40.104Z",
         "status": 200,
-        "durationMs": 241,
-        "bytes": 32645,
+        "durationMs": 42,
+        "bytes": 32582,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
-        "startedAt": "2026-12-15T12:28:46.130Z",
+        "startedAt": "2026-12-15T12:58:46.606Z",
         "status": 200,
-        "durationMs": 62,
-        "bytes": 33551,
+        "durationMs": 71,
+        "bytes": 33522,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/Ex8HN74ZCk7VvJLBiAHcPkB9peuNGz3z5G6pEwe5pump,2iSQJnj1TTvorqn6QgixN8bY34garpscrV9ydZxapump,4U1MyABUHajTUpckpwTXUpf5EmtSi5dQ3WPwui3xdDC1,4wGrWALZQjZy9rLwHp3pJBuqub42hfE694ez5jpFETCH,51vkEsAG6rx5UYwmLGabjXF3qTQp9HViJZisMen9pump,Ap6rbs1rtGeLnanY5412u42JCjcvGQEH1zeugUMsLpdG,8DUC3xZyRaTa7yw19HWrRouYqCc8hCPzQ152q7gVpump,63Y1khPxWFSZFUsDsTAMhgB896hFZqmGuf1seR5zpump,9KFzHmexurC66AbB5Xupz9kgfpeRmgkTdM7LMoWpump,9cPvxRyo2LfhYARyvojVwfDKFs7hKXzQKcKHjLVjpump,HsqCUdkx8daWofk5bMmbJnbJhm3BG2MAp27NwzoSpump,Byaa1S6qqD4x1BW9arnZS7L6pxe5Gwp7MyWxKpGUrips,AyeHrMgTup734ppVUgh4nDowLeMjkzCdK7X6auSMpump,56bma6qJursrKZ5ENyEqBLF8Jr7N7UQ5RZangdDBETCH,AoYByW1Xe2p1ybgnrCwDts44BBAWjR1Zk1eYQ8i6pump,5mk3EgAUndC1K6MnKe97YqKTr5tuefYAnadipsadpump,Bf8jtQqWvNHkxVPfXcasxKkFkbrvuMNVbaq6EDxnpump,H8K9LCgX4ziy8nqs6iYMq3HAYpnDzD6ni1qqW6uASTRA,9z8kTdus6hszwKZ9ByLQUfDAaSnmSQydZssbNS24pump,r8RGDh3Seubp9cZwj45mVXwCqGkmswKFEcVHcbnpump,6kJ59aCzAjgFHjuZSxm15Ap7y4749pvjjVqRH3bnr5uE,CJvqWtBHX3N3esPCLy5GJv1Q3rGmvFqYG9Xaxjvypump,22dUDDD6nXsSKBPifdjbE1uDA8ErmA6UVLi5CuXaL4Ev,3uQYkZWe74R7EpB1xqALksmuZ8YMcv8xEXnibhdqpump,GawkVKyEyPUzFGLXa5P2KK3cHyzsVhBzzGfspckCpump,FBwrG2WKqZXvULrJSxyaNVe1aaXRowVJMAnRgmrea1fa,2rfqNmyo9rugijDtFhKkgzPaGDGMEYux6HVKRU9Jpump,EsSzJa8xsyehSvVsNUy6t1KxMXgZYYaJKBAqyJxT3bid,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,8EQ1Et4VnqWBcr62nVQfMRcwLerH1QRJZ5oRq7kipump",
-        "startedAt": "2026-12-15T12:28:46.192Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/77vepTBLvix8rv7pA1dANJy59V4oLJqR1nYHRqSApump,5NMwqniwzF5bwPT2rMtGPEKSv8LQddtyi9eC8Dux8SjZ,2iSQJnj1TTvorqn6QgixN8bY34garpscrV9ydZxapump,4U1MyABUHajTUpckpwTXUpf5EmtSi5dQ3WPwui3xdDC1,4wGrWALZQjZy9rLwHp3pJBuqub42hfE694ez5jpFETCH,51vkEsAG6rx5UYwmLGabjXF3qTQp9HViJZisMen9pump,Ap6rbs1rtGeLnanY5412u42JCjcvGQEH1zeugUMsLpdG,8DUC3xZyRaTa7yw19HWrRouYqCc8hCPzQ152q7gVpump,63Y1khPxWFSZFUsDsTAMhgB896hFZqmGuf1seR5zpump,9KFzHmexurC66AbB5Xupz9kgfpeRmgkTdM7LMoWpump,9cPvxRyo2LfhYARyvojVwfDKFs7hKXzQKcKHjLVjpump,HsqCUdkx8daWofk5bMmbJnbJhm3BG2MAp27NwzoSpump,Byaa1S6qqD4x1BW9arnZS7L6pxe5Gwp7MyWxKpGUrips,AyeHrMgTup734ppVUgh4nDowLeMjkzCdK7X6auSMpump,AoYByW1Xe2p1ybgnrCwDts44BBAWjR1Zk1eYQ8i6pump,5mk3EgAUndC1K6MnKe97YqKTr5tuefYAnadipsadpump,Bf8jtQqWvNHkxVPfXcasxKkFkbrvuMNVbaq6EDxnpump,H8K9LCgX4ziy8nqs6iYMq3HAYpnDzD6ni1qqW6uASTRA,9z8kTdus6hszwKZ9ByLQUfDAaSnmSQydZssbNS24pump,r8RGDh3Seubp9cZwj45mVXwCqGkmswKFEcVHcbnpump,6kJ59aCzAjgFHjuZSxm15Ap7y4749pvjjVqRH3bnr5uE,856eo2Q9FRC5Wb9GxAFpUR4SdaHiod3bP6Z6bGbopump,3uQYkZWe74R7EpB1xqALksmuZ8YMcv8xEXnibhdqpump,GawkVKyEyPUzFGLXa5P2KK3cHyzsVhBzzGfspckCpump,FBwrG2WKqZXvULrJSxyaNVe1aaXRowVJMAnRgmrea1fa,2rfqNmyo9rugijDtFhKkgzPaGDGMEYux6HVKRU9Jpump,EsSzJa8xsyehSvVsNUy6t1KxMXgZYYaJKBAqyJxT3bid,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,8EQ1Et4VnqWBcr62nVQfMRcwLerH1QRJZ5oRq7kipump,6KDh3wLSZMg37nnU7prtKZr7Rut7WQGSf33Vp1G7pump",
+        "startedAt": "2026-12-15T12:58:46.677Z",
         "status": 200,
         "durationMs": 48,
-        "bytes": 38571,
+        "bytes": 38678,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/6KDh3wLSZMg37nnU7prtKZr7Rut7WQGSf33Vp1G7pump,DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4,28rgHHYdJznK3w8dRRBBqPgsgRWfPuvf2LDw6B2ipump,jnBQ9iMRbJDWWTTXQYGy6tsDMb3pqkrvtnC8xMjSRAY,ZEZr9GMaP65S7a4mYMmVgxJaQGtkdpxEW4hp3UQpump,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,3maK8amcCxaCg21BBdMyJeBjcUcWcLDzMNmAG8nupump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,Qs37PWxDELar6hguZk5yo7Tp1rmaPUrxbZ9b2U6pump,Ft6GmRyPbmxEY5hmsGzXdrm4iB2AQXTmEMDoDD7QETCH,8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump,9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump,2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH,Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump,AnAL9QQBFE3QiAnVDUXFUSutaNXei4msP6sV1npQpump,9dx8gaSoreRFRWrpsPhgVd2GzpTdMyGco898fsD8pump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH,BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,BfYb7sdw9kLajKh4iRdtD4LT2bGgjN5k2MV7mPJ1ETCH,BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump,7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump",
-        "startedAt": "2026-12-15T12:28:46.241Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4,28rgHHYdJznK3w8dRRBBqPgsgRWfPuvf2LDw6B2ipump,jnBQ9iMRbJDWWTTXQYGy6tsDMb3pqkrvtnC8xMjSRAY,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,3maK8amcCxaCg21BBdMyJeBjcUcWcLDzMNmAG8nupump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,Qs37PWxDELar6hguZk5yo7Tp1rmaPUrxbZ9b2U6pump,Ft6GmRyPbmxEY5hmsGzXdrm4iB2AQXTmEMDoDD7QETCH,8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump,9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump,2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH,AnAL9QQBFE3QiAnVDUXFUSutaNXei4msP6sV1npQpump,Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump,9dx8gaSoreRFRWrpsPhgVd2GzpTdMyGco898fsD8pump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH,BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump,7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump,BfYb7sdw9kLajKh4iRdtD4LT2bGgjN5k2MV7mPJ1ETCH,DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump,F9b1WdM5vBivjay9rJDeea3hWpiuZrncqVyPRiVDpump",
+        "startedAt": "2026-12-15T12:58:46.725Z",
         "status": 200,
-        "durationMs": 169,
-        "bytes": 41826,
+        "durationMs": 142,
+        "bytes": 41864,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump,5o84YapLYeiFujURZe6ACbhp4KtiCSNUPNdK1sNKpump,8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ,Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump,9BaKJajvHHNEZAeRfpKforL583uCatNwHYDYGvdbpump,2dmTMKbCn1GvSRXzKF9jhYSZGAV8rpPVdkhsmt4Vpump,BMw4sfo4T4cyjoKjsR7ezV6tG7xduB1hrSDeyiFMpump,3f9xHtfvXpQ1ERYgg7doVqYYXLyd3dRARZvATeKopump,EkUVCKP1jnxAALfM1wE7ZZ7GxMUyXwHKvFyGmyYfpump,pJihgvS7mV6TcyVLvU84NcZmfTzpxbjdaKkbeqLpump,3jJgoDNuSwgb6oyHanPgf597eWi96Q1MQ9wRZj1AHQ3Y,2HpvgkJJp1bxyF8eBCpjgjaAqWcSodnhHBs8pd3gpump,TXekgJPDQZdi5fMpy2q31qYsodjGEnZ6QA5rAfvd35F,EZD1kPE9v5WW764w8t1miEKXBgYGKPTTzNezd6KU78AV,3ZtsM3tgaMZ6wt39mAhXe3dwkGFdQ2EenSieLUpQvoAT,2k6wr1orq4ozUXSsbBt1EtpiA4SbaDqjhgcRo23GK3hz,EN1Jqzc49Ug4GRDbmKRjoLA5kcHYh7FpArRsRuACpump,8i3it2KfwafTrjCKobe82Jzr5RMVYm2ESU4Q7495Y8fc,9hPL5fhW3ViKsBZApX3T7nTi4uWMtGE6VcuPRMKPpump,D9d75VNZAwXg5zbdrvxDc9A2yUwEt9X6QGTopqQ7pump,4n4w6GCF5G4SFvycbMJFa5Qy5X1txMXZcYTqZUvZpump,DBSSp31MZCjdFCZ2PTGQ4eCbt5NJ4eNdcFNuWAfPpump,8oAJCsFu6JFnF2ddpdFHHufi3qenK5s22Lwz5A71ETCH,6ti8Z6d22CWqixnXvAfzwfoUYRm9GxsKjeCXzbCDx8dp,5Tex1FEXSRq5Lbk2W1PoSNzjt84cdGW69p8KWQtypump,9U4HM5av4QACgnAajCQKJv2yJFfpVx1XjBi7RkCrpump,4cYeW5G3DRhsHoy5nwdDtfDXoE6THYFYugGF5ieWpump,DEBMT5DSJSaDsTQvXHWV2rHckvXvgsiypXh99Mgjpump,1SzVzXf6mbA5E6u9sPAVGPqFTw9AHj3z8ALTri51ioB,CxchYAfSyLcVZ2puUm4h6cfYCX5JZLUEFnAHQQTepump",
-        "startedAt": "2026-12-15T12:28:46.410Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/5o84YapLYeiFujURZe6ACbhp4KtiCSNUPNdK1sNKpump,Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump,J6C671XhTTzET2uszZJLzuPSc43UVEtDok42Dc1Spump,EXaFXTGW3u7Ba12UFcMmPFd3zYukqoWJBiV9gw4Ypump,7zbtpVo8a1WB9o32PxSh55dkVYzeLnr58fbwjxyNpump,7G6KgxPypTVGmhBXy68aTCQQ89hh51CAzRxLVeygxmrZ,F182FemLNkz5bLnHwZMqniWokFmrKGMpVBkMazrEpump,2fajs3b37gmuEUtLyFH7NW9dbd9n2RWKu1Ggfo33QEjF,666XWCK3KYkBsy7VJFncE1Dnmmj1cBwb5E91VqDi6y7f,4gvL97oxMNVwpQnCiJkEYPASnqZTCwmPAYBwYC7Vpump,GNBd1cRFAEegeFzvo1Rx67TWdVCLVzrovgd7Cg6fpump,DZau8DwuFqzKmWxaju7jm4cPMGrw1mhwVKJHdXZ2pump,3yJ7Zi4ZMBaqCvm9u7gyRXYh153FCE4WTvCJ3D33pump,D3kD3jjBFigiJB6YGusQzcBEc22FwBMCBC4BEUrev6uh,FwKcb3AamdQHJvWfwWtw7csKvPUtb85jHYsuRzA8pump,HEzTeUzLbgFXrWKr3Q9UwiRjKqW2G9ZaNibgGEEjQKY4,KesKdSJwLbjAymSy1u6gdGkSimbjktdjFjJ7B3bPBVw,FXitdbs6pVgLzrDMVeNhQBtgNHa6jc58cfT3bsnNpump,F9wquQQpRVhFbPSbyPU6XZNHMQeZJmPearTMbS5opump,5qAU3emX2d5nrWD134Wz39G5HsdYfN3JpJCNDjtFtpG4,CG9SKXDykkgBQ5umkKLSaArXYHZEh7nKMKm735Ekpump,UyeHsX1Tk1JRMsHxrkB4RAjaMzhAoEm8HkWw65hEJ3G,8zg7Yceg8p4EokuRgUcUJEgRLS7MNAcSQmXseHqrkVmp,Fu9Jbt2dAZiAQFzp54H2BVqZfgTDBztNkP8cPs6pump,AA16W6EmouC1WPysbiWqQLkyubnYShcSnckjP4kSpump,STBbBoeAsDGKAjNqmgx8pGmfoiwEcwGAkq67LqUpump,8FSGHdnDCF3y7GJfpLN7aet9szpowELLgrZ4No6ipump,DvKRFE64qbZnTbwhnMNbPBs4dAuCPcsfBCWx8gFWpump,FVj1Tfs8QZief5du4BpB3VoN3NaLzp4wmwf9skGfpump,8HxTCXje8pjb41fzzSAxnXXEQwKHB8ivRUcMhUYCpump",
+        "startedAt": "2026-12-15T12:58:46.867Z",
         "status": 200,
-        "durationMs": 197,
-        "bytes": 24863,
+        "durationMs": 174,
+        "bytes": 24514,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/2AiVR5JxB7T8VoymGzU4RCxKrcD143dKgoaxqFrspump,AFEN4A5mBtYSTiKZPwqghVb9jh7vV6tAy9zXMPVLqQeL,4nCzX2t5PACRB6t2kM8wTY7VThJKU2JceztBZR4iPC9p,5qTJreTg9CqoutHVJzzoUvksmN1XhZDyhBKs9nhupump,2oinGb8cVt5EspT4jJrZtUHNaTjG8VjU7UhxoFGEpump,HC2iPYoqiL4mc49GjzNzJrjk239J74XfwfMUJwYScobv,6xtBQUEJakcvZtQNh4WK9tXD6GFTLkVWv8c8aHAgpump,ByXH63UvG7yN8xdkD7Nip18A5p8YLc2FNerYmFgvAbK1,9jPWzW22DshjHFDeYAU7Y9ZkS1JwpaGCP8zc9jY7pump,5TVSSbpgNuqGk8mRp6LhppkJ83b4scrNUQMPGkbsqgyw,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump,BTMoS9bQfNitPpZQkBrLW4Njd4G3GW7ESZyA7cxnETCH,6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN,7xTMhnKVyUBWQQbQRPBKiZNQ8NfpBwYCgSGiXD4Tpump,GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH,CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp,Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr,HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
-        "startedAt": "2026-12-15T12:28:46.607Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/B1xhFqJYvcJFNM4nkPyC5DPycGLDmSmFecr6J2Y6k1Bn,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump,BTMoS9bQfNitPpZQkBrLW4Njd4G3GW7ESZyA7cxnETCH,6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN,7xTMhnKVyUBWQQbQRPBKiZNQ8NfpBwYCgSGiXD4Tpump,GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH,CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp",
+        "startedAt": "2026-12-15T12:58:47.041Z",
         "status": 200,
-        "durationMs": 183,
-        "bytes": 20220,
+        "durationMs": 199,
+        "bytes": 11022,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,CHHqjAKpGkg8Qqe4GrXrfQWc2JZu7KJh11GrGAU4WYN6,93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu",
-        "startedAt": "2026-12-15T12:28:47.052Z",
+        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo,93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu",
+        "startedAt": "2026-12-15T12:58:48.512Z",
         "status": 200,
-        "durationMs": 20,
-        "bytes": 4271,
+        "durationMs": 21,
+        "bytes": 2891,
         "error": null
       }
     ],
-    "scoutSources": {},
-    "scannedCountThisRun": 0,
-    "graduatedCountThisRun": 0,
+    "scoutSources": {
+      "/token-profiles/latest/v1": 21,
+      "/token-boosts/latest/v1": 14,
+      "/token-boosts/top/v1": 14,
+      "search:pumpswap": 30,
+      "/networks/solana/new_pools?page=1": 20,
+      "/networks/solana/new_pools?page=2": 20,
+      "/networks/solana/trending_pools?page=1": 20
+    },
+    "scannedCountThisRun": 99,
+    "graduatedCountThisRun": 39,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-15T12:25:21.117Z",
+    "lastFastTickAt": "2026-12-15T12:55:33.490Z",
     "fastTickRequests": 1
   },
   "live": null
