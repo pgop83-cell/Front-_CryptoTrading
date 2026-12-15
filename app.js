@@ -1,5 +1,5 @@
 /**
- * CryptoTrading Autonomous Desk v3.1 - Rediseño "terminal" + auto-refresco continuo (2026-12-15)
+ * CryptoTrading Autonomous Desk v3.2 - Reloj por segundos en la curva + buscador sin autorrelleno (2026-12-15)
  *
  * Dos bucles de refresco independientes, silenciosos y con reintento:
  *  1. Estado del worker (state/latest.json, lo publica GitHub Actions cada ~30 min): se consulta
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.1.0";
+  const APP_VERSION = "3.2.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -27,12 +27,13 @@
   let remote = null;            // último latest.json bueno (normalizado)
   let remoteKey = null;         // updatedAt + runId, para detectar cambios
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
-  const ui = { rangeH: 8, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+  const ui = { rangeH: 8, chartMin: 15, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
   const net = {
     state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
     price: { fails: 0, lastOk: 0, latency: null, timer: null, ok: 0, total: 0 },
     retries: 0
   };
+  const secPoints = [];         // un punto por segundo (solo en memoria)
   const seenLogKeys = new Set();
   let firstLogRender = true;
   const diag = [];
@@ -299,7 +300,8 @@
     const pts = s.equityCurve.map(p => ({ t: Date.parse(p.time), equity: n(p.equity), floor: n(p.protectionFloor) || n(s.capital.protectionFloor), live: false }))
       .filter(p => isFinite(p.t));
     const lastT = pts.length ? pts[pts.length - 1].t : 0;
-    for (const lp of live.points) if (lp.t > lastT) pts.push({ t: lp.t, equity: lp.equity, floor: n(s.capital.protectionFloor), live: true });
+    const extra = [...live.points, ...secPoints].filter(lp => lp.t > lastT).sort((a, b) => a.t - b.t);
+    for (const lp of extra) pts.push({ t: lp.t, equity: lp.equity, floor: n(s.capital.protectionFloor), live: true });
     if (!pts.length) pts.push({ t: Date.now(), equity: balanceNow, floor: n(s.capital.protectionFloor), live: true });
     return pts;
   }
@@ -494,23 +496,31 @@
 
     const now = Date.now();
     let pts = v.curve.slice();
-    if (ui.rangeH) {
-      const from = now - ui.rangeH * 3600e3;
+    const spanMs = ui.chartMin * 60e3;
+    if (ui.chartMin) {
+      const from = now - spanMs;
       const inRange = pts.filter(p => p.t >= from);
       const before = pts.filter(p => p.t < from);
-      pts = before.length ? [before[before.length - 1], ...inRange] : inRange;
+      pts = before.length ? [Object.assign({}, before[before.length - 1], { t: from, live: true }), ...inRange] : inRange;
       if (!pts.length) pts = v.curve.slice(-1);
+    }
+    // Con muchos puntos por segundo, se aclaran los "en vivo" para no saturar el dibujo.
+    const maxPts = Math.max(200, Math.floor((box.clientWidth || 800) * 1.5));
+    if (pts.length > maxPts) {
+      const step = Math.ceil(pts.length / maxPts);
+      pts = pts.filter((p, i) => !p.live || i % step === 0 || i === pts.length - 1);
     }
     // Último punto siempre "ahora" con el saldo vivo
     const last = pts[pts.length - 1];
-    if (last && now - last.t > 5000) pts.push({ t: now, equity: v.balance, floor: last.floor, live: true });
+    if (last && now - last.t > 500) pts.push({ t: now, equity: v.balance, floor: last.floor, live: true });
 
     const floorNow = n(s.capital.protectionFloor);
     const vals = pts.flatMap(p => [p.equity, p.floor || floorNow]).concat([v.initial]);
     let minV = Math.min(...vals), maxV = Math.max(...vals);
     const padV = Math.max(4, (maxV - minV) * 0.12);
     minV -= padV; maxV += padV;
-    const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 60e3);
+    const t1 = now;
+    const t0 = ui.chartMin ? now - spanMs : Math.min(pts[0].t, now - 60e3);
     const L = 52, R = 14, T = 12, B = 24;
     const pw = W - L - R, ph = H - T - B;
     const X = (t) => L + ((t - t0) / (t1 - t0)) * pw;
@@ -530,8 +540,9 @@
     for (let i = 0; i <= ticks; i++) {
       const t = t0 + ((t1 - t0) * i) / ticks;
       const x = X(t);
-      const label = hhmm(t);
-      ctx.fillText(label, Math.min(W - R - 28, Math.max(L - 14, x - 14)), H - 6);
+      const label = ui.chartMin && ui.chartMin <= 15 ? hhmmss(t) : hhmm(t);
+      const lw = ctx.measureText(label).width;
+      ctx.fillText(label, Math.min(W - R - lw, Math.max(L - lw / 2, x - lw / 2)), H - 6);
     }
     // inicial
     ctx.save();
@@ -573,10 +584,30 @@
       ctx.fillStyle = up ? "#4ade80" : "#f87171";
       ctx.fill();
     });
-    // punto "ahora"
+    // línea vertical "ahora" con el reloj por segundos
     const lp = pts[pts.length - 1];
+    const nx = X(lp.t);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = "rgba(74,222,128,0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(nx, T); ctx.lineTo(nx, T + ph); ctx.stroke();
+    ctx.restore();
+    const nowLbl = hhmmss(now);
+    ctx.font = "bold 10px ui-monospace, Menlo, Consolas, monospace";
+    const nlw = ctx.measureText(nowLbl).width + 10;
+    ctx.fillStyle = "rgba(74,222,128,0.15)";
+    ctx.fillRect(nx - nlw, T, nlw, 15);
+    ctx.fillStyle = "#4ade80";
+    ctx.fillText(nowLbl, nx - nlw + 5, T + 11);
+    // halo que late cada segundo
+    const beat = Math.floor(now / 1000) % 2 ? 0.35 : 1;
     ctx.beginPath();
-    ctx.arc(X(lp.t), Y(lp.equity), 4, 0, Math.PI * 2);
+    ctx.arc(nx, Y(lp.equity), 4 + 6 * (1 - beat), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(74,222,128,${0.25 * beat})`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(nx, Y(lp.equity), 4, 0, Math.PI * 2);
     ctx.fillStyle = "#0a0e15";
     ctx.fill();
     ctx.lineWidth = 2;
@@ -694,7 +725,7 @@
       seenLogKeys.add(key);
       const label = l.agent === "BOT7_STORM" ? "SENTINEL" : l.agent;
       return `<div class="log-line lv-${esc(l.level || "INFO")}${fresh ? " fresh" : ""}"><span class="t">${esc(hhmmss(l.timestamp))}</span><span class="a c-${esc(l.agent)}">[${esc(label)}]</span><span class="m">${esc(l.message)}</span></div>`;
-    }).join("") || `<div class="muted small">Sin líneas para este filtro.</div>`;
+    }).join("") || `<div class="muted small">Sin líneas para este filtro${ui.logQuery ? ` («${esc(ui.logQuery)}»). Pulsa ✕ para verlo todo.` : "."}</div>`;
     setHTML(list, html);
     if (keepScroll) list.scrollTop = prevTop + (list.scrollHeight - prevH);
     firstLogRender = false;
@@ -759,8 +790,19 @@
   }
 
   function tick() {
-    setText("clock", hhmmss(Date.now()));
+    const now = Date.now();
+    setText("clock", hhmmss(now));
+    setText("chartClock", hhmmss(now));
     renderEngine();
+    // Un punto nuevo en la curva cada segundo, aunque el saldo no cambie.
+    if (remote && lastView && !document.hidden) {
+      secPoints.push({ t: now, equity: Math.round(lastView.balance * 100) / 100 });
+      if (secPoints.length > 8 * 3600) secPoints.splice(0, secPoints.length - 8 * 3600);
+      const lastT = Date.parse(remote.equityCurve.length ? remote.equityCurve[remote.equityCurve.length - 1].time : 0) || 0;
+      while (secPoints.length && secPoints[0].t <= lastT) secPoints.shift();
+      lastView.curve = equityPoints(lastView.balance);
+      renderChart(lastView);
+    }
   }
 
   // ---------------------------------------------------------------- acciones
@@ -895,7 +937,26 @@
       renderLogChips();
       renderLog();
     });
-    $("logSearch").addEventListener("input", (e) => { ui.logQuery = e.target.value; renderLog(); });
+    // El buscador empieza vacío y en solo lectura para que el navegador no lo autorrellene.
+    const search = $("logSearch");
+    search.value = "";
+    const unlock = () => search.removeAttribute("readonly");
+    search.addEventListener("focus", unlock);
+    search.addEventListener("pointerdown", unlock);
+    search.addEventListener("input", (e) => {
+      ui.logQuery = e.target.value;
+      $("logSearchClear").hidden = !ui.logQuery;
+      renderLog();
+    });
+    $("logSearchClear").addEventListener("click", () => {
+      search.value = ""; ui.logQuery = ""; $("logSearchClear").hidden = true; renderLog();
+    });
+    $("chartRange").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ui.chartMin = Number(b.dataset.min);
+      $("chartRange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      if (lastView) renderChart(lastView);
+    });
 
     // Pestaña oculta: no se consulta nada. Al volver, refresco inmediato.
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !ui.paused) refreshNow(); });
@@ -913,6 +974,6 @@
   });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.1.0").catch(() => null));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.2.0").catch(() => null));
   }
 })();
