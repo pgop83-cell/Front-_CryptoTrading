@@ -479,11 +479,24 @@
     $("sentinelDot").className = st.active ? "dot-bad" : "dot-ok";
     document.querySelector(".sentinel").classList.toggle("storm", !!st.active);
     setText("sentinelState", st.active ? "TORMENTA ACTIVA" : "VIGILANCIA PREVENTIVA");
+    // Regla de salida: balance de las últimas N ficticias vendidas (nueva) o % de acierto en N (antigua).
+    const nExit = n(st.exitTrades);
+    const w = st.window || { count: 0, pnl: 0 };
+    const exitRule = nExit > 0
+      ? `hasta que las últimas ${nExit} compras ficticias vendidas sumen en positivo`
+      : `hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias`;
     setText("sentinelDesc", st.active
-      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra y reactiva la operativa al lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias. ${st.lastEvaluation || ""}`
-      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias.`);
-    setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
-    setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
+      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra ${exitRule}. ${st.lastEvaluation || ""}`
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
+    if (nExit > 0) {
+      setText("tShadowOps", `${n(w.count)} / ${nExit}`);
+      setText("tShadowWr", `${sgn(n(w.pnl))}${f2(n(w.pnl))} $`);
+      $("tShadowWr").previousElementSibling.textContent = "BALANCE SOMBRA";
+    } else {
+      setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
+      setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
+      $("tShadowWr").previousElementSibling.textContent = "WIN RATE SOMBRA";
+    }
     const margin = v.balance - floor;
     setText("tMargin", `${sgn(margin)}${f2(margin)} $`, margin >= 0 ? "up" : "down");
     $("tMargin").className = `val mono ${margin >= 0 ? "pos" : "neg"}`;
