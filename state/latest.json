@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -8% · trailing +15%/-10%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-15T19:02:48.067Z",
+    "updatedAt": "2026-12-15T19:04:17.059Z",
     "rangeStart": "2026-12-15T07:50:19.563Z",
-    "rangeEnd": "2026-12-15T19:02:48.067Z",
+    "rangeEnd": "2026-12-15T19:04:17.059Z",
     "resetFrom": "2.1.0-log-completo",
     "config": {
       "initialCapital": 200,
@@ -110,11 +110,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Líder: LOOKSMAX · Vol 1h $215034 · Liq $102697"
+    "summary": "Pares leídos 124; graduados 46; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-15T19:02:48.067Z",
-    "headline": "Resumen v3.0.0 (simulado) · 19:02:48 UTC",
+    "generatedAt": "2026-12-15T19:04:17.059Z",
+    "headline": "Resumen v3.0.0 (simulado) · 19:04:17 UTC",
     "highlights": [
       "Saldo: 181.01 (liquidez 162.63 + posiciones 18.38)",
       "Cap. aumentado: 225.77 | Suelo: 203.19",
@@ -123,7 +123,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 11044,
+    "scannedPairs": 11168,
     "filteredPairs": 61,
     "closedTrades": 20,
     "openTrades": 1,
@@ -137,30 +137,30 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 11044,
+      "count": 11168,
       "status": "ACTIVE",
-      "summary": "Ciclo: 117 pares leídos, 47 graduados de pump.fun"
+      "summary": "Ciclo: 124 pares leídos, 46 graduados de pump.fun"
     },
     {
       "id": "FILTER",
       "name": "FILTER",
       "count": 61,
       "status": "ACTIVE",
-      "summary": "Vol 1h ≥ $40000 y liq ≥ $25000 → 1"
+      "summary": "Vol 1h ≥ $40000 y liq ≥ $25000 → 0"
     },
     {
       "id": "ANALYST",
       "name": "ANALYST",
-      "count": 1,
+      "count": 0,
       "status": "READY",
-      "summary": "Líder por volumen: LOOKSMAX"
+      "summary": "Sin candidatos en este ciclo"
     },
     {
       "id": "EXECUTOR",
       "name": "EXECUTOR",
       "count": 20,
       "status": "BLOCKED",
-      "summary": "10% por entrada · 1/3 abiertas · aperturas ciclo: 1"
+      "summary": "10% por entrada · 1/3 abiertas · aperturas ciclo: 0"
     },
     {
       "id": "RISK",
@@ -172,16 +172,16 @@
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 306,
+      "count": 304,
       "status": "OK",
-      "summary": "16 peticiones HTTP · 0 errores"
+      "summary": "19 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
       "name": "BOT 7 · TORMENTA",
       "count": 5,
       "status": "ACTIVE",
-      "summary": "Bot 7 evaluando: 1/5 (20%) · necesita 60% en 20"
+      "summary": "Bot 7 evaluando: últimas 5/10 ficticias vendidas, balance -7.06 $ · sale con 10 y balance positivo"
     }
   ],
   "positions": [
@@ -1779,7 +1779,7 @@
           "price": 0.0164
         }
       },
-      "lastCheckedAt": "2026-12-15T19:02:48.067Z",
+      "lastCheckedAt": "2026-12-15T19:04:17.059Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 0
@@ -1807,7 +1807,7 @@
       "highPrice": 0.0008675975704736368,
       "trailingActive": false,
       "lastPrice": 0.0008372,
-      "lastCandleTs": 1797361200000,
+      "lastCandleTs": 1797361260000,
       "volumeH1AtEntry": 47978.41,
       "liquidityAtEntry": 104436.23,
       "entrySnapshot": {
@@ -2236,6 +2236,13 @@
             0.0008392039848594486,
             0.0008380301660974079,
             0.0008392039848594486
+          ],
+          [
+            1797361260000,
+            0.0008397775460371116,
+            0.0008414191534742051,
+            0.0008397775460371116,
+            0.0008414191534742051
           ]
         ]
       },
@@ -2308,7 +2315,7 @@
           }
         ]
       },
-      "lastCheckedAt": "2026-12-15T19:02:48.067Z",
+      "lastCheckedAt": "2026-12-15T19:04:17.059Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 60,
@@ -2831,7 +2838,7 @@
       "slippageIn": 0.0724,
       "highPrice": 0.0008668,
       "trailingActive": false,
-      "lastPrice": 0.0008469,
+      "lastPrice": 0.0008511,
       "lastCandleTs": 1797361320000,
       "volumeH1AtEntry": 215034.25,
       "liquidityAtEntry": 102696.57,
@@ -2885,8 +2892,8 @@
         "weekdayUtc": 2
       },
       "path": {
-        "low": 0.0008469,
-        "lowAt": 1797361347310,
+        "low": 0.0008417,
+        "lowAt": 1797361378157,
         "high": 0.0008668,
         "highAt": 1797361337301,
         "trailingAt": null,
@@ -2943,31 +2950,512 @@
           }
         ]
       },
-      "lastCheckedAt": "2026-12-15T19:02:48.067Z",
-      "priceSource": "dexscreener"
+      "lastCheckedAt": "2026-12-15T19:04:17.059Z",
+      "priceSource": "dexscreener",
+      "preEntry": {
+        "candles": 60,
+        "changePct": {
+          "m5": -6.3,
+          "m15": -10.71,
+          "m60": -24.61
+        },
+        "rangePct60": {
+          "high": 46.02,
+          "low": -5.26
+        },
+        "volatility1mPct": 4.26,
+        "volumeUsd": {
+          "m5": 16210,
+          "m15": 42258,
+          "m60": 252581
+        },
+        "greenCandles15": 8,
+        "samples": [
+          [
+            1797357720000,
+            0.001144869841328219,
+            0.0011686505069300186,
+            0.0011074328916920772,
+            0.0011686505069300186,
+            5842.295306357964
+          ],
+          [
+            1797357780000,
+            0.0011686505069300186,
+            0.001199550865375882,
+            0.0011016224397157103,
+            0.0011498156458535384,
+            7029.957564850022
+          ],
+          [
+            1797357840000,
+            0.0011498156458535384,
+            0.0011862412565301482,
+            0.0011456296081350263,
+            0.0011576897188442467,
+            2337.898548812671
+          ],
+          [
+            1797357900000,
+            0.0011576897188442467,
+            0.0011576897188442467,
+            0.0010903672170582976,
+            0.0011062368262287196,
+            5274.866368907935
+          ],
+          [
+            1797357960000,
+            0.0011062368262287196,
+            0.0011207084424622845,
+            0.0010227675239855983,
+            0.0010747554729508176,
+            11040.68063192256
+          ],
+          [
+            1797358020000,
+            0.0010747554729508176,
+            0.0010747554729508176,
+            0.000981193034789456,
+            0.0010013865703407533,
+            10606.212704800513
+          ],
+          [
+            1797358080000,
+            0.0010013865703407533,
+            0.0010358556735761313,
+            0.0009860644016254964,
+            0.001030915049653437,
+            2227.8691749543327
+          ],
+          [
+            1797358140000,
+            0.001030915049653437,
+            0.001042715333145988,
+            0.0009784899783618075,
+            0.0009923514630802808,
+            2187.505542625795
+          ],
+          [
+            1797358200000,
+            0.0009923514630802808,
+            0.0010231441424831441,
+            0.000981950047030563,
+            0.0010228342774736088,
+            1230.5106677507326
+          ],
+          [
+            1797358260000,
+            0.0010228342774736088,
+            0.001038656286098891,
+            0.0009978831439444258,
+            0.0010309893455688797,
+            2339.6924019559883
+          ],
+          [
+            1797358320000,
+            0.0010309893455688797,
+            0.0012657378005951694,
+            0.0010200780020329615,
+            0.0011106297220940652,
+            24735.619355935265
+          ],
+          [
+            1797358380000,
+            0.0011106297220940652,
+            0.001199699157672553,
+            0.0011024994690419221,
+            0.0011793973828923697,
+            4959.516438891538
+          ],
+          [
+            1797358440000,
+            0.0011793973828923697,
+            0.0012294490249904826,
+            0.001114514807106305,
+            0.001114514807106305,
+            7697.745517927558
+          ],
+          [
+            1797358500000,
+            0.001114514807106305,
+            0.0011565260287116047,
+            0.0010674108153611922,
+            0.0010759873142723842,
+            4061.7751219946576
+          ],
+          [
+            1797358560000,
+            0.0010759873142723842,
+            0.0010759873142723842,
+            0.0010090358930545911,
+            0.001027592678860264,
+            5944.94048785984
+          ],
+          [
+            1797358620000,
+            0.001027592678860264,
+            0.0010283691990303026,
+            0.0009923252289016312,
+            0.00101780934535797,
+            1701.160883636659
+          ],
+          [
+            1797358680000,
+            0.00101780934535797,
+            0.0010253707752576053,
+            0.0008887523196931871,
+            0.0009564771540735265,
+            10759.057950275312
+          ],
+          [
+            1797358740000,
+            0.0009564771540735265,
+            0.000993876788961738,
+            0.000941476684551736,
+            0.000986785721255539,
+            2561.5847092289227
+          ],
+          [
+            1797358800000,
+            0.000986785721255539,
+            0.000997616258440439,
+            0.0009262191116171244,
+            0.0009402194497000723,
+            2782.5007971898162
+          ],
+          [
+            1797358860000,
+            0.0009402194497000723,
+            0.0009425974940909824,
+            0.0008607943742444601,
+            0.0008909549434328313,
+            6238.484744137266
+          ],
+          [
+            1797358920000,
+            0.0008909549434328313,
+            0.0009906245693468404,
+            0.0008752395786291768,
+            0.0009854082894053364,
+            5491.236120831162
+          ],
+          [
+            1797358980000,
+            0.0009854082894053364,
+            0.0010151457215489784,
+            0.000976902589964764,
+            0.000976902589964764,
+            2264.052346471453
+          ],
+          [
+            1797359040000,
+            0.000976902589964764,
+            0.0009870792851684749,
+            0.0009500751120925056,
+            0.0009562442454408972,
+            1967.811259669496
+          ],
+          [
+            1797359100000,
+            0.0009562442454408972,
+            0.0009671828106595868,
+            0.0009378222304422184,
+            0.0009538409426460888,
+            2148.944073647296
+          ],
+          [
+            1797359160000,
+            0.0009538409426460888,
+            0.0009840865509833283,
+            0.0009538409426460888,
+            0.000968005492991006,
+            929.3660050988117
+          ],
+          [
+            1797359220000,
+            0.000968005492991006,
+            0.0009945720682533676,
+            0.000966388679662684,
+            0.000993754434369924,
+            1420.4853528310991
+          ],
+          [
+            1797359280000,
+            0.000993754434369924,
+            0.0009980370537334853,
+            0.0009568933969123504,
+            0.0009828580404663857,
+            2276.9758604908357
+          ],
+          [
+            1797359340000,
+            0.0009828580404663857,
+            0.0010018528679721598,
+            0.0009615407308121694,
+            0.0009867037470939006,
+            2133.3161681903402
+          ],
+          [
+            1797359400000,
+            0.0009867037470939006,
+            0.001016556955435231,
+            0.0009867037470939006,
+            0.0010057674820862672,
+            1764.057854237707
+          ],
+          [
+            1797359460000,
+            0.0010057674820862672,
+            0.0010253518764508733,
+            0.0009913009650712218,
+            0.0010030663582040332,
+            2057.9027129944707
+          ],
+          [
+            1797359520000,
+            0.0010030663582040332,
+            0.0011585516418354284,
+            0.0009839875665111077,
+            0.001137404557223661,
+            12339.779514945718
+          ],
+          [
+            1797359580000,
+            0.001137404557223661,
+            0.001137404557223661,
+            0.0010466264445304265,
+            0.0010624680751143132,
+            4582.807100365653
+          ],
+          [
+            1797359640000,
+            0.0010624680751143132,
+            0.0010733361641366626,
+            0.0009692599277589594,
+            0.001041203711058839,
+            8023.521724017848
+          ],
+          [
+            1797359700000,
+            0.001041203711058839,
+            0.0010491840574751192,
+            0.000994394594103104,
+            0.0009944526535247673,
+            2680.1065201989913
+          ],
+          [
+            1797359760000,
+            0.0009944526535247673,
+            0.0010413746746865248,
+            0.0009944526535247673,
+            0.00102930526282841,
+            1290.875868957705
+          ],
+          [
+            1797359820000,
+            0.00102930526282841,
+            0.001118207762474283,
+            0.00102930526282841,
+            0.001118207762474283,
+            4380.633892494881
+          ],
+          [
+            1797359880000,
+            0.001118207762474283,
+            0.00114833991922253,
+            0.0010504399465273626,
+            0.0010636976239541294,
+            7912.162821410171
+          ],
+          [
+            1797359940000,
+            0.0010636976239541294,
+            0.0010727384511632272,
+            0.001045014149278091,
+            0.0010629240120439603,
+            2331.8688851409274
+          ],
+          [
+            1797360000000,
+            0.0010629240120439603,
+            0.001086297833613338,
+            0.0010079217848590544,
+            0.0010429757001410701,
+            7177.508555951662
+          ],
+          [
+            1797360060000,
+            0.0010429757001410701,
+            0.0010429757001410701,
+            0.001000199581770007,
+            0.0010367351296247183,
+            3215.5156758291455
+          ],
+          [
+            1797360120000,
+            0.0010367351296247183,
+            0.0010506907459628236,
+            0.0010038393436480391,
+            0.0010435167051297688,
+            3045.788414274163
+          ],
+          [
+            1797360180000,
+            0.0010435167051297688,
+            0.0010463161994237035,
+            0.0009443380499936911,
+            0.0009583045445758861,
+            5394.43444683298
+          ],
+          [
+            1797360240000,
+            0.0009583045445758861,
+            0.000994359908062708,
+            0.00093585791423793,
+            0.000994359908062708,
+            4155.82284023384
+          ],
+          [
+            1797360300000,
+            0.000994359908062708,
+            0.0010166207836074573,
+            0.0009566421588972228,
+            0.0009829279881765091,
+            4352.9124409761625
+          ],
+          [
+            1797360360000,
+            0.0009829279881765091,
+            0.0009842278025283075,
+            0.00096853138173186,
+            0.0009694712180942218,
+            496.2489029067459
+          ],
+          [
+            1797360420000,
+            0.0009694712180942218,
+            0.0009853276027997435,
+            0.0009605896355444272,
+            0.0009708048131414277,
+            770.7979769853916
+          ],
+          [
+            1797360480000,
+            0.0009708048131414277,
+            0.0009708048131414277,
+            0.0009098016402155259,
+            0.0009204232837385814,
+            3223.6576172344717
+          ],
+          [
+            1797360540000,
+            0.0009204232837385814,
+            0.0009288700032103002,
+            0.0009131234241737123,
+            0.000927267390722856,
+            950.2689919148609
+          ],
+          [
+            1797360600000,
+            0.000927267390722856,
+            0.0009428686257686211,
+            0.0009231163458981693,
+            0.0009271929469934415,
+            1123.2605310471922
+          ],
+          [
+            1797360660000,
+            0.0009271929469934415,
+            0.000936801733197,
+            0.0008422359983134565,
+            0.0008712042516062843,
+            6842.723452008088
+          ],
+          [
+            1797360720000,
+            0.0008712042516062843,
+            0.000888093675981957,
+            0.0008616932577689996,
+            0.0008839053912373855,
+            2081.9973324511093
+          ],
+          [
+            1797360780000,
+            0.0008839053912373855,
+            0.0009197396558148424,
+            0.000877246039173184,
+            0.0009132215143702304,
+            2601.6332288532076
+          ],
+          [
+            1797360840000,
+            0.0009132215143702304,
+            0.0009132215143702304,
+            0.0008776262353692608,
+            0.000909405691957289,
+            2255.4022919126
+          ],
+          [
+            1797360900000,
+            0.000909405691957289,
+            0.0009173140065088111,
+            0.0008969712864146667,
+            0.0009173140065088111,
+            1775.4260748549093
+          ],
+          [
+            1797360960000,
+            0.0009173140065088111,
+            0.0009706343248683021,
+            0.0009063980907670825,
+            0.0009432239687047385,
+            2733.785317324734
+          ],
+          [
+            1797361020000,
+            0.0009432239687047385,
+            0.0009552912173660938,
+            0.0009026015546659926,
+            0.0009250643867083579,
+            2459.8710728787905
+          ],
+          [
+            1797361080000,
+            0.0009250643867083579,
+            0.0009380278787847152,
+            0.0008835698801182986,
+            0.0008928141320516967,
+            1720.0602314976734
+          ],
+          [
+            1797361140000,
+            0.0008928141320516967,
+            0.0009060694105253091,
+            0.0008212459276435177,
+            0.0008507129337853108,
+            7103.297771855706
+          ],
+          [
+            1797361200000,
+            0.0008507129337853108,
+            0.0008839051811619913,
+            0.0008306032629914296,
+            0.0008554124729263126,
+            4472.505116595682
+          ],
+          [
+            1797361260000,
+            0.0008554124729263126,
+            0.0008724536509153427,
+            0.000835129632831041,
+            0.0008681774305287814,
+            2914.2290855892147
+          ]
+        ]
+      }
     }
   ],
   "afterExit": [
-    {
-      "id": "Gs5VMXdsQNa3MQGefmyZYSgXvGbQdBqbMuHAzERUjWsT-1797347405005",
-      "pair": "USOV/SOL",
-      "pairAddress": "Gs5VMXdsQNa3MQGefmyZYSgXvGbQdBqbMuHAzERUjWsT",
-      "exitMs": 1797357604571,
-      "exitPrice": 0.2267,
-      "entryPrice": 0.3243,
-      "reason": "TRAILING_STOP",
-      "pnlPct": -31.14
-    },
-    {
-      "id": "CwfY5yoi4YVXGXjrcUHbHrbWXjVRBxpi7xuH4ak8gQKM-1797357654632",
-      "pair": "Looksmaxing/SOL",
-      "pairAddress": "CwfY5yoi4YVXGXjrcUHbHrbWXjVRBxpi7xuH4ak8gQKM",
-      "exitMs": 1797357664633,
-      "exitPrice": 0.0001601,
-      "entryPrice": 0.0001768,
-      "reason": "STOP_LOSS",
-      "pnlPct": -10.79
-    },
     {
       "id": "4KqQxXeWxQvjEcxRZ9ma56pnjYmEaWsviXzh6Jv3DuVV-1797357654632",
       "pair": "LAST/SOL",
@@ -5829,6 +6317,16 @@
       "stormActive": true,
       "openPositions": 1,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-15T19:04:11.993Z",
+      "equity": 181.01,
+      "cash": 162.63,
+      "augmentedCapital": 225.77,
+      "protectionFloor": 203.19,
+      "stormActive": true,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [
@@ -6656,6 +7154,30 @@
     }
   ],
   "logs": [
+    {
+      "timestamp": "2026-12-15T19:04:11.993Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 46 descartados (34 por vol 1h < $40000, 17 por liq < $25000, 2 ya abiertas, 5 en pausa de recompra). Mayores descartados: FINU (pausa de recompra 120 min) · TWOX (liq $10968 < $25000) · Squirrel (liq $19850 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-15T19:04:11.993Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "125 tokens de 7 fuentes → 124 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-15T19:04:11.993Z",
+      "agent": "BOT7_STORM",
+      "level": "WARN",
+      "message": "Compras reales bloqueadas: Bot 7 evaluando: últimas 5/10 ficticias vendidas, balance -7.06 $ · sale con 10 y balance positivo."
+    },
+    {
+      "timestamp": "2026-12-15T19:04:11.993Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -8 %, trailing desde +15 %)."
+    },
     {
       "timestamp": "2026-12-15T19:02:37.325Z",
       "agent": "BOT7_STORM",
@@ -8431,165 +8953,165 @@
       "agent": "BOT7_STORM",
       "level": "WARN",
       "message": "Compras reales bloqueadas: Bot 7 evaluando: 1/2 (50%) · necesita 60% en 20."
-    },
-    {
-      "timestamp": "2026-12-15T18:21:25.552Z",
-      "agent": "BOT7_STORM",
-      "level": "WARN",
-      "message": "Compras reales bloqueadas: Bot 7 evaluando: 1/2 (50%) · necesita 60% en 20."
-    },
-    {
-      "timestamp": "2026-12-15T18:21:15.544Z",
-      "agent": "BOT7_STORM",
-      "level": "WARN",
-      "message": "Compras reales bloqueadas: Bot 7 evaluando: 1/2 (50%) · necesita 60% en 20."
-    },
-    {
-      "timestamp": "2026-12-15T18:21:05.540Z",
-      "agent": "BOT7_STORM",
-      "level": "WARN",
-      "message": "Compras reales bloqueadas: Bot 7 evaluando: 1/2 (50%) · necesita 60% en 20."
-    },
-    {
-      "timestamp": "2026-12-15T18:20:55.536Z",
-      "agent": "BOT7_STORM",
-      "level": "WARN",
-      "message": "Compras reales bloqueadas: Bot 7 evaluando: 1/2 (50%) · necesita 60% en 20."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
-    "runStartedAt": "2026-12-15T16:35:36.141Z",
-    "runFinishedAt": "2026-12-15T19:02:17.301Z",
+    "runStartedAt": "2026-12-15T19:06:23.086Z",
+    "runFinishedAt": "2026-12-15T19:04:11.993Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/minute?aggregate=1&limit=9&currency=usd&token=base",
-        "startedAt": "2026-12-15T19:04:35.684Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/minute?aggregate=1&limit=10&currency=usd&token=base",
+        "startedAt": "2026-12-15T19:06:23.204Z",
         "status": 200,
-        "durationMs": 347,
-        "bytes": 1439,
+        "durationMs": 338,
+        "bytes": 1556,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/B4Wmjc6PvjCtU3qSVS3eTT9Mr4M5V5jBkRQctWANTc71/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-15T19:04:42.198Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/B4Wmjc6PvjCtU3qSVS3eTT9Mr4M5V5jBkRQctWANTc71/ohlcv/minute?aggregate=1&limit=6&currency=usd&token=base",
+        "startedAt": "2026-12-15T19:06:29.717Z",
         "status": 200,
-        "durationMs": 417,
-        "bytes": 1221,
+        "durationMs": 296,
+        "bytes": 1104,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/oCduUMbAHuZX2BKYhhxZSsEX81HwS4x8fW9HKnDrZWK/ohlcv/minute?aggregate=1&limit=67&currency=usd&token=base",
-        "startedAt": "2026-12-15T19:04:48.703Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/AWiirvWXxrjxMdrmdZK3DbXj73ZFmSQgK5PCP5zf8UW8/ohlcv/minute?aggregate=1&limit=66&currency=usd&token=base",
+        "startedAt": "2026-12-15T19:06:36.228Z",
         "status": 200,
-        "durationMs": 526,
-        "bytes": 7684,
+        "durationMs": 677,
+        "bytes": 8199,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Gs5VMXdsQNa3MQGefmyZYSgXvGbQdBqbMuHAzERUjWsT/ohlcv/minute?aggregate=1&limit=66&currency=usd&token=base",
+        "startedAt": "2026-12-15T19:06:42.738Z",
+        "status": 200,
+        "durationMs": 467,
+        "bytes": 7708,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/CwfY5yoi4YVXGXjrcUHbHrbWXjVRBxpi7xuH4ak8gQKM/ohlcv/minute?aggregate=1&limit=65&currency=usd&token=base",
+        "startedAt": "2026-12-15T19:06:49.245Z",
+        "status": 200,
+        "durationMs": 459,
+        "bytes": 8331,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-profiles/latest/v1",
-        "startedAt": "2026-12-15T19:04:49.229Z",
+        "startedAt": "2026-12-15T19:06:49.704Z",
         "status": 200,
-        "durationMs": 57,
-        "bytes": 23908,
+        "durationMs": 27,
+        "bytes": 23839,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/latest/v1",
-        "startedAt": "2026-12-15T19:04:49.286Z",
+        "startedAt": "2026-12-15T19:06:49.731Z",
         "status": 200,
-        "durationMs": 39,
+        "durationMs": 24,
         "bytes": 20707,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/top/v1",
-        "startedAt": "2026-12-15T19:04:49.325Z",
+        "startedAt": "2026-12-15T19:06:49.755Z",
         "status": 200,
-        "durationMs": 27,
+        "durationMs": 24,
         "bytes": 20391,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/latest/dex/search?q=pumpswap",
-        "startedAt": "2026-12-15T19:04:49.352Z",
+        "startedAt": "2026-12-15T19:06:49.779Z",
         "status": 200,
-        "durationMs": 31,
-        "bytes": 41942,
+        "durationMs": 25,
+        "bytes": 41930,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1",
-        "startedAt": "2026-12-15T19:04:55.212Z",
+        "startedAt": "2026-12-15T19:06:55.753Z",
         "status": 200,
-        "durationMs": 59,
-        "bytes": 32563,
+        "durationMs": 54,
+        "bytes": 32590,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-15T19:05:01.719Z",
-        "status": 200,
-        "durationMs": 64,
-        "bytes": 32614,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
-        "startedAt": "2026-12-15T19:05:08.227Z",
+        "startedAt": "2026-12-15T19:07:02.258Z",
         "status": 429,
-        "durationMs": 53,
+        "durationMs": 57,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
+        "startedAt": "2026-12-15T19:07:38.834Z",
+        "status": 200,
+        "durationMs": 72,
+        "bytes": 32426,
+        "error": null
+      },
+      {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
-        "startedAt": "2026-12-15T19:05:44.799Z",
+        "startedAt": "2026-12-15T19:07:45.342Z",
         "status": 200,
-        "durationMs": 55,
-        "bytes": 33486,
+        "durationMs": 61,
+        "bytes": 33503,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/CeWJDS4WV4HVHAE3nSZGvnN56NFm4rGSeEodzg7ppump,8BqgD1qeV4VNbUTUDp993UBa6FFfqduzq37Nw5empump,G79juUbtBn5RtKEMczWrZ3V6s5dPLHaZ61hvv3zp4HN5,J64uz9kaYJc2RpN2JSKwUTx9EysrLPGwouqAGPtRbnyF,7M4JXANsFVBB7MwF3BGE13Fr86k1nTAb2oKZvTDBSXaC,5j6LdQmnmvyUf4yWb8faiQDL3h9QjRhMWtnqX7LfsUkF,8jLR5ruRhxR9oCJM5qib5nPBNyDBYoZJchpT8u68pump,4AFoU4qHs29T4PSjy1xpJHhcuLCGuPZK5Jcpd7J3pump,9nnQQJ37VpHzbNpJCq2D37wF3sPkio2PkrS5fuxNpump,7AfqPzRTW4AP9Ecw8L8YbxHA1UvGQiVKVUqDwkQ3pump,7Uu5i3PvD7U82p6G6oyJHk7jT4rVXoTCtHYdBemhpump,AhkqDUmmfxzZnMbmVV54UsQPu6nvtJQMro3jmSQJpump,47CfRhKSnUNdL4GnRTy5tcXiNKqXdua3pDg49Fhipump,69vvioMuhhPeL6EZjSHxgDecy7Xu4n37KtPt5MtgCwtX,y85yLcKLJZZbCWbCmKTJh6AGzLkt9KNeP6xwEvQpump,J9cCi9qpyvTPqYbwiDF3ctZ8PiQ2orA1vJqo394Hpump,3qzJwTTzDrHKxb4WNy9j7R24vhTqJL8CzK6PVz3Kpump,CeiRGoyAim3QTDctJyTEMxxXWQ6rE3JjQ9YwYVCTpump,HPtB7L65mfTwd4UQEKW3Fo5G1ASijF2iAXQEnDFnBTXh,FkpP5ZotzSiL36F752hxMEjaxJWFrx9rmk23k7MNpump,isouatHtvGjStvKwcXfDdveDsFvBD1JpYh3DzQGGnKc,WCv2LGZ7ySWhsEUuVzRzDQrN5qB1WaPZg4KLXRhHACK,95vCj6Yke2qWogABgFWvPbnAxEn52tTGLydf5Noyo53a,AEsHsQEssWWjgCzdHXqGfbDcDtF56N8LzbvCKMdfpump,Hkk41ZLFfP67FsSa2z1vkB4bXaj76DLWtnYi28Lopump,BN7CNzvgBSehst32Rzq79spPqznP66YceufGomEmpump,2YAfPhCrGSW82Ra33sWgurXt4dQ29SwXusvUXdJGpump,42cXQvAAr7hcPBPWAS4ocVtDyeJ4Fa6gRR2uG4gppump,ErfdcsXZSZHZYkT35jZRG7nBW4uLE5vAZP3gUtenpump,2L3osTrWX8tbHFHLTbFFQ2esWxp1MKv8QSk7pSKDpump",
-        "startedAt": "2026-12-15T19:05:44.854Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/EEeSEcauCAvDhuTd95UV9r8tCSg13cpna3JThBYxpump,CeWJDS4WV4HVHAE3nSZGvnN56NFm4rGSeEodzg7ppump,8BqgD1qeV4VNbUTUDp993UBa6FFfqduzq37Nw5empump,G79juUbtBn5RtKEMczWrZ3V6s5dPLHaZ61hvv3zp4HN5,J64uz9kaYJc2RpN2JSKwUTx9EysrLPGwouqAGPtRbnyF,7M4JXANsFVBB7MwF3BGE13Fr86k1nTAb2oKZvTDBSXaC,5j6LdQmnmvyUf4yWb8faiQDL3h9QjRhMWtnqX7LfsUkF,8jLR5ruRhxR9oCJM5qib5nPBNyDBYoZJchpT8u68pump,4AFoU4qHs29T4PSjy1xpJHhcuLCGuPZK5Jcpd7J3pump,9nnQQJ37VpHzbNpJCq2D37wF3sPkio2PkrS5fuxNpump,7AfqPzRTW4AP9Ecw8L8YbxHA1UvGQiVKVUqDwkQ3pump,7Uu5i3PvD7U82p6G6oyJHk7jT4rVXoTCtHYdBemhpump,AhkqDUmmfxzZnMbmVV54UsQPu6nvtJQMro3jmSQJpump,47CfRhKSnUNdL4GnRTy5tcXiNKqXdua3pDg49Fhipump,69vvioMuhhPeL6EZjSHxgDecy7Xu4n37KtPt5MtgCwtX,y85yLcKLJZZbCWbCmKTJh6AGzLkt9KNeP6xwEvQpump,J9cCi9qpyvTPqYbwiDF3ctZ8PiQ2orA1vJqo394Hpump,3qzJwTTzDrHKxb4WNy9j7R24vhTqJL8CzK6PVz3Kpump,CeiRGoyAim3QTDctJyTEMxxXWQ6rE3JjQ9YwYVCTpump,HPtB7L65mfTwd4UQEKW3Fo5G1ASijF2iAXQEnDFnBTXh,FkpP5ZotzSiL36F752hxMEjaxJWFrx9rmk23k7MNpump,isouatHtvGjStvKwcXfDdveDsFvBD1JpYh3DzQGGnKc,WCv2LGZ7ySWhsEUuVzRzDQrN5qB1WaPZg4KLXRhHACK,95vCj6Yke2qWogABgFWvPbnAxEn52tTGLydf5Noyo53a,AEsHsQEssWWjgCzdHXqGfbDcDtF56N8LzbvCKMdfpump,Hkk41ZLFfP67FsSa2z1vkB4bXaj76DLWtnYi28Lopump,2YAfPhCrGSW82Ra33sWgurXt4dQ29SwXusvUXdJGpump,42cXQvAAr7hcPBPWAS4ocVtDyeJ4Fa6gRR2uG4gppump,ErfdcsXZSZHZYkT35jZRG7nBW4uLE5vAZP3gUtenpump,2L3osTrWX8tbHFHLTbFFQ2esWxp1MKv8QSk7pSKDpump",
+        "startedAt": "2026-12-15T19:07:45.404Z",
         "status": 200,
-        "durationMs": 21,
-        "bytes": 39362,
+        "durationMs": 28,
+        "bytes": 39337,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/28tfMDJpxtMX2ALs6rsA6g6doyrqVh3hoDFsLgEmpump,9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc,7xh2su9VC4znwnLSk6KzAocUs9uedVZRU8gJwusJpump,3oSMWPG252Vv5PN942khzaFTLqDPA982bQsuFprdpump,856eo2Q9FRC5Wb9GxAFpUR4SdaHiod3bP6Z6bGbopump,3uQYkZWe74R7EpB1xqALksmuZ8YMcv8xEXnibhdqpump,GawkVKyEyPUzFGLXa5P2KK3cHyzsVhBzzGfspckCpump,Byaa1S6qqD4x1BW9arnZS7L6pxe5Gwp7MyWxKpGUrips,FBwrG2WKqZXvULrJSxyaNVe1aaXRowVJMAnRgmrea1fa,2rfqNmyo9rugijDtFhKkgzPaGDGMEYux6HVKRU9Jpump,EsSzJa8xsyehSvVsNUy6t1KxMXgZYYaJKBAqyJxT3bid,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,8EQ1Et4VnqWBcr62nVQfMRcwLerH1QRJZ5oRq7kipump,6KDh3wLSZMg37nnU7prtKZr7Rut7WQGSf33Vp1G7pump,DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4,28rgHHYdJznK3w8dRRBBqPgsgRWfPuvf2LDw6B2ipump,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,Qs37PWxDELar6hguZk5yo7Tp1rmaPUrxbZ9b2U6pump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,3maK8amcCxaCg21BBdMyJeBjcUcWcLDzMNmAG8nupump,2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH,8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump,9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,AnAL9QQBFE3QiAnVDUXFUSutaNXei4msP6sV1npQpump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,F9b1WdM5vBivjay9rJDeea3hWpiuZrncqVyPRiVDpump,5o84YapLYeiFujURZe6ACbhp4KtiCSNUPNdK1sNKpump",
-        "startedAt": "2026-12-15T19:05:44.876Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/28tfMDJpxtMX2ALs6rsA6g6doyrqVh3hoDFsLgEmpump,9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc,7xh2su9VC4znwnLSk6KzAocUs9uedVZRU8gJwusJpump,3oSMWPG252Vv5PN942khzaFTLqDPA982bQsuFprdpump,856eo2Q9FRC5Wb9GxAFpUR4SdaHiod3bP6Z6bGbopump,3uQYkZWe74R7EpB1xqALksmuZ8YMcv8xEXnibhdqpump,GawkVKyEyPUzFGLXa5P2KK3cHyzsVhBzzGfspckCpump,Byaa1S6qqD4x1BW9arnZS7L6pxe5Gwp7MyWxKpGUrips,FBwrG2WKqZXvULrJSxyaNVe1aaXRowVJMAnRgmrea1fa,2rfqNmyo9rugijDtFhKkgzPaGDGMEYux6HVKRU9Jpump,EsSzJa8xsyehSvVsNUy6t1KxMXgZYYaJKBAqyJxT3bid,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,8EQ1Et4VnqWBcr62nVQfMRcwLerH1QRJZ5oRq7kipump,6KDh3wLSZMg37nnU7prtKZr7Rut7WQGSf33Vp1G7pump,DTpb42Q9HCnYwWMm1eoEE2CV3BgMD5DpkkSjhWw6pump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4,28rgHHYdJznK3w8dRRBBqPgsgRWfPuvf2LDw6B2ipump,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,Qs37PWxDELar6hguZk5yo7Tp1rmaPUrxbZ9b2U6pump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,3maK8amcCxaCg21BBdMyJeBjcUcWcLDzMNmAG8nupump,2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH,8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump,9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump,AnAL9QQBFE3QiAnVDUXFUSutaNXei4msP6sV1npQpump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,F9b1WdM5vBivjay9rJDeea3hWpiuZrncqVyPRiVDpump,5o84YapLYeiFujURZe6ACbhp4KtiCSNUPNdK1sNKpump",
+        "startedAt": "2026-12-15T19:07:45.432Z",
         "status": 200,
-        "durationMs": 157,
-        "bytes": 40763,
+        "durationMs": 163,
+        "bytes": 40812,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump,4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru,FnBYAP263e1wpEo4ra2D8UwQepZhRuhUYrSESFGjpump,2d4fEzEMtyiTHvGt54aMEAgeUJ7pkt2Bq1wVtmm7pump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump,GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump,6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8,BviYtfn4ZEvqvuPf5DVsyzDuEU8mFNipLAfasFStpump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump,jqAcDWbKpCQQJhwHtJPmEGipMbqAUHiLGX8egdymTKf,Bsi1oDxTaPXiLVFpD5xnUHdRtU4euKQvjQSPQ74fpump,26GPe7LpBh17JhPtMbt9i6MHtvCfSeC8FfzHxFg7pump,BmXLAzjZTUh3YB9VXWsu8WhECHn5wQrgPwqsGqADKEzP,HbyagsFyVhzD5k3PgJY9un86cUPSrFzJkjc6Xuu5pump,4v3Ms8b2VoxPAxB4HNATqisKRokVwp9TrHWAXvjWpump,5kzfDKiyXp2ALaThWvctzbofAKhP8sUcNKKnyw9Z5KUN,2YbxS2xUhPgijoTn5YaSLz5nSFAeDBTsooWxRoFDpump,DWGWdgrhL2HZbmDJX5kU4Zwcoszys2ufANMUJJyFgcCc,J1SerRQ2LAQbGtHC2oGp5gwbynxuce47gzodAgCxpump,HtBAqrLjagnEiw4PSFrjrRn1iWC7GXZeCLNjdpSt2QaC,B9eevoLU1CnUQGZf4D8ipkz1u713MFY87DWqYuvzpump,EZexifH3aRk9BTCTaK1u5NbAQwQX39AFE4GC8Ks7pump,D1HZbsQW65LscqwRpPF1yuiDMonU9cHsGDHRgNrXpump",
-        "startedAt": "2026-12-15T19:05:45.034Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump,4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru,FnBYAP263e1wpEo4ra2D8UwQepZhRuhUYrSESFGjpump,2d4fEzEMtyiTHvGt54aMEAgeUJ7pkt2Bq1wVtmm7pump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump,GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump,6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8,BviYtfn4ZEvqvuPf5DVsyzDuEU8mFNipLAfasFStpump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump,28tpwP8pLGxog3AiRiogTW7CvbMsD8MLtL5mNfUapump,7LNmKoQGDYcEqJBnVkAmdDJwsm6viF6nsorgHXQ9JRMz,i3F9bK9xtyWNQrTmuZdHfAyQHyj4rkXYB2nEsW9pump,DsEEaP4tYy8ofYtn72XSALw35Zc1ZpdBHqZVH3LmfbXK,EtvQVYkb6Tq49MQ3NeTzFLYR8jBUkoHW5e9y72Agpump,5TgGmWjUSwdDofbDCKt1pYTX3oexu5nKy4SLJYdnpump,CC8ha9JdfBhPswPAviYnwuSopA9fLLvmdkpRYTiPi7of,2YdsEUqkES8ZbRizS2k2qjKsdYiGe28rwjZySi2Ypump,9LVRsBK98nanMdgfuQ6ZPbctSmjx3CTbFyLyqV1vpump,7yANXKbzGxKySFRPWnbDT3RsLEEkTf55FTYFbutLpump,GNhf4B1QD3sYyGyYHN3nLQqcskNRHh1pNyssw2xDpump,CZ74yJBzTHv5ne9q5YcgWgWg8Kzp4oD5u7iLNpZUpump,AfXLkRpMSzLwYLunvU4c6ZARWAEdTrTan6hSyPbzpump,4h18UMW99tZMGq1tMuA5TjMPYHRiCBdWzjzhRtVrwVHs",
+        "startedAt": "2026-12-15T19:07:45.595Z",
         "status": 200,
-        "durationMs": 208,
-        "bytes": 32475,
+        "durationMs": 186,
+        "bytes": 32355,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/2aFDHfKXPo5LSrDBU4DVUYVwsH5FuDQGjdG3H5y3pump,36QRAagaD2utGZePiRiw46mu77PiwerG6QrZSETMpump,82kedym62dVqJkkobfWwmfer3RKwFM9gqg7EEQrMMqBG,3EofgZpnkogEVxx1RPbhYEzTGbd7my7BkEvNNE1Apump,4hcjQ3erVg1PRhnBzNaBWPsCSfrwrKFGjaGLKsEqpump,5ppBS2Pp3fKqPid9ZH7h24ZLPkpHEtpHRDdFG1dGBk34,2BQyajdrsDNm4VvxKr9fvMq83WePgi5ZJcGPntuCpump,2JtCi6w7fzk77LkQCZKCbJSdKPrg1t33MutVTeAZbpuS,CcwkcaUq63NCgpzT28CDNBtGoPSsEf46AEDH6dh1eYjm,5XzXQkcgCzgFgs4aR3dF2vfHHJmbUJQNjDVgmoMqpump,4YN8wK9dwMpQ9bBQ3L1S1aPcjjhZ13z9tosuDuDRpump,GhsMQQdELxkiyMqKydCJYXwv6qYH3eaSJkUZeo5Xpump,Bh1PHUiqJjUvZF7qrEf5ERxU5FFxDfL4V67qALDEBfbS,GewSwB7AsxCAYKKPd6R9qNrcBturcgtgfr6rfgyupump,2sMgjBnuAsvjob5u3NoHjxtcCT8oK5JJaC2AY4DZpump,4Du9RUb6xDTWQJf2Qxmp3ZwaeC6JSBovvtNxioy5n95w,3dZ9FDq8qNZEo16NKED8siEpJ3KbJUHjeHUiXFtCpump,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,7nNyXs3zwEPz8fHTNLRX3WuqpriufvSd4caBmyfTpump,r8RGDh3Seubp9cZwj45mVXwCqGkmswKFEcVHcbnpump,5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH,CJvqWtBHX3N3esPCLy5GJv1Q3rGmvFqYG9Xaxjvypump,5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp,GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump,A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS,GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
-        "startedAt": "2026-12-15T19:05:45.242Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/GTwEjfkAmALgNjs2A29nV74Nn1kvyDYQiu1wkX9Upump,5ddELtgHru8zLpMwZTk6miVRfVQzDFgsdqLp8NXMpump,Grv8TsaNCnJPD86WiBqfJQQYYfHNo4yqjBJhPWdypump,ERfCWNkhSnjk9KDdvJkQTWCiA8Sj5wCmqPLon6Hypump,CgH1BrWMEq4c5ieT9BDB1QcmdhaMpqWxibK1NHJ7KNSp,2YcSsgqXL97Nr5PqUnFRHgM8JPDKma5goDrhUk6fpump,CnoAJXh73mos3cqq1qKwYFBRzDW8evV4ZABnZ7NrRBoZ,3Mt7t6nfnd9cfxrzpFjBxkh6ChoNRBCrxeA4UuJQpump,FTQe26EkLesm8aNG92A7KzZdtbGBxtLn92RP6dpWpump,GDMc4dntQE6M72CxC6XssnXDw3oywtnuPP3QGKNapump,7RzZkyN97nEpmU4hWeWLxHDqJctR8V1Vqa4RjBkkXZqh,3XK1U1idvpcZGLKGx7UtWJCW19UswDh2a8Lj3833fwik,5Sd38C98zmoTuo9Xjwojtp99rXL2mLSH2KsnmNhQRgen,4vCLqMWdaXLzZeRTXaa5L18VDxW5mDpoaUgXCg2Ypump,3ug9ZTPCuxBeUUdqVB6TysiDQcEwG7hss4vmdkWcpump,GhNHQA4mc7cWJqMbPFQxSRcFz5Nkprq1h1MpN5CM4jpU,FnFdFaTDMe8ZMfqAggxruLminbCBhhxktyFkaGA1qhJ1,67MyiZi5mX5x58HNMHjC9W84TxE2PQayy21wWkuRKMkh,DPjo7GXAhxHW6oSmWiAsYcAVhb268zHvHSf166wypump,DgizoCusEqmvdhB6oSTRrbYME5gqwdAQMD43SkR6uBr6,HkFjZs1yDCnWg2ZBkQkXAbioKgEEhJ1mKtkHPuyH1h9a,GnS7tZGNrQpdYFfea71XSFFwLGKyjncGAHZmXGjAbQCX,N5A6mocjLyLdGbdhYhSj1hCWG9Lx1VqejR15DLepump,2CTEbc7NBesqW8gbskB5iCtHaDMS6ZtH8Zx3RX2Vpump,8y3ZPpSzgzCLZmUZrAhhwFf19PtK8ZcWZ5Q5dM2JQ5iq,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,7nNyXs3zwEPz8fHTNLRX3WuqpriufvSd4caBmyfTpump,r8RGDh3Seubp9cZwj45mVXwCqGkmswKFEcVHcbnpump,CJvqWtBHX3N3esPCLy5GJv1Q3rGmvFqYG9Xaxjvypump,5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+        "startedAt": "2026-12-15T19:07:45.781Z",
         "status": 200,
-        "durationMs": 191,
-        "bytes": 25191,
+        "durationMs": 204,
+        "bytes": 24340,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC,B4Wmjc6PvjCtU3qSVS3eTT9Mr4M5V5jBkRQctWANTc71",
-        "startedAt": "2026-12-15T19:05:52.752Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp,GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump,A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS,GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+        "startedAt": "2026-12-15T19:07:45.986Z",
         "status": 200,
-        "durationMs": 63,
-        "bytes": 2724,
+        "durationMs": 186,
+        "bytes": 6049,
+        "error": null
+      },
+      {
+        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC,B4Wmjc6PvjCtU3qSVS3eTT9Mr4M5V5jBkRQctWANTc71,AWiirvWXxrjxMdrmdZK3DbXj73ZFmSQgK5PCP5zf8UW8",
+        "startedAt": "2026-12-15T19:07:47.132Z",
+        "status": 200,
+        "durationMs": 26,
+        "bytes": 4117,
         "error": null
       }
     ],
@@ -8602,24 +9124,14 @@
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 117,
-    "graduatedCountThisRun": 47,
-    "filteredCountThisRun": 1,
-    "openedThisRun": 1,
+    "scannedCountThisRun": 124,
+    "graduatedCountThisRun": 46,
+    "filteredCountThisRun": 0,
+    "openedThisRun": 0,
     "closedThisRun": 0,
-    "candidateSample": [
-      {
-        "symbol": "LOOKSMAX",
-        "tokenAddress": "GPzpoXpD74E2C4CJNayuoyBqPQJEsPtdse3nhntrpump",
-        "pairAddress": "AWiirvWXxrjxMdrmdZK3DbXj73ZFmSQgK5PCP5zf8UW8",
-        "dexId": "pumpswap",
-        "volume1h": 215034.25,
-        "liquidityUsd": 102696.57,
-        "priceChange1h": -24.35
-      }
-    ],
+    "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-15T19:02:48.067Z",
+    "lastFastTickAt": "2026-12-15T19:04:17.059Z",
     "fastTickRequests": 1
   },
   "live": null
