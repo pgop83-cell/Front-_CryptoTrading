@@ -8,9 +8,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0e15" />
   <title>CryptoTrading · Autonomous Desk v3.2</title>
-  <link rel="manifest" href="./manifest.json?v=3.2.0" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.2.0" />
-  <link rel="stylesheet" href="./styles.css?v=3.2.0" />
+  <link rel="manifest" href="./manifest.json?v=3.2.1" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.2.1" />
+  <link rel="stylesheet" href="./styles.css?v=3.2.1" />
 </head>
 <body>
   <div class="shell">
@@ -138,14 +138,14 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
           <!-- SALDO -->
           <article class="card balance">
             <div class="card-h"><span><b>Saldo</b> <span class="lbl">PNL</span></span><span class="lbl">ÚLT. TICK <span id="lastTick">--:--:--</span></span></div>
-            <div class="big mono"><span id="balance">–</span> <span class="unit">EUR</span></div>
+            <div class="big mono"><span id="balance">–</span> <span class="unit">USD</span></div>
             <div class="pnlbox" id="pnlBox">
               <div class="lbl">PNL ACUMULADO SESIÓN</div>
               <div class="mono pnl" id="pnlLine">–</div>
             </div>
             <div class="split mono">
-              <div><div class="lbl">LIQUIDEZ LIBRE / INVERTIDO</div><div><span class="pos" id="cash">–</span> / <span class="pos" id="invested">–</span> EUR</div></div>
-              <div class="right"><div class="lbl">INICIAL / PICO MÁX</div><div><span id="initial">–</span> / <span id="peak">–</span> EUR</div></div>
+              <div><div class="lbl">LIQUIDEZ LIBRE / INVERTIDO</div><div><span class="pos" id="cash">–</span> / <span class="pos" id="invested">–</span> $</div></div>
+              <div class="right"><div class="lbl">INICIAL / PICO MÁX</div><div><span id="initial">–</span> / <span id="peak">–</span> $</div></div>
             </div>
           </article>
 
@@ -183,7 +183,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <div class="row-chart">
           <section class="card chart">
             <div class="card-h">
-              <span><b>Curva de capital</b> <span class="lbl" id="chartSub">BASE 200 EUR · SUELO 180 EUR</span></span>
+              <span><b>Curva de capital</b> <span class="lbl" id="chartSub">BASE 200 $ · SUELO 180 $</span></span>
               <span class="row">
                 <span class="chart-clock mono"><i class="pulse"></i> <b id="chartClock">--:--:--</b></span>
                 <span class="legend lbl"><i class="lg-g"></i> sube <i class="lg-r"></i> baja <i class="lg-a"></i> suelo</span>
@@ -217,7 +217,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
           </div>
           <div class="table-wrap">
             <table class="mono">
-              <thead><tr><th>ID</th><th>ENTRADA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO EUR</th><th>%</th><th>COSTES</th><th>ESTADO</th><th>MOTIVO</th></tr></thead>
+              <thead><tr><th>ID</th><th>ENTRADA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO $</th><th>%</th><th>COSTES</th><th>ESTADO</th><th>MOTIVO</th></tr></thead>
               <tbody id="opsBody"></tbody>
             </table>
           </div>
@@ -237,7 +237,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     </main>
 
     <footer class="foot mono muted">
-      <span id="footVersion">Front v3.2.0</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
+      <span id="footVersion">Front v3.2.1</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
     </footer>
   </div>
 
@@ -268,7 +268,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
 
   <div class="toast mono" id="toast" hidden></div>
 
-  <script src="./engine.js?v=3.2.0"></script>
-  <script src="./app.js?v=3.2.0"></script>
+  <script src="./engine.js?v=3.2.1"></script>
+  <script src="./app.js?v=3.2.1"></script>
 </body>
 </html>
