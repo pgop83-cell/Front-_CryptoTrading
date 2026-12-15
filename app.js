@@ -40,7 +40,7 @@
   const STORAGE_PC_KEY = "cryptotrading_pc_v33";
   const PC_POLL_MS = 3000;
   const PC_ENDPOINT_REFRESH_MS = 5 * 60e3;
-  const pc = { url: null, host: null, etag: null, fails: 0, lastOk: 0, latency: null, endpointAt: 0, consoleAfter: 0, lines: [], info: null, busy: false };
+  const pc = { url: null, host: null, etag: null, fails: 0, lastOk: 0, latency: null, endpointAt: 0, consoleAfter: 0, lines: [], info: null, busy: false, needsKey: false, alive: false };
   const seenLogKeys = new Set();
   let firstLogRender = true;
   const diag = [];
@@ -171,9 +171,21 @@
   async function pollPc() {
     const base = pcUrl();
     if (!base) return false;
+    const token = pcConfig().token;
     const t0 = performance.now();
     try {
-      const res = await fetchWithTimeout(`${base}/api/state`, { cache: "no-store", headers: pc.etag ? { "If-None-Match": pc.etag } : {} });
+      if (!token) {
+        // Sin clave el PC solo dice si está vivo; el estado y la consola necesitan la clave.
+        const h = await fetchWithTimeout(`${base}/api/health`, { cache: "no-store" });
+        pc.alive = h.ok;
+        pc.needsKey = true;
+        return false;
+      }
+      const auth = { Authorization: `Bearer ${token}` };
+      const res = await fetchWithTimeout(`${base}/api/state`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
+      if (res.status === 401 || res.status === 429) { pc.needsKey = true; pc.alive = true; pc.info = null; return false; }
+      pc.needsKey = false;
+      pc.alive = true;
       if (res.status !== 304) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const etag = res.headers.get("ETag");
@@ -182,7 +194,7 @@
         pc.etag = etag;
         applyRemote(j);
       }
-      const rc = await fetchWithTimeout(`${base}/api/console?after=${pc.consoleAfter}`, { cache: "no-store" });
+      const rc = await fetchWithTimeout(`${base}/api/console?after=${pc.consoleAfter}`, { cache: "no-store", headers: auth });
       if (rc.ok) {
         const c = await rc.json();
         if (c.last < pc.consoleAfter) pc.lines = []; // el PC se reinició
@@ -197,6 +209,7 @@
       return true;
     } catch (err) {
       pc.fails++;
+      pc.alive = false;
       pushDiag("PC_FETCH_FAIL", String(err));
       if (pc.fails % 3 === 0) loadEndpoint(true);
       return false;
@@ -838,7 +851,8 @@
       const parts = [onPc
         ? `EN VIVO desde ${pc.info.host}: ${pc.info.paused ? "BOT EN PAUSA" : `bot en marcha, última revisión hace ${ago(now - upd)}`}`
         : `Datos del worker de las ${hhmm(upd)} (hace ${ago(now - upd)})`];
-      if (!onPc && pcUrl() && pc.fails) parts.push("el PC de casa no responde: se muestra la última foto publicada");
+      if (!onPc && pcUrl() && pc.needsKey && pc.alive) parts.push("el PC de casa está en marcha: escribe su clave en ⚙ Reglas para verlo en vivo");
+      else if (!onPc && pcUrl() && pc.fails) parts.push("el PC de casa no responde: se muestra la última foto publicada");
       if (net.price.total) {
         parts.push(net.price.lastOk && net.price.fails === 0
           ? `precios en vivo hace ${ago(now - net.price.lastOk)}`
