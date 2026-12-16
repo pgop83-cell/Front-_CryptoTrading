@@ -19,7 +19,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     <header class="bar topbar">
       <div class="row">
         <span class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-        <span class="brand mono">AUTONOMOUS DESK · <span class="muted">CRYPTOTRADING</span> v3.3</span>
+        <span class="brand mono">AUTONOMOUS DESK · <span class="muted">CRYPTOTRADING</span> v3.4</span>
         <span class="chip chip-blue mono">Solana · pump.fun</span>
         <span class="muted mono small">Sesión · <span id="clock">--:--:--</span></span>
         <span class="chip chip-green mono" id="liveChip"><i class="pulse"></i><span id="liveChipText">AUTO-REFRESCO ACTIVO</span></span>
@@ -44,7 +44,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     </header>
 
     <!-- BARRA DE FEED Y ACCIONES -->
-    <section class="bar feedbar">
+    <section class="bar feedbar" id="controlsSection">
       <div class="feed-text">
         FEED <b class="amber">DEXSCREENER</b> <b>EN VIVO</b>
         <span class="sep">·</span> WORKER <b id="feedWorker">CADA 30 MIN</b>
@@ -78,7 +78,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     </section>
 
     <!-- SENTINEL / BOT 7 -->
-    <section class="card sentinel">
+    <section class="card sentinel" id="botSection">
       <div class="sentinel-text">
         <div class="mono small"><i class="dot-ok" id="sentinelDot"></i> <b class="amber">BOT 7 · SENTINEL</b> <span class="muted">· MODO TORMENTA ·</span> <span class="muted">ESTADO:</span> <span id="sentinelState">VIGILANCIA PREVENTIVA</span></div>
         <div id="sentinelDesc" class="sentinel-desc">Cortafuegos armado.</div>
@@ -88,7 +88,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <div class="tile"><div class="lbl">OPS SOMBRA</div><div class="val mono" id="tShadowOps">0 / 20</div></div>
         <div class="tile"><div class="lbl">WIN RATE SOMBRA</div><div class="val mono" id="tShadowWr">0,0 %</div></div>
         <div class="tile"><div class="lbl">MARGEN HASTA SUELO</div><div class="val mono" id="tMargin">–</div></div>
-        <div class="tile"><div class="lbl">CAP. AUMENTADO</div><div class="val mono" id="tAug">–</div></div>
+        <div class="tile tile-aug"><div class="lbl">CAP. AUMENTADO</div><div class="val mono" id="tAug">–</div></div>
       </div>
     </section>
 
@@ -182,7 +182,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
 
         <!-- CURVA + DEX -->
         <div class="row-chart">
-          <section class="card chart">
+          <section class="card chart" id="chartSection">
             <div class="card-h">
               <span><b>Curva de capital</b> <span class="lbl" id="chartSub">BASE 200 $ · SUELO 180 $</span></span>
               <span class="row">
@@ -206,7 +206,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         </div>
 
         <!-- OPERACIONES -->
-        <section class="card ops">
+        <section class="card ops" id="opsSection">
           <div class="card-h">
             <span><b>Operaciones</b> <span class="lbl" id="opsCount">0 EN EL TRAMO</span></span>
             <div class="seg mono" id="opsFilter">
@@ -226,7 +226,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       </div>
 
       <!-- LOG DE AGENTES -->
-      <aside class="card log">
+      <aside class="card log" id="logSection">
         <div class="card-h"><span><b>Log de agentes</b> <span class="lbl">AGENTS.LOG</span></span><span class="lbl" id="logCount">0 LÍNEAS</span></div>
         <div class="chips mono" id="logChips"></div>
         <div class="search-wrap">
@@ -241,6 +241,15 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       <span id="footVersion">Front v3.2.1</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
     </footer>
   </div>
+
+  <!-- NAVEGACIÓN INFERIOR (solo móvil) -->
+  <nav class="mnav" id="mnav">
+    <a href="#capitalSection" class="on"><span class="mi">◎</span>Capital</a>
+    <a href="#chartSection"><span class="mi">〽</span>Curva</a>
+    <a href="#opsSection"><span class="mi">☰</span>Operaciones</a>
+    <a href="#botSection"><span class="mi">⛈</span>Bot 7</a>
+    <a href="#logSection"><span class="mi">≡</span>Log</a>
+  </nav>
 
   <!-- MODAL REGLAS Y AJUSTES -->
   <div class="modal" id="rulesModal" hidden>
