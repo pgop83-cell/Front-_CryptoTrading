@@ -479,11 +479,24 @@
     $("sentinelDot").className = st.active ? "dot-bad" : "dot-ok";
     document.querySelector(".sentinel").classList.toggle("storm", !!st.active);
     setText("sentinelState", st.active ? "TORMENTA ACTIVA" : "VIGILANCIA PREVENTIVA");
+    // Regla de salida: balance de las últimas N ficticias vendidas (nueva) o % de acierto en N (antigua).
+    const nExit = n(st.exitTrades);
+    const w = st.window || { count: 0, pnl: 0 };
+    const exitRule = nExit > 0
+      ? `hasta que las últimas ${nExit} compras ficticias vendidas sumen en positivo`
+      : `hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias`;
     setText("sentinelDesc", st.active
-      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra y reactiva la operativa al lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias. ${st.lastEvaluation || ""}`
-      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias.`);
-    setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
-    setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
+      ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra ${exitRule}. ${st.lastEvaluation || ""}`
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
+    if (nExit > 0) {
+      setText("tShadowOps", `${n(w.count)} / ${nExit}`);
+      setText("tShadowWr", `${sgn(n(w.pnl))}${f2(n(w.pnl))} $`);
+      $("tShadowWr").previousElementSibling.textContent = "BALANCE SOMBRA";
+    } else {
+      setText("tShadowOps", `${n(st.fictionalCount)} / ${st.windowSize}`);
+      setText("tShadowWr", `${f1(st.fictionalWinRate)} %`);
+      $("tShadowWr").previousElementSibling.textContent = "WIN RATE SOMBRA";
+    }
     const margin = v.balance - floor;
     setText("tMargin", `${sgn(margin)}${f2(margin)} $`, margin >= 0 ? "up" : "down");
     $("tMargin").className = `val mono ${margin >= 0 ? "pos" : "neg"}`;
@@ -1037,9 +1050,16 @@
     scan.hidden = !on || paused;
     $("btnWorker").hidden = on;
     bot.disabled = scan.disabled = pc.busy;
-    bot.textContent = paused ? "▶ Reanudar bot" : "❚❚ Pausar bot";
+    bot.textContent = paused ? "⏻ Encender bot" : "⏻ Apagar bot";
+    bot.title = paused ? "Enciende el bot: vuelve a buscar y comprar (simulado)" : "Apaga el bot: no compra nada más, pero sigue vigilando lo abierto hasta venderlo";
     bot.className = `btn mono ${paused ? "btn-green" : "btn-amber-o"}`;
-    setText("feedWorker", on ? `EN ${pc.info.host} · ${pc.info.fastSeconds} S / ${Math.round(pc.info.scanSeconds / 60)} MIN${paused ? " · PAUSA" : ""}` : "CADA 30 MIN");
+    setText("feedWorker", on ? `EN ${pc.info.host} · ${pc.info.fastSeconds} S / ${Math.round(pc.info.scanSeconds / 60)} MIN${paused ? " · APAGADO" : ""}` : "CADA 30 MIN");
+    // Salir de la tormenta a mano: solo con el PC conectado, la clave puesta y la tormenta activa.
+    const se = $("btnStormExit");
+    if (se) {
+      se.hidden = !(on && pcConfig().token && remote && remote.stormMode && remote.stormMode.active);
+      se.disabled = pc.busy;
+    }
     setText("feedPoll", on ? `${PC_POLL_MS / 1000}s` : `${POLL_MS / 1000}s`);
   }
 
@@ -1073,7 +1093,10 @@
       else {
         pc.info = Object.assign({}, pc.info, j);
         pc.etag = null;
-        toast(action === "pause" ? "Bot en pausa en el PC." : action === "resume" ? "Bot reanudado: busca candidatas ahora mismo." : "Búsqueda lanzada en el PC.");
+        toast(action === "pause" ? "Bot apagado: no comprará nada; vigila lo abierto hasta venderlo."
+          : action === "resume" ? "Bot encendido: busca candidatas ahora mismo."
+          : action === "storm-exit" ? "Tormenta terminada a mano: vuelven las compras simuladas."
+          : "Búsqueda lanzada en el PC.");
       }
       pushDiag("PC_CONTROL", { action, status: res.status });
     } catch (err) {
@@ -1154,7 +1177,9 @@
       `Stop duro: −${nf0.format(c.stopLossPct * 100)} % desde la entrada.`,
       `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
       `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
-      `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
+      (remote && remote.stormMode && n(remote.stormMode.exitTrades) > 0)
+        ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
+        : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
       `Refresco: estado del worker y precios en vivo cada ${POLL_MS / 1000} s; el worker decide entradas y salidas cada ~30 min.`
     ];
     setHTML("rulesList", rules.map(r => `<li>${esc(r)}</li>`).join(""));
@@ -1166,7 +1191,27 @@
     $("pcToken").value = pcc.token || "";
     $("pcUrl").value = pcc.url || "";
     setText("pcFeedback", pcLive() ? `Conectado con ${pc.info.host} (${pcUrl()}).` : (pcUrl() ? `El PC no responde en ${pcUrl()}.` : "El PC no ha publicado todavía su dirección."));
+    renderNotify();
     $("rulesModal").hidden = false;
+  }
+
+  /** Canal de avisos al móvil (ntfy): solo llega con la clave del PC. */
+  function renderNotify() {
+    const n = pcLive() && pc.info.notify;
+    const box = $("notifyBox");
+    if (!box) return;
+    if (!n || !n.topic) {
+      setHTML("notifyBox", `<span class="muted">${pcLive() ? "El bot del PC aún no tiene avisos (actualízalo)." : "Conecta con el PC (con su clave) para ver el canal de avisos."}</span>`);
+      return;
+    }
+    const host = String(n.server || "https://ntfy.sh").replace(/^https?:\/\//, "");
+    setHTML("notifyBox",
+      `<div>Canal: <b class="mono">${esc(n.topic)}</b> <button class="btn mono" id="btnCopyTopic">Copiar</button></div>` +
+      `<div class="small">En la app ntfy: «+» → escribe el canal${host !== "ntfy.sh" ? ` (servidor ${esc(host)})` : ""} → Suscribirse. ` +
+      `<a href="ntfy://${esc(host)}/${esc(n.topic)}">Abrir en la app</a> · <a href="${esc(n.url)}" target="_blank" rel="noopener">ver en la web</a></div>`);
+    $("btnCopyTopic").addEventListener("click", () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(n.topic) : Promise.reject()).then(() => toast("Canal copiado."), () => toast(n.topic));
+    });
   }
 
   function bind() {
@@ -1174,6 +1219,9 @@
     $("btnRefresh").addEventListener("click", () => { toast("Actualizando…"); refreshNow(); });
     $("btnWorker").addEventListener("click", launchWorker);
     $("btnBot").addEventListener("click", () => pcControl(pc.info && pc.info.paused ? "resume" : "pause"));
+    $("btnStormExit").addEventListener("click", () => {
+      if (window.confirm("¿Salir del modo tormenta ahora? El bot volverá a comprar (simulado) y el nuevo suelo será un 10 % por debajo del saldo actual.")) pcControl("storm-exit");
+    });
     $("btnScan").addEventListener("click", () => pcControl("scan-now"));
     $("btnSavePc").addEventListener("click", () => {
       localStorage.setItem(STORAGE_PC_KEY, JSON.stringify({ token: $("pcToken").value.trim(), url: $("pcUrl").value.trim() }));
