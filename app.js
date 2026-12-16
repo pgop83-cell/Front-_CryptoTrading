@@ -802,7 +802,7 @@
     }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
   }
 
-  // ---- capital de un vistazo (total, líquido, invertido, capital aumentado, hoy y fichas por posición)
+  // ---- capital de un vistazo (capital aumentado, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
   const priceHist = {};          // addr -> [{t, p}] para el mini gráfico de cada ficha
   const usd = (v) => `${f2(v)} $`;
   const sUsd = (v) => `${sgn(v)}${f2(v)} $`;
@@ -870,6 +870,20 @@
     const toAug = total - aug;
     setText("capAugSub", `${toAug >= 0 ? "en máximos" : `${sUsd(toAug)} para volver a subir`} · suelo ${f2(floor)} $`);
     $("capAugSub").className = `cap-sub mono ${toAug >= 0 ? "pos" : "muted"}`;
+
+    // Margen hasta el suelo: lo que aún se puede perder antes de que salte el modo tormenta.
+    const margin = total - floor, storm = !!(s.stormMode && s.stormMode.active);
+    const marginPct = total ? (margin / total) * 100 : 0;
+    const marEl = $("capMargin");
+    setText(marEl, usd(margin));
+    marEl.className = `cap-val mono ${margin > 0 ? "pos" : "neg"}`;
+    setText("capMarginSub", storm
+      ? `tormenta activa · ${margin <= 0 ? "bajo" : "sobre"} el suelo ${f2(floor)} $`
+      : margin > 0
+        ? `${f1(marginPct)} % del saldo · suelo ${f2(floor)} $`
+        : `por debajo del suelo ${f2(floor)} $`);
+    $("capMarginSub").className = `cap-sub mono ${storm || margin <= 0 ? "neg" : "muted"}`;
+    $("capMarginTile").classList.toggle("cap-storm", storm || margin <= 0);
 
     const dayEl = $("capDay");
     setText(dayEl, `${d.pnl >= 0 ? "▲" : "▼"} ${sUsd(d.pnl)}`, d.pnl >= 0 ? "up" : "down");

@@ -408,9 +408,11 @@ html { scroll-behavior: smooth; }
 
 /* v3.3: capital de un vistazo */
 .capital .card-h { margin-bottom: 8px; }
-.cap-tiles { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cap-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cap-tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; min-width: 0; }
 .cap-total { border-color: rgba(74,222,128,.35); background: linear-gradient(135deg, rgba(74,222,128,.08), transparent 70%), var(--panel-2); }
+.cap-margin { border-color: rgba(96,165,250,.4); }
+.cap-margin.cap-storm { border-color: rgba(248,113,113,.5); background: linear-gradient(135deg, rgba(248,113,113,.08), transparent 70%), var(--panel-2); }
 .cap-aug { border-color: rgba(245,176,65,.45); background: linear-gradient(135deg, rgba(245,176,65,.07), transparent 70%), var(--panel-2); }
 .cap-big { font-size: 30px; font-weight: 700; margin-top: 2px; }
 .cap-val { font-size: 19px; font-weight: 700; margin-top: 4px; }
@@ -442,6 +444,6 @@ html { scroll-behavior: smooth; }
 .spark { width: 80px; height: 22px; flex: 0 0 80px; }
 .spark polyline, .spark line { fill: none; stroke-width: 1.5; }
 .spark-up { stroke: var(--green); } .spark-down { stroke: var(--red); } .spark-flat { stroke: var(--border-2); stroke-dasharray: 2 3; }
-@media (max-width: 1280px) { .cap-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cap-total { grid-column: span 3; } }
-@media (max-width: 640px) { .pos-chips { grid-template-columns: 1fr; } .cap-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cap-total { grid-column: span 2; } .cap-big { font-size: 26px; } }
+@media (max-width: 1280px) { .cap-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .pos-chips { grid-template-columns: 1fr; } .cap-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cap-big { font-size: 26px; } }
 .cap-sub.pos { color: var(--green); } .cap-sub.neg { color: var(--red); }
