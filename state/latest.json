@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -8% · trailing +15%/-10%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-16T09:01:38.428Z",
+    "updatedAt": "2026-12-16T09:10:39.070Z",
     "rangeStart": "2026-12-16T08:00:16.100Z",
-    "rangeEnd": "2026-12-16T09:01:38.428Z",
+    "rangeEnd": "2026-12-16T09:10:39.070Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 200,
@@ -35,12 +35,17 @@
       "stormWindowSize": 20,
       "stormExitWinRate": 0.6,
       "stormExitTrades": 10,
+      "stormExitMinWinRate": 0,
       "livePriceSource": "rpc",
       "tradingHours": "",
       "tradingTimeZone": "Europe/Madrid",
       "minVolume1hUsd": 40000
     },
-    "runner": "daemon"
+    "runner": "daemon",
+    "desk": {
+      "id": "legacy",
+      "label": "principal"
+    }
   },
   "capital": {
     "cash": 200,
@@ -75,8 +80,8 @@
     "summary": "Pares leídos 0; graduados 0; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-16T09:01:38.428Z",
-    "headline": "Resumen v3.0.0 (simulado) · 09:01:38 UTC",
+    "generatedAt": "2026-12-16T09:10:39.070Z",
+    "headline": "Resumen v3.0.0 (simulado) · 09:10:39 UTC",
     "highlights": [
       "Saldo: 200.00 (liquidez 200.00 + posiciones 0.00)",
       "Cap. aumentado: 200.00 | Suelo: 180.00",
@@ -206,7 +211,7 @@
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-16T09:01:38.428Z",
+    "lastFastTickAt": "2026-12-16T09:10:39.070Z",
     "fastTickRequests": 0
   },
   "live": null
