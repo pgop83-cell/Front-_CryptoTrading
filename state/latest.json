@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 5 pos. · stop -8% · trailing +15%/-7%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-16T22:04:40.062Z",
+    "updatedAt": "2026-12-16T22:07:11.470Z",
     "rangeStart": "2026-12-16T08:00:16.100Z",
-    "rangeEnd": "2026-12-16T22:04:40.062Z",
+    "rangeEnd": "2026-12-16T22:07:11.470Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 200,
@@ -25,6 +25,7 @@
       "partialTakePct": 0,
       "partialFraction": 0.5,
       "maxWeightPct": 0,
+      "vaultCap": -1,
       "stopLossPct": 0.08,
       "trailActivatePct": 0.15,
       "trailRetracePct": 0.07,
@@ -50,15 +51,18 @@
   "capital": {
     "cash": 67.51,
     "initial": 200,
-    "current": 199.68,
-    "augmentedCapital": 211.43,
+    "current": 199.6,
+    "augmentedCapital": 200,
     "drawdownLimitPct": 0.1,
-    "protectionFloor": 190.29,
-    "investedMtm": 132.17,
-    "totalPnlUsd": -0.32,
-    "totalPnlPct": -0.16,
-    "periodPnlUsd": -0.32,
-    "periodPnlPct": -0.16
+    "protectionFloor": 180,
+    "investedMtm": 132.09,
+    "totalPnlUsd": -0.4,
+    "totalPnlPct": -0.2,
+    "periodPnlUsd": -0.4,
+    "periodPnlPct": -0.2,
+    "vault": 0,
+    "vaultCap": 200,
+    "totalWithVault": 199.6
   },
   "stormMode": {
     "fictionalTrades": [
@@ -157,11 +161,12 @@
     "summary": "Pares leídos 0; graduados 0; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-16T22:04:40.062Z",
-    "headline": "Resumen v3.0.0 (simulado) · 22:04:40 UTC",
+    "generatedAt": "2026-12-16T22:07:11.470Z",
+    "headline": "Resumen v3.0.0 (simulado) · 22:07:11 UTC",
     "highlights": [
-      "Saldo: 199.68 (liquidez 67.51 + posiciones 132.17)",
-      "Cap. aumentado: 211.43 | Suelo: 190.29",
+      "Saldo: 199.60 (liquidez 67.51 + posiciones 132.09)",
+      "Cap. aumentado: 200.00 | Suelo: 180.00",
+      "Baúl (beneficio apartado, no se juega): 0.00 · tope en juego 200",
       "Operaciones: 19 cerradas (8G/11P, 42.11%) · 5 abiertas",
       "Bot 7 Tormenta: EN ESPERA (últimas 10/10 ficticias, balance 1.81 $)"
     ]
@@ -248,8 +253,8 @@
       "slippageIn": 0.08,
       "highPrice": 0.07084928366850976,
       "trailingActive": false,
-      "lastPrice": 0.06683,
-      "lastCandleTs": 1797458400000,
+      "lastPrice": 0.06675,
+      "lastCandleTs": 1797458700000,
       "volumeH1AtEntry": 241275.69,
       "liquidityAtEntry": 4061257.14,
       "entrySnapshot": {
@@ -2659,6 +2664,20 @@
             0.0672032392091652,
             0.06714284601113565,
             0.0672032392091652
+          ],
+          [
+            1797458580000,
+            0.0672032392091652,
+            0.0672032392091652,
+            0.0668379853968657,
+            0.0668379853968657
+          ],
+          [
+            1797458700000,
+            0.0668379853968657,
+            0.0668484031143989,
+            0.06676133614353091,
+            0.06676133614353091
           ]
         ]
       },
@@ -2743,7 +2762,7 @@
         ]
       },
       "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-16T22:04:40.062Z",
+      "lastCheckedAt": "2026-12-16T22:07:11.470Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 60,
@@ -3246,7 +3265,13 @@
           ]
         ]
       },
-      "preEntryTries": 1
+      "preEntryTries": 1,
+      "ticks": [
+        [
+          22400409,
+          -2.82
+        ]
+      ]
     },
     {
       "id": "G8WX8GtS8X46nY8UrW6e7PfuJtJxvUNyXZBvVhdjSqm6-1797444427949",
@@ -3265,10 +3290,10 @@
       "cost": 25.1,
       "feeIn": 0.08785000000000001,
       "slippageIn": 0.1004,
-      "highPrice": 2.7520037081914808,
+      "highPrice": 2.7577122382563464,
       "trailingActive": true,
-      "lastPrice": 2.737354283518686,
-      "lastCandleTs": 1797458520000,
+      "lastPrice": 2.7371861952566943,
+      "lastCandleTs": 1797458760000,
       "volumeH1AtEntry": 126019.42,
       "liquidityAtEntry": 2719371.97,
       "entrySnapshot": {
@@ -3323,8 +3348,8 @@
       "path": {
         "low": 1.9018740770652447,
         "lowAt": 1797444428955,
-        "high": 2.7520037081914808,
-        "highAt": 1797458220000,
+        "high": 2.7577122382563464,
+        "highAt": 1797458700000,
         "trailingAt": 1797447840000,
         "samples": [
           [
@@ -4971,6 +4996,34 @@
             2.7511816513742975,
             2.7337382328262905,
             2.75087770584193
+          ],
+          [
+            1797458580000,
+            2.749430062190492,
+            2.7566522027816953,
+            2.735589753343563,
+            2.755170643827377
+          ],
+          [
+            1797458640000,
+            2.755170643827377,
+            2.7568176708902485,
+            2.739924127091303,
+            2.74080654832016
+          ],
+          [
+            1797458700000,
+            2.74080654832016,
+            2.7577122382563464,
+            2.7359415972507066,
+            2.7503001174717543
+          ],
+          [
+            1797458760000,
+            2.7503001174717543,
+            2.7532821142413115,
+            2.7362017369728613,
+            2.7529615305361816
           ]
         ]
       },
@@ -5037,7 +5090,7 @@
         ]
       },
       "liveSource": "solana-rpc",
-      "lastCheckedAt": "2026-12-16T22:04:40.062Z",
+      "lastCheckedAt": "2026-12-16T22:07:11.470Z",
       "priceSource": "solana-rpc",
       "preEntry": {
         "candles": 60,
@@ -5540,7 +5593,13 @@
           ]
         ]
       },
-      "preEntryTries": 1
+      "preEntryTries": 1,
+      "ticks": [
+        [
+          14402987,
+          38.94
+        ]
+      ]
     },
     {
       "id": "4AZRPNEfCJ7iw28rJu5aUyeQhYcvdcNm8cswyL51AY9i-1797452097507",
@@ -5561,8 +5620,8 @@
       "slippageIn": 0.10396,
       "highPrice": 0.008278274748250122,
       "trailingActive": false,
-      "lastPrice": 0.008076,
-      "lastCandleTs": 1797458460000,
+      "lastPrice": 0.008083,
+      "lastCandleTs": 1797458700000,
       "volumeH1AtEntry": 192032.69,
       "liquidityAtEntry": 989695.92,
       "entrySnapshot": {
@@ -6299,6 +6358,34 @@
             0.00807675886451189,
             0.008035657628133354,
             0.00807675886451189
+          ],
+          [
+            1797458520000,
+            0.00807675886451189,
+            0.00807675886451189,
+            0.008076730419362568,
+            0.008076730419362568
+          ],
+          [
+            1797458580000,
+            0.008076730419362568,
+            0.008078932317776026,
+            0.008076730419362568,
+            0.008078932317776026
+          ],
+          [
+            1797458640000,
+            0.008078932317776026,
+            0.008082601129909115,
+            0.008078932317776026,
+            0.008082601129909115
+          ],
+          [
+            1797458700000,
+            0.008082601129909115,
+            0.008084752634826858,
+            0.008082601129909115,
+            0.008084752634826858
           ]
         ]
       },
@@ -6383,7 +6470,7 @@
         ]
       },
       "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-16T22:04:40.062Z",
+      "lastCheckedAt": "2026-12-16T22:07:11.470Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 60,
@@ -6886,7 +6973,13 @@
           ]
         ]
       },
-      "preEntryTries": 1
+      "preEntryTries": 1,
+      "ticks": [
+        [
+          6733429,
+          -0.86
+        ]
+      ]
     },
     {
       "id": "J1fjRHoxwStsgYphA3JmZPorm89oyrNq3bBrJDg1vvhf-1797452097507",
@@ -6905,10 +6998,10 @@
       "cost": 25.99,
       "feeIn": 0.09096499999999999,
       "slippageIn": 0.10396,
-      "highPrice": 2.992514084466707,
+      "highPrice": 2.9999097247811646,
       "trailingActive": false,
-      "lastPrice": 2.9562270434658005,
-      "lastCandleTs": 1797458520000,
+      "lastPrice": 2.95750816202442,
+      "lastCandleTs": 1797458760000,
       "volumeH1AtEntry": 149999.76,
       "liquidityAtEntry": 3276768.55,
       "entrySnapshot": {
@@ -6963,8 +7056,8 @@
       "path": {
         "low": 2.8112707926592693,
         "lowAt": 1797452213172,
-        "high": 2.992514084466707,
-        "highAt": 1797458520000,
+        "high": 2.9999097247811646,
+        "highAt": 1797458700000,
         "trailingAt": null,
         "samples": [
           [
@@ -7722,6 +7815,34 @@
             2.992514084466707,
             2.9585260597819634,
             2.979144251715662
+          ],
+          [
+            1797458580000,
+            2.979144251715662,
+            2.993695687550606,
+            2.96093769377425,
+            2.993593983636436
+          ],
+          [
+            1797458640000,
+            2.993593983636436,
+            2.999010570609589,
+            2.966506374311863,
+            2.9934799338684113
+          ],
+          [
+            1797458700000,
+            2.9934799338684113,
+            2.9999097247811646,
+            2.965097315028693,
+            2.9825212453255814
+          ],
+          [
+            1797458760000,
+            2.9825212453255814,
+            2.996869670804658,
+            2.963649077054022,
+            2.991120144077658
           ]
         ]
       },
@@ -7806,7 +7927,7 @@
         ]
       },
       "liveSource": "solana-rpc",
-      "lastCheckedAt": "2026-12-16T22:04:40.062Z",
+      "lastCheckedAt": "2026-12-16T22:07:11.470Z",
       "priceSource": "solana-rpc",
       "preEntry": {
         "candles": 60,
@@ -8309,7 +8430,13 @@
           ]
         ]
       },
-      "preEntryTries": 1
+      "preEntryTries": 1,
+      "ticks": [
+        [
+          6733429,
+          4.88
+        ]
+      ]
     },
     {
       "id": "84ur2ZfNvubS6cw8WzRGFfiUQLioYw7c81NuR7ctfsh7-1797457808998",
@@ -8330,8 +8457,8 @@
       "slippageIn": 0.10316,
       "highPrice": 0.0004182747311208622,
       "trailingActive": false,
-      "lastPrice": 0.0003963151272116552,
-      "lastCandleTs": 1797458580000,
+      "lastPrice": 0.00039488364109131123,
+      "lastCandleTs": 1797458760000,
       "volumeH1AtEntry": 98562.55,
       "liquidityAtEntry": 48393.34,
       "entrySnapshot": {
@@ -8480,6 +8607,27 @@
             0.000417492108547496,
             0.0004117293774093984,
             0.0004117293774093984
+          ],
+          [
+            1797458640000,
+            0.0004115397003568904,
+            0.00041555174250181606,
+            0.0004084234864140944,
+            0.00041343832252276183
+          ],
+          [
+            1797458700000,
+            0.00041343832252276183,
+            0.00041550715696885997,
+            0.00041150040610115756,
+            0.00041150040610115756
+          ],
+          [
+            1797458760000,
+            0.00041150040610115756,
+            0.000415724024522112,
+            0.00040820378031052404,
+            0.00040820378031052404
           ]
         ]
       },
@@ -8564,7 +8712,7 @@
         ]
       },
       "liveSource": "solana-rpc",
-      "lastCheckedAt": "2026-12-16T22:04:40.062Z",
+      "lastCheckedAt": "2026-12-16T22:07:11.470Z",
       "priceSource": "solana-rpc",
       "preEntry": {
         "candles": 60,
@@ -9067,7 +9215,13 @@
           ]
         ]
       },
-      "preEntryTries": 1
+      "preEntryTries": 1,
+      "ticks": [
+        [
+          1021938,
+          3.73
+        ]
+      ]
     }
   ],
   "fictionalPositions": [],
@@ -14227,7 +14381,7 @@
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-16T22:04:40.062Z",
+    "lastFastTickAt": "2026-12-16T22:07:11.470Z",
     "fastTickRequests": 2
   },
   "live": null
