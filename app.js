@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.0.0";
+  const APP_VERSION = "4.2.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -135,9 +135,9 @@
   }
 
   // ---------------------------------------------------------------- red
-  async function fetchWithTimeout(url, opts) {
+  async function fetchWithTimeout(url, opts, timeoutMs = FETCH_TIMEOUT_MS) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
     } finally {
@@ -463,6 +463,7 @@
     renderCapital(v);
     renderLog();
     renderEngine();
+    renderPosModal(v);
   }
 
   function renderHeader(v) {
@@ -938,10 +939,9 @@
       const hist = priceHist[k] || [];
       const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
       const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
-      const u = safeUrl(p.url);
-      const name = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(sym)}</a>` : esc(sym);
+      const name = esc(sym);
       const tag = p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : ""));
-      return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}">
+      return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}" data-pos="${esc(p.id)}" role="button" tabindex="0" title="Ver la ficha de la operación">
         <div class="pc-icon" style="--h:${tokenHue(sym)}">${esc(sym.slice(0, 2).toUpperCase())}</div>
         <div class="pc-body">
           <div class="pc-top"><b>${name}</b>${tag}<span class="pc-dir ${up ? "pos" : "neg"}">${tickDir}</span></div>
@@ -951,6 +951,216 @@
         ${sparkline(hist, up)}
       </div>`;
     }).join("") : `<div class="muted small">Sin posiciones abiertas ahora mismo: todo el capital está líquido.</div>`);
+  }
+
+  // ---- ficha de una operación abierta (al pinchar una tarjeta)
+  const pm = { id: null, actionsKey: null, armed: null, armTimer: null, busy: false };
+
+  function openPosModal(id) {
+    pm.id = id;
+    pm.actionsKey = null;
+    pm.armed = null;
+    $("posModal").hidden = false;
+    document.body.classList.add("sheet-open");
+    if (remote) renderPosModal(computeView());
+  }
+  function closePosModal() {
+    pm.id = null;
+    $("posModal").hidden = true;
+    if (![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
+  }
+
+  /** Reglas con las que se compró la posición (si el motor las guardó) sobre las generales. */
+  const posRules = (p) => Object.assign({}, cfg(), p.rules || {});
+
+  /** Recorrido de la operación en % sobre la entrada: [{t, pct}] (ticks del motor, velas o lo visto aquí). */
+  function posPath(p) {
+    const t0 = Date.parse(p.openedAt) || n(p.openedAtMs);
+    const entry = n(p.entryPrice);
+    let pts = [];
+    if (Array.isArray(p.ticks) && p.ticks.length > 1) pts = p.ticks.map(([dt, pct]) => ({ t: t0 + n(dt), pct: n(pct) }));
+    else if (p.path && Array.isArray(p.path.samples) && p.path.samples.length > 1) pts = p.path.samples.map(k => ({ t: n(k[0]), pct: entry ? (n(k[4]) / entry - 1) * 100 : 0 }));
+    else {
+      const h = priceHist[String(p.pairAddress || p.id).toLowerCase()] || [];
+      pts = h.map(x => ({ t: x.t, pct: entry ? (x.p / entry - 1) * 100 : 0 }));
+    }
+    if (!pts.length || pts[0].t > t0) pts.unshift({ t: t0, pct: 0 });
+    if (p.livePrice && entry) pts.push({ t: srvNow(), pct: (p.livePrice / entry - 1) * 100 });
+    return pts;
+  }
+
+  function posChartSvg(p) {
+    const r = posRules(p);
+    const pts = posPath(p);
+    const entry = n(p.entryPrice);
+    const stopPct = -r.stopLossPct * 100;
+    const armPct = r.trailActivatePct * 100;
+    const trailPct = p.trailing && entry ? (p.trailLvl / entry - 1) * 100 : null;
+    const W = Math.max(280, Math.round(($("pmChart") && $("pmChart").clientWidth) || 600) - 10), H = 180, L = 50, R = 10, T = 10, B = 22;
+    const ys = pts.map(x => x.pct).concat([0, stopPct, p.trailing ? trailPct : armPct]);
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 60000);
+    const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
+    const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const up = (pts[pts.length - 1].pct || 0) >= 0;
+    const line = pts.map(x => `${X(x.t).toFixed(1)},${Y(x.pct).toFixed(1)}`).join(" ");
+    const area = `${X(pts[0].t).toFixed(1)},${Y(0).toFixed(1)} ${line} ${X(pts[pts.length - 1].t).toFixed(1)},${Y(0).toFixed(1)}`;
+    const hline = (v, cls, label) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${cls}"/><text x="${L + 4}" y="${(Y(v) + (cls === "pm-entry" ? 13 : -4)).toFixed(1)}" class="pm-lbl ${cls}">${label}</text>`;
+    const ticks = [hi - pad, (hi + lo) / 2, lo + pad].map(v => `<text x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="pm-axis">${sgn(v)}${f1(v)} %</text>`).join("");
+    const mins = Math.round((t1 - t0) / 60000);
+    const xlab = `<text x="${L}" y="${H - 6}" class="pm-axis">compra ${hhmm(t0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" class="pm-axis">${mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`} · ahora</text>`;
+    const adds = (p.adds || []).map(a => { const tx = Date.parse(a.at) || a.atMs; const v = entry ? (n(a.price) / entry - 1) * 100 : 0; return `<circle cx="${X(tx).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" class="pm-add"><title>Compra manual ${usd(a.amount)} a ${fmtPrice(a.price)}</title></circle>`; }).join("");
+    const last = pts[pts.length - 1];
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg">
+      ${ticks}${xlab}
+      ${hline(0, "pm-entry", `entrada ${fmtPrice(entry)}`)}
+      ${hline(stopPct, "pm-stop", `stop ${sgn(stopPct)}${f1(stopPct)} %`)}
+      ${p.trailing ? hline(trailPct, "pm-trail", `trailing ${sgn(trailPct)}${f1(trailPct)} %`) : hline(armPct, "pm-arm", `arma trailing +${f1(armPct)} %`)}
+      <polygon points="${area}" class="${up ? "pm-area-up" : "pm-area-down"}"/>
+      <polyline points="${line}" class="${up ? "spark-up" : "spark-down"} pm-line"/>
+      ${adds}
+      <circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.pct).toFixed(1)}" r="4" class="${up ? "pm-dot-up" : "pm-dot-down"}"/>
+    </svg>`;
+  }
+
+  /** Quién puede mandar órdenes: hace falta el PC conectado y la clave o la sesión de socio. */
+  function canTrade() { return pcLive() && !!pcConfig().token; }
+
+  function renderPosModal(v) {
+    if (!pm.id || $("posModal").hidden) return;
+    const p = [...v.pos, ...v.fpos].find(x => x.id === pm.id);
+    if (!p) {
+      setHTML("pmFacts", `<div class="muted">Esta operación ya no está abierta${remote.trades.some(t => String(t.id).startsWith(pm.id)) ? ": se ha vendido (la tienes en Operaciones)." : "."}</div>`);
+      setHTML("pmActions", "");
+      setHTML("pmChart", "");
+      setHTML("pmLegend", "");
+      pm.actionsKey = null;
+      return;
+    }
+    const r = posRules(p);
+    const sym = p.symbol || String(p.pair || "").split("/")[0];
+    const up = p.pnl >= 0;
+    const icon = $("pmIcon");
+    icon.textContent = sym.slice(0, 2).toUpperCase();
+    icon.style.setProperty("--h", tokenHue(sym));
+    setText("pmTitle", p.pair || sym);
+    setHTML("pmTag", p.fictional ? `<span class="pc-tag">SOMBRA · BOT 7</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : `<span class="pc-tag">ABIERTA</span>`)));
+    setText("pmValue", usd(p.value));
+    const pnlEl = $("pmPnl");
+    setText(pnlEl, `${sUsd(p.pnl)} · ${sgn(p.pct)}${f1(p.pct)} %`);
+    pnlEl.className = `pm-pnl mono ${up ? "pos" : "neg"}`;
+    setHTML("pmChart", posChartSvg(p));
+    const nTicks = Array.isArray(p.ticks) ? p.ticks.length : 0;
+    setText("pmLegend", nTicks > 1 ? `Recorrido guardado por el bot: ${nf0.format(nTicks)} precios desde la compra.` : "Recorrido: velas de 1 minuto y precios vistos en esta pantalla.");
+
+    const entry = n(p.entryPrice);
+    const t0 = Date.parse(p.openedAt);
+    const pth = p.path || {};
+    const maxUp = entry ? (Math.max(n(pth.high), n(p.high)) / entry - 1) * 100 : 0;
+    const maxDown = entry && n(pth.low) ? (n(pth.low) / entry - 1) * 100 : null;
+    const d = p.decision || {};
+    const fees = n(p.feeIn) + n(p.slippageIn);
+    const rows = [
+      ["Compra", `${isFinite(t0) ? `${new Date(t0).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} ${hhmmss(t0)} · hace ${ago(srvNow() - t0)}` : "–"}`],
+      ["Pagado", `${usd(p.cost)}${(p.adds || []).length ? ` (${p.adds.length} compra${p.adds.length > 1 ? "s" : ""} manual${p.adds.length > 1 ? "es" : ""})` : ""}`],
+      ["Precio entrada", fmtPrice(entry)],
+      ["Precio ahora", `${fmtPrice(p.livePrice)}${p.liveTs ? ` · hace ${ago(Date.now() - p.liveTs)}` : ""}${p.liveSource ? ` · ${esc(p.liveSource)}` : ""}`],
+      ["Máximo", `${fmtPrice(Math.max(n(pth.high), n(p.high)))} (${sgn(maxUp)}${f1(maxUp)} %)${pth.highAt ? ` a las ${hhmm(pth.highAt)}` : ""}`],
+      ["Mínimo", maxDown == null ? "–" : `${fmtPrice(pth.low)} (${sgn(maxDown)}${f1(maxDown)} %)${pth.lowAt ? ` a las ${hhmm(pth.lowAt)}` : ""}`],
+      [p.trailing ? "Trailing" : "Stop", p.trailing
+        ? `vende si cae a ${fmtPrice(p.trailLvl)} (−${nf0.format(r.trailRetracePct * 100)} % desde el máximo)`
+        : `vende si cae a ${fmtPrice(p.stopLvl)} (−${nf0.format(r.stopLossPct * 100)} %) · trailing al llegar a ${fmtPrice(entry * (1 + r.trailActivatePct))} (+${nf0.format(r.trailActivatePct * 100)} %)`],
+      ["Cantidad", `${nf0.format(n(p.qty))} ${esc(sym)}`],
+      ["Costes de entrada", `${usd(fees)} (comisión y slippage)`]
+    ];
+    if (d.filter) rows.push(["Por qué se compró", `vol 1h ${nf0.format(n(d.filter.volumeH1))} $ · liq ${nf0.format(n(d.filter.liquidityUsd))} $${d.analyst ? ` · #${d.analyst.rank} de ${d.analyst.of} candidatos` : ""}`]);
+    for (const a of p.adds || []) rows.push(["Compra manual", `${hhmm(a.at)} · ${usd(a.amount)} a ${fmtPrice(a.price)} (${sgn(a.pctFromEntry)}${f1(a.pctFromEntry)} %)${a.by ? ` · ${esc(a.by)}` : ""}`]);
+    const u = safeUrl(p.url);
+    setHTML("pmFacts", rows.map(([k, val]) => `<div class="pm-row"><span class="muted">${esc(k)}</span><span>${val}</span></div>`).join("")
+      + (u ? `<div class="pm-row"><span class="muted">Gráfico</span><a href="${esc(u)}" target="_blank" rel="noopener">Ver en DexScreener ↗</a></div>` : ""));
+
+    renderPosActions(p, v);
+  }
+
+  /** Botones de comprar más y vender. Solo se repintan cuando cambia lo que se puede hacer. */
+  function renderPosActions(p, v) {
+    const s = remote;
+    const storm = !!(s.stormMode && s.stormMode.active);
+    const can = canTrade();
+    const cash = n(s.capital.cash);
+    const vault = n(s.capital.vault);
+    const state = p.fictional ? "ghost" : !can ? "nopc" : "ok";
+    const key = `${p.id}|${state}|${storm}|${pm.busy}|${pm.armed || ""}`;
+    if (pm.actionsKey !== key) {
+      pm.actionsKey = key;
+      if (state === "ghost") {
+        setHTML("pmActions", `<p class="muted small">Es una compra ficticia del Bot 7 (modo tormenta): no lleva dinero y no se puede ampliar ni vender a mano.</p>`);
+      } else if (state === "nopc") {
+        setHTML("pmActions", `<p class="muted small">Para comprar más o vender a mano hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
+      } else {
+        const sugg = Math.max(1, Math.min(cash, Math.round(n(v.balance) * n(cfg().allocPct || 0.1) * 100) / 100));
+        const prev = $("pmAmount") ? $("pmAmount").value : "";
+        const arm = (what, label, cls) => `<button class="btn mono ${cls}${pm.armed === what ? " armed" : ""}" data-act="${what}" ${pm.busy ? "disabled" : ""}>${pm.armed === what ? `¿Seguro? Pulsa otra vez` : label}</button>`;
+        setHTML("pmActions", `
+          <h4>Comprar más</h4>
+          ${storm ? `<p class="muted small">En modo tormenta las compras están bloqueadas.</p>` : `
+          <div class="pm-buy">
+            <input id="pmAmount" class="search mono" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(prev || sugg.toFixed(2))}" aria-label="Importe en dólares" />
+            <span class="mono muted">$</span>
+            ${[5, 10, 20].map(x => `<button class="btn mono" data-amt="${x}">${x} $</button>`).join("")}
+          </div>
+          ${arm("buy", "Comprar más", "btn-green pm-big")}`}
+          <div class="muted small mono" id="pmCash"></div>
+          <h4>Vender</h4>
+          <div class="pm-sell">
+            ${arm("sell-0.25", "25 %", "btn-red")}${arm("sell-0.5", "50 %", "btn-red")}${arm("sell-1", "Todo", "btn-red pm-big")}
+          </div>
+          <p class="muted small">Se hace al precio en vivo en la siguiente revisión del bot (cada segundo), con comisión y slippage simulados. Comprar más no cambia el stop ni el trailing: siguen contando desde la primera entrada.</p>`);
+      }
+    }
+    if ($("pmCash")) setText("pmCash", `Libre para comprar: ${usd(cash)}${vault > 0 ? ` · el baúl (${usd(vault)}) no se usa` : ""}`);
+  }
+
+  async function posOrder(act) {
+    if (!pm.id || pm.busy) return;
+    if (pm.armed !== act) {
+      // Primer toque: arma el botón; el segundo (en 4 s) confirma.
+      pm.armed = act;
+      clearTimeout(pm.armTimer);
+      pm.armTimer = setTimeout(() => { pm.armed = null; if (remote) renderPosModal(computeView()); }, 4000);
+      renderPosModal(computeView());
+      return;
+    }
+    clearTimeout(pm.armTimer);
+    pm.armed = null;
+    const body = { id: pm.id, device: deviceLabel() };
+    if (act === "buy") {
+      const amt = Number(String($("pmAmount") && $("pmAmount").value || "").replace(",", "."));
+      if (!(amt >= 1)) { toast("Escribe cuánto comprar (mínimo 1 $)."); renderPosModal(computeView()); return; }
+      Object.assign(body, { action: "buy", amount: amt });
+    } else Object.assign(body, { action: "sell", fraction: Number(act.split("-")[1]) });
+    pm.busy = true;
+    renderPosModal(computeView());
+    try {
+      const res = await fetchWithTimeout(`${pcUrl()}/api/position`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pcConfig().token}` },
+        body: JSON.stringify(body)
+      }, 20000);
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 401) toast("Clave o sesión incorrecta. Revísala en ⚙ Reglas o vuelve a entrar.");
+      else if (!res.ok) toast(j.error || `El PC respondió HTTP ${res.status}.`);
+      else toast(`${j.message || "Orden hecha"} (simulado).`);
+      pushDiag("POS_ORDER", { action: body.action, status: res.status });
+    } catch (err) {
+      toast("No se pudo contactar con el PC. Mira la ficha antes de repetir: puede que la orden sí llegara.");
+      pushDiag("POS_ORDER_FAIL", String(err));
+    } finally {
+      pm.busy = false;
+      pc.etag = null;
+      refreshNow();
+    }
   }
 
   // ---- log de agentes
@@ -1286,6 +1496,23 @@
     $("btnCsv").addEventListener("click", exportCsv);
     $("btnJson").addEventListener("click", exportJson);
     $("btnRules").addEventListener("click", openRules);
+    const chipOpen = (e) => {
+      const chip = e.target.closest("[data-pos]");
+      if (!chip || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      openPosModal(chip.getAttribute("data-pos"));
+    };
+    $("posChips").addEventListener("click", chipOpen);
+    $("posChips").addEventListener("keydown", chipOpen);
+    $("btnClosePos").addEventListener("click", closePosModal);
+    $("posModal").addEventListener("click", (e) => {
+      if (e.target.id === "posModal") return closePosModal();
+      const amt = e.target.closest("[data-amt]");
+      if (amt) { $("pmAmount").value = amt.getAttribute("data-amt"); return; }
+      const act = e.target.closest("[data-act]");
+      if (act && !act.disabled) posOrder(act.getAttribute("data-act"));
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id) closePosModal(); });
     $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
     $("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") $("rulesModal").hidden = true; });
     $("btnSaveGh").addEventListener("click", () => {
