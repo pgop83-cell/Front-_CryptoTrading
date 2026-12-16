@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.3.0" />
 </head>
 <body>
   <div class="shell">
@@ -268,11 +268,15 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     <div class="modal-card pos-modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
       <div class="card-h"><span class="pm-title"><span class="pc-icon" id="pmIcon"></span><b id="pmTitle">–</b><span id="pmTag"></span></span><button class="btn mono" id="btnClosePos" aria-label="Cerrar">✕</button></div>
       <div class="pm-now">
-        <div><div class="lbl">VALE AHORA</div><div class="cap-big mono" id="pmValue">–</div></div>
+        <div><div class="lbl" id="pmValueLbl">VALE AHORA</div><div class="cap-big mono" id="pmValue">–</div></div>
         <div class="pm-pnl mono" id="pmPnl">–</div>
+      </div>
+      <div class="pm-tf"><span class="lbl">VELAS DE</span>
+        <div class="seg mono" id="pmTf" role="group" aria-label="Velas de"><button class="on" data-tf="1">1 MIN</button><button data-tf="5">5 MIN</button><button data-tf="10">10 MIN</button></div>
       </div>
       <div class="pm-chart" id="pmChart"></div>
       <div class="pm-legend mono muted small" id="pmLegend"></div>
+      <div class="pm-explain" id="pmExplain" hidden></div>
       <div class="pm-facts mono" id="pmFacts"></div>
       <div class="pm-actions" id="pmActions"></div>
     </div>
@@ -321,7 +325,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./app.js?v=4.2.0"></script>
+  <script src="./app.js?v=4.3.0"></script>
   <script src="./socios.js?v=4.0.0"></script>
 </body>
 </html>
