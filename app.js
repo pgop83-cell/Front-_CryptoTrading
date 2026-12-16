@@ -922,7 +922,11 @@
     const all = [...v.pos, ...v.fpos];
     for (const p of all) {
       const k = String(p.pairAddress || p.id).toLowerCase();
-      const h = priceHist[k] || (priceHist[k] = [{ t: Date.parse(p.openedAt) || now, p: n(p.entryPrice) }]);
+      // El motor guarda el recorrido de cada compra (ticks): la gráfica no se pierde al recargar.
+      const t0 = Date.parse(p.openedAt) || now;
+      const saved = Array.isArray(p.ticks) ? p.ticks.slice(-120).map(([dt, pct]) => ({ t: t0 + n(dt), p: n(p.entryPrice) * (1 + n(pct) / 100) })) : [];
+      if (saved.length > 1 && (!priceHist[k] || priceHist[k].length < saved.length)) priceHist[k] = saved;
+      const h = priceHist[k] || (priceHist[k] = [{ t: t0, p: n(p.entryPrice) }]);
       const last = h[h.length - 1];
       if (p.livePrice && (now - last.t > 2000 || last.p !== p.livePrice)) h.push({ t: now, p: p.livePrice });
       if (h.length > 120) h.splice(1, h.length - 120);
