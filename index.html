@@ -8,9 +8,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0e15" />
   <title>CryptoTrading · Autonomous Desk v3.2</title>
-  <link rel="manifest" href="./manifest.json?v=3.2.1" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.2.1" />
-  <link rel="stylesheet" href="./styles.css?v=3.2.1" />
+  <link rel="manifest" href="./manifest.json?v=4.0.0" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.0.0" />
 </head>
 <body>
   <div class="shell">
@@ -40,6 +40,8 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <button class="btn mono" id="btnCsv" title="Descargar operaciones en CSV">⇩ CSV</button>
         <button class="btn mono" id="btnJson" title="Descargar log completo (worker + navegador)">⇩ JSON</button>
         <button class="btn mono" id="btnRules">⚙ Reglas</button>
+        <button class="btn btn-green mono" id="btnAjustes">⚙ Ajustes</button>
+        <span class="chip chip-blue mono" id="userChip" hidden></span>
       </div>
     </header>
 
@@ -238,7 +240,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     </main>
 
     <footer class="foot mono muted">
-      <span id="footVersion">Front v3.2.1</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
+      <span id="footVersion">Front v4.0.0 · socios</span> · datos: state/latest.json (worker) + precios DexScreener en vivo · <span id="footData">–</span>
     </footer>
   </div>
 
@@ -270,9 +272,22 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     </div>
   </div>
 
+  <!-- SOCIOS: entrar, bienvenida y Ajustes (socios.js) -->
+  <div class="sheet" id="authSheet" hidden></div>
+  <div class="sheet" id="wizardSheet" hidden></div>
+  <div class="sheet" id="ajustesSheet" hidden></div>
+
+  <!-- BARRA DE PESTAÑAS (móvil) -->
+  <nav class="tabbar">
+    <button data-tab="resumen" class="on"><span>◧</span>Resumen</button>
+    <button data-tab="log"><span>≡</span>Log</button>
+    <button data-tab="ajustes"><span>⚙</span>Ajustes</button>
+  </nav>
+
   <div class="toast mono" id="toast" hidden></div>
 
-  <script src="./engine.js?v=3.2.1"></script>
-  <script src="./app.js?v=3.2.1"></script>
+  <script src="./engine.js?v=4.0.0"></script>
+  <script src="./app.js?v=4.0.0"></script>
+  <script src="./socios.js?v=4.0.0"></script>
 </body>
 </html>

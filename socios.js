@@ -1,0 +1,505 @@
+/**
+ * CryptoTrading · Socios (v4.0)
+ *
+ * Cuentas de socio sobre el bot del PC:
+ *   - Entrar con usuario y contraseña, o registrarse con una invitación.
+ *   - Asistente de bienvenida: cartera de Solana del bot (solo la dirección pública), capital
+ *     ficticio de partida, perfil de riesgo y encendido.
+ *   - Pestaña Ajustes: perfiles y reglas propias de cada socio, cartera, avisos, cuenta,
+ *     reinicio de la simulación y, para el administrador, invitaciones y socios.
+ *
+ * La sesión se guarda en el mismo sitio que la antigua clave del PC, así que app.js la usa sin
+ * cambios para leer el estado y para los botones del bot. La clave del PC sigue valiendo para el
+ * operador.
+ */
+(function () {
+  "use strict";
+
+  const STORAGE_PC_KEY = "cryptotrading_pc_v33";
+  const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const st = {
+    health: null,        // respuesta de /api/health (accounts: true = versión con socios)
+    me: null,            // { user, catalog, notify, paused } | { user: null, operator: true, … }
+    draft: null,         // ajustes en edición
+    wizard: null,        // { step, wallet, capital, profile }
+    offline: false
+  };
+
+  // ---------------------------------------------------------------- utilidades
+  function cfg() { try { return JSON.parse(localStorage.getItem(STORAGE_PC_KEY) || "{}"); } catch (_) { return {}; } }
+  function saveCfg(patch) { localStorage.setItem(STORAGE_PC_KEY, JSON.stringify(Object.assign(cfg(), patch))); }
+  function base() {
+    const d = window.CTDesk;
+    return d ? d.pcUrl() : String(cfg().url || "").replace(/\/+$/, "");
+  }
+  function toast(msg) { if (window.CTDesk) window.CTDesk.toast(msg); else alert(msg); }
+  function device() { return /iPhone|Android/.test(navigator.userAgent) ? "móvil" : "navegador"; }
+
+  async function api(method, path, body, { auth = true, timeout = 12000 } = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (auth && cfg().token) headers.Authorization = `Bearer ${cfg().token}`;
+      const res = await fetch(`${base()}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctrl.signal });
+      let json = {};
+      try { json = await res.json(); } catch (_) {}
+      return { status: res.status, ok: res.ok, body: json };
+    } finally { clearTimeout(timer); }
+  }
+
+  function isSolanaAddress(addr) {
+    const s = String(addr || "").trim();
+    if (s.length < 32 || s.length > 44) return false;
+    let n = 0n;
+    for (const ch of s) { const i = B58.indexOf(ch); if (i < 0) return false; n = n * 58n + BigInt(i); }
+    let bytes = 0;
+    while (n > 0n) { n >>= 8n; bytes++; }
+    for (const ch of s) { if (ch === "1") bytes++; else break; }
+    return bytes === 32;
+  }
+
+  function fmtSetting(def, v) {
+    if (def.kind === "pct") return `${nf0.format(Math.round(Number(v) * 100))} %`;
+    if (def.kind === "usd") return `${nf0.format(Number(v))} $`;
+    if (def.kind === "min") return Number(v) >= 60 && Number(v) % 60 === 0 ? `${Number(v) / 60} h` : `${nf0.format(Number(v))} min`;
+    if (def.kind === "hours") return v ? v : "24 h";
+    return nf0.format(Number(v));
+  }
+
+  function currentValues() {
+    const me = st.me;
+    if (!me || !me.user) return {};
+    const c = me.catalog;
+    return Object.assign({}, c.profiles[me.user.profile || c.defaultProfile] ? c.profiles[me.user.profile || c.defaultProfile].values : c.profiles[c.defaultProfile].values, me.user.settings || {});
+  }
+
+  function matchProfile(values) {
+    const c = st.me.catalog;
+    for (const [name, p] of Object.entries(c.profiles)) {
+      if (c.settings.every(d => String(p.values[d.key]) === String(values[d.key]))) return name;
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- pantallas
+  function sheet(id) { return $(id); }
+  function show(id) { ["authSheet", "wizardSheet", "ajustesSheet"].forEach(x => { const el = $(x); if (el) el.hidden = x !== id; }); document.body.classList.toggle("sheet-open", !!id); }
+
+  function renderAuth(mode = "login", msg = "", invite = "") {
+    const el = sheet("authSheet");
+    const reg = mode === "register";
+    el.innerHTML = `
+      <div class="sheet-card auth-card">
+        <div class="auth-brand"><span class="auth-logo">◆</span><div><b>CryptoTrading</b><div class="muted small">Bot de socios · simulado</div></div></div>
+        <h2>${reg ? "Crear mi cuenta" : "Entrar"}</h2>
+        ${reg ? `<label class="fld"><span>Invitación</span><input id="aInvite" class="inp mono" value="${esc(invite)}" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" /></label>` : ""}
+        <label class="fld"><span>Usuario</span><input id="aUser" class="inp" autocapitalize="none" autocomplete="username" placeholder="tu usuario" /></label>
+        <label class="fld"><span>Contraseña</span><input id="aPass" class="inp" type="password" autocomplete="${reg ? "new-password" : "current-password"}" placeholder="${reg ? "al menos 12 caracteres" : "tu contraseña"}" /></label>
+        ${reg ? `<label class="fld"><span>Repite la contraseña</span><input id="aPass2" class="inp" type="password" autocomplete="new-password" /></label>` : ""}
+        <div class="auth-msg ${msg ? "show" : ""}" id="aMsg">${esc(msg)}</div>
+        <button class="big-btn" id="aGo">${reg ? "Crear cuenta" : "Entrar"}</button>
+        <button class="link-btn" id="aSwitch">${reg ? "Ya tengo cuenta: entrar" : "Tengo una invitación"}</button>
+        <button class="link-btn subtle" id="aOperator">Soy el operador: usar la clave del PC</button>
+      </div>`;
+    show("authSheet");
+    $("aSwitch").onclick = () => renderAuth(reg ? "login" : "register");
+    $("aOperator").onclick = () => { show(null); if (window.CTDesk) window.CTDesk.openRules(); };
+    const go = async () => {
+      const username = $("aUser").value.trim(), password = $("aPass").value;
+      const m = $("aMsg");
+      const say = (t) => { m.textContent = t; m.classList.add("show"); };
+      if (reg && password !== $("aPass2").value) return say("Las contraseñas no coinciden.");
+      $("aGo").disabled = true;
+      try {
+        const r = await api("POST", reg ? "/api/auth/register" : "/api/auth/login", { username, password, invite: reg ? $("aInvite").value : undefined, device: device() }, { auth: false });
+        if (!r.ok) return say(r.body.error || `Error ${r.status}`);
+        saveCfg({ token: r.body.token, user: r.body.user.username });
+        st.me = r.body;
+        afterLogin();
+      } catch (_) {
+        say("No hay conexión con el PC del bot. Prueba en un momento.");
+      } finally { $("aGo").disabled = false; }
+    };
+    $("aGo").onclick = go;
+    el.querySelectorAll("input").forEach(i => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
+  }
+
+  function afterLogin() {
+    const u = st.me && st.me.user;
+    if (window.CTDesk) window.CTDesk.resetPc();
+    renderUserChip();
+    if (u && !u.setupDone) { st.wizard = { step: 0, wallet: (u.wallet && u.wallet.address) || "", capital: 200, profile: st.me.catalog.defaultProfile }; renderWizard(); return; }
+    show(null);
+  }
+
+  // ---------------------------------------------------------------- asistente de bienvenida
+  function wizardSteps() {
+    const u = st.me.user;
+    return u.legacy ? ["hola", "cartera", "perfil", "listo"] : ["hola", "cartera", "capital", "perfil", "listo"];
+  }
+
+  function renderWizard(msg = "") {
+    const w = st.wizard, u = st.me.user, c = st.me.catalog;
+    const steps = wizardSteps();
+    const id = steps[w.step];
+    const dots = steps.map((_, i) => `<i class="${i < w.step ? "done" : i === w.step ? "on" : ""}"></i>`).join("");
+    let body = "";
+    if (id === "hola") {
+      body = `<h2>Hola, ${esc(u.username)}</h2>
+        <p>Vamos a dejar tu bot listo en ${steps.length - 1} pasos.</p>
+        <ul class="ticks">
+          <li>Tu bot opera <b>solo con tu capital</b> y <b>tus reglas</b>.</li>
+          <li>De momento <b>todo es simulado</b>: precios reales, dinero ficticio.</li>
+          <li>Dejaremos tu cartera de Solana preparada para cuando paséis a real.</li>
+        </ul>
+        ${u.legacy ? `<p class="note">Te quedas con la simulación que ya estaba en marcha, sin perder nada.</p>` : ""}`;
+    } else if (id === "cartera") {
+      body = `<h2>Tu cartera de Solana</h2>
+        <p>Crea una cartera <b>nueva y solo para el bot</b>. Así, el día que paséis a real, solo tendrás que enviarle fondos.</p>
+        <ol class="steps-list">
+          <li>Instala <b>Phantom</b> desde Google Play.</li>
+          <li>Crea una cartera nueva. Apunta en papel sus palabras de recuperación y guárdalas.</li>
+          <li>Pulsa en tu cuenta → <b>Copiar dirección</b> de Solana y pégala aquí.</li>
+        </ol>
+        <label class="fld"><span>Dirección pública de Solana</span><input id="wWallet" class="inp mono" value="${esc(w.wallet)}" placeholder="p. ej. 4Nd1mBQt…" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+        <div class="warn-box">Nunca pegues aquí tus palabras de recuperación ni tu clave privada. El bot solo necesita la dirección pública.</div>`;
+    } else if (id === "capital") {
+      const presets = c.capital.presets.map(v => `<button class="preset ${Number(w.capital) === v ? "on" : ""}" data-v="${v}">${nf0.format(v)} $</button>`).join("");
+      body = `<h2>¿Con cuánto dinero ficticio empiezas?</h2>
+        <p>Es dinero de mentira para probar la estrategia. Podrás reiniciarlo cuando quieras desde Ajustes.</p>
+        <div class="presets">${presets}</div>
+        <label class="fld"><span>Otra cantidad (de ${nf0.format(c.capital.min)} a ${nf0.format(c.capital.max)} $)</span><input id="wCapital" class="inp big mono" inputmode="decimal" value="${esc(w.capital)}" /></label>`;
+    } else if (id === "perfil") {
+      body = `<h2>¿Cuánto quieres arriesgar?</h2>
+        <p>Elige un perfil. Podrás afinar cada regla después en Ajustes.</p>
+        <div class="profiles">${profileCards(w.profile)}</div>`;
+    } else {
+      const p = c.profiles[w.profile];
+      body = `<h2>Todo listo</h2>
+        <div class="summary">
+          <div><span>Usuario</span><b>${esc(u.username)}</b></div>
+          ${u.legacy ? "" : `<div><span>Capital ficticio</span><b>${nf2.format(Number(w.capital))} $</b></div>`}
+          <div><span>Perfil</span><b>${esc(p.label)}</b></div>
+          <div><span>Cartera</span><b class="mono">${w.wallet ? esc(w.wallet.slice(0, 6) + "…" + w.wallet.slice(-4)) : "pendiente"}</b></div>
+        </div>
+        <p class="muted">Al pulsar el botón, tu bot empieza a buscar y comprar en simulado con tus reglas.</p>`;
+    }
+    const last = w.step === steps.length - 1;
+    sheet("wizardSheet").innerHTML = `
+      <div class="sheet-card wizard-card">
+        <div class="wiz-top"><div class="wiz-dots">${dots}</div><button class="link-btn subtle" id="wOut">Salir</button></div>
+        <div class="wiz-body">${body}</div>
+        <div class="auth-msg ${msg ? "show" : ""}">${esc(msg)}</div>
+        <div class="wiz-nav">
+          ${w.step > 0 ? `<button class="ghost-btn" id="wBack">Atrás</button>` : "<span></span>"}
+          ${id === "cartera" ? `<button class="link-btn" id="wLater">Más tarde</button>` : ""}
+          <button class="big-btn" id="wNext">${last ? "Encender mi bot" : "Siguiente"}</button>
+        </div>
+      </div>`;
+    show("wizardSheet");
+    $("wOut").onclick = logout;
+    if ($("wBack")) $("wBack").onclick = () => { collectWizard(); w.step--; renderWizard(); };
+    if ($("wLater")) $("wLater").onclick = () => { w.wallet = ""; w.step++; renderWizard(); };
+    sheet("wizardSheet").querySelectorAll(".preset").forEach(b => b.onclick = () => { w.capital = Number(b.dataset.v); renderWizard(); });
+    sheet("wizardSheet").querySelectorAll(".profile-card").forEach(b => b.onclick = () => { w.profile = b.dataset.p; renderWizard(); });
+    $("wNext").onclick = async () => {
+      collectWizard();
+      if (id === "cartera" && w.wallet && !isSolanaAddress(w.wallet)) return renderWizard("Esa dirección no parece de Solana. Cópiala otra vez desde Phantom.");
+      if (id === "capital" && !(Number(w.capital) >= c.capital.min && Number(w.capital) <= c.capital.max)) return renderWizard(`Elige una cantidad entre ${nf0.format(c.capital.min)} y ${nf0.format(c.capital.max)} $.`);
+      if (!last) { w.step++; renderWizard(); return; }
+      $("wNext").disabled = true;
+      try {
+        const r = await api("POST", "/api/me/setup", { initialCapital: Number(w.capital), profile: w.profile, wallet: w.wallet || null });
+        if (!r.ok) return renderWizard(r.body.error || `Error ${r.status}`);
+        st.me = r.body;
+        st.wizard = null;
+        show(null);
+        renderUserChip();
+        toast("¡Tu bot está en marcha (simulado)!");
+        if (window.CTDesk) window.CTDesk.resetPc();
+      } catch (_) { renderWizard("No hay conexión con el PC del bot."); }
+    };
+  }
+
+  function collectWizard() {
+    const w = st.wizard;
+    if ($("wWallet")) w.wallet = $("wWallet").value.trim();
+    if ($("wCapital")) w.capital = Number(String($("wCapital").value).replace(/\./g, "").replace(",", ".")) || 0;
+  }
+
+  function profileCards(selected) {
+    const c = st.me.catalog;
+    const icon = { prudente: "🛡", medio: "⚖", arriesgado: "🚀" };
+    return Object.entries(c.profiles).map(([k, p]) => {
+      const v = p.values;
+      return `<button class="profile-card ${selected === k ? "on" : ""}" data-p="${k}">
+        <div class="pc-head"><span class="pc-icon">${icon[k] || "•"}</span><b>${esc(p.label)}</b></div>
+        <div class="pc-help">${esc(p.help)}</div>
+        <div class="pc-facts mono">${nf0.format(v.allocPct * 100)} % por compra · stop ${nf0.format(v.stopLossPct * 100)} % · tormenta al −${nf0.format(v.drawdownLimitPct * 100)} %</div>
+      </button>`;
+    }).join("");
+  }
+
+  // ---------------------------------------------------------------- pestaña Ajustes
+  async function openAjustes() {
+    if (st.me && st.me.operator && !st.me.legacyClaimed) {
+      // El operador (clave del PC) crea su cuenta de administrador y se queda con la simulación actual.
+      if (window.confirm("Crea tu cuenta de administrador: te quedas con la simulación que ya está en marcha y podrás invitar a los socios. ¿Seguimos?")) {
+        try {
+          const r = await api("POST", "/api/admin/invites", { legacy: true });
+          if (r.ok) { renderAuth("register", "Elige tu usuario y contraseña de administrador.", r.body.code); return; }
+          toast(r.body.error || `Error ${r.status}`);
+        } catch (_) { toast("No hay conexión con el PC del bot."); }
+      }
+      return;
+    }
+    if (!st.me || !st.me.user) {
+      if (st.health && st.health.accounts) { renderAuth("login", "Entra con tu usuario para ver tus ajustes."); return; }
+      if (window.CTDesk) window.CTDesk.openRules();
+      return;
+    }
+    try { const r = await api("GET", "/api/me"); if (r.ok) st.me = r.body; else if (r.status === 401) return sessionLost(); } catch (_) {}
+    st.draft = currentValues();
+    renderAjustes();
+  }
+
+  function renderAjustes() {
+    const me = st.me, u = me.user, c = me.catalog;
+    const d = st.draft;
+    const dirty = c.settings.some(def => String(d[def.key]) !== String(currentValues()[def.key]));
+    const prof = matchProfile(d);
+    const groups = c.groups.map(g => {
+      const rows = c.settings.filter(s => s.group === g.id).map(def => {
+        const v = d[def.key];
+        if (def.kind === "hours") {
+          return `<div class="set-row"><div class="set-top"><span class="set-label">${esc(def.label)}</span><b class="set-val mono">${esc(fmtSetting(def, v))}</b></div>
+            <input class="inp mono" data-k="${def.key}" value="${esc(v || "")}" placeholder="vacío = 24 h · p. ej. 08:00-23:00" />
+            <div class="set-help">${esc(def.help)}</div></div>`;
+        }
+        const changed = String(v) !== String(currentValues()[def.key]);
+        return `<div class="set-row ${changed ? "changed" : ""}"><div class="set-top"><span class="set-label">${esc(def.label)}</span><b class="set-val mono" id="val_${def.key}">${esc(fmtSetting(def, v))}</b></div>
+          <input type="range" class="slider" data-k="${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${v}" />
+          <div class="set-range mono"><span>${esc(fmtSetting(def, def.min))}</span><span>${esc(fmtSetting(def, def.max))}</span></div>
+          <div class="set-help">${esc(def.help)}</div></div>`;
+      }).join("");
+      return `<section class="set-group"><h3>${esc(g.label)}</h3>${rows}</section>`;
+    }).join("");
+
+    const wallet = u.wallet && u.wallet.address;
+    const n = me.notify;
+    const admin = u.role === "admin";
+    sheet("ajustesSheet").innerHTML = `
+      <div class="aj-wrap">
+        <header class="aj-head">
+          <div><div class="muted small">Ajustes de</div><h2>${esc(u.username)} ${admin ? `<span class="tag">admin</span>` : ""}</h2></div>
+          <button class="ghost-btn" id="ajClose">Cerrar</button>
+        </header>
+
+        <section class="set-group">
+          <h3>Perfil de riesgo <span class="tag ${prof ? "" : "amber"}">${prof ? esc(c.profiles[prof].label) : "A medida"}</span></h3>
+          <div class="profiles">${profileCards(prof)}</div>
+          <p class="muted small">Los cambios se aplican a las compras nuevas. Lo que ya está abierto sigue con las reglas con las que se compró.</p>
+        </section>
+
+        ${groups}
+
+        <section class="set-group">
+          <h3>Mi cartera de Solana</h3>
+          ${wallet
+            ? `<div class="wallet-box mono">${esc(wallet)}</div>
+               <div class="row-btns"><button class="ghost-btn" id="ajCopyWallet">Copiar</button><a class="ghost-btn" href="https://solscan.io/account/${esc(wallet)}" target="_blank" rel="noopener">Ver en Solscan</a><button class="ghost-btn" id="ajEditWallet">Cambiar</button></div>`
+            : `<p class="warn-box">Aún no has añadido la cartera del bot. Créala en Phantom y pega aquí su dirección pública.</p>
+               <div class="row-btns"><button class="big-btn" id="ajEditWallet">Añadir cartera</button></div>`}
+          <p class="muted small">Solo se guarda la dirección pública. Mientras todo sea simulado, el bot no la usa para operar.</p>
+        </section>
+
+        <section class="set-group">
+          <h3>Avisos al móvil</h3>
+          ${n && n.topic
+            ? `<p class="small">Instala la app gratuita <b>ntfy</b> y suscríbete a tu canal. Te avisará cuando salte o termine tu modo tormenta y cuando se encienda o apague tu bot.</p>
+               <div class="wallet-box mono">${esc(n.topic)}</div>
+               <div class="row-btns"><button class="ghost-btn" id="ajCopyTopic">Copiar canal</button><a class="ghost-btn" href="ntfy://${esc(String(n.server || "").replace(/^https?:\/\//, ""))}/${esc(n.topic)}">Abrir en ntfy</a></div>`
+            : `<p class="muted small">Los avisos no están activados en el PC.</p>`}
+        </section>
+
+        <section class="set-group">
+          <h3>Simulación</h3>
+          <p class="small">Empezaste con <b>${u.initialCapital != null ? nf2.format(u.initialCapital) + " $" : "el capital de siempre"}</b> ficticios. Reiniciar borra tus posiciones y operaciones simuladas (se guarda una copia en el PC) y vuelve a empezar.</p>
+          <div class="row-btns"><input id="ajCapital" class="inp mono" inputmode="decimal" placeholder="nuevo capital, p. ej. 500" /><button class="ghost-btn danger" id="ajReset">Reiniciar simulación</button></div>
+        </section>
+
+        <section class="set-group">
+          <h3>Cuenta</h3>
+          <div class="row-btns stack">
+            <input id="ajPassOld" class="inp" type="password" placeholder="contraseña actual" autocomplete="current-password" />
+            <input id="ajPassNew" class="inp" type="password" placeholder="nueva (al menos 12 caracteres)" autocomplete="new-password" />
+            <button class="ghost-btn" id="ajPass">Cambiar contraseña</button>
+          </div>
+          <div class="row-btns"><button class="ghost-btn danger" id="ajLogout">Cerrar sesión</button></div>
+        </section>
+
+        ${admin ? `<section class="set-group">
+          <h3>Socios <span class="tag">admin</span></h3>
+          <div id="ajUsers" class="muted small">Cargando…</div>
+          <div class="row-btns"><button class="big-btn" id="ajInvite">Crear invitación</button></div>
+          <div id="ajInviteOut"></div>
+        </section>` : ""}
+
+        <p class="muted small aj-foot">Todo es simulado: no se mueve dinero real.</p>
+      </div>
+      <div class="save-bar ${dirty ? "show" : ""}">
+        <button class="ghost-btn" id="ajUndo">Deshacer</button>
+        <button class="big-btn" id="ajSave">Guardar cambios</button>
+      </div>`;
+    show("ajustesSheet");
+    bindAjustes();
+    if (admin) loadUsers();
+  }
+
+  function bindAjustes() {
+    const sh = sheet("ajustesSheet");
+    const c = st.me.catalog;
+    $("ajClose").onclick = closeAjustes;
+    sh.querySelectorAll(".profile-card").forEach(b => b.onclick = () => { st.draft = Object.assign({}, c.profiles[b.dataset.p].values); renderAjustes(); });
+    sh.querySelectorAll(".slider").forEach(inp => {
+      const def = c.settings.find(s => s.key === inp.dataset.k);
+      inp.addEventListener("input", () => { st.draft[def.key] = Number(inp.value); $(`val_${def.key}`).textContent = fmtSetting(def, inp.value); });
+      inp.addEventListener("change", () => { const y = window.scrollY, top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; window.scrollTo(0, y); });
+    });
+    sh.querySelectorAll("input.inp[data-k]").forEach(inp => inp.addEventListener("change", () => { st.draft[inp.dataset.k] = inp.value.trim(); const top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; }));
+    $("ajUndo").onclick = () => { st.draft = currentValues(); const top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; };
+    $("ajSave").onclick = async () => {
+      $("ajSave").disabled = true;
+      try {
+        const r = await api("POST", "/api/me/settings", { settings: st.draft });
+        if (!r.ok) { toast(r.body.error || `Error ${r.status}`); $("ajSave").disabled = false; return; }
+        st.me = r.body;
+        st.draft = currentValues();
+        toast(r.body.changes && r.body.changes.length ? `Guardado: ${r.body.changes.length} cambio(s). Se aplican a las compras nuevas.` : "Sin cambios.");
+        const top = sh.scrollTop; renderAjustes(); sh.scrollTop = top;
+        if (window.CTDesk) window.CTDesk.resetPc();
+      } catch (_) { toast("No hay conexión con el PC del bot."); $("ajSave").disabled = false; }
+    };
+    const copy = (text, ok) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(ok), () => toast(text));
+    if ($("ajCopyWallet")) $("ajCopyWallet").onclick = () => copy(st.me.user.wallet.address, "Dirección copiada.");
+    if ($("ajCopyTopic")) $("ajCopyTopic").onclick = () => copy(st.me.notify.topic, "Canal copiado.");
+    $("ajEditWallet").onclick = async () => {
+      const addr = window.prompt("Pega la dirección pública de Solana de la cartera del bot (nunca las palabras de recuperación):", (st.me.user.wallet && st.me.user.wallet.address) || "");
+      if (addr == null) return;
+      if (addr.trim() && !isSolanaAddress(addr)) return toast("Esa dirección no parece de Solana.");
+      const r = await api("POST", "/api/me/wallet", { address: addr.trim() || null });
+      if (!r.ok) return toast(r.body.error || `Error ${r.status}`);
+      st.me = r.body; renderAjustes(); toast("Cartera guardada.");
+    };
+    $("ajReset").onclick = async () => {
+      const v = Number(String($("ajCapital").value).replace(/\./g, "").replace(",", "."));
+      if (!(v >= c.capital.min && v <= c.capital.max)) return toast(`Escribe un capital entre ${nf0.format(c.capital.min)} y ${nf0.format(c.capital.max)} $.`);
+      if (!window.confirm(`¿Reiniciar tu simulación con ${nf2.format(v)} $ ficticios? Se cerrará todo lo simulado y empezarás de cero.`)) return;
+      const r = await api("POST", "/api/me/reset", { initialCapital: v });
+      if (!r.ok) return toast(r.body.error || `Error ${r.status}`);
+      st.me = r.body; renderAjustes(); toast("Simulación reiniciada.");
+      if (window.CTDesk) window.CTDesk.resetPc();
+    };
+    $("ajPass").onclick = async () => {
+      const r = await api("POST", "/api/me/password", { current: $("ajPassOld").value, next: $("ajPassNew").value, device: device() });
+      if (!r.ok) return toast(r.body.error || `Error ${r.status}`);
+      saveCfg({ token: r.body.token });
+      toast("Contraseña cambiada. Se han cerrado tus otras sesiones.");
+      $("ajPassOld").value = $("ajPassNew").value = "";
+    };
+    $("ajLogout").onclick = logout;
+    if ($("ajInvite")) $("ajInvite").onclick = async () => {
+      const r = await api("POST", "/api/admin/invites", {});
+      if (!r.ok) return toast(r.body.error || `Error ${r.status}`);
+      const msg = `Te invito al bot de CryptoTrading. Abre ${location.origin}${location.pathname} → «Tengo una invitación» y usa este código: ${r.body.code} (caduca en 7 días).`;
+      $("ajInviteOut").innerHTML = `<div class="wallet-box mono big">${esc(r.body.code)}</div><div class="row-btns"><button class="ghost-btn" id="ajCopyInv">Copiar mensaje</button>${navigator.share ? `<button class="ghost-btn" id="ajShareInv">Compartir</button>` : ""}</div><p class="muted small">Se usa una sola vez y caduca en 7 días.</p>`;
+      $("ajCopyInv").onclick = () => copy(msg, "Mensaje copiado.");
+      if ($("ajShareInv")) $("ajShareInv").onclick = () => navigator.share({ text: msg }).catch(() => null);
+    };
+  }
+
+  function closeAjustes() {
+    show(null);
+    const view = document.body.classList.contains("view-log") ? "log" : "resumen";
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === view));
+  }
+
+  async function loadUsers() {
+    try {
+      const r = await api("GET", "/api/admin/users");
+      if (!r.ok || !$("ajUsers")) return;
+      $("ajUsers").innerHTML = `<div class="users">${r.body.users.map(u => `
+        <div class="user-row"><b>${esc(u.username)}</b>${u.role === "admin" ? ` <span class="tag">admin</span>` : ""}
+          <span class="muted">${u.setupDone ? (u.desk ? `${nf2.format(u.desk.current)} $ · ${u.desk.open} abiertas${u.desk.storm ? " · ⛈" : ""}${u.desk.paused ? " · apagado" : ""}` : "") : "bienvenida pendiente"}${u.walletSet ? "" : " · sin cartera"}</span></div>`).join("") || "Aún no hay socios."}</div>`;
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------- sesión
+  async function logout() {
+    try { await api("POST", "/api/auth/logout"); } catch (_) {}
+    saveCfg({ token: "", user: "" });
+    st.me = null;
+    renderUserChip();
+    if (window.CTDesk) window.CTDesk.resetPc();
+    renderAuth("login");
+  }
+
+  function sessionLost() {
+    if (!document.getElementById("authSheet").hidden) return;
+    saveCfg({ token: "", user: "" });
+    st.me = null;
+    renderUserChip();
+    renderAuth("login", "Tu sesión ha caducado. Vuelve a entrar.");
+  }
+
+  function renderUserChip() {
+    const chip = $("userChip");
+    if (!chip) return;
+    const u = st.me && st.me.user;
+    chip.hidden = !(st.me && (u || st.me.operator));
+    chip.textContent = u ? `👤 ${u.username}` : "🔑 operador";
+  }
+
+  /** ¿Hay que esconder la foto pública (la del operador) cuando el PC no responde? */
+  function blockFallback() {
+    const u = st.me && st.me.user;
+    return !!(u && !u.legacy);
+  }
+
+  async function boot() {
+    // Espera a conocer la dirección del PC (la publica el propio PC en state/endpoint.json).
+    for (let i = 0; i < 20 && !base(); i++) await new Promise(r => setTimeout(r, 500));
+    if (!base()) { st.offline = true; return; }
+    try {
+      const h = await api("GET", "/api/health", null, { auth: false, timeout: 8000 });
+      st.health = h.body;
+    } catch (_) { st.offline = true; }
+    if (!st.health || !st.health.accounts) return;   // PC con la versión antigua: todo como antes
+    if (!cfg().token) { renderAuth("login"); return; }
+    try {
+      const r = await api("GET", "/api/me");
+      if (r.status === 401) { sessionLost(); return; }
+      if (r.ok) { st.me = r.body; afterLogin(); }
+    } catch (_) {}
+  }
+
+  window.CTSocios = { openAjustes, blockFallback, logout, sessionLost };
+  window.addEventListener("DOMContentLoaded", () => {
+    const b = $("btnAjustes");
+    if (b) b.addEventListener("click", openAjustes);
+    document.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => {
+      const tab = t.dataset.tab;
+      document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === t));
+      if (tab === "ajustes") { openAjustes(); return; }
+      show(null);
+      if (window.CTDesk) window.CTDesk.setView(tab);
+    }));
+    setTimeout(boot, 300);
+  });
+})();
