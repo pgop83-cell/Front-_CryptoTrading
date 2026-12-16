@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "3.2.1";
+  const APP_VERSION = "4.0.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -185,7 +185,13 @@
       }
       const auth = { Authorization: `Bearer ${token}` };
       const res = await fetchWithTimeout(`${base}/api/state`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
-      if (res.status === 401 || res.status === 429) { pc.needsKey = true; pc.alive = true; pc.info = null; return false; }
+      if (res.status === 401 || res.status === 429) {
+        pc.needsKey = true; pc.alive = true; pc.info = null;
+        // Sesión de socio caducada: socios.js vuelve a pedir usuario y contraseña.
+        if (res.status === 401 && pcConfig().user && window.CTSocios) window.CTSocios.sessionLost();
+        return false;
+      }
+      if (res.status === 409) { pc.alive = true; pc.info = null; return false; }   // socio sin bienvenida
       pc.needsKey = false;
       pc.alive = true;
       if (res.status !== 304) {
@@ -230,6 +236,13 @@
       net.state.syncs++;
       renderEngine();
       if (!ui.paused) schedule("state", pollState, PC_POLL_MS);
+      return;
+    }
+    if (window.CTSocios && window.CTSocios.blockFallback()) {
+      // Un socio no ve la foto pública (es la del operador): espera a que el PC responda.
+      net.state.fails++;
+      renderEngine();
+      if (!ui.paused) schedule("state", pollState, backoff(net.state.fails));
       return;
     }
     const t0 = performance.now();
@@ -1320,6 +1333,17 @@
     if ("ResizeObserver" in window) new ResizeObserver(() => lastView && renderChart(lastView)).observe($("equityCanvas").parentElement);
   }
 
+  // Puente para socios.js (cuentas de socio, bienvenida y Ajustes).
+  window.CTDesk = {
+    pcUrl, toast, openRules,
+    loadEndpoint: () => loadEndpoint(true),
+    resetPc() { pc.etag = null; pc.info = null; pc.consoleAfter = 0; pc.lines = []; refreshNow(); },
+    setView(view) {
+      const b = $("viewSwitch").querySelector(`button[data-view="${view}"]`);
+      if (b) b.click();
+    }
+  };
+
   window.addEventListener("DOMContentLoaded", () => {
     bind();
     renderLogChips();
@@ -1329,6 +1353,6 @@
   });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.2.1").catch(() => null));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=4.0.0").catch(() => null));
   }
 })();
