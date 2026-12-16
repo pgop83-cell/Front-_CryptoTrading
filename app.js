@@ -1214,7 +1214,22 @@
     });
   }
 
+  // Navegación inferior del móvil: marca la sección visible.
+  function bindMobileNav() {
+    const nav = $("mnav");
+    if (!nav || !("IntersectionObserver" in window)) return;
+    const links = [...nav.querySelectorAll("a")];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
+      }
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    links.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
+
   function bind() {
+    bindMobileNav();
     $("btnPause").addEventListener("click", () => setPaused(!ui.paused));
     $("btnRefresh").addEventListener("click", () => { toast("Actualizando…"); refreshNow(); });
     $("btnWorker").addEventListener("click", launchWorker);
@@ -1291,22 +1306,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(() => lastView && renderChart(lastView)).observe($("equityCanvas").parentElement);
   }
 
-  // Navegación inferior del móvil: marca la sección visible.
-  function bindMobileNav() {
-    const nav = $("mnav");
-    if (!nav || !("IntersectionObserver" in window)) return;
-    const links = [...nav.querySelectorAll("a")];
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
-      }
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    links.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
-  }
-
   window.addEventListener("DOMContentLoaded", () => {
-    bindMobileNav();
     bind();
     renderLogChips();
     tick();
