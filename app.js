@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.0.0";
+  const APP_VERSION = "4.3.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -135,9 +135,9 @@
   }
 
   // ---------------------------------------------------------------- red
-  async function fetchWithTimeout(url, opts) {
+  async function fetchWithTimeout(url, opts, timeoutMs = FETCH_TIMEOUT_MS) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
     } finally {
@@ -463,6 +463,7 @@
     renderCapital(v);
     renderLog();
     renderEngine();
+    renderPosModal(v);
   }
 
   function renderHeader(v) {
@@ -778,7 +779,7 @@
       id: closedAll.length + i + 1,
       opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p),
       invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
-      status: p.fictional ? "SOMBRA" : p.status, open: true,
+      status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
       why: p.status.includes("PEND")
         ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
         : `Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
@@ -788,7 +789,7 @@
       opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
       status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
-      open: false, why: `${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
+      open: false, key: t.id, why: `${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
     }));
     let rows = [...openRows, ...closedRows];
     if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
@@ -800,7 +801,7 @@
       const u = safeUrl(r.url);
       const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.sym)}</b></a>` : `<b>${esc(r.sym)}</b>`;
       const cls = r.net >= 0 ? "pos" : "neg";
-      return `<tr>
+      return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
         <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
         <td class="c-time">${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
         <td class="c-tok">${tok}</td>
@@ -938,10 +939,9 @@
       const hist = priceHist[k] || [];
       const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
       const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
-      const u = safeUrl(p.url);
-      const name = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(sym)}</a>` : esc(sym);
+      const name = esc(sym);
       const tag = p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : ""));
-      return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}">
+      return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}" data-pos="${esc(p.id)}" role="button" tabindex="0" title="Ver la ficha de la operación">
         <div class="pc-icon" style="--h:${tokenHue(sym)}">${esc(sym.slice(0, 2).toUpperCase())}</div>
         <div class="pc-body">
           <div class="pc-top"><b>${name}</b>${tag}<span class="pc-dir ${up ? "pos" : "neg"}">${tickDir}</span></div>
@@ -951,6 +951,393 @@
         ${sparkline(hist, up)}
       </div>`;
     }).join("") : `<div class="muted small">Sin posiciones abiertas ahora mismo: todo el capital está líquido.</div>`);
+  }
+
+  // ---- ficha de una operación abierta (al pinchar una tarjeta)
+  const pm = { id: null, kind: "pos", tf: 1, actionsKey: null, armed: null, armTimer: null, busy: false, trade: null, explaining: false };
+
+  function openPosModal(id, kind = "pos") {
+    pm.id = id;
+    pm.kind = kind;
+    pm.trade = null;
+    $("pmExplain").hidden = kind !== "trade";
+    setHTML("pmExplain", "");
+    setHTML("pmActions", "");
+    setHTML("pmChart", "");
+    setHTML("pmFacts", "");
+    pm.actionsKey = null;
+    pm.armed = null;
+    $("posModal").hidden = false;
+    document.body.classList.add("sheet-open");
+    if (kind === "trade") loadTrade(id);
+    else if (remote) renderPosModal(computeView());
+  }
+  function closePosModal() {
+    pm.id = null;
+    $("posModal").hidden = true;
+    if (![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
+  }
+
+  /** Reglas con las que se compró la posición (si el motor las guardó) sobre las generales. */
+  const posRules = (p) => Object.assign({}, cfg(), p.rules || {});
+
+  /**
+   * Velas de tfMin minutos de una operación, en precio. Base: velas de 1 minuto del motor
+   * (samples [t, o, h, l, c]) completadas con los precios al instante (ticks [ms, % entrada])
+   * y el precio en vivo de esta pantalla.
+   */
+  function buildCandles({ samples = [], ticks = [], t0, entry, extra = [] }, tfMin) {
+    const mins = new Map();
+    for (const k of samples || []) {
+      const m = Math.floor(n(k[0]) / 60000);
+      if (n(k[1]) > 0) mins.set(m, { m, o: n(k[1]), h: n(k[2]), l: n(k[3]), c: n(k[4]), src: "vela" });
+    }
+    const pts = (ticks || []).map(([dt, pct]) => ({ t: t0 + n(dt), p: entry * (1 + n(pct) / 100) })).concat(extra);
+    for (const x of pts.sort((a, b) => a.t - b.t)) {
+      if (!(x.p > 0)) continue;
+      const m = Math.floor(x.t / 60000);
+      const k = mins.get(m);
+      if (!k) mins.set(m, { m, o: x.p, h: x.p, l: x.p, c: x.p, src: "tick" });
+      else if (k.src === "tick") { k.h = Math.max(k.h, x.p); k.l = Math.min(k.l, x.p); k.c = x.p; }
+    }
+    const one = [...mins.values()].sort((a, b) => a.m - b.m);
+    const out = [];
+    for (const k of one) {
+      const b = Math.floor(k.m / tfMin) * tfMin;
+      const last = out[out.length - 1];
+      if (last && last.m === b) { last.h = Math.max(last.h, k.h); last.l = Math.min(last.l, k.l); last.c = k.c; }
+      else out.push({ m: b, t: b * 60000, o: k.o, h: k.h, l: k.l, c: k.c });
+    }
+    return out;
+  }
+
+  /**
+   * Gráfica de velas en % sobre la entrada. lines: [{pct, cls, label}]; vlines: [{t, cls, label}];
+   * dim: velas a partir de esta hora en gris (lo que pasó después de vender).
+   */
+  function candleSvg(candles, entry, { lines = [], vlines = [], dim = null, marks = [], tf = 1 } = {}) {
+    if (!candles.length || !(entry > 0)) return `<div class="muted small pm-empty">Todavía no hay precios guardados para dibujar esta operación.</div>`;
+    const MAXC = 90;
+    const cut = candles.length > MAXC ? candles.slice(-MAXC) : candles;
+    const pc = (x) => (x / entry - 1) * 100;
+    const W = Math.max(280, Math.round(($("pmChart") && $("pmChart").clientWidth) || 600) - 10), H = 200, L = 50, R = 10, T = 12, B = 22;
+    const ys = cut.flatMap(k => [pc(k.h), pc(k.l)]).concat(lines.map(l => l.pct), [0]);
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const step = tf * 60000;
+    // La compra y la venta siempre se ven, aunque caigan fuera de las velas guardadas.
+    const vts = vlines.map(v => v.t).filter(Number.isFinite);
+    const t0 = Math.min(cut[0].t, ...(candles.length > MAXC ? [] : vts)), t1 = Math.max(cut[cut.length - 1].t + step, ...vts.map(t => t + 1000));
+    const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
+    const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const cw = Math.max(1, Math.min(14, ((W - L - R) / cut.length) * 0.7));
+    const body = cut.map(k => {
+      const x = X(k.t + step / 2), up = k.c >= k.o;
+      const cls = dim && k.t >= dim ? "cd-dim" : up ? "cd-up" : "cd-down";
+      const yo = Y(pc(k.o)), yc = Y(pc(k.c));
+      return `<g class="${cls}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(pc(k.h)).toFixed(1)}" y2="${Y(pc(k.l)).toFixed(1)}" class="cd-wick"/><rect x="${(x - cw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1, Math.abs(yc - yo)).toFixed(1)}"/></g>`;
+    }).join("");
+    const hline = (l) => `<line x1="${L}" x2="${W - R}" y1="${Y(l.pct).toFixed(1)}" y2="${Y(l.pct).toFixed(1)}" class="pm-h ${l.cls}"/><text x="${L + 4}" y="${(Y(l.pct) + (l.cls === "pm-entry" ? 13 : -4)).toFixed(1)}" class="pm-lbl ${l.cls}">${l.label}</text>`;
+    const vline = (v) => v.t >= t0 && v.t <= t1 ? `<line x1="${X(v.t).toFixed(1)}" x2="${X(v.t).toFixed(1)}" y1="${T}" y2="${H - B}" class="pm-v ${v.cls}"/><text x="${(X(v.t) + 3).toFixed(1)}" y="${T + 9}" class="pm-lbl ${v.cls}">${v.label}</text>` : "";
+    const axis = [hi - pad, (hi + lo) / 2, lo + pad].map(v => `<text x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="pm-axis">${sgn(v)}${f1(v)} %</text>`).join("");
+    const span = Math.round((t1 - t0) / 60000);
+    const xlab = `<text x="${L}" y="${H - 6}" class="pm-axis">${hhmm(t0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" class="pm-axis">${hhmm(t1)} · ${span >= 60 ? `${Math.floor(span / 60)} h ${span % 60} min` : `${span} min`}</text>`;
+    const mk = marks.map(m => m.t >= t0 && m.t <= t1 ? `<circle cx="${X(m.t).toFixed(1)}" cy="${Y(pc(m.p)).toFixed(1)}" r="4" class="pm-add"><title>${esc(m.title || "")}</title></circle>` : "").join("");
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg">${axis}${xlab}${lines.map(hline).join("")}${vlines.map(vline).join("")}${body}${mk}</svg>`
+      + (candles.length > MAXC ? `<div class="muted small pm-note">Se ven las últimas ${MAXC} velas de ${candles.length}. Cambia a 5 o 10 min para verla entera.</div>` : "");
+  }
+
+  function posChartSvg(p) {
+    const r = posRules(p);
+    const entry = n(p.entryPrice);
+    const t0 = Date.parse(p.openedAt) || n(p.openedAtMs);
+    const extra = (priceHist[String(p.pairAddress || p.id).toLowerCase()] || []).filter(x => x.t >= t0).slice();
+    if (p.livePrice) extra.push({ t: srvNow(), p: p.livePrice });
+    if (!(p.path && p.path.samples && p.path.samples.length) && !(p.ticks && p.ticks.length)) extra.unshift({ t: t0, p: entry });
+    const candles = buildCandles({ samples: p.path && p.path.samples, ticks: p.ticks, t0, entry, extra }, pm.tf);
+    const stopPct = -r.stopLossPct * 100, armPct = r.trailActivatePct * 100;
+    const lines = [{ pct: 0, cls: "pm-entry", label: `entrada ${fmtPrice(entry)}` }, { pct: stopPct, cls: "pm-stop", label: `stop ${sgn(stopPct)}${f1(stopPct)} %` }];
+    if (p.trailing) { const tp = (p.trailLvl / entry - 1) * 100; lines.push({ pct: tp, cls: "pm-trail", label: `trailing ${sgn(tp)}${f1(tp)} %` }); }
+    else lines.push({ pct: armPct, cls: "pm-arm", label: `arma trailing +${f1(armPct)} %` });
+    const marks = (p.adds || []).map(a => ({ t: Date.parse(a.at) || a.atMs, p: n(a.price), title: `Compra manual ${usd(a.amount)} a ${fmtPrice(a.price)}` }));
+    return candleSvg(candles, entry, { lines, marks, tf: pm.tf });
+  }
+
+  /** Quién puede mandar órdenes: hace falta el PC conectado y la clave o la sesión de socio. */
+  function canTrade() { return pcLive() && !!pcConfig().token; }
+
+  function renderPosModal(v) {
+    if (!pm.id || $("posModal").hidden) return;
+    if (pm.kind === "trade") return renderTradeModal();
+    setText("pmValueLbl", "VALE AHORA");
+    const p = [...v.pos, ...v.fpos].find(x => x.id === pm.id);
+    if (!p) {
+      setHTML("pmFacts", `<div class="muted">Esta operación ya no está abierta${remote.trades.some(t => String(t.id).startsWith(pm.id)) ? ": se ha vendido (la tienes en Operaciones)." : "."}</div>`);
+      setHTML("pmActions", "");
+      setHTML("pmChart", "");
+      setHTML("pmLegend", "");
+      pm.actionsKey = null;
+      return;
+    }
+    const r = posRules(p);
+    const sym = p.symbol || String(p.pair || "").split("/")[0];
+    const up = p.pnl >= 0;
+    const icon = $("pmIcon");
+    icon.textContent = sym.slice(0, 2).toUpperCase();
+    icon.style.setProperty("--h", tokenHue(sym));
+    setText("pmTitle", p.pair || sym);
+    setHTML("pmTag", p.fictional ? `<span class="pc-tag">SOMBRA · BOT 7</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : `<span class="pc-tag">ABIERTA</span>`)));
+    setText("pmValue", usd(p.value));
+    const pnlEl = $("pmPnl");
+    setText(pnlEl, `${sUsd(p.pnl)} · ${sgn(p.pct)}${f1(p.pct)} %`);
+    pnlEl.className = `pm-pnl mono ${up ? "pos" : "neg"}`;
+    setHTML("pmChart", posChartSvg(p));
+    const nTicks = Array.isArray(p.ticks) ? p.ticks.length : 0;
+    setText("pmLegend", nTicks > 1 ? `Recorrido guardado por el bot: ${nf0.format(nTicks)} precios desde la compra.` : "Recorrido: velas de 1 minuto y precios vistos en esta pantalla.");
+
+    const entry = n(p.entryPrice);
+    const t0 = Date.parse(p.openedAt);
+    const pth = p.path || {};
+    const maxUp = entry ? (Math.max(n(pth.high), n(p.high)) / entry - 1) * 100 : 0;
+    const maxDown = entry && n(pth.low) ? (n(pth.low) / entry - 1) * 100 : null;
+    const d = p.decision || {};
+    const fees = n(p.feeIn) + n(p.slippageIn);
+    const rows = [
+      ["Compra", `${isFinite(t0) ? `${new Date(t0).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} ${hhmmss(t0)} · hace ${ago(srvNow() - t0)}` : "–"}`],
+      ["Pagado", `${usd(p.cost)}${(p.adds || []).length ? ` (${p.adds.length} compra${p.adds.length > 1 ? "s" : ""} manual${p.adds.length > 1 ? "es" : ""})` : ""}`],
+      ["Precio entrada", fmtPrice(entry)],
+      ["Precio ahora", `${fmtPrice(p.livePrice)}${p.liveTs ? ` · hace ${ago(Date.now() - p.liveTs)}` : ""}${p.liveSource ? ` · ${esc(p.liveSource)}` : ""}`],
+      ["Máximo", `${fmtPrice(Math.max(n(pth.high), n(p.high)))} (${sgn(maxUp)}${f1(maxUp)} %)${pth.highAt ? ` a las ${hhmm(pth.highAt)}` : ""}`],
+      ["Mínimo", maxDown == null ? "–" : `${fmtPrice(pth.low)} (${sgn(maxDown)}${f1(maxDown)} %)${pth.lowAt ? ` a las ${hhmm(pth.lowAt)}` : ""}`],
+      [p.trailing ? "Trailing" : "Stop", p.trailing
+        ? `vende si cae a ${fmtPrice(p.trailLvl)} (−${nf0.format(r.trailRetracePct * 100)} % desde el máximo)`
+        : `vende si cae a ${fmtPrice(p.stopLvl)} (−${nf0.format(r.stopLossPct * 100)} %) · trailing al llegar a ${fmtPrice(entry * (1 + r.trailActivatePct))} (+${nf0.format(r.trailActivatePct * 100)} %)`],
+      ["Cantidad", `${nf0.format(n(p.qty))} ${esc(sym)}`],
+      ["Costes de entrada", `${usd(fees)} (comisión y slippage)`]
+    ];
+    if (d.filter) rows.push(["Por qué se compró", `vol 1h ${nf0.format(n(d.filter.volumeH1))} $ · liq ${nf0.format(n(d.filter.liquidityUsd))} $${d.analyst ? ` · #${d.analyst.rank} de ${d.analyst.of} candidatos` : ""}`]);
+    for (const a of p.adds || []) rows.push(["Compra manual", `${hhmm(a.at)} · ${usd(a.amount)} a ${fmtPrice(a.price)} (${sgn(a.pctFromEntry)}${f1(a.pctFromEntry)} %)${a.by ? ` · ${esc(a.by)}` : ""}`]);
+    const u = safeUrl(p.url);
+    setHTML("pmFacts", rows.map(([k, val]) => `<div class="pm-row"><span class="muted">${esc(k)}</span><span>${val}</span></div>`).join("")
+      + (u ? `<div class="pm-row"><span class="muted">Gráfico</span><a href="${esc(u)}" target="_blank" rel="noopener">Ver en DexScreener ↗</a></div>` : ""));
+
+    renderPosActions(p, v);
+  }
+
+  // ---- ficha de una operación cerrada: gráfica del diario y explicación (Gemini en el PC)
+  async function pcApi(method, pathq, body, timeoutMs) {
+    const res = await fetchWithTimeout(`${pcUrl()}${pathq}`, {
+      method, headers: Object.assign({ Authorization: `Bearer ${pcConfig().token}` }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    }, timeoutMs);
+    const j = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, body: j };
+  }
+
+  async function loadTrade(id) {
+    renderTradeModal();
+    if (!canTrade()) return;
+    try {
+      const r = await pcApi("GET", `/api/trade?id=${encodeURIComponent(id)}`);
+      if (pm.id !== id) return;
+      pm.trade = r.ok ? r.body : { error: r.body.error || `HTTP ${r.status}` };
+      renderTradeModal();
+      if (r.ok && !r.body.explanation && r.body.ai && r.body.ai.configured) explainTrade(false);
+    } catch (err) {
+      if (pm.id === id) { pm.trade = { error: "El PC no responde ahora mismo." }; renderTradeModal(); }
+    }
+  }
+
+  async function explainTrade(force) {
+    const id = pm.id;
+    if (!id || pm.explaining) return;
+    pm.explaining = true;
+    renderTradeModal();
+    try {
+      const r = await pcApi("POST", "/api/trade/explain", { id, force: !!force }, 45000);
+      if (pm.id !== id || !pm.trade) return;
+      if (r.ok) { pm.trade.explanation = r.body.explanation; pm.trade.ai = Object.assign({}, pm.trade.ai, r.body.ai); pm.trade.explainError = null; }
+      else pm.trade.explainError = r.body.error || `HTTP ${r.status}`;
+    } catch (_) {
+      if (pm.trade) pm.trade.explainError = "No hubo respuesta a tiempo. Prueba otra vez.";
+    } finally {
+      pm.explaining = false;
+      if (pm.id === id) renderTradeModal();
+    }
+  }
+
+  async function saveGeminiKey() {
+    const key = ($("pmGemKey") && $("pmGemKey").value || "").trim();
+    if (!key) { toast("Pega la clave de Gemini."); return; }
+    try {
+      const r = await pcApi("POST", "/api/admin/gemini", { apiKey: key });
+      if (!r.ok) { toast(r.body.error || `El PC respondió HTTP ${r.status}.`); return; }
+      toast("Clave de Gemini guardada en el PC.");
+      if (pm.trade) { pm.trade.ai = Object.assign({}, pm.trade.ai, r.body); explainTrade(true); }
+    } catch (_) { toast("No se pudo contactar con el PC."); }
+  }
+
+  function renderTradeModal() {
+    if (!pm.id || pm.kind !== "trade" || !remote) return;
+    const d = pm.trade && !pm.trade.error ? pm.trade : null;
+    const t = (d && d.trade) || remote.trades.find(x => x.id === pm.id) || (remote.fictionalTradesLog || []).find(x => x.id === pm.id);
+    if (!t) { setHTML("pmFacts", `<div class="muted">No encuentro esa operación.</div>`); return; }
+    const sym = t.symbol || String(t.pair || "").split("/")[0];
+    const icon = $("pmIcon");
+    icon.textContent = sym.slice(0, 2).toUpperCase();
+    icon.style.setProperty("--h", tokenHue(sym));
+    setText("pmTitle", t.pair || sym);
+    const kindTag = t.fictional ? "SOMBRA · BOT 7" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MANUAL: "MANUAL" }[t.exitReason] || "CERRADA");
+    setHTML("pmTag", `<span class="pc-tag ${n(t.pnlNet) > 0 ? "pc-trail" : "pc-warn"}">${esc(kindTag)} · CERRADA</span>`);
+    setText("pmValueLbl", "RESULTADO");
+    const up = n(t.pnlNet) > 0;
+    setText("pmValue", sUsd(t.pnlNet));
+    $("pmValue").className = `cap-big mono ${up ? "pos" : "neg"}`;
+    const pnlEl = $("pmPnl");
+    setText(pnlEl, `${sgn(t.pnlPct)}${f1(t.pnlPct)} %`);
+    pnlEl.className = `pm-pnl mono ${up ? "pos" : "neg"}`;
+
+    // Gráfica: del diario del PC (velas y precios guardados) y, en gris, lo que pasó después de vender.
+    const ch = d && d.chart;
+    if (ch) {
+      const entry = n(ch.entryPrice);
+      const t0 = Date.parse(ch.openedAt), tEnd = Date.parse(ch.closedAt);
+      const after = (ch.after || []).filter(k => n(k[0]) > tEnd);
+      const candles = buildCandles({ samples: [...(ch.samples || []), ...after], ticks: ch.ticks, t0, entry, extra: ch.exitPrice ? [{ t: tEnd, p: n(ch.exitPrice) }] : [] }, pm.tf);
+      const r = Object.assign({}, cfg(), ch.rules || {});
+      const stopPct = -r.stopLossPct * 100;
+      setHTML("pmChart", candleSvg(candles, entry, {
+        lines: [{ pct: 0, cls: "pm-entry", label: `entrada ${fmtPrice(entry)}` }, { pct: stopPct, cls: "pm-stop", label: `stop ${sgn(stopPct)}${f1(stopPct)} %` }],
+        vlines: [{ t: t0, cls: "pm-buy", label: "compra" }, { t: tEnd, cls: "pm-sell", label: "venta" }],
+        dim: after.length ? tEnd + 1 : null,
+        tf: pm.tf
+      }));
+      setText("pmLegend", after.length ? "En gris: lo que hizo el precio en la hora siguiente a la venta." : "");
+    } else {
+      setHTML("pmChart", `<div class="muted small pm-empty">${pm.trade && pm.trade.error ? esc(pm.trade.error) : canTrade() ? "Cargando la gráfica del diario del PC…" : "La gráfica y la explicación salen del diario del PC: conéctalo con tu clave o tu sesión."}</div>`);
+      setText("pmLegend", "");
+    }
+
+    const rows = [
+      ["Compra", t.openedAt ? `${hhmmss(t.openedAt)} · ${fmtPrice(t.entryPrice)}` : fmtPrice(t.entryPrice)],
+      ["Venta", `${t.time ? hhmmss(t.time) : "–"} · ${fmtPrice(t.exitPrice)}`],
+      ["En cartera", t.holdMinutes != null ? `${nf0.format(n(t.holdMinutes))} min` : "–"],
+      ["Pagado / recibido", `${usd(t.entryAmount)} → ${usd(t.exitAmount)}`],
+      ["Máximo", t.highPrice && t.entryPrice ? `${fmtPrice(t.highPrice)} (${sgn((t.highPrice / t.entryPrice - 1) * 100)}${f1((t.highPrice / t.entryPrice - 1) * 100)} %)` : "–"],
+      ["Motivo del bot", esc(t.reason || "–")],
+      ["Costes", usd(n(t.fees) + n(t.slippage))]
+    ];
+    const u = safeUrl(t.url);
+    setHTML("pmFacts", rows.map(([k, val]) => `<div class="pm-row"><span class="muted">${esc(k)}</span><span>${val}</span></div>`).join("")
+      + (u ? `<div class="pm-row"><span class="muted">Gráfico</span><a href="${esc(u)}" target="_blank" rel="noopener">Ver en DexScreener ↗</a></div>` : ""));
+    setHTML("pmActions", "");
+
+    // Explicación
+    const ex = d && d.explanation;
+    const ai = (d && d.ai) || {};
+    let html = "";
+    const block = (e, label) => `
+      <div class="pm-ex"><b>¿Por qué se compró?</b><p>${esc(e.compra)}</p></div>
+      <div class="pm-ex"><b>¿Por qué se vendió?</b><p>${esc(e.venta)}</p></div>
+      ${e.leccion ? `<div class="pm-ex"><b>Lección</b><p>${esc(e.leccion)}</p></div>` : ""}
+      <div class="muted small mono">${label}</div>`;
+    if (!d) html = "";
+    else if (pm.explaining) html = `<div class="muted pm-ex-wait">✨ Gemini está redactando la explicación…</div>`;
+    else if (ex && ex.source === "gemini") html = block(ex, `Redactado por Gemini (${esc(ex.model || "")})${ex.withAfter ? " con lo que pasó después de vender" : ""} · <button class="linkbtn" data-ex="again">volver a explicar</button>`);
+    else {
+      const fb = ex || d.fallback;
+      if (fb) html = block(fb, "Texto del bot, sin IA.");
+      if (pm.trade.explainError) html += `<p class="neg small">${esc(pm.trade.explainError)}</p>`;
+      if (ai.configured) html += `<button class="btn btn-green mono pm-big" data-ex="again">✨ Explicar con Gemini</button>`;
+      else if (ai.canSetKey) html += `
+        <div class="pm-gem">
+          <p class="small">Para que Gemini lo explique en lenguaje sencillo, pega una clave de la API de Gemini. Se crea gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> y se guarda solo en el PC del bot.</p>
+          <div class="pm-buy"><input id="pmGemKey" class="search mono" type="password" placeholder="clave de Gemini (AIza…)" autocomplete="off" /><button class="btn btn-green mono" data-ex="key">Guardar</button></div>
+        </div>`;
+      else html += `<p class="muted small">Las explicaciones con Gemini se activan cuando el administrador guarda la clave en el PC.</p>`;
+    }
+    const box = $("pmExplain");
+    if (!box.contains(document.activeElement) || document.activeElement.id !== "pmGemKey") setHTML(box, html);
+  }
+
+  /** Botones de comprar más y vender. Solo se repintan cuando cambia lo que se puede hacer. */
+  function renderPosActions(p, v) {
+    const s = remote;
+    const storm = !!(s.stormMode && s.stormMode.active);
+    const can = canTrade();
+    const cash = n(s.capital.cash);
+    const vault = n(s.capital.vault);
+    const state = p.fictional ? "ghost" : !can ? "nopc" : "ok";
+    const key = `${p.id}|${state}|${storm}|${pm.busy}|${pm.armed || ""}`;
+    if (pm.actionsKey !== key) {
+      pm.actionsKey = key;
+      if (state === "ghost") {
+        setHTML("pmActions", `<p class="muted small">Es una compra ficticia del Bot 7 (modo tormenta): no lleva dinero y no se puede ampliar ni vender a mano.</p>`);
+      } else if (state === "nopc") {
+        setHTML("pmActions", `<p class="muted small">Para comprar más o vender a mano hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
+      } else {
+        const sugg = Math.max(1, Math.min(cash, Math.round(n(v.balance) * n(cfg().allocPct || 0.1) * 100) / 100));
+        const prev = $("pmAmount") ? $("pmAmount").value : "";
+        const arm = (what, label, cls) => `<button class="btn mono ${cls}${pm.armed === what ? " armed" : ""}" data-act="${what}" ${pm.busy ? "disabled" : ""}>${pm.armed === what ? `¿Seguro? Pulsa otra vez` : label}</button>`;
+        setHTML("pmActions", `
+          <h4>Comprar más</h4>
+          ${storm ? `<p class="muted small">En modo tormenta las compras están bloqueadas.</p>` : `
+          <div class="pm-buy">
+            <input id="pmAmount" class="search mono" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(prev || sugg.toFixed(2))}" aria-label="Importe en dólares" />
+            <span class="mono muted">$</span>
+            ${[5, 10, 20].map(x => `<button class="btn mono" data-amt="${x}">${x} $</button>`).join("")}
+          </div>
+          ${arm("buy", "Comprar más", "btn-green pm-big")}`}
+          <div class="muted small mono" id="pmCash"></div>
+          <h4>Vender</h4>
+          <div class="pm-sell">
+            ${arm("sell-0.25", "25 %", "btn-red")}${arm("sell-0.5", "50 %", "btn-red")}${arm("sell-1", "Todo", "btn-red pm-big")}
+          </div>
+          <p class="muted small">Se hace al precio en vivo en la siguiente revisión del bot (cada segundo), con comisión y slippage simulados. Comprar más no cambia el stop ni el trailing: siguen contando desde la primera entrada.</p>`);
+      }
+    }
+    if ($("pmCash")) setText("pmCash", `Libre para comprar: ${usd(cash)}${vault > 0 ? ` · el baúl (${usd(vault)}) no se usa` : ""}`);
+  }
+
+  async function posOrder(act) {
+    if (!pm.id || pm.busy) return;
+    if (pm.armed !== act) {
+      // Primer toque: arma el botón; el segundo (en 4 s) confirma.
+      pm.armed = act;
+      clearTimeout(pm.armTimer);
+      pm.armTimer = setTimeout(() => { pm.armed = null; if (remote) renderPosModal(computeView()); }, 4000);
+      renderPosModal(computeView());
+      return;
+    }
+    clearTimeout(pm.armTimer);
+    pm.armed = null;
+    const body = { id: pm.id, device: deviceLabel() };
+    if (act === "buy") {
+      const amt = Number(String($("pmAmount") && $("pmAmount").value || "").replace(",", "."));
+      if (!(amt >= 1)) { toast("Escribe cuánto comprar (mínimo 1 $)."); renderPosModal(computeView()); return; }
+      Object.assign(body, { action: "buy", amount: amt });
+    } else Object.assign(body, { action: "sell", fraction: Number(act.split("-")[1]) });
+    pm.busy = true;
+    renderPosModal(computeView());
+    try {
+      const res = await fetchWithTimeout(`${pcUrl()}/api/position`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pcConfig().token}` },
+        body: JSON.stringify(body)
+      }, 20000);
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 401) toast("Clave o sesión incorrecta. Revísala en ⚙ Reglas o vuelve a entrar.");
+      else if (!res.ok) toast(j.error || `El PC respondió HTTP ${res.status}.`);
+      else toast(`${j.message || "Orden hecha"} (simulado).`);
+      pushDiag("POS_ORDER", { action: body.action, status: res.status });
+    } catch (err) {
+      toast("No se pudo contactar con el PC. Mira la ficha antes de repetir: puede que la orden sí llegara.");
+      pushDiag("POS_ORDER_FAIL", String(err));
+    } finally {
+      pm.busy = false;
+      pc.etag = null;
+      refreshNow();
+    }
   }
 
   // ---- log de agentes
@@ -1286,6 +1673,39 @@
     $("btnCsv").addEventListener("click", exportCsv);
     $("btnJson").addEventListener("click", exportJson);
     $("btnRules").addEventListener("click", openRules);
+    const chipOpen = (e) => {
+      const chip = e.target.closest("[data-pos]");
+      if (!chip || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      openPosModal(chip.getAttribute("data-pos"));
+    };
+    $("posChips").addEventListener("click", chipOpen);
+    $("opsBody").addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const row = e.target.closest("[data-pos],[data-trade]");
+      if (!row) return;
+      if (row.hasAttribute("data-trade")) openPosModal(row.getAttribute("data-trade"), "trade");
+      else openPosModal(row.getAttribute("data-pos"));
+    });
+    $("posChips").addEventListener("keydown", chipOpen);
+    $("btnClosePos").addEventListener("click", closePosModal);
+    $("posModal").addEventListener("click", (e) => {
+      if (e.target.id === "posModal") return closePosModal();
+      const tf = e.target.closest("[data-tf]");
+      if (tf) {
+        pm.tf = Number(tf.getAttribute("data-tf")) || 1;
+        document.querySelectorAll("#pmTf [data-tf]").forEach(b => b.classList.toggle("on", b === tf));
+        if (pm.kind === "trade") renderTradeModal(); else if (remote) renderPosModal(computeView());
+        return;
+      }
+      const ex = e.target.closest("[data-ex]");
+      if (ex) { if (ex.getAttribute("data-ex") === "key") saveGeminiKey(); else explainTrade(true); return; }
+      const amt = e.target.closest("[data-amt]");
+      if (amt) { $("pmAmount").value = amt.getAttribute("data-amt"); return; }
+      const act = e.target.closest("[data-act]");
+      if (act && !act.disabled) posOrder(act.getAttribute("data-act"));
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id) closePosModal(); });
     $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
     $("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") $("rulesModal").hidden = true; });
     $("btnSaveGh").addEventListener("click", () => {
