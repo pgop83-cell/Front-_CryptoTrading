@@ -266,7 +266,7 @@ body.view-log .log-list { max-height: calc(100vh - 330px); }
 .pos-chip.up { background: linear-gradient(90deg, rgba(74,222,128,.07), transparent 60%), var(--panel-2); }
 .pos-chip.down { background: linear-gradient(90deg, rgba(248,113,113,.07), transparent 60%), var(--panel-2); }
 .pos-chip.ghost { opacity: .7; border-left-style: dashed; }
-.pc-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--mono); color: #fff; background: hsl(var(--h) 55% 38%); box-shadow: 0 0 0 2px hsl(var(--h) 60% 55% / .35); }
+.pos-chip .pc-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--mono); color: #fff; background: hsl(var(--h) 55% 38%); box-shadow: 0 0 0 2px hsl(var(--h) 60% 55% / .35); }
 .pc-body { flex: 1; min-width: 0; }
 .pc-top { white-space: nowrap; display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
 .pc-top a { border-bottom: 0; }
@@ -285,7 +285,7 @@ body.view-log .log-list { max-height: calc(100vh - 330px); }
 .cap-sub.pos { color: var(--green); } .cap-sub.neg { color: var(--red); }
 
 /* =====================================================================
- * v3.4 · VISTA MÓVIL (≤ 700 px)
+ * v3.4 · VISTA MÓVIL (≤ 760 px, el mismo corte que la barra de pestañas de socios)
  * Patrón de las apps de cartera (Coinbase, Delta, CoinStats): el capital
  * grande arriba, las posiciones justo debajo, la curva, las operaciones como
  * tarjetas y la parte técnica (motor, botones) al final. Navegación inferior.
@@ -293,7 +293,7 @@ body.view-log .log-list { max-height: calc(100vh - 330px); }
 .mnav { display: none; }
 html { scroll-behavior: smooth; }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   body { font-size: 15px; -webkit-text-size-adjust: 100%; }
   .shell { padding: 8px 8px calc(72px + env(safe-area-inset-bottom)); gap: 10px; }
   .card, .bar { border-radius: 12px; padding: 14px; }
@@ -340,7 +340,7 @@ html { scroll-behavior: smooth; }
   #capDayStats { display: block; width: 100%; line-height: 1.5; }
   .pos-chips { grid-template-columns: 1fr; }
   .pos-chip { padding: 10px 12px; }
-  .pc-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 13px; }
+  .pos-chip .pc-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 13px; }
   .pc-top { font-size: 15px; }
   .pc-val, .pc-pnl { font-size: 13.5px; }
   .spark { width: 72px; flex-basis: 72px; height: 28px; }
@@ -429,8 +429,16 @@ html { scroll-behavior: smooth; }
   .mnav a .mi { font-size: 18px; line-height: 1.1; }
   .mnav a.on { color: var(--green); }
 
-  /* LOG view no aplica en móvil */
-  body.view-log .col-main, body.view-log .sentinel { display: revert; }
+  /* Vista LOG (pestaña «Log» de la barra inferior de socios): solo el log */
+  body.view-log .capital, body.view-log .sentinel, body.view-log .col-main,
+  body.view-log .feedbar, body.view-log .enginebar { display: none; }
+  body.view-log .log-list { max-height: calc(100vh - 260px); }
+
+  /* Si existe la barra de pestañas de socios, manda ella: sin doble barra inferior */
+  body:has(.tabbar) .mnav { display: none; }
+
+  /* Con la tarjeta de margen (seis tarjetas), «Resultado de hoy» ocupa la fila entera */
+  .cap-tiles > .cap-day:nth-child(6) { grid-column: span 2; }
 }
 
 @media (max-width: 380px) {
