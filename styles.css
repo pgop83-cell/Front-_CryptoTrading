@@ -396,8 +396,6 @@ html { scroll-behavior: smooth; }
   /* Si existe la barra de pestañas de socios, manda ella: sin doble barra inferior */
   body:has(.tabbar) .mnav { display: none; }
 
-  /* Con la tarjeta de margen (seis tarjetas), «Resultado de hoy» ocupa la fila entera */
-  body .cap-tiles > .cap-day:nth-child(6) { grid-column: span 2; }
 }
 
 @media (max-width: 380px) {
@@ -408,7 +406,7 @@ html { scroll-behavior: smooth; }
 
 /* v3.3: capital de un vistazo */
 .capital .card-h { margin-bottom: 8px; }
-.cap-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cap-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 8px; }
 .cap-tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; min-width: 0; }
 .cap-total { border-color: rgba(74,222,128,.35); background: linear-gradient(135deg, rgba(74,222,128,.08), transparent 70%), var(--panel-2); }
 .cap-margin { border-color: rgba(96,165,250,.4); }
@@ -548,3 +546,4 @@ body.sheet-open { overflow: hidden; }
   .save-bar { bottom: calc(56px + env(safe-area-inset-bottom)); }
   #btnAjustes { display: none; }
 }
+.cap-vault { border-color: rgba(250,204,21,.35); background: linear-gradient(135deg, rgba(250,204,21,.08), transparent 70%), var(--panel-2); }

@@ -857,7 +857,8 @@
   function renderCapital(v) {
     const s = remote;
     const total = v.balance, cash = v.cash, inv = Math.max(0, total - cash);
-    const totalPnl = total - v.initial, totalPct = v.initial ? (totalPnl / v.initial) * 100 : 0;
+    const vault = n(s.capital && s.capital.vault), vaultCap = n(s.capital && s.capital.vaultCap);
+    const totalPnl = total + vault - v.initial, totalPct = v.initial ? (totalPnl / v.initial) * 100 : 0;
     const d = dayStats(v);
     const aug = Math.max(n(s.capital.augmentedCapital), v.initial);
     const floor = n(s.capital.protectionFloor);
@@ -866,9 +867,16 @@
     tweenNumber(totEl, total, (x) => `${f2(x)} $`);
     totEl.classList.toggle("neg", totalPnl < 0);
     totEl.classList.toggle("pos", totalPnl >= 0);
-    setText("capTotalSub", `${totalPnl >= 0 ? "▲" : "▼"} ${sUsd(totalPnl)} (${sPct(totalPct)}) desde ${f2(v.initial)} $`);
+    setText("capTotalSub", `${totalPnl >= 0 ? "▲" : "▼"} ${sUsd(totalPnl)} (${sPct(totalPct)}) desde ${f2(v.initial)} $${vault > 0 ? " (con baúl)" : ""}`);
     $("capTotalSub").className = `cap-sub mono ${totalPnl >= 0 ? "pos" : "neg"}`;
 
+    setText("capVault", usd(vault));
+    const hasVault = s.capital && s.capital.vaultCap !== undefined;
+    setText("capVaultSub", !hasVault
+      ? "el motor del PC aún no lo aplica"
+      : vaultCap > 0
+        ? `lo que pasa de ${f2(vaultCap)} $ tras cada venta · total ${f2(total + vault)} $`
+        : "sin tope: todo se vuelve a jugar");
     const cashPct = total ? (cash / total) * 100 : 100;
     setText("capCash", usd(cash), "up");
     setText("capCashPct", `${f1(cashPct)} % del total`);
