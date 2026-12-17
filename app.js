@@ -349,7 +349,8 @@
 
   /** Posición con precio en vivo, valor marcado a mercado y nivel de salida. */
   function livePosition(p) {
-    const c = cfg();
+    // Stop y trailing: los de la regla con la que se compró (si el motor los guardó).
+    const c = Object.assign({}, cfg(), p.rules || {});
     const addr = String(p.pairAddress || "").toLowerCase();
     const lp = live.prices[addr];
     const price = lp ? lp.price : n(p.lastPrice);
@@ -782,14 +783,14 @@
       status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
       why: p.status.includes("PEND")
         ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
-        : `Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
+        : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
     }));
     const closedRows = closedAll.filter(t => !from || Date.parse(t.time) >= from).map((t) => ({
       id: closedAll.length - closedAll.indexOf(t),
       opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
       status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
-      open: false, key: t.id, why: `${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
+      open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
     }));
     let rows = [...openRows, ...closedRows];
     if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
@@ -940,7 +941,8 @@
       const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
       const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
       const name = esc(sym);
-      const tag = p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : ""));
+      const ruleTag = p.ruleLabel ? `<span class="pc-tag pc-rule">${esc(p.ruleLabel.toUpperCase())}</span>` : "";
+      const tag = ruleTag + (p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : "")));
       return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}" data-pos="${esc(p.id)}" role="button" tabindex="0" title="Ver la ficha de la operación">
         <div class="pc-icon" style="--h:${tokenHue(sym)}">${esc(sym.slice(0, 2).toUpperCase())}</div>
         <div class="pc-body">
@@ -1326,7 +1328,7 @@
         body: JSON.stringify(body)
       }, 20000);
       const j = await res.json().catch(() => ({}));
-      if (res.status === 401) toast("Clave o sesión incorrecta. Revísala en ⚙ Reglas o vuelve a entrar.");
+      if (res.status === 401) toast("Clave o sesión incorrecta. Revísala en ⚙ Configuración o vuelve a entrar.");
       else if (!res.ok) toast(j.error || `El PC respondió HTTP ${res.status}.`);
       else toast(`${j.message || "Orden hecha"} (simulado).`);
       pushDiag("POS_ORDER", { action: body.action, status: res.status });
@@ -1407,7 +1409,7 @@
       const parts = [onPc
         ? `EN VIVO desde ${pc.info.host}: ${pc.info.paused ? "BOT EN PAUSA" : `bot en marcha, última revisión hace ${ago(now - upd)}`}`
         : `Datos del worker de las ${hhmm(upd)} (hace ${ago(now - upd)})`];
-      if (!onPc && pcUrl() && pc.needsKey && pc.alive) parts.push("el PC de casa está en marcha: escribe su clave en ⚙ Reglas para verlo en vivo");
+      if (!onPc && pcUrl() && pc.needsKey && pc.alive) parts.push("el PC de casa está en marcha: escribe su clave en ⚙ Configuración para verlo en vivo");
       else if (!onPc && pcUrl() && pc.fails) parts.push("el PC de casa no responde: se muestra la última foto publicada");
       if (net.price.total) {
         parts.push(net.price.lastOk && net.price.fails === 0
@@ -1514,7 +1516,7 @@
         body: JSON.stringify({ action, device: deviceLabel() })
       });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 401) { toast("Clave del PC incorrecta. Revísala en ⚙ Reglas."); openRules(); }
+      if (res.status === 401) { toast("Clave del PC incorrecta. Revísala en ⚙ Configuración."); openRules(); }
       else if (!res.ok) toast(j.error || `El PC respondió HTTP ${res.status}.`);
       else {
         pc.info = Object.assign({}, pc.info, j);
@@ -1584,7 +1586,7 @@
         body: JSON.stringify({ ref: "main" })
       });
       if (res.status === 204 || res.ok) toast("Ciclo lanzado en GitHub Actions. Los datos nuevos aparecerán solos en 1–2 minutos.");
-      else toast(`GitHub respondió HTTP ${res.status}. Revisa el token en ⚙ Reglas.`);
+      else toast(`GitHub respondió HTTP ${res.status}. Revisa el token en ⚙ Configuración.`);
       pushDiag("GH_DISPATCH", { status: res.status });
     } catch (err) {
       toast("No se pudo contactar con GitHub. Prueba de nuevo en un momento.");
@@ -1768,6 +1770,7 @@
   // Puente para socios.js (cuentas de socio, bienvenida y Ajustes).
   window.CTDesk = {
     pcUrl, toast, openRules,
+    getState: () => remote,
     loadEndpoint: () => loadEndpoint(true),
     resetPc() { pc.etag = null; pc.info = null; pc.consoleAfter = 0; pc.lines = []; refreshNow(); },
     setView(view) {

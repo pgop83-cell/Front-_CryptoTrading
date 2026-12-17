@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.3.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.4.0" />
 </head>
 <body>
   <div class="shell">
@@ -39,7 +39,8 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         </div>
         <button class="btn mono" id="btnCsv" title="Descargar operaciones en CSV">⇩ CSV</button>
         <button class="btn mono" id="btnJson" title="Descargar log completo (worker + navegador)">⇩ JSON</button>
-        <button class="btn mono" id="btnRules">⚙ Reglas</button>
+        <button class="btn mono" id="btnRules" title="Estrategia, conexión con el PC, avisos y worker">⚙ Configuración</button>
+        <button class="btn btn-amber-o mono" id="btnReglas" title="Reglas de compra por niveles: estricta, intermedia y laxa">☰ Reglas</button>
         <button class="btn btn-green mono" id="btnAjustes">⚙ Ajustes</button>
         <span class="chip chip-blue mono" id="userChip" hidden></span>
       </div>
@@ -285,7 +286,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <!-- MODAL REGLAS Y AJUSTES -->
   <div class="modal" id="rulesModal" hidden>
     <div class="modal-card">
-      <div class="card-h"><b>Reglas de la estrategia y ajustes</b><button class="btn mono" id="btnCloseRules">✕</button></div>
+      <div class="card-h"><b>Configuración</b><button class="btn mono" id="btnCloseRules">✕</button></div>
       <ul class="rules mono" id="rulesList"></ul>
       <h4>Bot en el PC de casa</h4>
       <p class="muted small">Cuando el PC está encendido, la web lee el estado directamente de él cada pocos segundos y los botones «Encender/Apagar bot», «Buscar ahora» y «Salir de tormenta» actúan sobre él. Apagado no compra nada, pero sigue vigilando lo abierto (stop y trailing) hasta venderlo. Para verlo en vivo y usar los botones, escribe la clave del PC (está en <span class="mono">local\config.json</span> del bot). La dirección la encuentra sola; rellénala solo si quieres forzar otra. Se guarda solo en este navegador.</p>
@@ -314,18 +315,20 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="sheet" id="authSheet" hidden></div>
   <div class="sheet" id="wizardSheet" hidden></div>
   <div class="sheet" id="ajustesSheet" hidden></div>
+  <div class="sheet" id="reglasSheet" hidden></div>
 
   <!-- BARRA DE PESTAÑAS (móvil) -->
   <nav class="tabbar">
     <button data-tab="resumen" class="on"><span>◧</span>Resumen</button>
     <button data-tab="log"><span>≡</span>Log</button>
+    <button data-tab="reglas"><span>☰</span>Reglas</button>
     <button data-tab="ajustes"><span>⚙</span>Ajustes</button>
   </nav>
 
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./app.js?v=4.3.0"></script>
-  <script src="./socios.js?v=4.0.0"></script>
+  <script src="./app.js?v=4.4.0"></script>
+  <script src="./socios.js?v=4.1.0"></script>
 </body>
 </html>

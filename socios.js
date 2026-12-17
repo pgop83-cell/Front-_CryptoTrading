@@ -65,6 +65,7 @@
   }
 
   function fmtSetting(def, v) {
+    if (def.kind === "pct" && def.step < 0.01) return `${(Math.round(Number(v) * 1000) / 10).toLocaleString("es-ES")} %`;
     if (def.kind === "pct") return `${nf0.format(Math.round(Number(v) * 100))} %`;
     if (def.kind === "usd") return `${nf0.format(Number(v))} $`;
     if (def.kind === "min") return Number(v) >= 60 && Number(v) % 60 === 0 ? `${Number(v) / 60} h` : `${nf0.format(Number(v))} min`;
@@ -89,7 +90,7 @@
 
   // ---------------------------------------------------------------- pantallas
   function sheet(id) { return $(id); }
-  function show(id) { ["authSheet", "wizardSheet", "ajustesSheet"].forEach(x => { const el = $(x); if (el) el.hidden = x !== id; }); document.body.classList.toggle("sheet-open", !!id); }
+  function show(id) { ["authSheet", "wizardSheet", "ajustesSheet", "reglasSheet"].forEach(x => { const el = $(x); if (el) el.hidden = x !== id; }); document.body.classList.toggle("sheet-open", !!id); }
 
   function renderAuth(mode = "login", msg = "", invite = "") {
     const el = sheet("authSheet");
@@ -274,8 +275,14 @@
     const d = st.draft;
     const dirty = c.settings.some(def => String(d[def.key]) !== String(currentValues()[def.key]));
     const prof = matchProfile(d);
+    const tiersOn = !!(u.rules && u.rules.active && c.tiers);
+    const tierKeys = tiersOn ? c.tiers.settings.map(x => x.key).filter(k => k !== "maxOpenPositions") : [];
     const groups = c.groups.map(g => {
-      const rows = c.settings.filter(s => s.group === g.id).map(def => {
+      const defs = c.settings.filter(s => s.group === g.id && !tierKeys.includes(s.key));
+      const note = tiersOn && c.settings.some(s => s.group === g.id && tierKeys.includes(s.key))
+        ? `<p class="muted small">Con las reglas por niveles encendidas, el tamaño de compra, los filtros de entrada, el stop y el trailing se ajustan en <b>☰ Reglas</b>, uno por nivel.${g.id === "compras" ? " Aquí queda el total de compras abiertas a la vez." : ""}</p>` : "";
+      if (!defs.length) return `<section class="set-group"><h3>${esc(g.label)}</h3>${note}</section>`;
+      const rows = note + defs.map(def => {
         const v = d[def.key];
         if (def.kind === "hours") {
           return `<div class="set-row"><div class="set-top"><span class="set-label">${esc(def.label)}</span><b class="set-val mono">${esc(fmtSetting(def, v))}</b></div>
@@ -424,6 +431,137 @@
     };
   }
 
+  // ---------------------------------------------------------------- Reglas por niveles
+  const TIER_INFO = {
+    estricta: { tag: "Prioritaria · siempre encendida", help: "La regla principal. El bot la mira primero en cada búsqueda. Es la más exigente y la que mejor salió en el análisis nocturno, pero aún no está probada en vivo." },
+    intermedia: { tag: "Segunda", help: "Solo se mira si la estricta no ha llenado los huecos. Busca monedas que ya han subido mucho en 6 h sin estar en mitad de un pico. Se afina en el análisis nocturno." },
+    laxa: { tag: "Última", help: "Las reglas de antes, solo volumen y liquidez. Se mira la última, con compras pequeñas. En el último mes perdieron dinero: mejor encenderla solo para que el bot no esté parado." }
+  };
+  const TIER_GROUPS = [
+    { label: "Compra", keys: ["allocPct", "maxOpenPositions"] },
+    { label: "Cuándo compra", keys: ["minVolumeH1", "minLiquidityUsd", "minRise6hPct", "maxTradeDensity60", "maxRise5mPct"] },
+    { label: "Cuándo vende", keys: ["stopLossPct", "trailActivatePct", "trailRetracePct"] }
+  ];
+  const TIER_LABEL_OVERRIDE = { maxOpenPositions: "Compras abiertas de este nivel (máx.)", allocPct: "Tamaño de cada compra" };
+
+  function savedRules() {
+    const u = st.me && st.me.user;
+    return u && u.rules ? JSON.parse(JSON.stringify(u.rules)) : null;
+  }
+
+  /** Resultado por nivel con las operaciones cerradas del estado (solo las reales de la simulación). */
+  function tierStats() {
+    const s = window.CTDesk && window.CTDesk.getState ? window.CTDesk.getState() : null;
+    const out = {};
+    for (const t of (s && s.trades) || []) {
+      if (t.fictional) continue;
+      const id = t.ruleId || "antes";
+      const o = out[id] || (out[id] = { n: 0, win: 0, pnl: 0 });
+      o.n += 1; if (Number(t.pnlNet) > 0) o.win += 1; o.pnl += Number(t.pnlNet) || 0;
+    }
+    const open = {};
+    for (const p of (s && s.positions) || []) { const id = p.ruleId || "antes"; open[id] = (open[id] || 0) + 1; }
+    return { closed: out, open };
+  }
+
+  async function openReglas() {
+    if (!st.me || !st.me.user) {
+      if (st.health && st.health.accounts) { renderAuth("login", "Entra con tu usuario para ver tus reglas."); return; }
+      toast("Las reglas por niveles necesitan el bot del PC actualizado y entrar con tu usuario.");
+      return;
+    }
+    try { const r = await api("GET", "/api/me"); if (r.ok) st.me = r.body; else if (r.status === 401) return sessionLost(); } catch (_) {}
+    if (!st.me.user.rules || !st.me.catalog.tiers) { toast("El bot del PC aún no tiene las reglas por niveles: hay que instalar la nueva versión."); return; }
+    st.rulesDraft = savedRules();
+    renderReglas();
+  }
+
+  function renderReglas() {
+    const c = st.me.catalog, d = st.rulesDraft, saved = savedRules();
+    const dirty = JSON.stringify(d) !== JSON.stringify(saved);
+    const stats = tierStats();
+    const fmtUsd = (x) => `${x >= 0 ? "+" : ""}${nf2.format(x)} $`;
+    const statLine = (id) => {
+      const o = stats.closed[id], op = stats.open[id] || 0;
+      if (!o && !op) return `<span class="muted">Sin compras todavía.</span>`;
+      return `${o ? `${o.n} cerradas · ${o.win} ganadas · <b class="${o.pnl >= 0 ? "pos" : "neg"}">${fmtUsd(o.pnl)}</b>` : "0 cerradas"}${op ? ` · ${op} abierta${op > 1 ? "s" : ""}` : ""}`;
+    };
+    const cards = d.tiers.map((t, i) => {
+      const info = TIER_INFO[t.id] || {};
+      const fixed = t.id === "estricta";
+      const groups = TIER_GROUPS.map(g => `<div class="tier-sub">${esc(g.label)}</div>` + g.keys.map(k => {
+        const def = c.tiers.settings.find(x => x.key === k);
+        if (!def) return "";
+        const v = t[k];
+        const changed = saved && String(v) !== String(saved.tiers[i][k]);
+        const off = (k === "minRise6hPct" || k === "maxTradeDensity60" || k === "maxRise5mPct") && !(Number(v) > 0);
+        return `<div class="set-row ${changed ? "changed" : ""}"><div class="set-top"><span class="set-label">${esc(TIER_LABEL_OVERRIDE[k] || def.label)}</span><b class="set-val mono" id="tv_${t.id}_${k}">${off ? "no se mira" : esc(fmtSetting(def, v))}</b></div>
+          <input type="range" class="slider" data-t="${i}" data-k="${k}" min="${def.min}" max="${def.max}" step="${def.step}" value="${v}" ${t.enabled ? "" : "disabled"} />
+          <div class="set-help">${esc(def.help)}</div></div>`;
+      }).join("")).join("");
+      return `<section class="set-group tier ${t.enabled ? "" : "tier-off"}">
+        <h3><span class="tier-n">${i + 1}</span> Regla ${esc(t.label)} <span class="tag ${fixed ? "" : "amber"}">${esc(info.tag || "")}</span>
+          ${fixed ? "" : `<label class="sw"><input type="checkbox" data-en="${i}" ${t.enabled ? "checked" : ""} /><span></span><b>${t.enabled ? "Encendida" : "Apagada"}</b></label>`}</h3>
+        <p class="small">${esc(info.help || "")}</p>
+        <p class="small mono">${statLine(t.id)}</p>
+        <details ${fixed || t.enabled ? "open" : ""}><summary>Valores de esta regla</summary>${groups}</details>
+      </section>`;
+    }).join("");
+    const prev = stats.closed.antes;
+    sheet("reglasSheet").innerHTML = `
+      <div class="aj-wrap">
+        <header class="aj-head">
+          <div><div class="muted small">Reglas de compra de</div><h2>${esc(st.me.user.username)}</h2></div>
+          <button class="ghost-btn" id="rgClose">Cerrar</button>
+        </header>
+        <section class="set-group">
+          <h3>Reglas por niveles <label class="sw"><input type="checkbox" id="rgActive" ${d.active ? "checked" : ""} /><span></span><b>${d.active ? "Encendidas" : "Apagadas"}</b></label></h3>
+          <p class="small">En cada búsqueda el bot mira primero la regla <b>estricta</b>. Si no encuentra nada o le quedan huecos, pasa a la <b>intermedia</b> y luego a la <b>laxa</b>, si están encendidas. Cada regla tiene su tamaño de compra, su tope de compras abiertas y su stop y trailing. Una compra conserva siempre las ventas de la regla que la abrió.</p>
+          <p class="muted small">${d.active ? "" : "Apagadas: el bot compra como hasta ahora, con los valores de ⚙ Ajustes. Enciéndelas y guarda para usar los niveles. "}El total de compras abiertas a la vez se fija en ⚙ Ajustes (${esc(String((st.me.user.settings || {}).maxOpenPositions ?? "–"))}).${prev ? ` Compras de antes de los niveles: ${prev.n} cerradas, ${fmtUsd(prev.pnl)}.` : ""}</p>
+        </section>
+        <div class="${d.active ? "" : "tiers-off"}">${cards}</div>
+        <p class="muted small aj-foot">Los cambios se aplican a las compras nuevas. Todo es simulado: no se mueve dinero real.</p>
+      </div>
+      <div class="save-bar ${dirty ? "show" : ""}">
+        <button class="ghost-btn" id="rgUndo">Deshacer</button>
+        <button class="big-btn" id="rgSave">Guardar reglas</button>
+      </div>`;
+    show("reglasSheet");
+    bindReglas();
+  }
+
+  function bindReglas() {
+    const sh = sheet("reglasSheet");
+    const c = st.me.catalog;
+    const rerender = () => { const top = sh.scrollTop; renderReglas(); sh.scrollTop = top; };
+    $("rgClose").onclick = closeAjustes;
+    $("rgActive").onchange = (e) => { st.rulesDraft.active = e.target.checked; rerender(); };
+    sh.querySelectorAll("input[data-en]").forEach(inp => inp.onchange = () => { st.rulesDraft.tiers[Number(inp.dataset.en)].enabled = inp.checked; rerender(); });
+    sh.querySelectorAll(".slider[data-t]").forEach(inp => {
+      const t = st.rulesDraft.tiers[Number(inp.dataset.t)], k = inp.dataset.k;
+      const def = c.tiers.settings.find(x => x.key === k);
+      inp.addEventListener("input", () => {
+        t[k] = Number(inp.value);
+        const off = (k === "minRise6hPct" || k === "maxTradeDensity60" || k === "maxRise5mPct") && !(t[k] > 0);
+        $(`tv_${t.id}_${k}`).textContent = off ? "no se mira" : fmtSetting(def, inp.value);
+      });
+      inp.addEventListener("change", rerender);
+    });
+    $("rgUndo").onclick = () => { st.rulesDraft = savedRules(); rerender(); };
+    $("rgSave").onclick = async () => {
+      $("rgSave").disabled = true;
+      try {
+        const r = await api("POST", "/api/me/rules", { active: st.rulesDraft.active, tiers: st.rulesDraft.tiers });
+        if (!r.ok) { toast(r.body.error || `Error ${r.status}`); $("rgSave").disabled = false; return; }
+        st.me = r.body;
+        st.rulesDraft = savedRules();
+        toast(r.body.changes && r.body.changes.length ? `Reglas guardadas (${r.body.changes.length} cambio(s)). Se aplican a las compras nuevas.` : "Sin cambios.");
+        rerender();
+        if (window.CTDesk) window.CTDesk.resetPc();
+      } catch (_) { toast("No hay conexión con el PC del bot."); $("rgSave").disabled = false; }
+    };
+  }
+
   function closeAjustes() {
     show(null);
     const view = document.body.classList.contains("view-log") ? "log" : "resumen";
@@ -489,14 +627,17 @@
     } catch (_) {}
   }
 
-  window.CTSocios = { openAjustes, blockFallback, logout, sessionLost };
+  window.CTSocios = { openAjustes, openReglas, blockFallback, logout, sessionLost };
   window.addEventListener("DOMContentLoaded", () => {
     const b = $("btnAjustes");
     if (b) b.addEventListener("click", openAjustes);
+    const rg = $("btnReglas");
+    if (rg) rg.addEventListener("click", openReglas);
     document.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => {
       const tab = t.dataset.tab;
       document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === t));
       if (tab === "ajustes") { openAjustes(); return; }
+      if (tab === "reglas") { openReglas(); return; }
       show(null);
       if (window.CTDesk) window.CTDesk.setView(tab);
     }));
