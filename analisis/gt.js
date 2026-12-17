@@ -7,14 +7,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let last = 0, reqs = 0, n429 = 0;
 const SPACING = Number(process.env.GT_SPACING_MS || 2200);
 
-async function get(url, tries = 5) {
+async function get(url, tries = 4) {
   const wait = last + SPACING - Date.now();
   if (wait > 0) await sleep(wait);
   last = Date.now(); reqs++;
   let res;
   try { res = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20000) }); }
   catch (e) { if (tries > 1) { await sleep(5000); return get(url, tries - 1); } throw e; }
-  if (res.status === 429) { n429++; if (tries > 1) { await sleep(30000 * (6 - tries)); return get(url, tries - 1); } throw new Error("429"); }
+  if (res.status === 429) { n429++; if (tries > 1) { await sleep(Number(process.env.GT_429_MS || 15000)); return get(url, tries - 1); } throw new Error("429"); }
   if (res.status === 404) return null;
   if (!res.ok) { if (tries > 1 && res.status >= 500) { await sleep(5000); return get(url, tries - 1); } throw new Error(`HTTP ${res.status}`); }
   return res.json();
@@ -24,15 +24,17 @@ async function discover() {
   const known = JSON.parse(fs.readFileSync("analisis/known-pools.json", "utf8"));
   const pools = new Map(known.map(p => [p.pairAddress, { pairAddress: p.pairAddress, tokenAddress: p.tokenAddress, symbol: p.symbol, dexId: p.dexId, src: ["bot"] }]));
   const paths = [];
-  for (const dex of ["pumpswap", "raydium", "raydium-clmm", "meteora", "meteora-damm-v2", "raydium-launchlab"]) {
-    for (const sort of ["h24_volume_usd_desc", "h24_tx_count_desc"]) for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/dexes/${dex}/pools?page=${pg}&sort=${sort}`);
-  }
-  for (const d of ["5m", "1h", "6h", "24h"]) for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/trending_pools?duration=${d}&page=${pg}`);
-  for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/new_pools?page=${pg}`);
+  for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/dexes/pumpswap/pools?page=${pg}&sort=h24_volume_usd_desc`);
+  for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/dexes/pumpswap/pools?page=${pg}&sort=h24_tx_count_desc`);
+  for (const d of ["1h", "24h"]) for (let pg = 1; pg <= 5; pg++) paths.push(`/networks/solana/trending_pools?duration=${d}&page=${pg}`);
+  for (let pg = 1; pg <= 3; pg++) paths.push(`/networks/solana/dexes/raydium/pools?page=${pg}&sort=h24_volume_usd_desc`);
+  const t0 = Date.now();
   const errs = [];
   for (const p of paths) {
+    if (Date.now() - t0 > 8 * 60000) { errs.push("tiempo agotado"); break; }
     let j;
-    try { j = await get(GT + p); } catch (e) { errs.push(`${p}: ${e.message}`); continue; }
+    console.log(`${p} · ${pools.size} pools · ${reqs} peticiones · ${n429} 429`);
+    try { j = await get(GT + p, 2); } catch (e) { errs.push(`${p}: ${e.message}`); continue; }
     for (const d of j?.data || []) {
       const a = d.attributes || {};
       const base = (d.relationships?.base_token?.data?.id || "").replace(/^solana_/, "");

@@ -12,12 +12,13 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - run: node analisis/gt.js discover
+        env: { GT_SPACING_MS: "2500" }
       - uses: actions/upload-artifact@v4
         with: { name: pools, path: analisis/pools.json }
   shard:
@@ -35,6 +36,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: pools, path: analisis }
       - name: Descargar velas
+        env: { GT_SPACING_MS: "2500" }
         run: |
           DAYS=$(grep -oP 'days=\K[0-9]+' analisis/run.txt || echo 90)
           BUDGET=$(grep -oP 'budget=\K[0-9]+' analisis/run.txt || echo 150)
