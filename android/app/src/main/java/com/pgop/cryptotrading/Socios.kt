@@ -34,6 +34,8 @@ class Socios(private val d: Desk) {
     var rulesDraft by mutableStateOf<JsonObject?>(null)
     var users by mutableStateOf<List<JsonObject>?>(null)
     var inviteCode by mutableStateOf<String?>(null)
+    /** Código de un solo uso para cambiar la contraseña de un socio: (usuario, código). */
+    var resetCode by mutableStateOf<Pair<String, String>?>(null)
     var saving by mutableStateOf(false)
     var offline = false
     var tab by mutableStateOf("resumen")
@@ -123,6 +125,37 @@ class Socios(private val d: Desk) {
         }
     }
 
+    /** Contraseña olvidada: usuario + código de un solo uso (del PC o del admin) + contraseña nueva. */
+    fun resetPassword(username: String, code: String, password: String, password2: String) {
+        if (password != password2) { authMsg = "Las contraseñas no coinciden."; return }
+        authBusy = true
+        d.scope?.launch {
+            try {
+                val r = api("POST", "/api/auth/reset", mapOf("username" to username.trim(), "code" to code, "password" to password, "device" to "móvil"), auth = false)
+                if (!r.ok) { authMsg = if (r.status == 404) "El bot del PC aún no tiene esta función: hay que actualizarlo." else (r.body.s("error") ?: "Error ${r.status}"); return@launch }
+                store.token = r.body.s("token") ?: ""
+                store.user = r.body.o("user").s("username") ?: ""
+                me = r.body
+                d.toast("Contraseña cambiada.")
+                afterLogin()
+            } catch (_: Exception) {
+                authMsg = "No hay conexión con el PC del bot. Prueba en un momento."
+            } finally { authBusy = false }
+        }
+    }
+
+    /** Admin: crea un código para que [name] ponga una contraseña nueva (24 h, un solo uso). */
+    fun createResetCode(name: String) {
+        d.scope?.launch {
+            try {
+                val r = api("POST", "/api/admin/reset-codes", mapOf("username" to name))
+                if (!r.ok) { d.toast(r.body.s("error") ?: "Error ${r.status}"); return@launch }
+                resetCode = (r.body.s("username") ?: name) to (r.body.s("code") ?: ""); inviteCode = null
+            } catch (_: Exception) { d.toast("No hay conexión con el PC del bot.") }
+        }
+    }
+    fun resetMessage(user: String, code: String) = "Código para cambiar tu contraseña de CryptoTrading: $code (usuario $user, caduca en 24 h). En la web o en la app: Entrar → «Tengo un código para cambiar la contraseña»."
+
     fun afterLogin() {
         val u = user()
         d.resetPc()
@@ -168,7 +201,7 @@ class Socios(private val d: Desk) {
         }
         d.scope?.launch {
             try { val r = api("GET", "/api/me"); if (r.ok) me = r.body else if (r.status == 401) { sessionLost(); return@launch } } catch (_: Exception) {}
-            resetDraft(); users = null; inviteCode = null
+            resetDraft(); users = null; inviteCode = null; resetCode = null
             show(Sheet.AJUSTES)
             if (user().s("role") == "admin") loadUsers()
         }
@@ -251,7 +284,7 @@ class Socios(private val d: Desk) {
             try {
                 val r = api("POST", "/api/admin/invites", emptyMap<String, Any>())
                 if (!r.ok) { d.toast(r.body.s("error") ?: "Error ${r.status}"); return@launch }
-                inviteCode = r.body.s("code")
+                inviteCode = r.body.s("code"); resetCode = null
             } catch (_: Exception) { d.toast("No hay conexión con el PC del bot.") }
         }
     }

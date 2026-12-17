@@ -57,6 +57,14 @@ fun GhostBtn(text: String, modifier: Modifier = Modifier, danger: Boolean = fals
         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { T(text, ts(14f, if (danger) C.red else C.text, lh = 1.2f), align = TextAlign.Center) }
 }
 
+/** .ghost-btn.small-btn */
+@Composable
+fun SmallBtn(text: String, onClick: () -> Unit) {
+    val sh = RoundedCornerShape(10.dp)
+    Box(Modifier.padding(start = 6.dp).heightIn(min = 28.dp).clip(sh).background(C.panel2).border(1.dp, C.border2, sh).clickable(onClick = onClick)
+        .padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { T(text, ts(12f, C.text, lh = 1.2f), maxLines = 1) }
+}
+
 @Composable
 fun LinkBtn(text: String, subtle: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
@@ -148,6 +156,8 @@ fun AuthSheet(d: Desk) {
     var user by remember(so.authMode) { mutableStateOf("") }
     var pass by remember(so.authMode) { mutableStateOf("") }
     var pass2 by remember(so.authMode) { mutableStateOf("") }
+    var code by remember(so.authMode) { mutableStateOf("") }
+    val rst = so.authMode == "reset"
     BoxWithConstraints(Modifier.fillMaxSize().background(C.bg)) {
         val minH = maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -159,6 +169,21 @@ fun AuthSheet(d: Desk) {
                 }
                 Column { T("CryptoTrading", ts(15f, C.text, weight = FontWeight.Bold)); T("Bot de socios · simulado", ts(11f, C.muted)) }
             }
+            if (rst) {
+                H2("Contraseña nueva")
+                T(buildAnnotatedString {
+                    append("Pide un código al administrador. Si eres el administrador, sácalo en el PC del bot con ")
+                    withStyle(sp(C.muted, mono = true)) { append("node scripts\\reset-password.js tu-usuario") }
+                    append(". Vale 24 h y una sola vez.")
+                }, ts(11f, C.muted), Modifier.padding(bottom = 14.dp))
+                Fld("Usuario") { Inp(user, { user = it }, placeholder = "tu usuario") }
+                Fld("Código") { Inp(code, { code = it.uppercase() }, placeholder = "XXXX-XXXX-XXXX", mono = true) }
+                Fld("Contraseña nueva") { Inp(pass, { pass = it }, placeholder = "al menos 12 caracteres", password = true) }
+                Fld("Repite la contraseña") { Inp(pass2, { pass2 = it }, password = true) }
+                Msg(so.authMsg, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+                BigBtn("Cambiar y entrar", enabled = !so.authBusy) { so.resetPassword(user, code, pass, pass2) }
+                LinkBtn("Volver a entrar", modifier = Modifier.align(Alignment.CenterHorizontally)) { so.renderAuth("login") }
+            } else {
             H2(if (reg) "Crear mi cuenta" else "Entrar")
             if (reg) Fld("Invitación") { Inp(invite, { invite = it.uppercase() }, placeholder = "XXXX-XXXX-XXXX", mono = true) }
             Fld("Usuario") { Inp(user, { user = it }, placeholder = "tu usuario") }
@@ -167,7 +192,9 @@ fun AuthSheet(d: Desk) {
             Msg(so.authMsg, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
             BigBtn(if (reg) "Crear cuenta" else "Entrar", enabled = !so.authBusy) { so.login(user, pass, pass2, invite) }
             LinkBtn(if (reg) "Ya tengo cuenta: entrar" else "Tengo una invitación", modifier = Modifier.align(Alignment.CenterHorizontally)) { so.renderAuth(if (reg) "login" else "register") }
+            if (!reg) LinkBtn("Tengo un código para cambiar la contraseña", modifier = Modifier.align(Alignment.CenterHorizontally)) { so.renderAuth("reset") }
             LinkBtn("Soy el operador: usar la clave del PC", subtle = true, modifier = Modifier.align(Alignment.CenterHorizontally)) { so.show(Sheet.NONE); d.openRules() }
+            }
         }
         }
     }
@@ -350,6 +377,7 @@ fun roundStep(x: Double, step: Double): Double {
 fun Divider() = Box(Modifier.fillMaxWidth().height(1.dp).background(C.border))
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun AjustesSheet(d: Desk) {
     val so = d.socios
     val me = so.me ?: return; val u = so.user() ?: return; val c = so.catalog() ?: return
@@ -361,6 +389,7 @@ fun AjustesSheet(d: Desk) {
     val admin = u.s("role") == "admin"
     val dirty = so.dirty()
     var askReset by remember { mutableStateOf(false) }
+    var askCode by remember { mutableStateOf<String?>(null) }
     var editWallet by remember { mutableStateOf(false) }
     var capTxt by remember { mutableStateOf("") }
     var passOld by remember { mutableStateOf("") }; var passNew by remember { mutableStateOf("") }
@@ -465,8 +494,10 @@ fun AjustesSheet(d: Desk) {
                     for (x in us) {
                         val dk = x.o("desk")
                         val info = (if (x.b("setupDone")) (if (dk != null) "${Fmt.f2(dk.n("current"))} $ · ${Fmt.f0(dk.n("open"))} abiertas${if (dk.b("storm")) " · ⛈" else ""}${if (dk.b("paused")) " · apagado" else ""}" else "") else "bienvenida pendiente") + (if (x.b("walletSet")) "" else " · sin cartera")
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.panel2).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            T(x.s("username") ?: "", ts(15f, C.text, weight = FontWeight.Bold)); if (x.s("role") == "admin") TagPill("admin"); T(info, ts(11f, C.muted))
+                        FlowRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.panel2).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            T(x.s("username") ?: "", ts(15f, C.text, weight = FontWeight.Bold)); if (x.s("role") == "admin") TagPill("admin")
+                            SmallBtn("🔑 Código") { askCode = x.s("username") }
+                            T(info, ts(11f, C.muted))
                         }
                     }
                 }
@@ -479,10 +510,23 @@ fun AjustesSheet(d: Desk) {
                     }
                     T("Se usa una sola vez y caduca en 7 días.", ts(11f, C.muted))
                 }
+                so.resetCode?.let { (who, rc) ->
+                    T(buildAnnotatedString { append("Código para "); withStyle(sp(C.text, bold = true)) { append(who) }; append(":") }, ts(11f, C.muted))
+                    WalletBox(rc, big = true)
+                    Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GhostBtn("Copiar mensaje") { copy(ctx, so.resetMessage(who, rc)); d.toast("Mensaje copiado.") }
+                        GhostBtn("Compartir") { share(ctx, so.resetMessage(who, rc)) }
+                    }
+                    T("Se usa una sola vez y caduca en 24 h.", ts(11f, C.muted))
+                }
             }
             T("Todo es simulado: no se mueve dinero real.", ts(11f, C.muted), Modifier.fillMaxWidth(), align = TextAlign.Center)
         }
         if (dirty) SaveBar(Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp), "Guardar cambios", { so.resetDraft() }, { so.saveSettings() }, !so.saving)
+    }
+    askCode?.let { name ->
+        ConfirmDialog("¿Crear un código para que $name ponga una contraseña nueva? Vale 24 h y una vez; el anterior deja de valer.",
+            onYes = { askCode = null; so.createResetCode(name) }, onNo = { askCode = null })
     }
     if (askReset) ConfirmDialog("¿Reiniciar tu simulación con ${Fmt.f2(capTxt.replace(".", "").replace(",", ".").toDoubleOrNull() ?: 0.0)} $ ficticios? Se cerrará todo lo simulado y empezarás de cero.",
         onYes = { askReset = false; so.resetSim(capTxt, true) }, onNo = { askReset = false })

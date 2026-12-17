@@ -98,6 +98,7 @@ class ScreensTest {
     }
     @Test fun s15_reglas() { val d = desk(); d.socios.rulesDraft = d.socios.savedRules(); d.socios.tab = "reglas"; d.socios.show(Sheet.REGLAS); shot("15-reglas") { App(d) } }
     @Test fun s16_vistalog() { val d = desk(); d.view = "log"; d.socios.tab = "log"; shot("16-vista-log") { App(d) } }
+    @Test fun s21_contrasena() { val d = desk(login = false); d.socios.health = parseObj("""{"ok":true,"accounts":true}"""); d.socios.renderAuth("reset"); shot("21-contrasena") { App(d) } }
     @Test fun s17_entrar() { val d = desk(login = false); d.socios.health = parseObj("""{"ok":true,"accounts":true}"""); d.socios.renderAuth("login"); shot("17-entrar") { App(d) } }
     @Test fun s18_wizard() {
         val d = desk(); val me = parseObj(res("me.json"))!!
