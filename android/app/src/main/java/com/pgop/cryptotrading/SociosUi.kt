@@ -618,8 +618,8 @@ fun ConfigModal(d: Desk) {
         "Stop duro: −${Fmt.f0(c.n("stopLossPct") * 100)} % desde la entrada.",
         "Trailing: se arma a +${Fmt.f0(c.n("trailActivatePct") * 100)} % y cierra al retroceder ${Fmt.f0(c.n("trailRetracePct") * 100)} % desde el máximo.",
         "Costes simulados: comisión ${Fmt.f2(c.n("feePct") * 100)} % y slippage ${Fmt.f2(c.n("slippagePct") * 100)} % por lado.",
-        if (storm.n("exitTrades") > 0) "Suelo: −${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${Fmt.f0(storm.n("exitTrades"))} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»)."
-        else "Suelo: −${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${Fmt.f0(c.n("stormExitWinRate") * 100)} % de acierto en ${Fmt.f0(c.n("stormWindowSize"))} operaciones ficticias.",
+        if (storm.n("exitTrades") > 0) "Suelo: −${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${Fmt.f0(storm.n("exitTrades"))} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»)."
+        else "Suelo: −${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${Fmt.f0(c.n("stormExitWinRate") * 100)} % de acierto en ${Fmt.f0(c.n("stormWindowSize"))} operaciones ficticias.",
         "Refresco: estado del worker y precios en vivo cada ${POLL_MS / 1000} s; el worker decide entradas y salidas cada ~30 min."
     )
     val small = ts(11f, C.muted)

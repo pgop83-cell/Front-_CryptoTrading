@@ -110,7 +110,7 @@ fun TopBar(d: Desk, modifier: Modifier = Modifier) {
                 val txt = when {
                     storm -> "TORMENTA ACTIVA · compras bloqueadas · Suelo ${Fmt.f0(floor)} $"
                     near -> "GUARDIA ALERTA · Saldo cerca del suelo ${Fmt.f0(floor)} $"
-                    else -> "GUARDIA OK · Suelo ${Fmt.f0(floor)} $ / Aum. ${Fmt.f0(aug)} $"
+                    else -> "GUARDIA OK · Suelo ${Fmt.f0(floor)} $ / Tope ${Fmt.f0(aug)} $"
                 }
                 Chip(Modifier.weight(1f), fg = fg, bd = bd, bg = bg, pad = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
                     Dot(if (storm) C.red else if (near) C.amber else C.green)
@@ -188,7 +188,7 @@ fun CapitalCard(d: Desk, v: View) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Grid2(items = listOf(
                 { m -> CapTile(m, "aug") {
-                    CapLbl("CAPITAL AUMENTADO", "solo sube con beneficios")
+                    CapLbl("CAPITAL DE TRABAJO", "tope: lo que pasa va al baúl")
                     T(Fmt.usd(aug), valSt(C.text), Modifier.padding(top = 4.dp))
                     T("${if (toAug >= 0) "en máximos" else "${Fmt.sUsd(toAug)} para volver a subir"} · suelo ${Fmt.f2(floor)} $", subSt(if (toAug >= 0) C.green else C.muted), Modifier.padding(top = 3.dp))
                 } },
@@ -297,7 +297,7 @@ fun PosChip(d: Desk, p: LivePos) {
         TokenIcon(sym, 40.dp, 13f)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                T(sym, ts(15f, C.text, weight = FontWeight.Bold), maxLines = 1)
+                T(if (p.star) "⭐ $sym" else sym, ts(15f, C.text, weight = FontWeight.Bold), maxLines = 1)
                 p.ruleLabel?.let { Tag(it.uppercase(Fmt.ES), "rule") }
                 if (p.fictional) Tag("SOMBRA") else if (p.status.contains("PEND")) Tag(p.status, "warn") else if (p.trailing) Tag("TRAILING", "trail")
                 Spacer(Modifier.weight(1f))
@@ -401,7 +401,7 @@ fun OpsCard(d: Desk, v: View) {
     Card {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             T(titleWithLbl("Operaciones", count), titleStyle)
-            Seg(listOf("all" to "TODAS", "win" to "GANADORAS", "loss" to "PERDEDORAS", "open" to "ABIERTAS"), d.opsFilter, Modifier.fillMaxWidth(),
+            Seg(listOf("all" to "TODAS", "win" to "GANADORAS", "loss" to "PERDEDORAS", "open" to "ABIERTAS", "star" to "⭐ ESTRICTA"), d.opsFilter, Modifier.fillMaxWidth(),
                 size = 11f, pad = PaddingValues(horizontal = 4.dp, vertical = 7.dp), fill = true) { d.opsFilter = it; d.bump() }
         }
         if (rows.isEmpty()) T("No hay operaciones en este tramo.", ts(11.5f, C.muted, mono = true), Modifier.padding(horizontal = 0.dp, vertical = 7.dp))
@@ -412,7 +412,7 @@ fun OpsCard(d: Desk, v: View) {
                 .padding(horizontal = 2.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val u = r.url?.takeIf { it.startsWith("https://") }
-                    T(r.sym, ts(16f, C.text, mono = true, weight = FontWeight.Bold), (if (u != null) Modifier.clickable { uri.openUri(u) } else Modifier).weight(1f))
+                    T(if (r.star) "⭐ ${r.sym}" else r.sym, ts(16f, C.text, mono = true, weight = FontWeight.Bold), (if (u != null) Modifier.clickable { uri.openUri(u) } else Modifier).weight(1f))
                     T("${Fmt.sgn(r.net)}${Fmt.f2(r.net)} $", ts(16f, cls, mono = true, weight = FontWeight.Bold), align = TextAlign.End)
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -478,7 +478,7 @@ fun AgentsCard(d: Desk, v: View) {
         "EXECUTOR" to ("$buys / $sells" to "compras / ventas"),
         "RISK" to (Fmt.f0(byId["RISK"].n("count")) to "stops y trailings"),
         "LOGGER" to (Fmt.f0(s.a("logs").size) to "líneas auditadas"),
-        "BOT7_STORM" to ((if (storm.b("active")) "TORMENTA" else "GUARDIA") to "suelo ${Fmt.f0(s.o("capital").n("protectionFloor"))} $ / aum. ${Fmt.f0(s.o("capital").n("augmentedCapital"))} $")
+        "BOT7_STORM" to ((if (storm.b("active")) "TORMENTA" else "GUARDIA") to "suelo ${Fmt.f0(s.o("capital").n("protectionFloor"))} $ / tope ${Fmt.f0(s.o("capital").n("augmentedCapital"))} $")
     )
     Card {
         CardH(left = { T("Agentes", ts(17f, C.text, weight = FontWeight.SemiBold)) },
@@ -569,7 +569,7 @@ fun SentinelCard(d: Desk, v: View) {
     val exitRule = if (nExit > 0) "hasta que las últimas ${Fmt.f0(nExit)} compras ficticias vendidas sumen en positivo"
                    else "hasta lograr ≥ ${Fmt.f0(c.n("stormExitWinRate") * 100)} % de acierto en ${Fmt.f0(st.n("windowSize"))} operaciones ficticias"
     val desc = if (active) "Compras reales bloqueadas: el saldo perforó el suelo de ${Fmt.f2(floor)} $. Bot 7 opera en sombra $exitRule. ${st.s("lastEvaluation") ?: ""}"
-               else "Cortafuegos armado: si el saldo cae por debajo de ${Fmt.f2(floor)} $ (−${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital aumentado ${Fmt.f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra $exitRule."
+               else "Cortafuegos armado: si el saldo cae por debajo de ${Fmt.f2(floor)} $ (−${Fmt.f0(c.n("drawdownLimitPct") * 100)} % del capital de trabajo ${Fmt.f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra $exitRule."
     val margin = v.balance - floor
     Card(borderColor = if (active) C.rgba(248, 113, 113, .5f) else C.border) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

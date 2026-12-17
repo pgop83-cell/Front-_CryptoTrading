@@ -21,7 +21,12 @@ class LivePos(
     val cost get() = p.n("cost")
     val entry get() = p.n("entryPrice")
     val ruleLabel get() = p.s("ruleLabel")?.takeIf { it.isNotEmpty() }
+    val star get() = isStar(p)
 }
+
+/** ⭐: compra hecha por la regla estricta (la prioritaria). Igual que isStar() de la web. */
+fun isStar(x: JsonObject?): Boolean = x != null && x.s("ruleId") == "estricta"
+fun starred(name: String, x: JsonObject?) = if (isStar(x)) "⭐ $name" else name
 
 class View(
     val pos: List<LivePos>, val fpos: List<LivePos>, val hasLive: Boolean, val invested: Double, val cash: Double,
@@ -32,7 +37,8 @@ class View(
 
 class OpRow(
     val id: Int, val opened: Long?, val sym: String, val url: String?, val dex: String, val invested: Double,
-    val net: Double, val pct: Double, val costs: Double, val status: String, val open: Boolean, val key: String, val why: String
+    val net: Double, val pct: Double, val costs: Double, val status: String, val open: Boolean, val key: String, val why: String,
+    val star: Boolean = false
 )
 
 class DayStats(val base: Double, val pnl: Double, val pct: Double, val realized: Double, val unrealized: Double,

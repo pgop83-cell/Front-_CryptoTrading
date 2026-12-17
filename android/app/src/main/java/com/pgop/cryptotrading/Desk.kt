@@ -476,19 +476,20 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
                 p.p.n("feeIn") + p.p.n("slippageIn"), if (p.fictional) "SOMBRA" else p.status, true, p.id,
                 if (p.status.contains("PEND"))
                     "${if (p.status == "STOP PEND.") "Precio ${Fmt.price(p.livePrice)} bajo el stop ${Fmt.price(p.stopLvl)}" else "Precio ${Fmt.price(p.livePrice)} bajo el trailing ${Fmt.price(p.trailLvl)}"} · cierre en el próximo ciclo del worker."
-                else "${p.ruleLabel?.let { "Regla $it · " } ?: ""}Entrada ${Fmt.price(p.entry)} · ahora ${Fmt.price(p.livePrice)}${if (p.liveTs != null) " (en vivo)" else ""} · máx ${Fmt.price(p.high)} · ${if (p.trailing) "trailing ${Fmt.price(p.trailLvl)}" else "stop ${Fmt.price(p.stopLvl)}"}")
+                else "${p.ruleLabel?.let { "Regla $it · " } ?: ""}Entrada ${Fmt.price(p.entry)} · ahora ${Fmt.price(p.livePrice)}${if (p.liveTs != null) " (en vivo)" else ""} · máx ${Fmt.price(p.high)} · ${if (p.trailing) "trailing ${Fmt.price(p.trailLvl)}" else "stop ${Fmt.price(p.stopLvl)}"}", p.star)
         }
-        val closedRows = closedAll.withIndex().filter { (_, t) -> from == 0L || (t.t("time") ?: Long.MIN_VALUE) >= from }.map { (idx, t) ->
+        val closedRows = closedAll.withIndex().filter { (_, t) -> from == 0L || opsFilter == "star" || (t.t("time") ?: Long.MIN_VALUE) >= from }.map { (idx, t) ->
             val st = if (t.b("fictional")) "SOMBRA" else when (t.s("exitReason")) { "STOP_LOSS" -> "STOP"; "TRAILING_STOP" -> "TRAILING"; else -> "CERRADA" }
             OpRow(closedAll.size - idx, t.t("openedAt") ?: t.t("time"), t.s("symbol") ?: (t.s("pair") ?: "").split("/")[0], t.s("url"), dexOf(t),
                 t.n("entryAmount"), t.n("pnlNet"), t.n("pnlPct"), t.n("fees") + t.n("slippage"), st, false, t.s("id") ?: "",
-                "${t.s("ruleLabel")?.takeIf { it.isNotEmpty() }?.let { "Regla $it · " } ?: ""}${t.s("reason") ?: ""}${t.s("time")?.takeIf { it.isNotEmpty() }?.let { " · cierre ${Fmt.hhmm(it)}" } ?: ""}")
+                "${t.s("ruleLabel")?.takeIf { it.isNotEmpty() }?.let { "Regla $it · " } ?: ""}${t.s("reason") ?: ""}${t.s("time")?.takeIf { it.isNotEmpty() }?.let { " · cierre ${Fmt.hhmm(it)}" } ?: ""}", isStar(t))
         }
         var rows = openRows + closedRows
         when (opsFilter) {
             "win" -> rows = rows.filter { !it.open && it.net > 0 }
             "loss" -> rows = rows.filter { !it.open && it.net <= 0 }
             "open" -> rows = rows.filter { it.open }
+            "star" -> rows = rows.filter { it.star }
         }
         return rows to "${openRows.size + closedRows.size} EN EL TRAMO · $total EN TOTAL"
     }

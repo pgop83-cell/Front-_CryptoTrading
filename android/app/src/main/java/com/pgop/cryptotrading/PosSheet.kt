@@ -101,7 +101,7 @@ private fun PosBody(d: Desk, id: String) {
     val r = d.posRules(p.p)
     val sym = p.symbol
     val up = p.pnl >= 0
-    Header(d, sym, p.pair ?: sym) {
+    Header(d, sym, starred(p.pair ?: sym, p.p)) {
         if (p.fictional) Tag("SOMBRA · BOT 7") else if (p.status.contains("PEND")) Tag(p.status, "warn") else if (p.trailing) Tag("TRAILING", "trail") else Tag("ABIERTA")
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
@@ -204,7 +204,7 @@ private fun TradeBody(d: Desk, id: String) {
     val sym = t.s("symbol") ?: (t.s("pair") ?: "").split("/")[0]
     val up = t.n("pnlNet") > 0
     val kindTag = if (t.b("fictional")) "SOMBRA · BOT 7" else when (t.s("exitReason")) { "STOP_LOSS" -> "STOP"; "TRAILING_STOP" -> "TRAILING"; "MANUAL" -> "MANUAL"; else -> "CERRADA" }
-    Header(d, sym, t.s("pair") ?: sym) { Tag("$kindTag · CERRADA", if (up) "trail" else "warn") }
+    Header(d, sym, starred(t.s("pair") ?: sym, t)) { Tag("$kindTag · CERRADA", if (up) "trail" else "warn") }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
         Column { Lbl("RESULTADO"); T(Fmt.sUsd(t.n("pnlNet")), ts(40f, C.pn(up), mono = true, weight = FontWeight.Bold, ls = -0.01f)) }
         T("${Fmt.sgn(t.n("pnlPct"))}${Fmt.f1(t.n("pnlPct"))} %", ts(17f, C.pn(up), mono = true, weight = FontWeight.Bold))

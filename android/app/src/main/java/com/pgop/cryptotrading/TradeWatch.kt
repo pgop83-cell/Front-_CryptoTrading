@@ -139,7 +139,7 @@ class BootReceiver : BroadcastReceiver() {
 /** Texto de los avisos (separado para poder probarlo). */
 object TradeWatchPreview {
     fun title(t: JsonObject): String {
-        val pnl = t.n("pnlNet"); val pair = t.s("pair") ?: t.s("symbol") ?: "Operación"
+        val pnl = t.n("pnlNet"); val pair = starred(t.s("pair") ?: t.s("symbol") ?: "Operación", t)
         return if (pnl > 0) "✅ Ganancia ${Fmt.sUsd(pnl)} · $pair" else "🔻 Pérdida ${Fmt.f2(pnl)} $ · $pair"
     }
     fun text(t: JsonObject): String {
