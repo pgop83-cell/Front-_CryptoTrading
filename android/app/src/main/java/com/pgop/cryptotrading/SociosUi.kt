@@ -301,7 +301,7 @@ fun SettingRow(d: Desk, def: JsonObject, value: kotlinx.serialization.json.JsonE
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
             T(label ?: def.s("label") ?: "", ts(15f, C.text, weight = FontWeight.SemiBold), Modifier.weight(1f))
-            T(offText ?: so.fmtSetting(def, value), ts(20f, if (changed) C.amber else C.green, mono = true), maxLines = 1)
+            T(offText ?: so.fmtSetting(def, value), ts(20f, if (changed) C.amber else C.green, mono = true, weight = FontWeight.Bold), maxLines = 1)
         }
         val steps = ((mx - mn) / step).roundToInt()
         WebSlider(value.n().coerceIn(mn, mx), mn, mx, enabled) { f ->
@@ -509,13 +509,13 @@ fun Modifier.drawTopBorder(c: Color = C.border2): Modifier = this.drawBehind { d
 
 /** Interruptor de los avisos nativos al cerrarse cada operación. */
 @Composable
-fun NotifyToggle(d: Desk) {
+fun NotifyToggle(d: Desk, compact: Boolean = false) {
     val ctx = LocalContext.current
     var on by remember { mutableStateOf(d.store.notifyTrades) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            T("Avisar en este móvil al cerrarse cada operación", ts(15f, C.text, weight = FontWeight.SemiBold))
-            T("Notificación con ganancia o pérdida y el importe, aunque la app esté cerrada.", ts(13f, C.muted), Modifier.padding(top = 4.dp))
+            T("Avisar en este móvil al cerrarse cada operación", ts(if (compact) 12f else 15f, C.text, weight = FontWeight.SemiBold))
+            T("Notificación con ganancia o pérdida y el importe, aunque la app esté cerrada.", ts(if (compact) 11f else 13f, C.muted), Modifier.padding(top = 4.dp))
         }
         Sw(on, if (on) "Sí" else "No") { v -> on = v; d.store.notifyTrades = v; TradeWatch.sync(ctx) }
     }
@@ -646,7 +646,7 @@ fun ConfigModal(d: Desk) {
                 }
                 T(d.pcFeedback, ts(11f, C.muted, mono = true))
                 T("Avisos al móvil", h4, Modifier.padding(top = 16.dp, bottom = 4.dp))
-                NotifyToggle(d)
+                NotifyToggle(d, compact = true)
                 val n = if (d.pcLive()) d.pc.info.o("notify") else null
                 if (n?.s("topic") == null) T(if (d.pcLive()) "El bot del PC aún no tiene avisos ntfy (actualízalo)." else "Conecta con el PC (con su clave) para ver también el canal de avisos ntfy.", small, Modifier.padding(top = 8.dp))
                 else {
