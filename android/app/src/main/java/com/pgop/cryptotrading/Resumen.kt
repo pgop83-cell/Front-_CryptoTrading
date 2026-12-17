@@ -402,7 +402,7 @@ fun OpsCard(d: Desk, v: View) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             T(titleWithLbl("Operaciones", count), titleStyle)
             Seg(listOf("all" to "TODAS", "win" to "GANADORAS", "loss" to "PERDEDORAS", "open" to "ABIERTAS", "star" to "⭐ ESTRICTA"), d.opsFilter, Modifier.fillMaxWidth(),
-                size = 11f, pad = PaddingValues(horizontal = 4.dp, vertical = 7.dp), fill = true) { d.opsFilter = it; d.bump() }
+                size = 11f, pad = PaddingValues(horizontal = 4.dp, vertical = 9.dp), cols = 4) { d.opsFilter = it; d.bump() }
         }
         if (rows.isEmpty()) T("No hay operaciones en este tramo.", ts(11.5f, C.muted, mono = true), Modifier.padding(horizontal = 0.dp, vertical = 7.dp))
         for (r in rows) {

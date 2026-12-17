@@ -214,16 +214,39 @@ fun Color.compositeOver(bg: Color): Color {
 /** .seg: botones pegados con separadores. */
 @Composable
 fun Seg(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, size: Float = 11f,
-        pad: PaddingValues = PaddingValues(horizontal = 9.dp, vertical = 4.dp), fill: Boolean = false, onPick: (String) -> Unit) {
+        pad: PaddingValues = PaddingValues(horizontal = 9.dp, vertical = 4.dp), fill: Boolean = false, cols: Int = 0, onPick: (String) -> Unit) {
     val sh = RoundedCornerShape(4.dp)
-    Row(modifier.clip(sh).border(1.dp, C.border2, sh).height(IntrinsicSize.Min)) {
-        options.forEachIndexed { i, (k, label) ->
-            val on = k == selected
-            Box(
-                (if (fill) Modifier.weight(1f) else Modifier).fillMaxHeight().background(if (on) C.segOn else Color.Transparent)
-                    .clickable { onPick(k) }.padding(pad), contentAlignment = Alignment.Center
-            ) { T(label, ts(size, if (on) C.text else C.muted, mono = true, lh = 1.2f), maxLines = 1) }
-            if (i < options.size - 1) Box(Modifier.width(1.dp).fillMaxHeight().background(C.border2))
+    @Composable
+    fun RowScope.cell(k: String, label: String) {
+        val on = k == selected
+        Box(
+            (if (fill || cols > 0) Modifier.weight(1f) else Modifier).fillMaxHeight().background(if (on) C.segOn else Color.Transparent)
+                .clickable { onPick(k) }.padding(pad), contentAlignment = Alignment.Center
+        ) { T(label, ts(size, if (on) C.text else C.muted, mono = true, lh = 1.2f), maxLines = 1) }
+    }
+    if (cols <= 0) {
+        Row(modifier.clip(sh).border(1.dp, C.border2, sh).height(IntrinsicSize.Min)) {
+            options.forEachIndexed { i, (k, label) ->
+                cell(k, label)
+                if (i < options.size - 1) Box(Modifier.width(1.dp).fillMaxHeight().background(C.border2))
+            }
+        }
+        return
+    }
+    // Como la web en el móvil: rejilla de `cols` columnas; lo que no cabe pasa a la fila de abajo.
+    Column(modifier.clip(sh).border(1.dp, C.border2, sh)) {
+        options.chunked(cols).forEachIndexed { ri, chunk ->
+            if (ri > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(C.border2))
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                chunk.forEachIndexed { i, (k, label) ->
+                    cell(k, label)
+                    if (i < cols - 1) Box(Modifier.width(1.dp).fillMaxHeight().background(C.border2))
+                }
+                repeat(cols - chunk.size) { j ->
+                    Spacer(Modifier.weight(1f))
+                    if (chunk.size + j < cols - 1) Spacer(Modifier.width(1.dp))
+                }
+            }
         }
     }
 }
