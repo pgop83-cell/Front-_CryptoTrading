@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-17T12:20:41.641Z",
+    "updatedAt": "2026-12-17T12:20:55.388Z",
     "rangeStart": "2026-12-17T08:59:09.182Z",
-    "rangeEnd": "2026-12-17T12:20:41.641Z",
+    "rangeEnd": "2026-12-17T12:20:55.388Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -41,7 +41,7 @@
       "stormExitMinWinRate": 0,
       "maxEntryDriftPct": 0.05,
       "requireEntryHistory": false,
-      "livePriceSource": "rpc",
+      "livePriceSource": "dexscreener",
       "tradingHours": "",
       "tradingTimeZone": "Europe/Madrid",
       "tiers": [
@@ -64,7 +64,7 @@
         {
           "id": "intermedia",
           "label": "Intermedia",
-          "enabled": true,
+          "enabled": false,
           "allocPct": 0.08,
           "maxOpenPositions": 2,
           "minVolumeH1": 40000,
@@ -107,16 +107,16 @@
     "initial": 100,
     "vault": 11.15,
     "vaultCap": 100,
-    "current": 97.49,
+    "current": 97.67,
     "augmentedCapital": 100,
     "drawdownLimitPct": 0.3,
     "protectionFloor": 70,
-    "investedMtm": 15.95,
-    "totalWithVault": 108.64,
-    "totalPnlUsd": 8.64,
-    "totalPnlPct": 8.64,
-    "periodPnlUsd": 8.64,
-    "periodPnlPct": 8.64
+    "investedMtm": 16.13,
+    "totalWithVault": 108.82,
+    "totalPnlUsd": 8.82,
+    "totalPnlPct": 8.82,
+    "periodPnlUsd": 8.82,
+    "periodPnlPct": 8.82
   },
   "stormMode": {
     "fictionalTrades": [],
@@ -138,10 +138,10 @@
     "summary": "Pares leídos 110; graduados 39; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-17T12:20:41.641Z",
-    "headline": "Resumen v3.0.0 (simulado) · 12:20:41 UTC",
+    "generatedAt": "2026-12-17T12:20:55.388Z",
+    "headline": "Resumen v3.0.0 (simulado) · 12:20:55 UTC",
     "highlights": [
-      "Saldo: 97.49 (liquidez 81.54 + posiciones 15.95)",
+      "Saldo: 97.67 (liquidez 81.54 + posiciones 16.13)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
       "Baúl (beneficio apartado, no se juega): 11.15 · tope en juego 100",
       "Operaciones: 6 cerradas (2G/4P, 33.33%) · 1 abiertas",
@@ -230,7 +230,7 @@
       "slippageIn": 0.064,
       "highPrice": 0.013602131112803322,
       "trailingActive": false,
-      "lastPrice": 0.013429055064300182,
+      "lastPrice": 0.01358,
       "lastCandleTs": 1797509040000,
       "volumeH1AtEntry": 110535.71,
       "liquidityAtEntry": 229072.29,
@@ -348,7 +348,7 @@
       },
       "ruleId": "estricta",
       "ruleLabel": "Estricta",
-      "liveSource": "solana-rpc",
+      "liveSource": "dexscreener",
       "decision": {
         "scout": {
           "ok": true,
@@ -3530,10 +3530,34 @@
         [
           7706010,
           1.21
+        ],
+        [
+          7708011,
+          1.21
+        ],
+        [
+          7710024,
+          1.21
+        ],
+        [
+          7712035,
+          1.21
+        ],
+        [
+          7714059,
+          1.21
+        ],
+        [
+          7716086,
+          1.21
+        ],
+        [
+          7719691,
+          2.35
         ]
       ],
-      "lastCheckedAt": "2026-12-17T12:20:41.641Z",
-      "priceSource": "solana-rpc",
+      "lastCheckedAt": "2026-12-17T12:20:55.388Z",
+      "priceSource": "dexscreener",
       "preEntry": {
         "candles": 2,
         "changePct": {
@@ -6996,8 +7020,8 @@
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-17T12:20:41.641Z",
-    "fastTickRequests": 2
+    "lastFastTickAt": "2026-12-17T12:20:55.388Z",
+    "fastTickRequests": 1
   },
   "live": null
 }
