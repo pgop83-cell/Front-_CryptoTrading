@@ -1,0 +1,56 @@
+# Análisis nocturno: descarga velas de 1 minuto de GeckoTerminal en paralelo y las guarda en esta rama.
+name: Velas para el análisis nocturno
+on:
+  push:
+    branches: [claude/project-thread-58lhqv]
+    paths: [analisis/run.txt]
+permissions:
+  contents: write
+concurrency:
+  group: analisis-velas
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: node analisis/gt.js discover
+      - uses: actions/upload-artifact@v4
+        with: { name: pools, path: analisis/pools.json }
+  shard:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/download-artifact@v4
+        with: { name: pools, path: analisis }
+      - name: Descargar velas
+        run: |
+          DAYS=$(grep -oP 'days=\K[0-9]+' analisis/run.txt || echo 90)
+          BUDGET=$(grep -oP 'budget=\K[0-9]+' analisis/run.txt || echo 150)
+          node analisis/gt.js shard ${{ matrix.idx }} 16 "$DAYS" "$BUDGET"
+      - name: Guardar en la rama
+        run: |
+          git config user.name "cryptotrading-bot"
+          git config user.email "bot@users.noreply.github.com"
+          cp analisis/pools.json /tmp/pools.json
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --soft FETCH_HEAD && git restore --staged . 2>/dev/null
+            cp /tmp/pools.json analisis/pools.json
+            F=analisis/data/shard-$(printf %02d ${{ matrix.idx }}).json.gz
+            git add "$F" analisis/pools.json
+            git commit -qm "analisis: velas shard ${{ matrix.idx }} [skip ci]" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
