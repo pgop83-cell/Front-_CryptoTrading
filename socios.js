@@ -94,6 +94,7 @@
 
   function renderAuth(mode = "login", msg = "", invite = "") {
     const el = sheet("authSheet");
+    if (mode === "reset") return renderReset(msg);
     const reg = mode === "register";
     el.innerHTML = `
       <div class="sheet-card auth-card">
@@ -106,10 +107,12 @@
         <div class="auth-msg ${msg ? "show" : ""}" id="aMsg">${esc(msg)}</div>
         <button class="big-btn" id="aGo">${reg ? "Crear cuenta" : "Entrar"}</button>
         <button class="link-btn" id="aSwitch">${reg ? "Ya tengo cuenta: entrar" : "Tengo una invitación"}</button>
+        ${reg ? "" : `<button class="link-btn" id="aForgot">Tengo un código para cambiar la contraseña</button>`}
         <button class="link-btn subtle" id="aOperator">Soy el operador: usar la clave del PC</button>
       </div>`;
     show("authSheet");
     $("aSwitch").onclick = () => renderAuth(reg ? "login" : "register");
+    if ($("aForgot")) $("aForgot").onclick = () => renderAuth("reset");
     $("aOperator").onclick = () => { show(null); if (window.CTDesk) window.CTDesk.openRules(); };
     const go = async () => {
       const username = $("aUser").value.trim(), password = $("aPass").value;
@@ -128,6 +131,44 @@
       } finally { $("aGo").disabled = false; }
     };
     $("aGo").onclick = go;
+    el.querySelectorAll("input").forEach(i => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
+  }
+
+  /** Contraseña olvidada: usuario + código de un solo uso (del PC o del admin) + contraseña nueva. */
+  function renderReset(msg = "") {
+    const el = sheet("authSheet");
+    el.innerHTML = `
+      <div class="sheet-card auth-card">
+        <div class="auth-brand"><span class="auth-logo">◆</span><div><b>CryptoTrading</b><div class="muted small">Bot de socios · simulado</div></div></div>
+        <h2>Contraseña nueva</h2>
+        <p class="muted small">Pide un código al administrador. Si eres el administrador, sácalo en el PC del bot con <span class="mono">node scripts\\reset-password.js tu-usuario</span>. Vale 24 h y una sola vez.</p>
+        <label class="fld"><span>Usuario</span><input id="rUser" class="inp" autocapitalize="none" autocomplete="username" placeholder="tu usuario" /></label>
+        <label class="fld"><span>Código</span><input id="rCode" class="inp mono" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="one-time-code" /></label>
+        <label class="fld"><span>Contraseña nueva</span><input id="rPass" class="inp" type="password" autocomplete="new-password" placeholder="al menos 12 caracteres" /></label>
+        <label class="fld"><span>Repite la contraseña</span><input id="rPass2" class="inp" type="password" autocomplete="new-password" /></label>
+        <div class="auth-msg ${msg ? "show" : ""}" id="rMsg">${esc(msg)}</div>
+        <button class="big-btn" id="rGo">Cambiar y entrar</button>
+        <button class="link-btn" id="rBack">Volver a entrar</button>
+      </div>`;
+    show("authSheet");
+    $("rBack").onclick = () => renderAuth("login");
+    const go = async () => {
+      const m = $("rMsg");
+      const say = (t) => { m.textContent = t; m.classList.add("show"); };
+      if ($("rPass").value !== $("rPass2").value) return say("Las contraseñas no coinciden.");
+      $("rGo").disabled = true;
+      try {
+        const r = await api("POST", "/api/auth/reset", { username: $("rUser").value.trim(), code: $("rCode").value, password: $("rPass").value, device: device() }, { auth: false });
+        if (!r.ok) return say(r.status === 404 ? "El bot del PC aún no tiene esta función: hay que actualizarlo." : (r.body.error || `Error ${r.status}`));
+        saveCfg({ token: r.body.token, user: r.body.user.username });
+        st.me = r.body;
+        toast("Contraseña cambiada.");
+        afterLogin();
+      } catch (_) {
+        say("No hay conexión con el PC del bot. Prueba en un momento.");
+      } finally { $("rGo").disabled = false; }
+    };
+    $("rGo").onclick = go;
     el.querySelectorAll("input").forEach(i => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
   }
 
@@ -573,8 +614,17 @@
       const r = await api("GET", "/api/admin/users");
       if (!r.ok || !$("ajUsers")) return;
       $("ajUsers").innerHTML = `<div class="users">${r.body.users.map(u => `
-        <div class="user-row"><b>${esc(u.username)}</b>${u.role === "admin" ? ` <span class="tag">admin</span>` : ""}
+        <div class="user-row"><b>${esc(u.username)}</b>${u.role === "admin" ? ` <span class="tag">admin</span>` : ""} <button class="ghost-btn small-btn" data-reset="${esc(u.username)}" title="Código de un solo uso para que ponga una contraseña nueva">🔑 Código</button>
           <span class="muted">${u.setupDone ? (u.desk ? `${nf2.format(u.desk.current)} $ · ${u.desk.open} abiertas${u.desk.storm ? " · ⛈" : ""}${u.desk.paused ? " · apagado" : ""}` : "") : "bienvenida pendiente"}${u.walletSet ? "" : " · sin cartera"}</span></div>`).join("") || "Aún no hay socios."}</div>`;
+      $("ajUsers").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+        const name = b.dataset.reset;
+        if (!window.confirm(`¿Crear un código para que ${name} ponga una contraseña nueva? Vale 24 h y una vez; el anterior deja de valer.`)) return;
+        const rr = await api("POST", "/api/admin/reset-codes", { username: name });
+        if (!rr.ok) return toast(rr.body.error || `Error ${rr.status}`);
+        const msg = `Código para cambiar tu contraseña de CryptoTrading: ${rr.body.code} (usuario ${rr.body.username}, caduca en 24 h). En la web: Entrar → «Tengo un código para cambiar la contraseña».`;
+        $("ajInviteOut").innerHTML = `<div class="muted small">Código para <b>${esc(rr.body.username)}</b>:</div><div class="wallet-box mono big">${esc(rr.body.code)}</div><div class="row-btns"><button class="ghost-btn" id="ajCopyReset">Copiar mensaje</button></div><p class="muted small">Se usa una sola vez y caduca en 24 h.</p>`;
+        $("ajCopyReset").onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => toast("Mensaje copiado."), () => toast(msg));
+      });
     } catch (_) {}
   }
 

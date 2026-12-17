@@ -348,6 +348,9 @@
   }
 
   /** Posición con precio en vivo, valor marcado a mercado y nivel de salida. */
+  /** ⭐: compra hecha por la regla estricta (la prioritaria). */
+  function isStar(x) { return !!x && x.ruleId === "estricta"; }
+
   function livePosition(p) {
     // Stop y trailing: los de la regla con la que se compró (si el motor los guardó).
     const c = Object.assign({}, cfg(), p.rules || {});
@@ -479,7 +482,7 @@
       setText("guardText", `GUARDIA ALERTA · Saldo cerca del suelo ${nf0.format(floor)} $`);
     } else {
       chip.className = "chip chip-ghost mono";
-      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)} $ / Aum. ${nf0.format(aug)} $`);
+      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)} $ / Tope ${nf0.format(aug)} $`);
     }
     chip.querySelector("i").className = s.stormMode.active ? "dot-bad" : (v.balance < floor * 1.03 ? "dot-warn" : "dot-ok");
     setText("feedSizing", `${nf0.format(c.allocPct * 100)}%`);
@@ -502,7 +505,7 @@
       : `hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias`;
     setText("sentinelDesc", st.active
       ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra ${exitRule}. ${st.lastEvaluation || ""}`
-      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
     if (nExit > 0) {
       setText("tShadowOps", `${n(w.count)} / ${nExit}`);
       setText("tShadowWr", `${sgn(n(w.pnl))}${f2(n(w.pnl))} $`);
@@ -573,7 +576,7 @@
       EXECUTOR: [`${buys} / ${sells}`, "compras / ventas"],
       RISK: [nf0.format(n(byId.RISK && byId.RISK.count)), "stops y trailings"],
       LOGGER: [nf0.format(s.logs.length), "líneas auditadas"],
-      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))} $ / aum. ${nf0.format(n(s.capital.augmentedCapital))} $`]
+      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))} $ / tope ${nf0.format(n(s.capital.augmentedCapital))} $`]
     };
     const html = AGENTS.map(id => {
       const a = byId[id] || { name: id, summary: "" };
@@ -599,7 +602,7 @@
   function renderChart(v) {
     lastView = v;
     const s = remote;
-    setText("chartSub", `BASE ${nf0.format(v.initial)} $ · SUELO ${nf0.format(n(s.capital.protectionFloor))} $ · CAP. AUMENTADO ${nf0.format(n(s.capital.augmentedCapital))} $`);
+    setText("chartSub", `BASE ${nf0.format(v.initial)} $ · SUELO ${nf0.format(n(s.capital.protectionFloor))} $ · CAP. DE TRABAJO ${nf0.format(n(s.capital.augmentedCapital))} $`);
     const canvas = $("equityCanvas");
     const box = canvas.parentElement;
     const dpr = window.devicePixelRatio || 1;
@@ -778,16 +781,17 @@
     const total = closedAll.length + v.pos.length + v.fpos.length;
     const openRows = [...v.pos, ...v.fpos].map((p, i) => ({
       id: closedAll.length + i + 1,
-      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p),
+      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
       invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
       status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
       why: p.status.includes("PEND")
         ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
         : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
     }));
-    const closedRows = closedAll.filter(t => !from || Date.parse(t.time) >= from).map((t) => ({
+    // ⭐ = compras de la regla estricta. Con el filtro ⭐ se ven todas, sin limitar al tramo.
+    const closedRows = closedAll.filter(t => !from || ui.opsFilter === "star" || Date.parse(t.time) >= from).map((t) => ({
       id: closedAll.length - closedAll.indexOf(t),
-      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t),
+      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
       status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
       open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
@@ -796,11 +800,13 @@
     if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
     if (ui.opsFilter === "loss") rows = rows.filter(r => !r.open && r.net <= 0);
     if (ui.opsFilter === "open") rows = rows.filter(r => r.open);
+    if (ui.opsFilter === "star") rows = rows.filter(r => r.star);
     setText("opsCount", `${openRows.length + closedRows.length} EN EL TRAMO · ${total} EN TOTAL`);
     const stCls = (st) => st === "ABIERTA" ? "st-open" : st === "TRAILING" ? "st-trail" : st === "STOP" ? "st-stop" : st.includes("PEND") ? "st-pend" : "st-grey";
     setHTML("opsBody", rows.length ? rows.map(r => {
       const u = safeUrl(r.url);
-      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.sym)}</b></a>` : `<b>${esc(r.sym)}</b>`;
+      const symTxt = `${r.star ? "⭐ " : ""}${r.sym}`;
+      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(symTxt)}</b></a>` : `<b>${esc(symTxt)}</b>`;
       const cls = r.net >= 0 ? "pos" : "neg";
       return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
         <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
@@ -817,7 +823,7 @@
     }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
   }
 
-  // ---- capital de un vistazo (capital aumentado, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
+  // ---- capital de un vistazo (capital de trabajo, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
   const priceHist = {};          // addr -> [{t, p}] para el mini gráfico de cada ficha
   const usd = (v) => `${f2(v)} $`;
   const sUsd = (v) => `${sgn(v)}${f2(v)} $`;
@@ -940,7 +946,7 @@
       const hist = priceHist[k] || [];
       const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
       const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
-      const name = esc(sym);
+      const name = `${isStar(p) ? "⭐ " : ""}${esc(sym)}`;
       const ruleTag = p.ruleLabel ? `<span class="pc-tag pc-rule">${esc(p.ruleLabel.toUpperCase())}</span>` : "";
       const tag = ruleTag + (p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : "")));
       return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}" data-pos="${esc(p.id)}" role="button" tabindex="0" title="Ver la ficha de la operación">
@@ -1087,7 +1093,7 @@
     const icon = $("pmIcon");
     icon.textContent = sym.slice(0, 2).toUpperCase();
     icon.style.setProperty("--h", tokenHue(sym));
-    setText("pmTitle", p.pair || sym);
+    setText("pmTitle", `${isStar(p) ? "⭐ " : ""}${p.pair || sym}`);
     setHTML("pmTag", p.fictional ? `<span class="pc-tag">SOMBRA · BOT 7</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : `<span class="pc-tag">ABIERTA</span>`)));
     setText("pmValue", usd(p.value));
     const pnlEl = $("pmPnl");
@@ -1188,7 +1194,7 @@
     const icon = $("pmIcon");
     icon.textContent = sym.slice(0, 2).toUpperCase();
     icon.style.setProperty("--h", tokenHue(sym));
-    setText("pmTitle", t.pair || sym);
+    setText("pmTitle", `${isStar(t) ? "⭐ " : ""}${t.pair || sym}`);
     const kindTag = t.fictional ? "SOMBRA · BOT 7" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MANUAL: "MANUAL" }[t.exitReason] || "CERRADA");
     setHTML("pmTag", `<span class="pc-tag ${n(t.pnlNet) > 0 ? "pc-trail" : "pc-warn"}">${esc(kindTag)} · CERRADA</span>`);
     setText("pmValueLbl", "RESULTADO");
@@ -1606,8 +1612,8 @@
       `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
       `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
       (remote && remote.stormMode && n(remote.stormMode.exitTrades) > 0)
-        ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
-        : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
+        ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
+        : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
       `Refresco: estado del worker y precios en vivo cada ${POLL_MS / 1000} s; el worker decide entradas y salidas cada ~30 min.`
     ];
     setHTML("rulesList", rules.map(r => `<li>${esc(r)}</li>`).join(""));

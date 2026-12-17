@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.4.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.4.4" />
 </head>
 <body>
   <div class="shell">
@@ -91,19 +91,19 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <div class="tile"><div class="lbl">OPS SOMBRA</div><div class="val mono" id="tShadowOps">0 / 20</div></div>
         <div class="tile"><div class="lbl">WIN RATE SOMBRA</div><div class="val mono" id="tShadowWr">0,0 %</div></div>
         <div class="tile"><div class="lbl">MARGEN HASTA SUELO</div><div class="val mono" id="tMargin">–</div></div>
-        <div class="tile tile-aug"><div class="lbl">CAP. AUMENTADO</div><div class="val mono" id="tAug">–</div></div>
+        <div class="tile tile-aug"><div class="lbl">CAP. DE TRABAJO</div><div class="val mono" id="tAug">–</div></div>
       </div>
     </section>
 
     <!-- CAPITAL DE UN VISTAZO -->
     <section class="card capital" id="capitalSection">
       <div class="card-h">
-        <span><b>Capital de un vistazo</b> <span class="lbl">AUMENTADO · MARGEN · TOTAL · BAÚL · LÍQUIDO · INVERTIDO · HOY</span></span>
+        <span><b>Capital de un vistazo</b> <span class="lbl">TRABAJO · MARGEN · TOTAL · BAÚL · LÍQUIDO · INVERTIDO · HOY</span></span>
         <span class="lbl" id="capDayLabel">HOY</span>
       </div>
       <div class="cap-tiles">
         <div class="cap-tile cap-aug">
-          <div class="lbl">CAPITAL AUMENTADO <span class="cap-hint">solo sube con beneficios</span></div>
+          <div class="lbl">CAPITAL DE TRABAJO <span class="cap-hint">tope: lo que pasa va al baúl</span></div>
           <div class="cap-val mono" id="capAug">–</div>
           <div class="cap-sub mono" id="capAugSub">–</div>
         </div>
@@ -227,6 +227,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
               <button data-f="win">GANADORAS</button>
               <button data-f="loss">PERDEDORAS</button>
               <button data-f="open">ABIERTAS</button>
+              <button data-f="star" title="Compras de la regla estricta, todas (sin limitar al tramo)">⭐ ESTRICTA</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -328,7 +329,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./app.js?v=4.4.0"></script>
-  <script src="./socios.js?v=4.1.1"></script>
+  <script src="./app.js?v=4.4.3"></script>
+  <script src="./socios.js?v=4.1.2"></script>
 </body>
 </html>
