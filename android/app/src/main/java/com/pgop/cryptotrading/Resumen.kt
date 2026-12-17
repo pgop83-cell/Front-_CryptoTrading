@@ -213,7 +213,7 @@ fun CapitalCard(d: Desk, v: View) {
                 { m -> CapTile(m, "vault") {
                     CapLbl("BAÚL", "beneficio apartado, no se juega")
                     T(Fmt.usd(vault), valSt(C.green), Modifier.padding(top = 4.dp))
-                    T(if (!cap.containsKey("vaultCap")) "el motor del PC aún no lo aplica" else if (vaultCap > 0) "lo que pasa de ${Fmt.f2(vaultCap)} $ tras cada venta · total ${Fmt.f2(total + vault)} $" else "sin tope: todo se vuelve a jugar",
+                    T(if (cap?.containsKey("vaultCap") != true) "el motor del PC aún no lo aplica" else if (vaultCap > 0) "lo que pasa de ${Fmt.f2(vaultCap)} $ tras cada venta · total ${Fmt.f2(total + vault)} $" else "sin tope: todo se vuelve a jugar",
                         subSt(C.muted), Modifier.padding(top = 3.dp))
                 } },
                 { m -> CapTile(m, "") {

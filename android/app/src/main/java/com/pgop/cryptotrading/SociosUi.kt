@@ -145,8 +145,10 @@ fun AuthSheet(d: Desk) {
     var user by remember(so.authMode) { mutableStateOf("") }
     var pass by remember(so.authMode) { mutableStateOf("") }
     var pass2 by remember(so.authMode) { mutableStateOf("") }
-    BoxWithConstraints(Modifier.fillMaxSize().background(C.bg).verticalScroll(rememberScrollState())) {
-        Column(Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = maxHeight).padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 40.dp),
+    BoxWithConstraints(Modifier.fillMaxSize().background(C.bg)) {
+        val minH = maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = minH).padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.Center) {
             Row(Modifier.padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(C.green, C.cyan))), contentAlignment = Alignment.Center) {
@@ -163,6 +165,7 @@ fun AuthSheet(d: Desk) {
             BigBtn(if (reg) "Crear cuenta" else "Entrar", enabled = !so.authBusy) { so.login(user, pass, pass2, invite) }
             LinkBtn(if (reg) "Ya tengo cuenta: entrar" else "Tengo una invitación", modifier = Modifier.align(Alignment.Start)) { so.renderAuth(if (reg) "login" else "register") }
             LinkBtn("Soy el operador: usar la clave del PC", subtle = true, modifier = Modifier.align(Alignment.Start)) { so.show(Sheet.NONE); d.openRules() }
+        }
         }
     }
 }
@@ -533,7 +536,7 @@ fun ReglasSheet(d: Desk) {
                 rd.objs("tiers").forEachIndexed { i, t ->
                     val tid = t.s("id") ?: ""
                     val fixed = tid == "estricta"; val en = t.b("enabled")
-                    var open by remember(tid) { mutableStateOf(fixed || en) }
+                    var expanded by remember(tid) { mutableStateOf(fixed || en) }
                     SetGroup(Modifier.alpha(if (en) 1f else .6f)) {
                         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Box(Modifier.size(22.dp).background(C.panel2, CircleShape).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) { T("${i + 1}", ts(12f, C.text, lh = 1f)) }
@@ -547,8 +550,8 @@ fun ReglasSheet(d: Desk) {
                             if (o != null) { append("${o.n} cerradas · ${o.win} ganadas · "); withStyle(sp(C.pn(o.pnl >= 0), bold = true)) { append(fmtUsd(o.pnl)) } } else append("0 cerradas")
                             if (op > 0) append(" · $op abierta${if (op > 1) "s" else ""}")
                         }, ts(11f, C.text, mono = true), Modifier.padding(bottom = 14.dp))
-                        T("${if (open) "▾" else "▸"} Valores de esta regla", ts(13f, C.muted), Modifier.clickable { open = !open }.padding(vertical = 4.dp))
-                        if (open) for ((gl, keys) in TIER_GROUPS) {
+                        T("${if (expanded) "▾" else "▸"} Valores de esta regla", ts(13f, C.muted), Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp))
+                        if (expanded) for ((gl, keys) in TIER_GROUPS) {
                             T(gl.uppercase(Fmt.ES), ts(12f, C.muted, ls = 0.06f), Modifier.padding(top = 14.dp))
                             keys.forEachIndexed { ki, k ->
                                 val def = c.o("tiers").objs("settings").find { it.s("key") == k } ?: return@forEachIndexed

@@ -31,10 +31,11 @@ class MainActivity : ComponentActivity() {
             BackHandler(enabled = d.pm.id != null || d.rulesOpen || d.socios.sheet == Sheet.AJUSTES || d.socios.sheet == Sheet.REGLAS || d.view == "log") {
                 when {
                     d.pm.id != null -> d.closePos()
-                    d.rulesOpen -> d.rulesOpen = false
+                    d.rulesOpen -> { d.rulesOpen = false }
                     d.socios.sheet == Sheet.AJUSTES || d.socios.sheet == Sheet.REGLAS -> d.socios.closeAjustes()
                     else -> { d.view = "resumen"; d.socios.tab = "resumen" }
                 }
+                Unit
             }
             App(d)
         }

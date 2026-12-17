@@ -40,9 +40,12 @@ jobs:
           mkdir -p shots
           find android/app -path '*roborazzi*' -name '*.png' -exec cp {} shots/ \; || true
           (cd shots && zip -q -r ../screens.zip . ) || true
+          [ -s screens.zip ] || echo "sin capturas" > screens.zip
           tail -c 200000 build.log > build-log.txt 2>/dev/null || echo "sin log" > build-log.txt
           tail -c 200000 test.log > test-log.txt 2>/dev/null || echo "sin log" > test-log.txt
           find android/app/build/test-results -name '*.xml' -exec cat {} \; 2>/dev/null | tail -c 300000 > test-results.txt || true
+          [ -s test-results.txt ] || echo "sin resultados" > test-results.txt
+          [ -s test-log.txt ] || echo "sin log" > test-log.txt
       - name: Publicar en Releases
         if: always()
         uses: softprops/action-gh-release@v2

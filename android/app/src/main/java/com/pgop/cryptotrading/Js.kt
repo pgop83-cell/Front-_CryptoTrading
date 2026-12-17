@@ -48,7 +48,7 @@ fun JsonObject?.o(k: String): JsonObject? = this?.get(k).o()
 fun JsonObject?.a(k: String): List<JsonElement> = this?.get(k).a()
 fun JsonObject?.objs(k: String): List<JsonObject> = this?.get(k).objs()
 fun JsonObject?.b(k: String): Boolean = this?.get(k).truthy()
-fun JsonObject?.has(k: String): Boolean = this?.containsKey(k) == true && this[k] !is JsonNull
+fun JsonObject?.has(k: String): Boolean = this != null && this.containsKey(k) && this[k] !is JsonNull
 fun JsonObject?.t(k: String): Long? = this?.get(k)?.let { e ->
     val p = e.prim() ?: return@let null
     if (p is JsonNull) null else if (p.isString) Fmt.parseTime(p.content) else p.doubleOrNull?.toLong()

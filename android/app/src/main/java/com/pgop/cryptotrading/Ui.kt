@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
@@ -135,6 +136,13 @@ fun Dot(color: Color, size: Dp = 7.dp) = Box(Modifier.size(size).background(colo
 /** .pulse: punto con un anillo que late. */
 @Composable
 fun Pulse(color: Color, animate: Boolean = true) {
+    if (Shots.active || !animate) {
+        Box(Modifier.size(7.dp).drawBehind {
+            drawCircle(color)
+            if (animate) drawCircle(color.copy(alpha = 0.55f), (size.minDimension / 2 + 3.dp.toPx()) * 1.1f, style = Stroke(1.dp.toPx()))
+        })
+        return
+    }
     val inf = rememberInfiniteTransition(label = "ping")
     val k by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearOutSlowInEasing)), label = "k")
     Box(Modifier.size(7.dp).drawBehind {
