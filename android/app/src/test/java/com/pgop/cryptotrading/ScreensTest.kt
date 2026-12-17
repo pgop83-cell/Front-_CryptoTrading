@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -24,6 +26,8 @@ import java.time.ZoneId
  * Capturas de la app con los mismos datos fijos que las capturas de la web
  * (state.json y me.json), para compararlas pantalla a pantalla.
  */
+const val TALL = "w412dp-h2400dp-xhdpi"
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w412dp-h915dp-xhdpi")
@@ -60,23 +64,30 @@ class ScreensTest {
         rule.onRoot().captureRoboImage("$out/$name.png")
     }
 
+    /** Una tarjeta suelta: ventana alta para que no se corte y captura solo la tarjeta. */
+    private fun sec(name: String, content: @Composable () -> Unit) {
+        rule.setContent { Box(Modifier.background(C.bg).padding(8.dp).fillMaxWidth().wrapContentHeight().testTag("sec")) { content() } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sec").captureRoboImage("$out/$name.png")
+    }
+
     @Composable
     private fun Section(content: @Composable () -> Unit) {
         Box(Modifier.background(C.bg).padding(8.dp).fillMaxWidth()) { content() }
     }
 
     @Test fun s00_pantalla() { val d = desk(); shot("00-pantalla") { App(d) } }
-    @Test fun s01_cabecera() { val d = desk(); shot("01-cabecera") { Section { TopBar(d) } } }
-    @Test fun s02_capital() { val d = desk(); shot("02-capital") { Section { CapitalCard(d, d.lastView!!) } } }
-    @Test fun s03_curva() { val d = desk(); shot("03-curva") { Section { ChartCard(d, d.lastView!!) } } }
-    @Test fun s04_dex() { val d = desk(); shot("04-dex") { Section { DexCard(d, d.lastView!!) } } }
-    @Test fun s05_operaciones() { val d = desk(); shot("05-operaciones") { Section { OpsCard(d, d.lastView!!) } } }
-    @Test fun s06_analitica() { val d = desk(); shot("06-analitica") { Section { CountersCard(d, d.lastView!!) } } }
-    @Test fun s07_agentes() { val d = desk(); shot("07-agentes") { Section { AgentsCard(d, d.lastView!!) } } }
-    @Test fun s08_log() { val d = desk(); shot("08-log") { Section { LogCard(d, false) } } }
-    @Test fun s09_bot7() { val d = desk(); shot("09-bot7") { Section { SentinelCard(d, d.lastView!!) } } }
-    @Test fun s10_controles() { val d = desk(); shot("10-controles") { Section { FeedBar(d) } } }
-    @Test fun s11_motor() { val d = desk(); shot("11-motor") { Section { EngineBar(d) } } }
+    @Config(qualifiers = TALL) @Test fun s01_cabecera() { val d = desk(); sec("01-cabecera") { TopBar(d) } }
+    @Config(qualifiers = TALL) @Test fun s02_capital() { val d = desk(); sec("02-capital") { CapitalCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s03_curva() { val d = desk(); sec("03-curva") { ChartCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s04_dex() { val d = desk(); sec("04-dex") { DexCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s05_operaciones() { val d = desk(); sec("05-operaciones") { OpsCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s06_analitica() { val d = desk(); sec("06-analitica") { CountersCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s07_agentes() { val d = desk(); sec("07-agentes") { AgentsCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s08_log() { val d = desk(); sec("08-log") { LogCard(d, false) } }
+    @Config(qualifiers = TALL) @Test fun s09_bot7() { val d = desk(); sec("09-bot7") { SentinelCard(d, d.lastView!!) } }
+    @Config(qualifiers = TALL) @Test fun s10_controles() { val d = desk(); sec("10-controles") { FeedBar(d) } }
+    @Config(qualifiers = TALL) @Test fun s11_motor() { val d = desk(); d.netPrice.total = 2; sec("11-motor") { EngineBar(d) } }
     @Test fun s12_ficha() { val d = desk(); d.openPos(d.lastView!!.pos[0].id); shot("12-ficha") { App(d) } }
     @Test fun s13_configuracion() { val d = desk(); d.openRules(); shot("13-configuracion") { App(d) } }
     @Test fun s14_ajustes() {

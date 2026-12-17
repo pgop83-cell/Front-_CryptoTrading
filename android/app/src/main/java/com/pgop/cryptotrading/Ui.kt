@@ -165,7 +165,7 @@ enum class BtnKind { PLAIN, GREEN, AMBER, RED, ARMED }
 
 @Composable
 fun Btn(text: String, kind: BtnKind = BtnKind.PLAIN, modifier: Modifier = Modifier, size: Float = 11f, pad: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-        enabled: Boolean = true, minHeight: Dp = 0.dp, bold: Boolean = false, onClick: () -> Unit) {
+        enabled: Boolean = true, minHeight: Dp = 0.dp, bold: Boolean = false, icon: (@Composable (Color) -> Unit)? = null, onClick: () -> Unit) {
     val (fg, bd, bg) = when (kind) {
         BtnKind.PLAIN -> Triple(C.muted, C.border2, C.panel2)
         BtnKind.GREEN -> Triple(C.green, C.rgba(74, 222, 128, .5f), C.rgba(74, 222, 128, .07f).compositeOver(C.panel2))
@@ -176,8 +176,34 @@ fun Btn(text: String, kind: BtnKind = BtnKind.PLAIN, modifier: Modifier = Modifi
     val sh = RoundedCornerShape(4.dp)
     Box(modifier.alpha(if (enabled) 1f else .5f).heightIn(min = minHeight).clip(sh).background(bg, sh).border(1.dp, bd, sh)
         .clickable(enabled = enabled, onClick = onClick).padding(pad), contentAlignment = Alignment.Center) {
-        T(text, ts(size, fg, mono = true, weight = if (bold) FontWeight.Bold else FontWeight.Normal, lh = 1.2f), align = TextAlign.Center)
+        if (icon == null) T(text, ts(size, fg, mono = true, weight = if (bold) FontWeight.Bold else FontWeight.Normal, lh = 1.2f), align = TextAlign.Center)
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Box(Modifier.size((size * 0.95f).dp)) { icon(fg) }
+            T(text, ts(size, fg, mono = true, weight = if (bold) FontWeight.Bold else FontWeight.Normal, lh = 1.2f), align = TextAlign.Center)
+        }
     }
+}
+
+/** ⏻ dibujado: el glifo no existe en todas las fuentes de Android. */
+@Composable
+fun PowerIcon(c: Color) = androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+    val w = size.minDimension; val st = w * 0.13f
+    drawArc(c, startAngle = -60f, sweepAngle = 300f, useCenter = false, topLeft = androidx.compose.ui.geometry.Offset(st / 2, st / 2 + w * 0.06f),
+        size = androidx.compose.ui.geometry.Size(w - st, w - st), style = androidx.compose.ui.graphics.drawscope.Stroke(st, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    drawLine(c, androidx.compose.ui.geometry.Offset(w / 2, st / 2), androidx.compose.ui.geometry.Offset(w / 2, w * 0.48f), st, androidx.compose.ui.graphics.StrokeCap.Round)
+}
+
+/** ⟳ dibujado. */
+@Composable
+fun RefreshIcon(c: Color) = androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+    val w = size.minDimension; val st = w * 0.12f
+    drawArc(c, startAngle = -80f, sweepAngle = 300f, useCenter = false, topLeft = androidx.compose.ui.geometry.Offset(st, st),
+        size = androidx.compose.ui.geometry.Size(w - 2 * st, w - 2 * st), style = androidx.compose.ui.graphics.drawscope.Stroke(st, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    val tip = androidx.compose.ui.geometry.Offset(w / 2 + w * 0.06f, st)
+    val path = androidx.compose.ui.graphics.Path().apply {
+        moveTo(tip.x + w * 0.2f, tip.y); lineTo(tip.x - w * 0.06f, tip.y - w * 0.16f); lineTo(tip.x - w * 0.06f, tip.y + w * 0.16f); close()
+    }
+    drawPath(path, c)
 }
 
 fun Color.compositeOver(bg: Color): Color {

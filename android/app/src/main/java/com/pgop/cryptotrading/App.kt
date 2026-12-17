@@ -87,9 +87,9 @@ fun TabBar(d: Desk, modifier: Modifier) {
                     "reglas" -> so.openReglas()
                     else -> { so.show(Sheet.NONE); d.view = k; d.bump() }
                 }
-            }.padding(top = 8.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                T(icon, ts(20f, if (on) C.green else C.muted, lh = 1f))
-                T(label, ts(11f, if (on) C.green else C.muted, lh = 1.2f))
+            }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) { T(icon, ts(20f, if (on) C.green else C.muted, lh = 1f), maxLines = 1) }
+                Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) { T(label, ts(11f, if (on) C.green else C.muted, lh = 1.2f), maxLines = 1) }
             }
         }
     }

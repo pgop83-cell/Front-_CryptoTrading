@@ -12,8 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.*
@@ -22,6 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -152,7 +155,7 @@ fun AuthSheet(d: Desk) {
             verticalArrangement = Arrangement.Center) {
             Row(Modifier.padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(C.green, C.cyan))), contentAlignment = Alignment.Center) {
-                    T("◆", ts(22f, C.bg, lh = 1f))
+                    Box(Modifier.size(15.dp).rotate(45f).background(C.bg))
                 }
                 Column { T("CryptoTrading", ts(15f, C.text, weight = FontWeight.Bold)); T("Bot de socios · simulado", ts(11f, C.muted)) }
             }
@@ -163,8 +166,8 @@ fun AuthSheet(d: Desk) {
             if (reg) Fld("Repite la contraseña") { Inp(pass2, { pass2 = it }, password = true) }
             Msg(so.authMsg, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
             BigBtn(if (reg) "Crear cuenta" else "Entrar", enabled = !so.authBusy) { so.login(user, pass, pass2, invite) }
-            LinkBtn(if (reg) "Ya tengo cuenta: entrar" else "Tengo una invitación", modifier = Modifier.align(Alignment.Start)) { so.renderAuth(if (reg) "login" else "register") }
-            LinkBtn("Soy el operador: usar la clave del PC", subtle = true, modifier = Modifier.align(Alignment.Start)) { so.show(Sheet.NONE); d.openRules() }
+            LinkBtn(if (reg) "Ya tengo cuenta: entrar" else "Tengo una invitación", modifier = Modifier.align(Alignment.CenterHorizontally)) { so.renderAuth(if (reg) "login" else "register") }
+            LinkBtn("Soy el operador: usar la clave del PC", subtle = true, modifier = Modifier.align(Alignment.CenterHorizontally)) { so.show(Sheet.NONE); d.openRules() }
         }
         }
     }
@@ -301,15 +304,41 @@ fun SettingRow(d: Desk, def: JsonObject, value: kotlinx.serialization.json.JsonE
             T(offText ?: so.fmtSetting(def, value), ts(20f, if (changed) C.amber else C.green, mono = true), maxLines = 1)
         }
         val steps = ((mx - mn) / step).roundToInt()
-        Slider(value = value.n().toFloat().coerceIn(mn.toFloat(), mx.toFloat()), onValueChange = { f ->
+        WebSlider(value.n().coerceIn(mn, mx), mn, mx, enabled) { f ->
             val k = ((f - mn) / step).roundToInt(); onChange(roundStep(mn + k * step, step))
-        }, valueRange = mn.toFloat()..mx.toFloat(), steps = if (steps in 1..200) steps - 1 else 0, enabled = enabled, modifier = Modifier.fillMaxWidth().height(32.dp),
-            colors = SliderDefaults.colors(thumbColor = C.green, activeTrackColor = C.green, inactiveTrackColor = C.border2, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
+        }
         if (showRange) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             T(so.fmtSetting(def, JsonPrimitive(mn)), ts(11f, C.muted, mono = true)); T(so.fmtSetting(def, JsonPrimitive(mx)), ts(11f, C.muted, mono = true))
         }
         T(def.s("help") ?: "", ts(13f, C.muted), Modifier.padding(top = 6.dp))
     }
+}
+
+/** Igual que el <input type=range> de Chrome con accent-color verde: pista fina y bolita. */
+@Composable
+fun WebSlider(value: Double, mn: Double, mx: Double, enabled: Boolean, onChange: (Double) -> Unit) {
+    val frac = if (mx > mn) ((value - mn) / (mx - mn)).toFloat().coerceIn(0f, 1f) else 0f
+    var wPx by remember { mutableStateOf(1f) }
+    val cb by rememberUpdatedState(onChange)
+    val thumb = 16.dp; val track = 6.dp
+    Box(Modifier.fillMaxWidth().height(32.dp).alpha(if (enabled) 1f else .5f)
+        .onSizeChanged { wPx = it.width.toFloat() }
+        .pointerInput(enabled, mn, mx) { if (enabled) detectTapGestures { o -> sliderPick(o.x, wPx, thumb.toPx(), mn, mx, cb) } }
+        .pointerInput(enabled, mn, mx) { if (enabled) detectHorizontalDragGestures { ch, _ -> sliderPick(ch.position.x, wPx, thumb.toPx(), mn, mx, cb) } }
+        .drawBehind {
+            val tp = thumb.toPx(); val th = track.toPx(); val cy = size.height / 2
+            val cx = tp / 2 + frac * (size.width - tp)
+            val r = androidx.compose.ui.geometry.CornerRadius(th / 2)
+            drawRoundRect(Color(0xFF3B4250), androidx.compose.ui.geometry.Offset(0f, cy - th / 2), androidx.compose.ui.geometry.Size(size.width, th), r)
+            drawRoundRect(Color(0xFF8A919C), androidx.compose.ui.geometry.Offset(0f, cy - th / 2), androidx.compose.ui.geometry.Size(size.width, th), r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            drawRoundRect(C.green, androidx.compose.ui.geometry.Offset(0f, cy - th / 2), androidx.compose.ui.geometry.Size(cx, th), r)
+            drawCircle(C.green, tp / 2, androidx.compose.ui.geometry.Offset(cx, cy))
+        })
+}
+
+private fun sliderPick(x: Float, w: Float, tp: Float, mn: Double, mx: Double, onChange: (Double) -> Unit) {
+    val f = ((x - tp / 2) / (w - tp).coerceAtLeast(1f)).coerceIn(0f, 1f)
+    onChange(mn + f * (mx - mn))
 }
 
 fun roundStep(x: Double, step: Double): Double {
@@ -550,7 +579,7 @@ fun ReglasSheet(d: Desk) {
                             if (o != null) { append("${o.n} cerradas · ${o.win} ganadas · "); withStyle(sp(C.pn(o.pnl >= 0), bold = true)) { append(fmtUsd(o.pnl)) } } else append("0 cerradas")
                             if (op > 0) append(" · $op abierta${if (op > 1) "s" else ""}")
                         }, ts(11f, C.text, mono = true), Modifier.padding(bottom = 14.dp))
-                        T("${if (expanded) "▾" else "▸"} Valores de esta regla", ts(13f, C.muted), Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp))
+                        T("${if (expanded) "▼" else "▶"}  Valores de esta regla", ts(13f, C.muted), Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp))
                         if (expanded) for ((gl, keys) in TIER_GROUPS) {
                             T(gl.uppercase(Fmt.ES), ts(12f, C.muted, ls = 0.06f), Modifier.padding(top = 14.dp))
                             keys.forEachIndexed { ki, k ->
@@ -610,8 +639,8 @@ fun ConfigModal(d: Desk) {
                 T("Cuando el PC está encendido, la app lee el estado directamente de él cada pocos segundos y los botones «Encender/Apagar bot», «Buscar ahora» y «Salir de tormenta» actúan sobre él. Apagado no compra nada, pero sigue vigilando lo abierto (stop y trailing) hasta venderlo. Para verlo en vivo y usar los botones, escribe la clave del PC (está en local\\config.json del bot). La dirección la encuentra sola; rellénala solo si quieres forzar otra. Se guarda solo en este móvil, cifrada con el almacén de claves de Android.", small)
                 Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Input(token, { token = it }, Modifier.weight(1f), "clave del PC", password = true, size = 11f)
-                        Input(url, { url = it }, Modifier.weight(1f), "https://….trycloudflare.com (automática)", size = 11f)
+                        Input(token, { token = it }, Modifier.weight(1f), "clave del PC", password = true, size = 15f, pad = PaddingValues(horizontal = 12.dp, vertical = 10.dp))
+                        Input(url, { url = it }, Modifier.weight(1f), "https://….trycloudflare.com (automática)", size = 15f, pad = PaddingValues(horizontal = 12.dp, vertical = 10.dp))
                     }
                     Btn("Guardar", BtnKind.GREEN, Modifier.fillMaxWidth()) { d.savePc(token, url) }
                 }
@@ -631,8 +660,8 @@ fun ConfigModal(d: Desk) {
                 T("Con un Fine-grained PAT (Actions: Read and write) sobre el repo del worker, el botón «Ejecutar 1 ciclo» lanza el workflow sin esperar a los minutos :07 y :37. El token solo se guarda en este móvil.", small)
                 Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Input(ghRepo, { ghRepo = it }, Modifier.weight(1f), "usuario/repo", size = 11f)
-                        Input(ghWf, { ghWf = it }, Modifier.weight(1f), "worker-pipeline.yml", size = 11f)
+                        Input(ghRepo, { ghRepo = it }, Modifier.weight(1f), "usuario/repo", size = 15f, pad = PaddingValues(horizontal = 12.dp, vertical = 10.dp))
+                        Input(ghWf, { ghWf = it }, Modifier.weight(1f), "worker-pipeline.yml", size = 15f, pad = PaddingValues(horizontal = 12.dp, vertical = 10.dp))
                     }
                     Input(ghTok, { ghTok = it }, Modifier.fillMaxWidth(), "github_pat_…", password = true, size = 11f)
                     Btn("Guardar", BtnKind.GREEN, Modifier.fillMaxWidth()) {

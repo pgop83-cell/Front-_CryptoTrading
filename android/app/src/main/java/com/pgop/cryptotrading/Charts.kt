@@ -222,13 +222,13 @@ fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines
             for (l in lines) {
                 val col = clsColor(l.cls)
                 drawLine(col, Offset(L * k, Y(l.pct)), Offset((W - R) * k, Y(l.pct)), density, pathEffect = dash)
-                text(tm, l.label, (L + 4) * k, Y(l.pct) + (if (l.cls == "pm-entry") 13 else -4) * k, col)
+                text(tm, l.label, (L + 4) * k, Y(l.pct) + (if (l.cls == "pm-entry") 13 else -4) * k, col, bold = true)
             }
             for (v in vlines) {
                 if (v.t < t0 || v.t > t1) continue
                 val col = clsColor(v.cls)
                 drawLine(col, Offset(X(v.t), T * k), Offset(X(v.t), (H - B) * k), density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * density, 3 * density)))
-                text(tm, v.label, X(v.t) + 3 * k, (T + 9) * k, col)
+                text(tm, v.label, X(v.t) + 3 * k, (T + 9) * k, col, bold = true)
             }
             for (c in cut) {
                 val x = X(c.t + step / 2); val up = c.c >= c.o

@@ -123,9 +123,6 @@ fun TopBar(d: Desk, modifier: Modifier = Modifier) {
             }
             Btn("⚙ Configuración", size = 12f, pad = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) { d.openRules() }
             Btn("☰ Reglas", BtnKind.AMBER) { d.socios.tab = "reglas"; d.socios.openReglas() }
-            d.socios.userChip()?.let { u ->
-                Chip(fg = C.blue, bd = C.rgba(96, 165, 250, .3f), bg = C.rgba(96, 165, 250, .08f)) { T(u, ts(11f, C.blue, mono = true), maxLines = 1) }
-            }
         }
     }
 }
@@ -627,8 +624,8 @@ fun FeedBar(d: Desk) {
         btns.add { m -> Btn(if (d.paused) "▶ Reanudar auto-refresco" else "❚❚ Pausar auto-refresco", if (d.paused) BtnKind.AMBER else BtnKind.GREEN, m, size = 13f, minHeight = 44.dp) { d.setPausedTo(!d.paused) } }
         btns.add { m -> Btn("⚡ Actualizar ahora", BtnKind.AMBER, m, size = 13f, minHeight = 44.dp) { d.toast("Actualizando…"); d.refreshNow() } }
         if (!on) btns.add { m -> Btn("▶ Ejecutar 1 ciclo", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp) { d.launchWorker() } }
-        if (on) btns.add { m -> Btn(if (paused) "⏻ Encender bot" else "⏻ Apagar bot", if (paused) BtnKind.GREEN else BtnKind.AMBER, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy) { d.pcControl(if (paused) "resume" else "pause") } }
-        if (on && !paused) btns.add { m -> Btn("⟳ Buscar ahora", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy) { d.pcControl("scan-now") } }
+        if (on) btns.add { m -> Btn(if (paused) "Encender bot" else "Apagar bot", if (paused) BtnKind.GREEN else BtnKind.AMBER, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> PowerIcon(c) }) { d.pcControl(if (paused) "resume" else "pause") } }
+        if (on && !paused) btns.add { m -> Btn("Buscar ahora", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> RefreshIcon(c) }) { d.pcControl("scan-now") } }
         Grid2(items = btns)
     }
 }
