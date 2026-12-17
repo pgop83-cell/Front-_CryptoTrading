@@ -479,7 +479,7 @@
       setText("guardText", `GUARDIA ALERTA · Saldo cerca del suelo ${nf0.format(floor)} $`);
     } else {
       chip.className = "chip chip-ghost mono";
-      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)} $ / Aum. ${nf0.format(aug)} $`);
+      setText("guardText", `GUARDIA OK · Suelo ${nf0.format(floor)} $ / Tope ${nf0.format(aug)} $`);
     }
     chip.querySelector("i").className = s.stormMode.active ? "dot-bad" : (v.balance < floor * 1.03 ? "dot-warn" : "dot-ok");
     setText("feedSizing", `${nf0.format(c.allocPct * 100)}%`);
@@ -502,7 +502,7 @@
       : `hasta lograr ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${st.windowSize} operaciones ficticias`;
     setText("sentinelDesc", st.active
       ? `Compras reales bloqueadas: el saldo perforó el suelo de ${f2(floor)} $. Bot 7 opera en sombra ${exitRule}. ${st.lastEvaluation || ""}`
-      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
+      : `Cortafuegos armado: si el saldo cae por debajo de ${f2(floor)} $ (−${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo ${f2(aug)} $) se bloquean las compras y Bot 7 opera en sombra ${exitRule}.`);
     if (nExit > 0) {
       setText("tShadowOps", `${n(w.count)} / ${nExit}`);
       setText("tShadowWr", `${sgn(n(w.pnl))}${f2(n(w.pnl))} $`);
@@ -573,7 +573,7 @@
       EXECUTOR: [`${buys} / ${sells}`, "compras / ventas"],
       RISK: [nf0.format(n(byId.RISK && byId.RISK.count)), "stops y trailings"],
       LOGGER: [nf0.format(s.logs.length), "líneas auditadas"],
-      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))} $ / aum. ${nf0.format(n(s.capital.augmentedCapital))} $`]
+      BOT7_STORM: [s.stormMode.active ? "TORMENTA" : "GUARDIA", `suelo ${nf0.format(n(s.capital.protectionFloor))} $ / tope ${nf0.format(n(s.capital.augmentedCapital))} $`]
     };
     const html = AGENTS.map(id => {
       const a = byId[id] || { name: id, summary: "" };
@@ -599,7 +599,7 @@
   function renderChart(v) {
     lastView = v;
     const s = remote;
-    setText("chartSub", `BASE ${nf0.format(v.initial)} $ · SUELO ${nf0.format(n(s.capital.protectionFloor))} $ · CAP. AUMENTADO ${nf0.format(n(s.capital.augmentedCapital))} $`);
+    setText("chartSub", `BASE ${nf0.format(v.initial)} $ · SUELO ${nf0.format(n(s.capital.protectionFloor))} $ · CAP. DE TRABAJO ${nf0.format(n(s.capital.augmentedCapital))} $`);
     const canvas = $("equityCanvas");
     const box = canvas.parentElement;
     const dpr = window.devicePixelRatio || 1;
@@ -817,7 +817,7 @@
     }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
   }
 
-  // ---- capital de un vistazo (capital aumentado, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
+  // ---- capital de un vistazo (capital de trabajo, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
   const priceHist = {};          // addr -> [{t, p}] para el mini gráfico de cada ficha
   const usd = (v) => `${f2(v)} $`;
   const sUsd = (v) => `${sgn(v)}${f2(v)} $`;
@@ -1606,8 +1606,8 @@
       `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
       `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
       (remote && remote.stormMode && n(remote.stormMode.exitTrades) > 0)
-        ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
-        : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital aumentado. Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
+        ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
+        : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
       `Refresco: estado del worker y precios en vivo cada ${POLL_MS / 1000} s; el worker decide entradas y salidas cada ~30 min.`
     ];
     setHTML("rulesList", rules.map(r => `<li>${esc(r)}</li>`).join(""));
