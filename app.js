@@ -348,6 +348,9 @@
   }
 
   /** Posición con precio en vivo, valor marcado a mercado y nivel de salida. */
+  /** ⭐: compra hecha por la regla estricta (la prioritaria). */
+  function isStar(x) { return !!x && x.ruleId === "estricta"; }
+
   function livePosition(p) {
     // Stop y trailing: los de la regla con la que se compró (si el motor los guardó).
     const c = Object.assign({}, cfg(), p.rules || {});
@@ -778,16 +781,17 @@
     const total = closedAll.length + v.pos.length + v.fpos.length;
     const openRows = [...v.pos, ...v.fpos].map((p, i) => ({
       id: closedAll.length + i + 1,
-      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p),
+      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
       invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
       status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
       why: p.status.includes("PEND")
         ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
         : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
     }));
-    const closedRows = closedAll.filter(t => !from || Date.parse(t.time) >= from).map((t) => ({
+    // ⭐ = compras de la regla estricta. Con el filtro ⭐ se ven todas, sin limitar al tramo.
+    const closedRows = closedAll.filter(t => !from || ui.opsFilter === "star" || Date.parse(t.time) >= from).map((t) => ({
       id: closedAll.length - closedAll.indexOf(t),
-      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t),
+      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
       status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
       open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
@@ -796,11 +800,13 @@
     if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
     if (ui.opsFilter === "loss") rows = rows.filter(r => !r.open && r.net <= 0);
     if (ui.opsFilter === "open") rows = rows.filter(r => r.open);
+    if (ui.opsFilter === "star") rows = rows.filter(r => r.star);
     setText("opsCount", `${openRows.length + closedRows.length} EN EL TRAMO · ${total} EN TOTAL`);
     const stCls = (st) => st === "ABIERTA" ? "st-open" : st === "TRAILING" ? "st-trail" : st === "STOP" ? "st-stop" : st.includes("PEND") ? "st-pend" : "st-grey";
     setHTML("opsBody", rows.length ? rows.map(r => {
       const u = safeUrl(r.url);
-      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.sym)}</b></a>` : `<b>${esc(r.sym)}</b>`;
+      const symTxt = `${r.star ? "⭐ " : ""}${r.sym}`;
+      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(symTxt)}</b></a>` : `<b>${esc(symTxt)}</b>`;
       const cls = r.net >= 0 ? "pos" : "neg";
       return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
         <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
@@ -940,7 +946,7 @@
       const hist = priceHist[k] || [];
       const prev = hist.length > 1 ? hist[hist.length - 2].p : null;
       const tickDir = prev == null ? "" : (p.livePrice > prev ? "▲" : p.livePrice < prev ? "▼" : "•");
-      const name = esc(sym);
+      const name = `${isStar(p) ? "⭐ " : ""}${esc(sym)}`;
       const ruleTag = p.ruleLabel ? `<span class="pc-tag pc-rule">${esc(p.ruleLabel.toUpperCase())}</span>` : "";
       const tag = ruleTag + (p.fictional ? `<span class="pc-tag">SOMBRA</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : "")));
       return `<div class="pos-chip ${up ? "up" : "down"}${p.fictional ? " ghost" : ""}" data-pos="${esc(p.id)}" role="button" tabindex="0" title="Ver la ficha de la operación">
@@ -1087,7 +1093,7 @@
     const icon = $("pmIcon");
     icon.textContent = sym.slice(0, 2).toUpperCase();
     icon.style.setProperty("--h", tokenHue(sym));
-    setText("pmTitle", p.pair || sym);
+    setText("pmTitle", `${isStar(p) ? "⭐ " : ""}${p.pair || sym}`);
     setHTML("pmTag", p.fictional ? `<span class="pc-tag">SOMBRA · BOT 7</span>` : (p.status.includes("PEND") ? `<span class="pc-tag pc-warn">${esc(p.status)}</span>` : (p.trailing ? `<span class="pc-tag pc-trail">TRAILING</span>` : `<span class="pc-tag">ABIERTA</span>`)));
     setText("pmValue", usd(p.value));
     const pnlEl = $("pmPnl");
@@ -1188,7 +1194,7 @@
     const icon = $("pmIcon");
     icon.textContent = sym.slice(0, 2).toUpperCase();
     icon.style.setProperty("--h", tokenHue(sym));
-    setText("pmTitle", t.pair || sym);
+    setText("pmTitle", `${isStar(t) ? "⭐ " : ""}${t.pair || sym}`);
     const kindTag = t.fictional ? "SOMBRA · BOT 7" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MANUAL: "MANUAL" }[t.exitReason] || "CERRADA");
     setHTML("pmTag", `<span class="pc-tag ${n(t.pnlNet) > 0 ? "pc-trail" : "pc-warn"}">${esc(kindTag)} · CERRADA</span>`);
     setText("pmValueLbl", "RESULTADO");
