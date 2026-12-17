@@ -21,17 +21,28 @@ async function get(url, tries = 4) {
 }
 
 async function discover() {
+  const wave = Number(process.env.WAVE || 1);
   const known = JSON.parse(fs.readFileSync("analisis/known-pools.json", "utf8"));
-  const pools = new Map(known.map(p => [p.pairAddress, { pairAddress: p.pairAddress, tokenAddress: p.tokenAddress, symbol: p.symbol, dexId: p.dexId, src: ["bot"] }]));
+  const pools = new Map(wave === 1 ? known.map(p => [p.pairAddress, { pairAddress: p.pairAddress, tokenAddress: p.tokenAddress, symbol: p.symbol, dexId: p.dexId, src: ["bot"] }]) : []);
+  const skip = new Set();
+  if (wave > 1) for (const f of fs.readdirSync("analisis").filter(f => /^pools(-w\d+)?\.json$/.test(f))) for (const p of JSON.parse(fs.readFileSync("analisis/" + f, "utf8"))) skip.add(p.pairAddress);
   const paths = [];
+  if (wave > 1) {
+    for (const d of ["5m", "6h"]) for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/trending_pools?duration=${d}&page=${pg}`);
+    for (const d of ["1h", "24h"]) for (let pg = 6; pg <= 10; pg++) paths.push(`/networks/solana/trending_pools?duration=${d}&page=${pg}`);
+    for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/new_pools?page=${pg}`);
+    for (const dex of ["meteora", "meteora-damm-v2", "raydium-clmm", "raydium-launchlab"]) for (let pg = 1; pg <= 4; pg++) paths.push(`/networks/solana/dexes/${dex}/pools?page=${pg}&sort=h24_volume_usd_desc`);
+    for (let pg = 4; pg <= 10; pg++) paths.push(`/networks/solana/dexes/raydium/pools?page=${pg}&sort=h24_volume_usd_desc`);
+  } else {
   for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/dexes/pumpswap/pools?page=${pg}&sort=h24_volume_usd_desc`);
   for (let pg = 1; pg <= 10; pg++) paths.push(`/networks/solana/dexes/pumpswap/pools?page=${pg}&sort=h24_tx_count_desc`);
   for (const d of ["1h", "24h"]) for (let pg = 1; pg <= 5; pg++) paths.push(`/networks/solana/trending_pools?duration=${d}&page=${pg}`);
   for (let pg = 1; pg <= 3; pg++) paths.push(`/networks/solana/dexes/raydium/pools?page=${pg}&sort=h24_volume_usd_desc`);
+  }
   const t0 = Date.now();
   const errs = [];
   for (const p of paths) {
-    if (Date.now() - t0 > 8 * 60000) { errs.push("tiempo agotado"); break; }
+    if (Date.now() - t0 > 12 * 60000) { errs.push("tiempo agotado"); break; }
     let j;
     console.log(`${p} · ${pools.size} pools · ${reqs} peticiones · ${n429} 429`);
     try { j = await get(GT + p, 2); } catch (e) { errs.push(`${p}: ${e.message}`); continue; }
@@ -41,18 +52,19 @@ async function discover() {
       if (!base.endsWith("pump")) continue;                      // solo tokens de pump.fun
       const dexId = d.relationships?.dex?.data?.id || null;
       if (dexId === "pump-fun") continue;                         // aún en la curva: no graduado
-      if (!pools.has(a.address)) pools.set(a.address, { pairAddress: a.address, tokenAddress: base, symbol: String(a.name || "").split(" / ")[0], dexId, createdAt: a.pool_created_at, src: [p.split("?")[0].split("/").slice(-2).join("/")] });
+      if (!pools.has(a.address) && !skip.has(a.address)) pools.set(a.address, { pairAddress: a.address, tokenAddress: base, symbol: String(a.name || "").split(" / ")[0], dexId, createdAt: a.pool_created_at, src: [p.split("?")[0].split("/").slice(-2).join("/")] });
     }
   }
   const list = [...pools.values()];
-  fs.writeFileSync("analisis/pools.json", JSON.stringify(list));
+  fs.writeFileSync(wave > 1 ? `analisis/pools-w${wave}.json` : "analisis/pools.json", JSON.stringify(list));
   console.log(`pools=${list.length} peticiones=${reqs} 429=${n429} errores=${errs.length}`);
   if (errs.length) console.log(errs.slice(0, 10).join("\n"));
 }
 
 async function shard(idx, of, days, budgetMin) {
   const t0 = Date.now();
-  const all = JSON.parse(fs.readFileSync("analisis/pools.json", "utf8"));
+  const wave = Number(process.env.WAVE || 1);
+  const all = JSON.parse(fs.readFileSync(wave > 1 ? `analisis/pools-w${wave}.json` : "analisis/pools.json", "utf8"));
   // Primero los del bot, luego el resto; reparto estable por posición
   all.sort((a, b) => (b.src.includes("bot") - a.src.includes("bot")) || (a.pairAddress < b.pairAddress ? -1 : 1));
   const mine = all.filter((_, i) => i % of === idx);
@@ -62,7 +74,7 @@ async function shard(idx, of, days, budgetMin) {
   const save = () => {
     out.requests = reqs; out.http429 = n429; out.savedAt = new Date().toISOString();
     fs.mkdirSync("analisis/data", { recursive: true });
-    fs.writeFileSync(`analisis/data/shard-${String(idx).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
+    fs.writeFileSync(`analisis/data/${wave > 1 ? `w${wave}-` : ""}shard-${String(idx).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
   };
   let meta = new Map();
   for (let i = 0; i < mine.length; i += 30) {
