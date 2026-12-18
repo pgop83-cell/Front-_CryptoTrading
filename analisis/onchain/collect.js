@@ -78,13 +78,16 @@ async function sigAt(t) {
     const mi = info && info.value && info.value.data && info.value.data.parsed ? info.value.data.parsed.info : null;
     // 1) fase de la curva (pump.fun): firmas de la cuenta bonding-curve, que deja de moverse al graduarse
     const curve = PublicKey.findProgramAddressSync([Buffer.from("bonding-curve"), new PublicKey(mint).toBuffer()], PUMP)[0].toBase58();
+    const L = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+    L("token", mint, "curva", curve);
     const curveSigs = await pageSigs(curve, null, null, 60);
+    L("  firmas curva", curveSigs.length);
     // 2) ventana antes de cada compra: firmas del token desde un bloque justo después de T hacia atrás
     const win = [];
     for (const T of byMint.get(mint)) {
-      const anchor = await sigAt(T / 1000 + 30);
+      const anchor = await sigAt(T / 1000 + 30); L("  ancla", T, anchor ? anchor.slice(0, 8) : null);
       if (!anchor) continue;
-      win.push(...await pageSigs(mint, anchor, T / 1000 - WIN_S, 25));
+      win.push(...await pageSigs(mint, anchor, T / 1000 - WIN_S, 25)); L("  ventana", win.length);
     }
     const seen = new Set(); let sigs = [];
     for (const x of [...curveSigs, ...win]) if (!seen.has(x[0]) && x[1] <= tMax + 60) { seen.add(x[0]); sigs.push(x); }
@@ -95,7 +98,7 @@ async function sigAt(t) {
     const txs = [];
     for (const [sig] of pick) {
       const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
-      const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 250 === 0) console.log("  tx", txs.length, "de", pick.length);
+      const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 100 === 0) L("  tx", txs.length, "de", pick.length);
     }
     out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, firstSig: sigs[0] ? sigs[0][0] : null, txs };
     console.log(new Date().toISOString(), mint, "curva", curveN, "ventana", winN, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
