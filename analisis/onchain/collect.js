@@ -7,9 +7,9 @@ const RPC = process.env.RPC || "https://api.mainnet-beta.solana.com";
 const CAP = +(process.env.TX_CAP || 9000), HEAD = 2500;
 const { PublicKey } = require("@solana/web3.js");
 const PUMP = new PublicKey("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P");
-const WIN_S = 20 * 60, WIN_TX = +(process.env.WIN_TX || 300), CURVE_TX = 1500;
+const WIN_S = 20 * 60, WIN_TX = +(process.env.WIN_TX || 150), CURVE_TX = +(process.env.CURVE_TX || 800);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let gap = +(process.env.GAP_MS || 230), last = 0;
+let gap = +(process.env.GAP_MS || 600), last = 0;
 async function rpc(method, params, tries = 0) {
   const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now();
   try {
@@ -55,12 +55,12 @@ async function sigAt(t) {
   // estima el slot de la hora t y coge una firma de ese bloque como ancla
   if (!slotRef) { const s = await rpc("getSlot", [{ commitment: "finalized" }]); const bt = await rpc("getBlockTime", [s]); slotRef = [s, bt]; }
   let slot = Math.round(slotRef[0] - (slotRef[1] - t) / 0.4);
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 14; k++) {
     const bt = await rpc("getBlockTime", [slot]);
-    if (bt == null) { slot += 1; continue; }
+    if (bt == null) { console.log("    bt null", slot); slot += (k % 2 ? 13 : -7); continue; }
     const d = t - bt; if (Math.abs(d) <= 20) break; slot += Math.round(d / 0.4);
   }
-  { const bt = await rpc("getBlockTime", [slot]); console.log("    sigAt", t, "slot", slot, "bt", bt, "dif", bt == null ? null : bt - t); }
+  { const bt = await rpc("getBlockTime", [slot]); console.log("    sigAt", t, "slot", slot, "bt", bt, "dif", bt == null ? null : bt - t); if (bt == null || Math.abs(bt - t) > 600) return null; }
   for (let k = 0; k < 10; k++, slot++) {
     const b = await rpc("getBlock", [slot, { transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 1 }]);
     if (b && b.signatures && b.signatures.length) return b.signatures[0];
@@ -100,7 +100,7 @@ async function sigAt(t) {
     const worker = async () => { while (qi < pick.length) { const sig = pick[qi++][0];
       const tx = await rpc("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
       const c = compact(tx, mint); if (c) { txs.push(c); if (txs.length % 200 === 0) L("  tx", txs.length, "de", pick.length); } } };
-    await Promise.all(Array.from({ length: +(process.env.CONC || 5) }, worker));
+    await Promise.all(Array.from({ length: +(process.env.CONC || 2) }, worker));
     txs.sort((a, b) => a[1] - b[1]);
     out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, winTotal, firstSig: sigs[0] ? sigs[0][0] : null, txs };
     console.log(new Date().toISOString(), mint, "curva", curveN, "ventana", winN, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
