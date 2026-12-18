@@ -551,15 +551,15 @@ fun SaveBar(modifier: Modifier, label: String, onUndo: () -> Unit, onSave: () ->
 
 fun Modifier.drawTopBorder(c: Color = C.border2): Modifier = this.drawBehind { drawRect(c, Offset.Zero, Size(size.width, 1.dp.toPx())) }
 
-/** Interruptor de los avisos nativos al cerrarse cada operación. */
+/** Interruptor de los avisos nativos de cada compra y cada venta. */
 @Composable
 fun NotifyToggle(d: Desk, compact: Boolean = false) {
     val ctx = LocalContext.current
     var on by remember { mutableStateOf(d.store.notifyTrades) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            T("Avisar en este móvil al cerrarse cada operación", ts(if (compact) 12f else 15f, C.text, weight = FontWeight.SemiBold))
-            T("Notificación con ganancia o pérdida y el importe, aunque la app esté cerrada.", ts(if (compact) 11f else 13f, C.muted), Modifier.padding(top = 4.dp))
+            T("Avisar en este móvil de cada compra y cada venta", ts(if (compact) 12f else 15f, C.text, weight = FontWeight.SemiBold))
+            T("Un aviso en cada compra y en cada venta (con la ganancia o la pérdida y el importe), aunque la app esté cerrada.", ts(if (compact) 11f else 13f, C.muted), Modifier.padding(top = 4.dp))
         }
         Sw(on, if (on) "Sí" else "No") { v -> on = v; d.store.notifyTrades = v; TradeWatch.sync(ctx) }
     }

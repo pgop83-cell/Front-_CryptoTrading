@@ -110,4 +110,9 @@ class ScreensTest {
         val d = desk(); val t = d.remote!!.objs("trades")[0]
         shot("19-aviso-texto") { Section { Card { T("Aviso:", ts(12f, C.muted)); T(TradeWatchPreview.title(t), ts(15f, C.text)); T(TradeWatchPreview.text(t), ts(13f, C.muted)) } } }
     }
+    @Test fun s20_aviso_compra() {
+        // El texto del aviso de compra nueva.
+        val d = desk(); val p = d.remote!!.objs("positions")[0]
+        shot("20-aviso-compra") { Section { Card { T("Aviso:", ts(12f, C.muted)); T(TradeWatchPreview.openTitle(p), ts(15f, C.text)); T(TradeWatchPreview.openText(p), ts(13f, C.muted)) } } }
+    }
 }
