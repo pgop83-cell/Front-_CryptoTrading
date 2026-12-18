@@ -23,7 +23,7 @@ jobs:
           N=$(grep -oP 'shards=\K[0-9]+' analisis/onchain/run.txt || echo 16)
           if [ "${{ matrix.idx }}" -ge "$N" ]; then exit 0; fi
           export TX_CAP=$(grep -oP 'cap=\K[0-9]+' analisis/onchain/run.txt || echo 9000)
-          timeout 315m node analisis/onchain/collect.js ${{ matrix.idx }} $N || true
+          MINS=$(grep -oP "mins=\K[0-9]+" analisis/onchain/run.txt || echo 315); timeout ${MINS}m node analisis/onchain/collect.js ${{ matrix.idx }} $N || true
       - name: Guardar en la rama
         run: |
           F=analisis/onchain/out-$(printf %02d ${{ matrix.idx }}).json.gz
