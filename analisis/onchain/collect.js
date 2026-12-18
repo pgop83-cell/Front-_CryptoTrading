@@ -5,6 +5,9 @@
 const fs = require("fs"), zlib = require("zlib");
 const RPC = process.env.RPC || "https://api.mainnet-beta.solana.com";
 const CAP = +(process.env.TX_CAP || 9000), HEAD = 2500;
+const { PublicKey } = require("@solana/web3.js");
+const PUMP = new PublicKey("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P");
+const WIN_S = 3 * 3600;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let gap = +(process.env.GAP_MS || 260), last = 0;
 async function rpc(method, params, tries = 0) {
@@ -34,6 +37,34 @@ function compact(tx, mint) {
   }
   return [tx.blockTime, tx.slot, keys[0], rows];
 }
+async function pageSigs(addr, before, minTime, maxPages) {
+  const out = []; let pages = 0;
+  while (pages < maxPages) {
+    const p = { limit: 1000 }; if (before) p.before = before;
+    const res = await rpc("getSignaturesForAddress", [addr, p]); pages++;
+    if (!res || !res.length) break;
+    for (const s of res) if (!s.err && s.blockTime) out.push([s.signature, s.blockTime, s.slot]);
+    before = res[res.length - 1].signature;
+    if (res.length < 1000 || (minTime && res[res.length - 1].blockTime < minTime)) break;
+  }
+  return out;
+}
+let slotRef = null;
+async function sigAt(t) {
+  // estima el slot de la hora t y coge una firma de ese bloque como ancla
+  if (!slotRef) { const s = await rpc("getSlot", [{ commitment: "finalized" }]); const bt = await rpc("getBlockTime", [s]); slotRef = [s, bt]; }
+  let slot = Math.round(slotRef[0] - (slotRef[1] - t) / 0.4);
+  for (let k = 0; k < 6; k++) {
+    const bt = await rpc("getBlockTime", [slot]);
+    if (bt == null) { slot += 1; continue; }
+    const d = t - bt; if (Math.abs(d) <= 20) break; slot += Math.round(d / 0.4);
+  }
+  for (let k = 0; k < 10; k++, slot++) {
+    const b = await rpc("getBlock", [slot, { transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }]);
+    if (b && b.signatures && b.signatures.length) return b.signatures[0];
+  }
+  return null;
+}
 (async () => {
   const [shard, n] = process.argv.slice(2).map(Number);
   const entries = JSON.parse(fs.readFileSync(__dirname + "/entries.json"));
@@ -44,30 +75,29 @@ function compact(tx, mint) {
     const tMax = Math.max(...byMint.get(mint)) / 1000;
     const info = await rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }]);
     const mi = info && info.value && info.value.data && info.value.data.parsed ? info.value.data.parsed.info : null;
-    // firmas hasta la creación
-    let before = null, sigs = [], pages = 0;
-    while (pages < 400) {
-      const p = { limit: 1000 }; if (before) p.before = before;
-      const res = await rpc("getSignaturesForAddress", [mint, p]); pages++;
-      if (!res || !res.length) break;
-      for (const s of res) if (!s.err && s.blockTime && s.blockTime <= tMax + 60) sigs.push([s.signature, s.blockTime, s.slot]);
-      before = res[res.length - 1].signature; if (pages % 10 === 0) console.log("  páginas", pages, "firmas útiles", sigs.length, new Date(res[res.length-1].blockTime*1000).toISOString()); if (res.length < 1000) break;
+    // 1) fase de la curva (pump.fun): firmas de la cuenta bonding-curve, que deja de moverse al graduarse
+    const curve = PublicKey.findProgramAddressSync([Buffer.from("bonding-curve"), new PublicKey(mint).toBuffer()], PUMP)[0].toBase58();
+    const curveSigs = await pageSigs(curve, null, null, 60);
+    // 2) ventana antes de cada compra: firmas del token desde un bloque justo después de T hacia atrás
+    const win = [];
+    for (const T of byMint.get(mint)) {
+      const anchor = await sigAt(T / 1000 + 30);
+      if (!anchor) continue;
+      win.push(...await pageSigs(mint, anchor, T / 1000 - WIN_S, 25));
     }
-    sigs.reverse();   // de la más antigua a la más nueva
+    const seen = new Set(); let sigs = [];
+    for (const x of [...curveSigs, ...win]) if (!seen.has(x[0]) && x[1] <= tMax + 60) { seen.add(x[0]); sigs.push(x); }
+    sigs.sort((a, b) => a[2] - b[2]);
     const total = sigs.length; let pick = sigs, partial = false;
-    if (total > CAP) {
-      partial = true; const keep = new Set();
-      sigs.slice(0, HEAD).forEach(s => keep.add(s[0]));
-      for (const T of byMint.get(mint)) { const tt = T / 1000; sigs.filter(s => s[1] <= tt && s[1] > tt - 3600).slice(-Math.floor((CAP - HEAD) / byMint.get(mint).length)).forEach(s => keep.add(s[0])); }
-      pick = sigs.filter(s => keep.has(s[0]));
-    }
+    if (total > CAP) { partial = true; const curveSet = new Set(curveSigs.slice(-HEAD).map(x => x[0])); pick = sigs.filter((x, i) => curveSet.has(x[0]) || i >= total - (CAP - HEAD)); }
+    const curveN = curveSigs.length, winN = win.length;
     const txs = [];
     for (const [sig] of pick) {
       const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
       const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 250 === 0) console.log("  tx", txs.length, "de", pick.length);
     }
-    out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, firstSig: sigs[0] ? sigs[0][0] : null, txs };
-    console.log(new Date().toISOString(), mint, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
+    out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, firstSig: sigs[0] ? sigs[0][0] : null, txs };
+    console.log(new Date().toISOString(), mint, "curva", curveN, "ventana", winN, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
     fs.writeFileSync(`${__dirname}/out-${String(shard).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out)));
   }
 })();

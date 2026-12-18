@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
+      - run: npm i --no-save --no-audit --no-fund @solana/web3.js@1
       - name: Recoger
         run: |
           N=$(grep -oP 'shards=\K[0-9]+' analisis/onchain/run.txt || echo 16)
