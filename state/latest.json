@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-18T07:28:06.471Z",
+    "updatedAt": "2026-12-18T07:40:53.825Z",
     "rangeStart": "2026-12-17T08:59:09.182Z",
-    "rangeEnd": "2026-12-18T07:28:06.471Z",
+    "rangeEnd": "2026-12-18T07:40:53.825Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -107,16 +107,16 @@
     "initial": 100,
     "vault": 11.15,
     "vaultCap": 100,
-    "current": 103.67,
+    "current": 105.18,
     "augmentedCapital": 100,
     "drawdownLimitPct": 0.3,
     "protectionFloor": 70,
-    "investedMtm": 75.83,
-    "totalWithVault": 114.82,
-    "totalPnlUsd": 14.82,
-    "totalPnlPct": 14.82,
-    "periodPnlUsd": 14.82,
-    "periodPnlPct": 14.82
+    "investedMtm": 77.34,
+    "totalWithVault": 116.33,
+    "totalPnlUsd": 16.33,
+    "totalPnlPct": 16.33,
+    "periodPnlUsd": 16.33,
+    "periodPnlPct": 16.33
   },
   "stormMode": {
     "fictionalTrades": [],
@@ -135,13 +135,13 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 0; graduados 0; filtrados 0."
+    "summary": "Pares leídos 103; graduados 42; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-18T07:28:06.471Z",
-    "headline": "Resumen v3.0.0 (simulado) · 07:28:06 UTC",
+    "generatedAt": "2026-12-18T07:40:53.825Z",
+    "headline": "Resumen v3.0.0 (simulado) · 07:40:53 UTC",
     "highlights": [
-      "Saldo: 103.67 (liquidez 27.84 + posiciones 75.83)",
+      "Saldo: 105.18 (liquidez 27.84 + posiciones 77.34)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
       "Baúl (beneficio apartado, no se juega): 11.15 · tope en juego 100",
       "Operaciones: 11 cerradas (2G/9P, 18.18%) · 3 abiertas",
@@ -149,7 +149,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 28190,
+    "scannedPairs": 28293,
     "filteredPairs": 20,
     "closedTrades": 11,
     "openTrades": 3,
@@ -163,9 +163,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 28190,
+      "count": 28293,
       "status": "ACTIVE",
-      "summary": "Ciclo: 0 pares leídos, 0 graduados de pump.fun"
+      "summary": "Ciclo: 103 pares leídos, 42 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -184,23 +184,23 @@
     {
       "id": "EXECUTOR",
       "name": "EXECUTOR",
-      "count": 9,
+      "count": 11,
       "status": "READY",
-      "summary": "13% por entrada · 5/6 abiertas · aperturas ciclo: 0"
+      "summary": "13% por entrada · 3/6 abiertas · aperturas ciclo: 0"
     },
     {
       "id": "RISK",
       "name": "RISK",
-      "count": 7,
+      "count": 9,
       "status": "GUARD",
       "summary": "Stop -20% · trailing desde +30% cierra a -5% del máx"
     },
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 303,
+      "count": 306,
       "status": "OK",
-      "summary": "24 peticiones HTTP · 0 errores"
+      "summary": "19 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
@@ -228,10 +228,10 @@
       "cost": 19.32,
       "feeIn": 0.06762,
       "slippageIn": 0.07728,
-      "highPrice": 0.290115573507742,
+      "highPrice": 0.2998688550810859,
       "trailingActive": true,
-      "lastPrice": 0.2905,
-      "lastCandleTs": 1797578760000,
+      "lastPrice": 0.3,
+      "lastCandleTs": 1797579540000,
       "volumeH1AtEntry": 368459.83,
       "liquidityAtEntry": 744506.5,
       "entrySnapshot": {
@@ -286,8 +286,8 @@
       "path": {
         "low": 0.1381,
         "lowAt": 1797518703253,
-        "high": 0.2905,
-        "highAt": 1797578884456,
+        "high": 0.3,
+        "highAt": 1797579653570,
         "trailingAt": 1797566820000,
         "samples": [
           [
@@ -3348,6 +3348,97 @@
             0.290115573507742,
             0.2895961556603305,
             0.290115573507742
+          ],
+          [
+            1797578820000,
+            0.29023759884170053,
+            0.2911385448924636,
+            0.2902322125432201,
+            0.2911385448924636
+          ],
+          [
+            1797578880000,
+            0.2911385448924636,
+            0.29147502749521087,
+            0.2911385448924636,
+            0.29141867100740293
+          ],
+          [
+            1797578940000,
+            0.29141867100740293,
+            0.2921445936758865,
+            0.29141867100740293,
+            0.2920277409597889
+          ],
+          [
+            1797579000000,
+            0.2920277409597889,
+            0.29293857292163594,
+            0.2920277409597889,
+            0.29293857292163594
+          ],
+          [
+            1797579060000,
+            0.29293857292163594,
+            0.29364152466867915,
+            0.29293857292163594,
+            0.29351971233138896
+          ],
+          [
+            1797579120000,
+            0.29351971233138896,
+            0.29457890410958676,
+            0.29351971233138896,
+            0.29457890410958676
+          ],
+          [
+            1797579180000,
+            0.29457890410958676,
+            0.2952886059015098,
+            0.29457890410958676,
+            0.2952886059015098
+          ],
+          [
+            1797579240000,
+            0.2952886059015098,
+            0.29596544171435346,
+            0.2952886059015098,
+            0.29596544171435346
+          ],
+          [
+            1797579300000,
+            0.29596544171435346,
+            0.2969017015901834,
+            0.29596544171435346,
+            0.2969017015901834
+          ],
+          [
+            1797579360000,
+            0.2969017015901834,
+            0.2977506932807818,
+            0.2969017015901834,
+            0.2977506932807818
+          ],
+          [
+            1797579420000,
+            0.2977506932807818,
+            0.29816352150429076,
+            0.2976533060406619,
+            0.29816352150429076
+          ],
+          [
+            1797579480000,
+            0.29816352150429076,
+            0.299203578001053,
+            0.29816352150429076,
+            0.29911925198655176
+          ],
+          [
+            1797579540000,
+            0.29911925198655176,
+            0.2998688550810859,
+            0.29911925198655176,
+            0.29980514194498226
           ]
         ]
       },
@@ -7475,10 +7566,306 @@
         [
           60183218,
           110.35
+        ],
+        [
+          60185243,
+          110.35
+        ],
+        [
+          60187268,
+          110.35
+        ],
+        [
+          60189292,
+          110.35
+        ],
+        [
+          60191317,
+          110.35
+        ],
+        [
+          60193343,
+          110.35
+        ],
+        [
+          60195373,
+          110.35
+        ],
+        [
+          60197399,
+          110.35
+        ],
+        [
+          60199422,
+          110.35
+        ],
+        [
+          60201435,
+          110.35
+        ],
+        [
+          60203462,
+          110.35
+        ],
+        [
+          60205475,
+          110.35
+        ],
+        [
+          60207502,
+          110.35
+        ],
+        [
+          60209529,
+          110.35
+        ],
+        [
+          60211556,
+          113.61
+        ],
+        [
+          60213580,
+          113.61
+        ],
+        [
+          60215607,
+          113.61
+        ],
+        [
+          60217633,
+          113.61
+        ],
+        [
+          60219660,
+          113.61
+        ],
+        [
+          60221686,
+          113.61
+        ],
+        [
+          60223712,
+          113.61
+        ],
+        [
+          60225713,
+          113.61
+        ],
+        [
+          60227737,
+          113.61
+        ],
+        [
+          60229752,
+          113.61
+        ],
+        [
+          60231754,
+          113.61
+        ],
+        [
+          60233766,
+          113.61
+        ],
+        [
+          60235782,
+          113.61
+        ],
+        [
+          60237811,
+          113.61
+        ],
+        [
+          60239836,
+          113.61
+        ],
+        [
+          60241864,
+          110.72
+        ],
+        [
+          60243891,
+          110.72
+        ],
+        [
+          60245918,
+          110.72
+        ],
+        [
+          60247944,
+          110.72
+        ],
+        [
+          60249970,
+          110.72
+        ],
+        [
+          60251995,
+          110.72
+        ],
+        [
+          60254023,
+          110.72
+        ],
+        [
+          60256049,
+          110.72
+        ],
+        [
+          60258076,
+          110.72
+        ],
+        [
+          60260088,
+          110.72
+        ],
+        [
+          60262116,
+          110.72
+        ],
+        [
+          60264143,
+          110.72
+        ],
+        [
+          60266170,
+          110.72
+        ],
+        [
+          60268196,
+          110.72
+        ],
+        [
+          60270209,
+          110.72
+        ],
+        [
+          60272238,
+          111.01
+        ],
+        [
+          60274262,
+          111.01
+        ],
+        [
+          60276289,
+          111.01
+        ],
+        [
+          60278315,
+          111.01
+        ],
+        [
+          60280327,
+          111.01
+        ],
+        [
+          60282341,
+          111.01
+        ],
+        [
+          60284366,
+          111.01
+        ],
+        [
+          60286379,
+          111.01
+        ],
+        [
+          60288407,
+          111.01
+        ],
+        [
+          60290433,
+          111.01
+        ],
+        [
+          60292460,
+          111.01
+        ],
+        [
+          60294475,
+          111.01
+        ],
+        [
+          60296490,
+          111.01
+        ],
+        [
+          60298501,
+          111.01
+        ],
+        [
+          60300531,
+          111.01
+        ],
+        [
+          60302558,
+          111.22
+        ],
+        [
+          60304587,
+          111.22
+        ],
+        [
+          60306602,
+          111.22
+        ],
+        [
+          60308618,
+          111.22
+        ],
+        [
+          60310641,
+          111.22
+        ],
+        [
+          60312663,
+          111.22
+        ],
+        [
+          60314688,
+          111.22
+        ],
+        [
+          60316714,
+          111.22
+        ],
+        [
+          60318742,
+          111.22
+        ],
+        [
+          60320767,
+          111.22
+        ],
+        [
+          60322792,
+          111.22
+        ],
+        [
+          60324816,
+          111.22
+        ],
+        [
+          60326840,
+          111.22
+        ],
+        [
+          60328863,
+          111.22
+        ],
+        [
+          60330888,
+          111.22
+        ],
+        [
+          60950317,
+          117.23
         ]
       ],
       "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-18T07:28:06.471Z",
+      "lastCheckedAt": "2026-12-18T07:40:53.825Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 4,
@@ -7552,10 +7939,10 @@
       "cost": 19.29,
       "feeIn": 0.06751499999999999,
       "slippageIn": 0.07715999999999999,
-      "highPrice": 0.42915361366758964,
+      "highPrice": 0.4300360986265487,
       "trailingActive": false,
-      "lastPrice": 0.4259,
-      "lastCandleTs": 1797578760000,
+      "lastPrice": 0.4291,
+      "lastCandleTs": 1797579540000,
       "volumeH1AtEntry": 621930.8,
       "liquidityAtEntry": 1242676.28,
       "entrySnapshot": {
@@ -7610,8 +7997,8 @@
       "path": {
         "low": 0.3686489191872836,
         "lowAt": 1797550740000,
-        "high": 0.42915361366758964,
-        "highAt": 1797578100000,
+        "high": 0.4300360986265487,
+        "highAt": 1797579480000,
         "trailingAt": null,
         "samples": [
           [
@@ -10448,6 +10835,97 @@
             0.4291019965665148,
             0.42651164342061615,
             0.42878338380415637
+          ],
+          [
+            1797578820000,
+            0.42879662133616286,
+            0.4289820811936006,
+            0.42657459952450993,
+            0.4266939944575808
+          ],
+          [
+            1797578880000,
+            0.42697822833808796,
+            0.42919763650362897,
+            0.426735046504632,
+            0.42674934211595916
+          ],
+          [
+            1797578940000,
+            0.42674934211595916,
+            0.42927462065127475,
+            0.4265949751932845,
+            0.4265949751932845
+          ],
+          [
+            1797579000000,
+            0.4265949751932845,
+            0.4290957985017061,
+            0.4265949751932845,
+            0.42690019916870114
+          ],
+          [
+            1797579060000,
+            0.42690019916870114,
+            0.42919958054637203,
+            0.42669527392364476,
+            0.4267126469379888
+          ],
+          [
+            1797579120000,
+            0.4267126469379888,
+            0.42942526642295825,
+            0.4267126469379888,
+            0.42942526642295825
+          ],
+          [
+            1797579180000,
+            0.42942526642295825,
+            0.4295087794460795,
+            0.4270591923114275,
+            0.429465681302576
+          ],
+          [
+            1797579240000,
+            0.429465681302576,
+            0.4296064035401089,
+            0.42714552041341575,
+            0.4293070680872562
+          ],
+          [
+            1797579300000,
+            0.4293070680872562,
+            0.4297227323582557,
+            0.42720504555510114,
+            0.4297227323582557
+          ],
+          [
+            1797579360000,
+            0.4297227323582557,
+            0.4298958806051472,
+            0.42736022027535203,
+            0.4298958806051472
+          ],
+          [
+            1797579420000,
+            0.4298958806051472,
+            0.42991978733053826,
+            0.4273053069095861,
+            0.4294745555524848
+          ],
+          [
+            1797579480000,
+            0.4294745555524848,
+            0.4300360986265487,
+            0.42733257809313646,
+            0.4298055030195695
+          ],
+          [
+            1797579540000,
+            0.4298055030195695,
+            0.4300348455422126,
+            0.42765408114060105,
+            0.42980166453409824
           ]
         ]
       },
@@ -15035,10 +15513,306 @@
         [
           58862220,
           11.9
+        ],
+        [
+          58864245,
+          11.9
+        ],
+        [
+          58866270,
+          11.9
+        ],
+        [
+          58868294,
+          11.9
+        ],
+        [
+          58870319,
+          11.9
+        ],
+        [
+          58872345,
+          11.9
+        ],
+        [
+          58874375,
+          11.9
+        ],
+        [
+          58876401,
+          11.9
+        ],
+        [
+          58878424,
+          11.9
+        ],
+        [
+          58880437,
+          11.9
+        ],
+        [
+          58882464,
+          11.9
+        ],
+        [
+          58884477,
+          11.9
+        ],
+        [
+          58886504,
+          11.9
+        ],
+        [
+          58888531,
+          11.9
+        ],
+        [
+          58890558,
+          12.48
+        ],
+        [
+          58892582,
+          12.48
+        ],
+        [
+          58894609,
+          12.48
+        ],
+        [
+          58896635,
+          12.48
+        ],
+        [
+          58898662,
+          12.48
+        ],
+        [
+          58900688,
+          12.48
+        ],
+        [
+          58902714,
+          12.48
+        ],
+        [
+          58904715,
+          12.48
+        ],
+        [
+          58906739,
+          12.48
+        ],
+        [
+          58908754,
+          12.48
+        ],
+        [
+          58910756,
+          12.48
+        ],
+        [
+          58912768,
+          12.48
+        ],
+        [
+          58914784,
+          12.48
+        ],
+        [
+          58916813,
+          12.48
+        ],
+        [
+          58918838,
+          12.48
+        ],
+        [
+          58920866,
+          12.48
+        ],
+        [
+          58922893,
+          12.48
+        ],
+        [
+          58924920,
+          12.48
+        ],
+        [
+          58926946,
+          12.48
+        ],
+        [
+          58928972,
+          12.48
+        ],
+        [
+          58930997,
+          12.48
+        ],
+        [
+          58933025,
+          12.48
+        ],
+        [
+          58935051,
+          12.48
+        ],
+        [
+          58937078,
+          12.48
+        ],
+        [
+          58939090,
+          12.48
+        ],
+        [
+          58941118,
+          12.48
+        ],
+        [
+          58943145,
+          12.48
+        ],
+        [
+          58945172,
+          12.48
+        ],
+        [
+          58947198,
+          12.48
+        ],
+        [
+          58949211,
+          12.48
+        ],
+        [
+          58951240,
+          12.51
+        ],
+        [
+          58953264,
+          12.51
+        ],
+        [
+          58955291,
+          12.51
+        ],
+        [
+          58957317,
+          12.51
+        ],
+        [
+          58959329,
+          12.51
+        ],
+        [
+          58961343,
+          12.51
+        ],
+        [
+          58963368,
+          12.51
+        ],
+        [
+          58965381,
+          12.51
+        ],
+        [
+          58967409,
+          12.51
+        ],
+        [
+          58969435,
+          12.51
+        ],
+        [
+          58971462,
+          12.51
+        ],
+        [
+          58973477,
+          12.51
+        ],
+        [
+          58975492,
+          12.51
+        ],
+        [
+          58977503,
+          12.51
+        ],
+        [
+          58979533,
+          12.51
+        ],
+        [
+          58981560,
+          12.45
+        ],
+        [
+          58983589,
+          12.45
+        ],
+        [
+          58985604,
+          12.45
+        ],
+        [
+          58987620,
+          12.45
+        ],
+        [
+          58989643,
+          12.45
+        ],
+        [
+          58991665,
+          12.45
+        ],
+        [
+          58993690,
+          12.45
+        ],
+        [
+          58995716,
+          12.45
+        ],
+        [
+          58997744,
+          12.45
+        ],
+        [
+          58999769,
+          12.45
+        ],
+        [
+          59001794,
+          12.45
+        ],
+        [
+          59003818,
+          12.45
+        ],
+        [
+          59005842,
+          12.45
+        ],
+        [
+          59007865,
+          12.45
+        ],
+        [
+          59009890,
+          12.45
+        ],
+        [
+          59629319,
+          12.74
         ]
       ],
       "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-18T07:28:06.471Z",
+      "lastCheckedAt": "2026-12-18T07:40:53.825Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 4,
@@ -15112,10 +15886,10 @@
       "cost": 13.8,
       "feeIn": 0.0483,
       "slippageIn": 0.055200000000000006,
-      "highPrice": 0.003842893775807491,
+      "highPrice": 0.00385532897773529,
       "trailingActive": false,
-      "lastPrice": 0.003833,
-      "lastCandleTs": 1797578760000,
+      "lastPrice": 0.003846,
+      "lastCandleTs": 1797579540000,
       "volumeH1AtEntry": 55665.07,
       "liquidityAtEntry": 120526.87,
       "entrySnapshot": {
@@ -15170,8 +15944,8 @@
       "path": {
         "low": 0.0035596648966188826,
         "lowAt": 1797563940000,
-        "high": 0.003842893775807491,
-        "highAt": 1797578760000,
+        "high": 0.00385532897773529,
+        "highAt": 1797579480000,
         "trailingAt": null,
         "samples": [
           [
@@ -17273,6 +18047,97 @@
             0.003842893775807491,
             0.00381793273783259,
             0.0038394787713930114
+          ],
+          [
+            1797578820000,
+            0.0038395709943155154,
+            0.0038416352725010364,
+            0.0038166824283805316,
+            0.0038402920218209504
+          ],
+          [
+            1797578880000,
+            0.003842787808064969,
+            0.0038436956644054402,
+            0.0038179900861635718,
+            0.003841956543089785
+          ],
+          [
+            1797578940000,
+            0.003841956543089785,
+            0.003844887303329649,
+            0.0038191040194514147,
+            0.003840122684147558
+          ],
+          [
+            1797579000000,
+            0.003840122684147558,
+            0.00384363192228214,
+            0.0038179455407959238,
+            0.003843279338161361
+          ],
+          [
+            1797579060000,
+            0.003843279338161361,
+            0.0038448203352782974,
+            0.0038189731711345794,
+            0.003841956526778721
+          ],
+          [
+            1797579120000,
+            0.003841956526778721,
+            0.0038478223734578847,
+            0.0038228293821101164,
+            0.003847469576899649
+          ],
+          [
+            1797579180000,
+            0.003847469576899649,
+            0.003848160631358219,
+            0.003821860403598684,
+            0.0038479003692977955
+          ],
+          [
+            1797579240000,
+            0.0038479003692977955,
+            0.00384922135077123,
+            0.003822762484527909,
+            0.003847529961330307
+          ],
+          [
+            1797579300000,
+            0.003847529961330307,
+            0.0038508643533819316,
+            0.003823826419501602,
+            0.0038508643533819316
+          ],
+          [
+            1797579360000,
+            0.0038508643533819316,
+            0.003853305976109392,
+            0.0038282773942517226,
+            0.003852555682541116
+          ],
+          [
+            1797579420000,
+            0.003852555682541116,
+            0.0038527192088778596,
+            0.003825213260617626,
+            0.003848863988504953
+          ],
+          [
+            1797579480000,
+            0.003848863988504953,
+            0.00385532897773529,
+            0.0038242046193737896,
+            0.0038533581400525
+          ],
+          [
+            1797579540000,
+            0.0038533581400525,
+            0.00385531547055388,
+            0.0038302738688842206,
+            0.0038519061886818687
           ]
         ]
       },
@@ -21672,10 +22537,306 @@
         [
           44997059,
           6.86
+        ],
+        [
+          44999084,
+          6.86
+        ],
+        [
+          45001109,
+          6.86
+        ],
+        [
+          45003133,
+          6.86
+        ],
+        [
+          45005158,
+          6.86
+        ],
+        [
+          45007184,
+          6.86
+        ],
+        [
+          45009214,
+          6.86
+        ],
+        [
+          45011240,
+          6.86
+        ],
+        [
+          45013263,
+          6.86
+        ],
+        [
+          45015276,
+          6.86
+        ],
+        [
+          45017303,
+          6.86
+        ],
+        [
+          45019316,
+          6.86
+        ],
+        [
+          45021343,
+          6.86
+        ],
+        [
+          45023370,
+          6.86
+        ],
+        [
+          45025397,
+          6.89
+        ],
+        [
+          45027421,
+          6.89
+        ],
+        [
+          45029448,
+          6.89
+        ],
+        [
+          45031474,
+          6.89
+        ],
+        [
+          45033501,
+          6.89
+        ],
+        [
+          45035527,
+          6.89
+        ],
+        [
+          45037553,
+          6.89
+        ],
+        [
+          45039554,
+          6.89
+        ],
+        [
+          45041578,
+          6.89
+        ],
+        [
+          45043593,
+          6.89
+        ],
+        [
+          45045595,
+          6.89
+        ],
+        [
+          45047607,
+          6.89
+        ],
+        [
+          45049623,
+          6.89
+        ],
+        [
+          45051652,
+          6.89
+        ],
+        [
+          45053677,
+          6.89
+        ],
+        [
+          45055705,
+          6.89
+        ],
+        [
+          45057732,
+          6.89
+        ],
+        [
+          45059759,
+          6.89
+        ],
+        [
+          45061785,
+          6.89
+        ],
+        [
+          45063811,
+          6.89
+        ],
+        [
+          45065836,
+          6.89
+        ],
+        [
+          45067864,
+          6.89
+        ],
+        [
+          45069890,
+          6.89
+        ],
+        [
+          45071917,
+          6.89
+        ],
+        [
+          45073929,
+          6.89
+        ],
+        [
+          45075957,
+          6.89
+        ],
+        [
+          45077984,
+          6.89
+        ],
+        [
+          45080011,
+          6.89
+        ],
+        [
+          45082037,
+          6.89
+        ],
+        [
+          45084050,
+          6.89
+        ],
+        [
+          45086079,
+          6.91
+        ],
+        [
+          45088103,
+          6.91
+        ],
+        [
+          45090130,
+          6.91
+        ],
+        [
+          45092156,
+          6.91
+        ],
+        [
+          45094168,
+          6.91
+        ],
+        [
+          45096182,
+          6.91
+        ],
+        [
+          45098207,
+          6.91
+        ],
+        [
+          45100220,
+          6.91
+        ],
+        [
+          45102248,
+          6.91
+        ],
+        [
+          45104274,
+          6.91
+        ],
+        [
+          45106301,
+          6.91
+        ],
+        [
+          45108316,
+          6.91
+        ],
+        [
+          45110331,
+          6.91
+        ],
+        [
+          45112342,
+          6.91
+        ],
+        [
+          45114372,
+          6.91
+        ],
+        [
+          45116399,
+          6.89
+        ],
+        [
+          45118428,
+          6.89
+        ],
+        [
+          45120443,
+          6.89
+        ],
+        [
+          45122459,
+          6.89
+        ],
+        [
+          45124482,
+          6.89
+        ],
+        [
+          45126504,
+          6.89
+        ],
+        [
+          45128529,
+          6.89
+        ],
+        [
+          45130555,
+          6.89
+        ],
+        [
+          45132583,
+          6.89
+        ],
+        [
+          45134608,
+          6.89
+        ],
+        [
+          45136633,
+          6.89
+        ],
+        [
+          45138657,
+          6.89
+        ],
+        [
+          45140681,
+          6.89
+        ],
+        [
+          45142704,
+          6.89
+        ],
+        [
+          45144729,
+          6.89
+        ],
+        [
+          45764158,
+          7.22
         ]
       ],
       "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-18T07:28:06.471Z",
+      "lastCheckedAt": "2026-12-18T07:40:53.825Z",
       "priceSource": "dexscreener",
       "preEntry": {
         "candles": 2,
@@ -24986,6 +26147,17 @@
       "stormActive": false,
       "openPositions": 5,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-18T07:29:03.089Z",
+      "equity": 104.4,
+      "cash": 27.84,
+      "vault": 11.15,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 3,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [
@@ -25421,6 +26593,42 @@
   ],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "42 graduados: 0 pasan, 42 descartados (35 por vol 1h < $40000, 21 por liq < $25000, 2 sin precio). Mayores descartados: Decider (liq $3996 < $25000) · GIFTY (liq $18084 < $25000) · Ah-Dai (liq $12196 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "103 tokens de 7 fuentes → 103 pares leídos → 42 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Intermedia: Regla de velas (sube ≥ 30 % en 1 h): e/opt ✗ sube 25.4 % en 1 h < 30 % · SAKURA  ✗ sube 25.9 % en 1 h < 30 %."
+    },
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): e/opt ✗ operaciones en 60 de 60 min > 37 · SAKURA  ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 104.40 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-18T07:29:03.089Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 3 posiciones minuto a minuto: 0 cierres, 3 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
     {
       "timestamp": "2026-12-18T07:27:03.564Z",
       "agent": "RISK",
@@ -27184,253 +28392,185 @@
       "agent": "SCOUT",
       "level": "INFO",
       "message": "114 tokens de 7 fuentes → 112 pares leídos → 42 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-17T17:23:09.850Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Intermedia: Regla de velas (sube ≥ 30 % en 1 h): jellyjelly ✗ sube 4.1 % en 1 h < 30 % · JOB ✗ sube 4.6 % en 1 h < 30 % · ASSTRA ✗ sube -36.9 % en 1 h < 30 % · AgenC ✗ sube -4.9 % en 1 h < 30 %."
-    },
-    {
-      "timestamp": "2026-12-17T17:23:09.850Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): jellyjelly ✗ sube 9.1 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · JOB ✗ sube 0.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ASSTRA ✗ sube -75.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · AgenC ✗ sube -14.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-17T17:23:09.850Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 91.35 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-17T17:23:09.850Z",
-      "agent": "RISK",
-      "level": "INFO",
-      "message": "Revisadas 4 posiciones minuto a minuto: 0 cierres, 4 siguen abiertas (stop -20 %, trailing desde +30 %)."
-    },
-    {
-      "timestamp": "2026-12-17T17:20:14.084Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "42 graduados: 0 pasan, 42 descartados (36 por vol 1h < $40000, 17 por liq < $25000, 3 sin precio). Mayores descartados: George (liq $23040 < $25000) · George (liq $4113 < $25000) · GIFTY (liq $23583 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-17T17:20:14.084Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "111 tokens de 7 fuentes → 101 pares leídos → 42 graduados de pump.fun pasan a FILTER."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
-    "runStartedAt": "2026-12-17T20:37:13.214Z",
-    "runFinishedAt": "2026-12-17T21:51:18.183Z",
+    "runStartedAt": "2026-12-18T07:26:36.111Z",
+    "runFinishedAt": "2026-12-18T07:29:03.089Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4Ahw4PapdtD6XixwCeij3ycoyQ4gjrD5e8ep3rBwa9uv/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:48:15.886Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3d23L2hZvkBuXvehp96Zp49GQsjqZaWdJGDEKiykoesa/ohlcv/minute?aggregate=1&limit=5&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:27:02.998Z",
+        "status": 200,
+        "durationMs": 521,
+        "bytes": 926,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo/ohlcv/minute?aggregate=1&limit=5&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:27:09.510Z",
         "status": 429,
-        "durationMs": 21,
+        "durationMs": 49,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4Ahw4PapdtD6XixwCeij3ycoyQ4gjrD5e8ep3rBwa9uv/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:48:52.417Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo/ohlcv/minute?aggregate=1&limit=5&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:27:46.068Z",
         "status": 200,
-        "durationMs": 350,
-        "bytes": 1191,
+        "durationMs": 424,
+        "bytes": 930,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3d23L2hZvkBuXvehp96Zp49GQsjqZaWdJGDEKiykoesa/ohlcv/minute?aggregate=1&limit=412&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:48:58.922Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/DGBPgZXTnmbzf1EyKnW39PS59a3CW6zwwsFHb2mq6M3R/ohlcv/minute?aggregate=1&limit=5&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:27:52.583Z",
         "status": 200,
-        "durationMs": 416,
-        "bytes": 1612,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3Qm4b6ZU2pvp6csPJUS5qdCZKUzpBYN2WqDcasbG6dpJ/ohlcv/minute?aggregate=1&limit=54&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:49:05.432Z",
-        "status": 200,
-        "durationMs": 354,
-        "bytes": 1821,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo/ohlcv/minute?aggregate=1&limit=151&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:49:11.942Z",
-        "status": 429,
-        "durationMs": 51,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 30 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo/ohlcv/minute?aggregate=1&limit=151&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:49:48.522Z",
-        "status": 200,
-        "durationMs": 514,
-        "bytes": 1374,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/DGBPgZXTnmbzf1EyKnW39PS59a3CW6zwwsFHb2mq6M3R/ohlcv/minute?aggregate=1&limit=99&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:49:55.037Z",
-        "status": 200,
-        "durationMs": 504,
-        "bytes": 5700,
+        "durationMs": 672,
+        "bytes": 978,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-profiles/latest/v1",
-        "startedAt": "2026-12-17T21:49:55.541Z",
+        "startedAt": "2026-12-18T07:27:53.255Z",
         "status": 200,
-        "durationMs": 25,
-        "bytes": 23630,
+        "durationMs": 18,
+        "bytes": 24104,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/latest/v1",
-        "startedAt": "2026-12-17T21:49:55.566Z",
+        "startedAt": "2026-12-18T07:27:53.273Z",
         "status": 200,
-        "durationMs": 22,
-        "bytes": 20453,
+        "durationMs": 21,
+        "bytes": 20843,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/top/v1",
-        "startedAt": "2026-12-17T21:49:55.588Z",
+        "startedAt": "2026-12-18T07:27:53.294Z",
         "status": 200,
-        "durationMs": 23,
-        "bytes": 20148,
+        "durationMs": 17,
+        "bytes": 19195,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/latest/dex/search?q=pumpswap",
-        "startedAt": "2026-12-17T21:49:55.611Z",
+        "startedAt": "2026-12-18T07:27:53.311Z",
         "status": 200,
-        "durationMs": 20,
-        "bytes": 42397,
+        "durationMs": 17,
+        "bytes": 41688,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1",
-        "startedAt": "2026-12-17T21:50:01.537Z",
+        "startedAt": "2026-12-18T07:27:59.097Z",
         "status": 200,
-        "durationMs": 54,
-        "bytes": 32298,
+        "durationMs": 96,
+        "bytes": 32246,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-17T21:50:08.049Z",
+        "startedAt": "2026-12-18T07:28:05.598Z",
         "status": 200,
-        "durationMs": 59,
-        "bytes": 32401,
+        "durationMs": 57,
+        "bytes": 32406,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
-        "startedAt": "2026-12-17T21:50:14.563Z",
-        "status": 200,
-        "durationMs": 72,
-        "bytes": 33479,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/BufhqojMq3yDCyDny8Ag3LNUViE3JstEWZsZUqx1pump,FtfLkdCLxKSUwKtJFw22DwvY8yfkJWbqxMQ51YLCpump,8DAVB2Te8A23Pdf8YitdReLuVnsxufuz8ZVRYG7Upump,UTeNEHXhncRaZJ1kkrD92UZYAekEiTx1twSRKWiecpu,EwP57T2zSLxDbrEStcw4EieKGvzvHyv7LZT8crgVbonk,3eNFrFUBxmK54TsX1f13j4PE5wpRvfAqr79g3ZvNpump,5YE3wKbTJouRucsHUKVbmwYfsMkhD8tL2Lj71Hgtpump,CfzXXxkd38mM9G2wYp7TuJBfmnc6d3y4D6GyEGtJpump,6yQ8NDLdX7rgeVWakBngvwnmSNM7oFqkebSUfqsaBp3,J7Zw7Bqx97wKtxqx9Npy7K4rmn72WNgeT4HkruHf5yqs,2XqwB3aRq5TRjresmz44fLHw3J17x2Tnf2XKMLcc8rpk,E49uyRUfYvtFpm6HJsbmky8fEMVppYP7P2zyLSiXpump,4ysG9Jfqg5Zm1h3Q9bFPrgp7csYsSTjDak9CNs1Rpump,35yYMzNEDdaLpYxrwbE2iWVa2gUCn6oPP6xFe52Apump,J85bCN8vAWk3Q72oqi9KCGuBaLxN5gWgPFc15WHUkghF,By2faUMiwxCggns5A8g3UxZeyBEzVQTCcNebSs5kpump,5mJhHDuJepx5trMZ52BD3JVsGuNCY37sH4bL7pUipump,AtzmPjrmpCW8fedgMJsQ9F7ft6nkp1zDGDGEzVqzpump,E6J6Ud1NdwGuKcKDGtVqkYnMioeyDHkK1FEXCppfpump,5wKCsCxNisceNKS49rwoWMqM9YALyFua3b4Jz7qNpump,6CTVRy1pZ31NwcToLHndZfrVwrtwuZCm2VeFr9J6pump,JAup4CEo5oRvFdEaLQY55cfV7j1SGZAMFtMSfyPipump,brYf6eevEv15cSkXwYG4ktLC2jBjZeKHXm9b2Wepump,7GEBLsetPAbkAfCVxCjpWgCw7KXj5GvwzyksixrLpump,BEQpYhrErmd7DkJ6mpQM3bqiqFk6bAinVDQvwZqVYBqR,G8EnsDa8jDHTpDF7ac77fCjsMbd4i95NZPiYXkfjpump,qVQCPViyG5gZaGw7j7XYQiEL29rQH9Ye4Z6hQ1Coded,6v2wCqSrgJi4PjqWAcanq9g1CfJLxreMTP3JbUthpump,FfyvE49zLkAHTu6ENVBzKDykBr8tQija34JeKvjapump,9qdi9vppABRspDoRTVaqXtjJDq86sWNyk7bFXvyhpump",
-        "startedAt": "2026-12-17T21:50:14.635Z",
-        "status": 200,
-        "durationMs": 23,
-        "bytes": 37743,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/5o84YapLYeiFujURZe6ACbhp4KtiCSNUPNdK1sNKpump,44oR3fN9iKuuYVoDoTSsPm9wWDFGZ1BfmsnT7bAhpump,FZzJ9iV7qP2X4nyCCE3oR8ay4ZzqDRsj6oyzarRjpump,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,GrxctPWdbgBb3ErwN1UqMXNHAjTJH3JHJaWYT33sETCH,28xBVb2B9J3Khf8zCoowNPu6k61iADGb4PFEt4oKpump,4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump,6urf983ZvvzXC3pw5PySt2MhZgTWynPwvUZiSbAidjnD,ASQAXq3M6N7WKJHdKNFUJMPfRcBCfpjR6qXFRnNjHPAY,HitLERYp7Z5m1RLNnqCJGQv8JGJrxonvmcWEr5ccMLaM,9XoRJNkmc5zQ1BvZdQU8jMTj2UA6uYJmH728AYTopump,9QvRgJU4orfQacN2jWQ9jzU4nLHWuVqi8RT1udnepump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4,FipaxjcrHW4JAXmVua6coN8F9qfNsTCBDoGNRTCepump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,7vyEg5W8vQhk9fnu6TzXvTfmSncfdiWKjVWFxB4Fpump,6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump,5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,Gw4Np728nu3buz8PUyDXVGawCiC6A5XoZvKQDsKzYb1M,AhEQuwVHmBufqe9kNpsPah7qUEdAx4kETLD4R4R9pump,CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,AfBoqdfR2Fop1ktGjXrv91Yr8v5dGx26y9uuRz8Ypump",
-        "startedAt": "2026-12-17T21:50:14.658Z",
-        "status": 200,
-        "durationMs": 169,
-        "bytes": 41591,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,9HPjA1uhgKdtGet6DRQaKX7LRNGRKpTEH7M9bcNEpump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU,Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump,8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ,38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump,HkLmW2gMNcdRXTJUraMveE6JN7HepnsyAbMfJcz3pump,Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump,BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump,Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump,DtdhEpRovHNNQd5DoiEzm7Pefz8n5APuT2n5hLXDpump,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,DLQDTPecKQzhMZty4vSHCdS1gD4QLZAnifM6WpYxpump,2ybGTVbvpfmbfbMF3ZsZ1ZZoUZkyLiNKNyFTyfrhzKXW,B4hJsci5EiP8ArjtZWXWnrbZJEYcPaFRG5gAT3ufzYNN,8gAKgTkCRucAjEpR9T8xRvCrGXVqgHta16RiKbdAPSQF,AgzNpuf73a4Lg3Ke6aiPSF6dqMkFXF6S8VJvE2u2pump,951vBPXjT75eA4LYuYzzEezKg7vq1EqtruQDnjmypump,Az7eBmCzySzmcS6dG56sPyS3QMw2FtMhf7DDNiWnpump,8vcDinUYkMEMEr2UkA1muQBatHSRTSWCis598eftpump,CEaruXH9YLkuPrLWKTCadVrUsqLSQwiwbgif5Tx3pump,8wMT6LjnsJ5bubgkfVHhC64Rase2VV8rqD7Kd7FTpump,6f6QQDZJ362KhbRuAitkwrd3CRvDYc82BUmCimjNyKhZ,8MqrP8YhELGeffv4cFdYYgopZL8DcRbCk5z24ya2pump,4L57vBgxKVvBqKRMLcNeURLxxK35AnXgsZtRsipZrc76,CRghYapPVvnmqCwM3bPkK7oeAfxrzdiUQjjjmQTRpump,GbzqFU8DN5vc72vf9pRrFFrd2M9Cutw9y523N5Tfpump,28ygVTtL1ZRKjQUQwgZJJDuTLhgGUkbhP5EmHkUPpump",
-        "startedAt": "2026-12-17T21:50:14.827Z",
-        "status": 200,
-        "durationMs": 217,
-        "bytes": 32015,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/4wbSh44829XDzXTfKWAcdX8gBVt31zcDkdCMeJJvpump,2d6Pc21EENCfqZYmRHwptSxcZrwgzHntrKbRKEq2pump,ELep32Nk3rjm1utjmitiAAjbygceesv4vmwPt2w4BGPd,CYjSsgPY8xNnbohyBabgP5VkEVCdqwFNQgZbtPB2pump,H8z2xHxpsA53wQsdL6WBw9h3QmTnDEszrhmNQPtrpump,FJxM1Ly364yLYH1FfvsSKc3pPdXTn7nmrq86y6yppump,HjSSMU21X6C7vijuxw1D1ZWGhQZSGrCxYQHYb7seA8Kc,6hiUMXbL6ETrxVmoX6qr16wkbDELi9hLnb9xjYRbpump,BS5Z7a1U3a7TfoQpvVH1zKGjKj9NkXeCJrfeAhiwpump,CTi3FnByv9SYCQhx8ibjfdLrMYGFgnuvvWjj6vxJpump,6MhX5TdoGQrXpsYFiRQucZTrpyBvE2yE57Y8aMCWpump,6FqoAn7p62VUCZtBowdjfJsCxFcn1vkmVUALMR9Epump,68MZBqmq4V4YDGYoE9EqaPSLPgqTLp9Q64MA3phbpump,23fVapGbjWxqggArMe4qTMxsMwuyd7ohEYuFJXNFxWu4,FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump,5ncjxroYnJJ9DaXQA3gCNRCVDx6XgdioHb1BCXxrcMYt,Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk,7TQR99HRSvHBV5eqW57AMFjmtEch28bxuzuKAcasQo5c,63hc4n3M1wjJCie9Ri1t78971Ky51uH3MBkr1dYBpump,2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump,FBwrG2WKqZXvULrJSxyaNVe1aaXRowVJMAnRgmrea1fa,F9b1WdM5vBivjay9rJDeea3hWpiuZrncqVyPRiVDpump,8gfks7QN5hRmBmWEjFUkLMSFgoBomYpraToAKr2dpump",
-        "startedAt": "2026-12-17T21:50:15.045Z",
-        "status": 200,
-        "durationMs": 183,
-        "bytes": 22933,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4sJTpNb8yQthAaq3ixM3fxohG71kytBB6BF1nrwLR2Mi/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:50:21.074Z",
-        "status": 200,
-        "durationMs": 279,
-        "bytes": 48577,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/cNPeUgas2wn9S4UvspJeoQu6iXWACqqEoZXV6KHDdR2/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:50:27.578Z",
+        "startedAt": "2026-12-18T07:28:12.101Z",
         "status": 429,
         "durationMs": 53,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/cNPeUgas2wn9S4UvspJeoQu6iXWACqqEoZXV6KHDdR2/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:51:04.145Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
+        "startedAt": "2026-12-18T07:28:48.675Z",
         "status": 200,
-        "durationMs": 315,
-        "bytes": 12518,
+        "durationMs": 63,
+        "bytes": 33408,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:51:10.659Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/EqRYhmre7h56vDL7dqFmKfTGGGEtMBsR8oL133topump,FqyTG7NW76QdTsZC8dWy2qDMwkyt8R22trQLZaVUpump,H2iWBVC6Dvw2rovQ4fs7avc19xRDVfefL5K2Z7JDTVmn,3KR5k4MyMTG4cf7WqbfGVNXe1W7adtJbGXKChWKepump,8AFKncSUjSJhYbLV3U7NrU27DhJN9urQgusYF7cjpump,Hhaa2v793tr5kkzoSe9LwMX6V7XA7PHDwYDoW4Nypump,Dtq69sS8jH66NotpbwaGvFQpSG1qtCMG6QpBrC4Jpump,5RLfuXNGArPGHwcCk1wsBWwdJ8cN6Wf97bRj2va7edge,Ap6AzKqaUjxF1wUAfTpj7b6ypGbZ3zAHoz7Ye3JApump,9HsH1qc3puePchqiHHQpznE63JF8E83hrVSS8G5dpump,FTNkakEeBorWKvn4BsNYqKryPwCg8xNTGm7GG2cQpump,2FW6N66hr2LkN6ZFcb1Vw3DivZwwt6ooDGuD7KkJpump,AJrzaZhWvG9ctD9EjkMGJJNWk6r3pQnGc5w3dSropump,Eo2ch7ouxzMomvtXaZwkRutq5x4PwzNREPiChQLgpump,46BuLg1b9Awrc3UGBxgM7uJJLXe72uRhRL37SPHApump,41HXaK31TuWnUod3YsygkQrfKymDKpBzsGYVpGFNpump,Ck9GN2bVMaXUHYo7tXFsPYt6YqW7ceJ1XBT1E6WFpump,6d6eQuyQoP1rZu1HPxcKF9BoQBaHZR9oqE1Ky97tpump,AQvbywLHoTPYZ7R5ZBQn4JjHqhXw9mRqzrSiyvwYpump,4ARkx7EpF43o5AtZMPtixXjCvudoFyor9kNvYGPmpump,738WwDBG3ijoUaEDksy3h2yMtWRS3zs7KA2uv6H9pump,ASQAXq3M6N7WKJHdKNFUJMPfRcBCfpjR6qXFRnNjHPAY,2bvFCU5tejGzpLSrSZBgKgmJZ5AGC3FnhJj4rZHsejot,2fvQpNNnSiXNQnuASrfELbeJsjVtScTXJu4ng1GWpump,EsDmBpbCFkM7NSFwtYyYCEK1sp5Dm7DmCDRqMGhuSLRu,J4QucFx6SiUELVZZgdhDU5AhcJkChGLw7YecFSihpump,5Kjxg6X13axntM98AxJGjNQCB82YZWhSnvJVX78cpump,EmHfUW97jeZuqjZLQLWDQ3NoDepSNK63csCVsi9Lpump,4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump,61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4",
+        "startedAt": "2026-12-18T07:28:48.738Z",
         "status": 200,
-        "durationMs": 426,
-        "bytes": 44702,
+        "durationMs": 22,
+        "bytes": 38204,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Gi33yfRdCQZGCttomteVMWyynpDEd5KoMX5fEjad4bwD/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-17T21:51:17.172Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/zCVMnMVnqWgP4W7X9sK3mZaqX2QxXvi87tdoqugpump,BN7q2bKqRWKyevhDT2wCBxMxPsLj5ZDUaptUkhkDEGEN,BEQpYhrErmd7DkJ6mpQM3bqiqFk6bAinVDQvwZqVYBqR,G8EnsDa8jDHTpDF7ac77fCjsMbd4i95NZPiYXkfjpump,qVQCPViyG5gZaGw7j7XYQiEL29rQH9Ye4Z6hQ1Coded,HitLERYp7Z5m1RLNnqCJGQv8JGJrxonvmcWEr5ccMLaM,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump,CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH,7vyEg5W8vQhk9fnu6TzXvTfmSncfdiWKjVWFxB4Fpump,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump,Gw4Np728nu3buz8PUyDXVGawCiC6A5XoZvKQDsKzYb1M,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,EWiVNxCqNatzV2paBHyfKUwGLnk7WKs9uZTA5jkTpump,CcLd8HTAKLWtQHatqPwBQjtuCA72FNB9E1ckRTEzpump,Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump,AhEQuwVHmBufqe9kNpsPah7qUEdAx4kETLD4R4R9pump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,HkLmW2gMNcdRXTJUraMveE6JN7HepnsyAbMfJcz3pump,AzcCv3gSfkBag43jLMsfXEv3UiHy9BDFnVDPMFVGpump,9HPjA1uhgKdtGet6DRQaKX7LRNGRKpTEH7M9bcNEpump,Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump,3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump,8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ,Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump,UZckfiUcey6YzHDKJ4J9XGDXkPF8i9WuxNZADaWpump",
+        "startedAt": "2026-12-18T07:28:48.760Z",
         "status": 200,
-        "durationMs": 298,
-        "bytes": 18806,
+        "durationMs": 190,
+        "bytes": 41553,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/4Ahw4PapdtD6XixwCeij3ycoyQ4gjrD5e8ep3rBwa9uv,3d23L2hZvkBuXvehp96Zp49GQsjqZaWdJGDEKiykoesa,3Qm4b6ZU2pvp6csPJUS5qdCZKUzpBYN2WqDcasbG6dpJ,2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo,DGBPgZXTnmbzf1EyKnW39PS59a3CW6zwwsFHb2mq6M3R",
-        "startedAt": "2026-12-17T21:51:17.680Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH,MukLDtJ8Cx9DxLbeyLRSWPSposTMWuwHANbuaudpump,Hmonn6V5txqdG5sgjQs4nWLRFhqT3oySh1iC4j78urPU,44oR3fN9iKuuYVoDoTSsPm9wWDFGZ1BfmsnT7bAhpump,HtqgFJiGRLgW4Co3wF5dT9acfcfQbK5GV4F4no1pR1yH,CfuCcNVYV9hpbcJQaM2ucfBRWkbUggKbSBE1N4HGpump,2LkXasBPBiPRUJP692e1Z73EWGzubzWmC16yNSgkpump,B2zSupDUZqh46snLx3vWDc7sugCr4HcELkw7SSNKpump,AbhdjpazaQYS3iUSiJAb9fk63mYzubVUS1UMdASwpump,HuyMZLrCzmG4dXoeLc9JqNPpDDbEM9J82wkHs5f7pump,CH4qgn3w5n7Mh9ZD2B1mdHW3p6NcVteDBgTaTjZupump,Fisz76XRFGaiHrvUhmKVy6xSKZgEzcEwF97uD9qipump,6r7oe4VkznRpzZdtvf5MqK7FkRhkGQuwJvM4R1GNpump,FNePawvgHtFV6vi8xVfGcuWGj75t4Gdk58yoDj2zpump,7QyYGkLTeSWTpbcseMRMbtLnKUkAnZwnEmeyeN3Jpump,7DQ3srT67g1ndFf8BZnmasZu9bPiGu7NHKzXpvxfpump,9LZ8BCwePX3L1Q6BeHbx67zc5Zh9rPdg96tvR6rdpump,8v1b45BWzmSikL2jaCUzSHj3cho7XTfcCdRL2Sv4nz2A,GqWY2UBqCmtDHGU77F4h9VMpVvjnURVxd6zkA7Uypump,4MVrjaWMKKBpiHnpD6azBrBYjzs7LEp2xv6fycPppump,Hcs57odQhGckhwogu36xeWY5p3BtJ8byXEFhmrBmpump,FVaBdkrfYLruX9s1wqwmh84WXWapy3KJ5d1uDwqujG1P,3PdgTTU9TH3oTpbPoiFXpPSoenksd7iv1aPDMm7Spump,HYAZBTwNpcM6X7sEcg9dSe3vkdZcps5jVf57tDwapump,2PEjAxQgT3ip546853JjnEnM6fPKeyXx1hJMGKvqpump,ATAQobYgigxf3JY5yZx9EJphXeAtEtnrz2N3BGu5pump,CtbCqBdu6uFAxVS8fUzAgNcSs28eQLZGo78VfWX8pump,9BmjS9HDKaiNT41Crfer6VoTgeSQyiRJLWTiW6upump,6dqVQE86Hm9u4bUpBzJsWsfTz117s28UYPTVMvBNpump,ERtzhfzEujLtUFAd5J6wNSMPNQuG4FSiyUFbcC7C99zU",
+        "startedAt": "2026-12-18T07:28:48.951Z",
         "status": 200,
-        "durationMs": 35,
-        "bytes": 3913,
+        "durationMs": 169,
+        "bytes": 24915,
+        "error": null
+      },
+      {
+        "url": "https://api.dexscreener.com/tokens/v1/solana/H9QWE1QzRTs9zs8czWn2pg11TfwK49gsZ511jhUpGBKg,Hra5mJ3ZSuXd3XpNUB8BhAXPvak4Bn1NJ6ktTaa1KD22,faT9MMAauuTrGcm3H2b4zGj5zzvV1NpeSAqreFPpump,5ncjxroYnJJ9DaXQA3gCNRCVDx6XgdioHb1BCXxrcMYt,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk,8gfks7QN5hRmBmWEjFUkLMSFgoBomYpraToAKr2dpump,63hc4n3M1wjJCie9Ri1t78971Ky51uH3MBkr1dYBpump,Az8u8yBpY2mgch5DH4sQd1RFgTRg6eabKwtDPK5Vpump,76rQ9eDLHyB2rfTnER9AcmNzQPna9toVXNLLXFwMpump,AtVSWHZKEYJPd4yZxHm6t1WSDiximS88yyGQVkN2pump,F9b1WdM5vBivjay9rJDeea3hWpiuZrncqVyPRiVDpump,7TQR99HRSvHBV5eqW57AMFjmtEch28bxuzuKAcasQo5c",
+        "startedAt": "2026-12-18T07:28:49.120Z",
+        "status": 200,
+        "durationMs": 196,
+        "bytes": 14500,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/2bvAvSgzeyPhDHcANU4bqWXhQyDkeUBfsKNysqMRLybz/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:28:55.181Z",
+        "status": 200,
+        "durationMs": 1358,
+        "bytes": 13067,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/9WTHZuyJwCXwxKaunPaowBwv3iFdBGeEuBS9GykLPHmp/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-18T07:29:01.694Z",
+        "status": 200,
+        "durationMs": 334,
+        "bytes": 48197,
+        "error": null
+      },
+      {
+        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/3d23L2hZvkBuXvehp96Zp49GQsjqZaWdJGDEKiykoesa,2YKmqKfuLoJ6X6HYZ29dKtRoSKp9rYUzc1em2kfQmLqo,DGBPgZXTnmbzf1EyKnW39PS59a3CW6zwwsFHb2mq6M3R",
+        "startedAt": "2026-12-18T07:29:02.278Z",
+        "status": 200,
+        "durationMs": 17,
+        "bytes": 2521,
         "error": null
       }
     ],
-    "scoutSources": {},
-    "scannedCountThisRun": 0,
-    "graduatedCountThisRun": 0,
+    "scoutSources": {
+      "/token-profiles/latest/v1": 21,
+      "/token-boosts/latest/v1": 17,
+      "/token-boosts/top/v1": 16,
+      "search:pumpswap": 30,
+      "/networks/solana/new_pools?page=1": 20,
+      "/networks/solana/new_pools?page=2": 20,
+      "/networks/solana/trending_pools?page=1": 20
+    },
+    "scannedCountThisRun": 103,
+    "graduatedCountThisRun": 42,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-18T07:28:06.471Z",
+    "lastFastTickAt": "2026-12-18T07:40:53.825Z",
     "fastTickRequests": 1
   },
   "live": null
