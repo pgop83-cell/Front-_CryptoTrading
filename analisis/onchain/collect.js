@@ -57,7 +57,7 @@ async function sigAt(t) {
   let slot = Math.round(slotRef[0] - (slotRef[1] - t) / 0.4);
   for (let k = 0; k < 14; k++) {
     const bt = await rpc("getBlockTime", [slot]);
-    if (bt == null) { console.log("    bt null", slot); slot += (k % 2 ? 13 : -7); continue; }
+    if (bt == null) { slot += (k % 2 ? 13 : -7); continue; }
     const d = t - bt; if (Math.abs(d) <= 20) break; slot += Math.round(d / 0.4);
   }
   { const bt = await rpc("getBlockTime", [slot]); console.log("    sigAt", t, "slot", slot, "bt", bt, "dif", bt == null ? null : bt - t); if (bt == null || Math.abs(bt - t) > 600) return null; }
