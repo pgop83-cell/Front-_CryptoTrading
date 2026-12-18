@@ -1238,7 +1238,7 @@
     const u = safeUrl(t.url);
     setHTML("pmFacts", rows.map(([k, val]) => `<div class="pm-row"><span class="muted">${esc(k)}</span><span>${val}</span></div>`).join("")
       + (u ? `<div class="pm-row"><span class="muted">Gráfico</span><a href="${esc(u)}" target="_blank" rel="noopener">Ver en DexScreener ↗</a></div>` : ""));
-    setHTML("pmActions", "");
+    renderTradeActions(t);
 
     // Explicación
     const ex = d && d.explanation;
@@ -1266,6 +1266,39 @@
     }
     const box = $("pmExplain");
     if (!box.contains(document.activeElement) || document.activeElement.id !== "pmGemKey") setHTML(box, html);
+  }
+
+  /** Recompra del par de una venta hecha. Solo se repinta cuando cambia lo que se puede hacer. */
+  function renderTradeActions(t) {
+    const s = remote;
+    const storm = !!(s.stormMode && s.stormMode.active);
+    const cash = n(s.capital.cash);
+    const open = (s.positions || []).find(p => (t.pairAddress && p.pairAddress === t.pairAddress) || (t.tokenAddress && p.tokenAddress === t.tokenAddress));
+    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : !canTrade() ? "nopc" : storm ? "storm" : "ok";
+    const key = `${t.id}|${state}|${pm.busy}|${pm.armed || ""}`;
+    if (pm.actionsKey !== key) {
+      pm.actionsKey = key;
+      if (state === "ghost" || state === "nopair") setHTML("pmActions", "");
+      else if (open) setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">${esc(t.symbol || "Este par")} ya está abierto otra vez. <button class="linkbtn" data-openpos="${esc(open.id)}">Abrir su ficha</button> para comprar más o vender.</p>`);
+      else if (state === "nopc") setHTML("pmActions", `<p class="muted small">Para recomprar hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
+      else if (state === "storm") setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">En modo tormenta las compras están bloqueadas.</p>`);
+      else {
+        const sugg = Math.max(1, Math.min(cash, n(t.entryAmount) || 10));
+        const prev = $("pmAmount") ? $("pmAmount").value : "";
+        setHTML("pmActions", `
+          <h4>Recomprar ${esc(t.symbol || "")}</h4>
+          <div class="pm-buy">
+            <input id="pmAmount" class="search mono" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(prev || sugg.toFixed(2))}" aria-label="Importe en dólares" />
+            <span class="mono muted">$</span>
+            ${[5, 10, 20].map(x => `<button class="btn mono" data-amt="${x}">${x} $</button>`).join("")}
+            ${n(t.entryAmount) > 0 ? `<button class="btn mono" data-amt="${n(t.entryAmount).toFixed(2)}">como antes</button>` : ""}
+          </div>
+          <button class="btn mono btn-green pm-big${pm.armed === "rebuy" ? " armed" : ""}" data-act="rebuy" ${pm.busy ? "disabled" : ""}>${pm.armed === "rebuy" ? "¿Seguro? Pulsa otra vez" : "Recomprar"}</button>
+          <div class="muted small mono" id="pmCash"></div>
+          <p class="muted small">Abre una posición nueva en este par al precio en vivo (se vendió a ${fmtPrice(t.exitPrice)}), con comisión y slippage simulados. El stop y el trailing cuentan desde la nueva entrada, con las reglas de su nivel. Solo usa la liquidez libre, nunca el baúl.</p>`);
+      }
+    }
+    if ($("pmCash")) setText("pmCash", `Libre para comprar: ${usd(cash)}`);
   }
 
   /** Botones de comprar más y vender. Solo se repintan cuando cambia lo que se puede hacer. */
@@ -1320,10 +1353,10 @@
     clearTimeout(pm.armTimer);
     pm.armed = null;
     const body = { id: pm.id, device: deviceLabel() };
-    if (act === "buy") {
+    if (act === "buy" || act === "rebuy") {
       const amt = Number(String($("pmAmount") && $("pmAmount").value || "").replace(",", "."));
       if (!(amt >= 1)) { toast("Escribe cuánto comprar (mínimo 1 $)."); renderPosModal(computeView()); return; }
-      Object.assign(body, { action: "buy", amount: amt });
+      Object.assign(body, { action: act, amount: amt });
     } else Object.assign(body, { action: "sell", fraction: Number(act.split("-")[1]) });
     pm.busy = true;
     renderPosModal(computeView());
@@ -1712,6 +1745,8 @@
       if (amt) { $("pmAmount").value = amt.getAttribute("data-amt"); return; }
       const act = e.target.closest("[data-act]");
       if (act && !act.disabled) posOrder(act.getAttribute("data-act"));
+      const op = e.target.closest("[data-openpos]");
+      if (op) openPosModal(op.getAttribute("data-openpos"));
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id) closePosModal(); });
     $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
