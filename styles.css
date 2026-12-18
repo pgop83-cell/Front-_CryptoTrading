@@ -630,3 +630,15 @@ body.sheet-open { overflow: hidden; }
 .sw input:checked + span::after { transform: translateX(18px); }
 .sw input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }
 .small-btn { min-height: 28px; padding: 0 10px; font-size: 12px; margin-left: 6px; }
+
+/* Informe fiscal (Renta) */
+.fs-years { margin: 0 0 14px; }
+.fs-big { font-size: 34px; font-weight: 700; margin: 4px 0 12px; }
+.fs-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.fs-kpis > div { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; background: var(--panel-2); }
+.fs-op .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fs-op { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.fs-op:last-child { border-bottom: 0; }
+.fs-op.fs-total { border-top: 2px solid var(--border-2); border-bottom: 0; margin-bottom: 8px; }
+.sheet .pos { color: var(--green); }
+.sheet .neg { color: var(--red); }

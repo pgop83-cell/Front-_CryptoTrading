@@ -90,7 +90,7 @@
 
   // ---------------------------------------------------------------- pantallas
   function sheet(id) { return $(id); }
-  function show(id) { ["authSheet", "wizardSheet", "ajustesSheet", "reglasSheet"].forEach(x => { const el = $(x); if (el) el.hidden = x !== id; }); document.body.classList.toggle("sheet-open", !!id); }
+  function show(id) { ["authSheet", "wizardSheet", "ajustesSheet", "reglasSheet", "fiscalSheet"].forEach(x => { const el = $(x); if (el) el.hidden = x !== id; }); document.body.classList.toggle("sheet-open", !!id); }
 
   function renderAuth(mode = "login", msg = "", invite = "") {
     const el = sheet("authSheet");
@@ -383,6 +383,12 @@
         </section>
 
         <section class="set-group">
+          <h3>Impuestos (Renta) <span class="tag amber">simulado</span></h3>
+          <p class="small">Lo que habría que declarar a Hacienda si tus operaciones fueran reales: cada compra y cada venta valoradas en euros, con ganancias y pérdidas por moneda listas para la Renta.</p>
+          <div class="row-btns"><button class="big-btn" id="ajFiscal">Ver informe fiscal ${new Date().getFullYear()}</button></div>
+        </section>
+
+        <section class="set-group">
           <h3>Cuenta</h3>
           <div class="row-btns stack">
             <input id="ajPassOld" class="inp" type="password" placeholder="contraseña actual" autocomplete="current-password" />
@@ -421,6 +427,7 @@
       inp.addEventListener("change", () => { const y = window.scrollY, top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; window.scrollTo(0, y); });
     });
     sh.querySelectorAll("input.inp[data-k]").forEach(inp => inp.addEventListener("change", () => { st.draft[inp.dataset.k] = inp.value.trim(); const top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; }));
+    $("ajFiscal").onclick = () => openFiscal(new Date().getFullYear());
     $("ajUndo").onclick = () => { st.draft = currentValues(); const top = sh.scrollTop; renderAjustes(); sh.scrollTop = top; };
     $("ajSave").onclick = async () => {
       $("ajSave").disabled = true;
@@ -628,6 +635,112 @@
     } catch (_) {}
   }
 
+  // ---------------------------------------------------------------- informe fiscal (Renta)
+  const eur = (x) => `${nf2.format(Number(x) || 0)} €`;
+  const signEur = (x) => `${Number(x) > 0 ? "+" : ""}${eur(x)}`;
+  const cls = (x) => (Number(x) > 0 ? "pos" : Number(x) < 0 ? "neg" : "");
+  const fdate = (iso) => (iso ? new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
+
+  async function openFiscal(year) {
+    const sh = sheet("fiscalSheet");
+    sh.innerHTML = `<div class="aj-wrap"><header class="aj-head"><div><div class="muted small">Informe fiscal</div><h2>Renta ${year}</h2></div><button class="ghost-btn" id="fsClose">Volver</button></header>
+      <section class="set-group"><p class="muted">Calculando cada operación en euros… La primera vez tarda unos segundos porque descarga el precio del SOL de cada minuto.</p></section></div>`;
+    show("fiscalSheet");
+    $("fsClose").onclick = () => openAjustes();
+    let r;
+    try { r = await api("GET", `/api/fiscal?year=${year}`, null, { timeout: 90000 }); }
+    catch (_) { r = { ok: false, status: 0, body: { error: "No hay conexión con el PC del bot." } }; }
+    if (!$("fsClose")) return;
+    if (r.status === 404) r.body.error = "El bot del PC aún no tiene el informe fiscal: hay que actualizarlo.";
+    if (!r.ok) {
+      sh.querySelector(".set-group").innerHTML = `<p class="warn-box">${esc(r.body.error || `Error ${r.status}`)}</p>`;
+      return;
+    }
+    renderFiscal(r.body);
+  }
+
+  function renderFiscal(rep) {
+    const s = rep.summary;
+    const y = rep.year, now = new Date().getFullYear();
+    const years = [now - 1, now].filter((v, i, a) => a.indexOf(v) === i);
+    const rows = rep.renta.map(g => `
+      <div class="fs-op"><div><b>${esc(g.moneda)}</b>${g.recompras ? ` <span class="tag amber" title="Pérdidas con recompra del mismo token en dos meses">${g.recompras} recompra${g.recompras > 1 ? "s" : ""}</span>` : ""}
+        <div class="muted small">${g.operaciones} op. · transmisión ${eur(g.valorTransmision)} · adquisición ${eur(g.valorAdquisicion)}</div></div>
+        <div class="num ${cls(g.resultado)}"><b>${signEur(g.resultado)}</b></div></div>`).join("");
+    const ops = rep.operations.slice().reverse().map(o => `
+      <div class="fs-op"><div><b>${esc(o.tipo)}</b> · ${esc(o.moneda)}${o.recompra ? ` <span class="tag amber">recompra</span>` : ""}<div class="muted small">${esc(fdate(o.fecha))} · SOL a ${nf2.format(o.solEur)} €</div></div>
+        <div class="num"><span class="${cls(o.resultado)}">${signEur(o.resultado)}</span><div class="muted small">${eur(o.valorTransmision)} − ${eur(o.valorAdquisicion)}</div></div></div>`).join("");
+    const hold = rep.holdings.map(h => `<div class="fs-op"><div><b>${esc(h.moneda)}</b><div class="muted small">${esc(String(h.cantidad).replace(".", ","))} unidades</div></div><div class="num">${eur(h.costeEur)}<div class="muted small">coste FIFO</div></div></div>`).join("");
+    sheet("fiscalSheet").innerHTML = `
+      <div class="aj-wrap">
+        <header class="aj-head">
+          <div><div class="muted small">Informe fiscal${rep.desk ? ` · ${esc(rep.desk)}` : ""}</div><h2>Renta ${y}</h2></div>
+          <button class="ghost-btn" id="fsClose">Volver</button>
+        </header>
+        ${rep.simulated ? `<p class="warn-box">Simulación: son operaciones ficticias valoradas como si fueran reales, para practicar. No se presenta a Hacienda. Al pasar a dinero real se empieza de cero.</p>` : ""}
+        <div class="seg mono fs-years">${years.map(v => `<button data-y="${v}" class="${v === y ? "on" : ""}">${v}</button>`).join("")}</div>
+
+        <section class="set-group">
+          <h3>Resultado del año</h3>
+          <div class="fs-big mono ${cls(s.neto)}">${signEur(s.neto)}</div>
+          <div class="fs-kpis">
+            <div><span class="muted small">Ganancias</span><b class="pos">${signEur(s.ganancias)}</b></div>
+            <div><span class="muted small">Pérdidas</span><b class="neg">${signEur(s.perdidas)}</b></div>
+            <div><span class="muted small">Permutas</span><b>${nf0.format(s.transmisiones)}</b></div>
+          </div>
+          <p class="muted small">De ello, ${signEur(s.resultadoTokens)} por los tokens y ${signEur(s.resultadoSol)} por el SOL entregado al comprar. Va a la base del ahorro: las pérdidas restan de las ganancias del año.</p>
+        </section>
+
+        <section class="set-group">
+          <h3>Para la Renta · casillas 1800 y siguientes</h3>
+          ${rep.renta.length ? `${rows}<div class="fs-op fs-total"><div><b>Total</b><div class="muted small">transmisión ${eur(s.valorTransmision)} · adquisición ${eur(s.valorAdquisicion)}</div></div><div class="num ${cls(s.neto)}"><b>${signEur(s.neto)}</b></div></div>`
+            : `<p class="muted">No hay operaciones en ${y}.</p>`}
+          <p class="muted small">En Renta Web, una línea por moneda: denominación, tipo de contraprestación «Otra moneda virtual», valor de transmisión y valor de adquisición. Método FIFO; comisiones incluidas.</p>
+          <div class="row-btns"><button class="ghost-btn" data-dl="renta">⇩ Resumen para la Renta (CSV)</button><button class="ghost-btn" data-dl="csv">⇩ Detalle de cada operación (CSV)</button><button class="ghost-btn" data-dl="full">⇩ JSON completo</button></div>
+        </section>
+
+        ${rep.warnings.length ? `<section class="set-group"><h3>Avisos</h3>${rep.warnings.map(w => `<p class="small warn-box">${esc(w)}</p>`).join("")}</section>` : ""}
+        ${s.recompras ? `<section class="set-group"><h3>Recompras</h3><p class="small">${s.recompras} pérdida(s) de tokens que el bot volvió a comprar en menos de dos meses. Hacienda puede aplazar esas pérdidas hasta vender lo recomprado; aquí se cuentan, pero conviene revisarlas con el asesor.</p></section>` : ""}
+
+        <section class="set-group">
+          <h3>Últimas operaciones${rep.operationsTotal > rep.operations.length ? ` · ${rep.operations.length} de ${nf0.format(rep.operationsTotal)}` : ""}</h3>
+          ${ops || `<p class="muted">Ninguna.</p>`}
+        </section>
+
+        <section class="set-group">
+          <h3>Lo que queda en la wallet</h3>
+          <p class="muted small">No tributa hasta que se vende o se cambia.</p>
+          ${hold || `<p class="muted">Nada.</p>`}
+        </section>
+
+        <p class="muted small aj-foot">Precios: ${esc(rep.priceSource)}. Calculado el ${esc(fdate(rep.generatedAt))}. No sustituye a un asesor fiscal.</p>
+      </div>`;
+    const sh = sheet("fiscalSheet");
+    $("fsClose").onclick = () => openAjustes();
+    sh.querySelectorAll("[data-y]").forEach(b => b.onclick = () => openFiscal(Number(b.dataset.y)));
+    sh.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => downloadFiscal(y, b.dataset.dl, b));
+  }
+
+  async function downloadFiscal(year, format, btn) {
+    btn.disabled = true;
+    try {
+      const headers = {};
+      if (cfg().token) headers.Authorization = `Bearer ${cfg().token}`;
+      const res = await fetch(`${base()}/api/fiscal?year=${year}&format=${format}`, { headers, cache: "no-store" });
+      if (!res.ok) { let e = {}; try { e = await res.json(); } catch (_) {} toast(e.error || `Error ${res.status}`); return; }
+      const cd = res.headers.get("Content-Disposition") || "";
+      const name = (/filename="([^"]+)"/.exec(cd) || [])[1] || `informe-fiscal-${year}.${format === "full" ? "json" : "csv"}`;
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    } catch (_) { toast("No hay conexión con el PC del bot."); }
+    finally { btn.disabled = false; }
+  }
+
   // ---------------------------------------------------------------- sesión
   async function logout() {
     try { await api("POST", "/api/auth/logout"); } catch (_) {}
@@ -677,7 +790,7 @@
     } catch (_) {}
   }
 
-  window.CTSocios = { openAjustes, openReglas, blockFallback, logout, sessionLost };
+  window.CTSocios = { openAjustes, openReglas, openFiscal, blockFallback, logout, sessionLost };
   window.addEventListener("DOMContentLoaded", () => {
     const b = $("btnAjustes");
     if (b) b.addEventListener("click", openAjustes);
