@@ -15,6 +15,7 @@ async function rpc(method, params, tries = 0) {
     const j = await r.json(); if (j.error) throw new Error(JSON.stringify(j.error).slice(0, 200));
     return j.result;
   } catch (e) {
+    if (tries >= 2) console.log("  reintento", method, tries, e.message);
     if (tries >= 8) { console.log("FALLO", method, e.message); return undefined; }
     await sleep(1500 * (tries + 1)); return rpc(method, params, tries + 1);
   }
@@ -50,7 +51,7 @@ function compact(tx, mint) {
       const res = await rpc("getSignaturesForAddress", [mint, p]); pages++;
       if (!res || !res.length) break;
       for (const s of res) if (!s.err && s.blockTime && s.blockTime <= tMax + 60) sigs.push([s.signature, s.blockTime, s.slot]);
-      before = res[res.length - 1].signature; if (res.length < 1000) break;
+      before = res[res.length - 1].signature; if (pages % 10 === 0) console.log("  páginas", pages, "firmas útiles", sigs.length, new Date(res[res.length-1].blockTime*1000).toISOString()); if (res.length < 1000) break;
     }
     sigs.reverse();   // de la más antigua a la más nueva
     const total = sigs.length; let pick = sigs, partial = false;
@@ -63,7 +64,7 @@ function compact(tx, mint) {
     const txs = [];
     for (const [sig] of pick) {
       const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
-      const c = compact(tx, mint); if (c) txs.push(c);
+      const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 250 === 0) console.log("  tx", txs.length, "de", pick.length);
     }
     out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, firstSig: sigs[0] ? sigs[0][0] : null, txs };
     console.log(new Date().toISOString(), mint, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
