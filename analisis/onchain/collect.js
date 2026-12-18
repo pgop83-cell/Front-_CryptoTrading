@@ -15,7 +15,8 @@ async function rpc(method, params, tries = 0) {
   try {
     const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(40000) });
     if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
-    const j = await r.json(); if (j.error) throw new Error(JSON.stringify(j.error).slice(0, 200));
+    const j = await r.json(); if (j.error && j.error.code === -32015) { console.log("  versión no soportada"); return undefined; }
+    if (j.error) throw new Error(JSON.stringify(j.error).slice(0, 200));
     return j.result;
   } catch (e) {
     if (tries >= 2) console.log("  reintento", method, tries, e.message);
@@ -60,7 +61,7 @@ async function sigAt(t) {
     const d = t - bt; if (Math.abs(d) <= 20) break; slot += Math.round(d / 0.4);
   }
   for (let k = 0; k < 10; k++, slot++) {
-    const b = await rpc("getBlock", [slot, { transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }]);
+    const b = await rpc("getBlock", [slot, { transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 1 }]);
     if (b && b.signatures && b.signatures.length) return b.signatures[0];
   }
   return null;
@@ -93,7 +94,7 @@ async function sigAt(t) {
     const curveN = curveSigs.length, winN = win.length;
     const txs = [];
     for (const [sig] of pick) {
-      const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
+      const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
       const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 250 === 0) console.log("  tx", txs.length, "de", pick.length);
     }
     out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, firstSig: sigs[0] ? sigs[0][0] : null, txs };
