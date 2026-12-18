@@ -9,7 +9,7 @@ const { PublicKey } = require("@solana/web3.js");
 const PUMP = new PublicKey("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P");
 const WIN_S = 20 * 60, WIN_TX = +(process.env.WIN_TX || 300), CURVE_TX = 1500;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let gap = +(process.env.GAP_MS || 300), last = 0;
+let gap = +(process.env.GAP_MS || 230), last = 0;
 async function rpc(method, params, tries = 0) {
   const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now();
   try {
@@ -60,6 +60,7 @@ async function sigAt(t) {
     if (bt == null) { slot += 1; continue; }
     const d = t - bt; if (Math.abs(d) <= 20) break; slot += Math.round(d / 0.4);
   }
+  { const bt = await rpc("getBlockTime", [slot]); console.log("    sigAt", t, "slot", slot, "bt", bt, "dif", bt == null ? null : bt - t); }
   for (let k = 0; k < 10; k++, slot++) {
     const b = await rpc("getBlock", [slot, { transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 1 }]);
     if (b && b.signatures && b.signatures.length) return b.signatures[0];
@@ -95,11 +96,12 @@ async function sigAt(t) {
     const total = sigs.length; let pick = sigs, partial = curveSigs.length > CURVE_TX;
     if (partial) { const cs = new Set(curveSigs.slice(-CURVE_TX / 2).concat(curveSigs.slice(0, CURVE_TX / 2)).map(x => x[0])); const ws = new Set(win.map(x => x[0])); pick = sigs.filter(x => cs.has(x[0]) || ws.has(x[0])); }
     const curveN = curveSigs.length, winN = win.length;
-    const txs = [];
-    for (const [sig] of pick) {
+    const txs = []; let qi = 0;
+    const worker = async () => { while (qi < pick.length) { const sig = pick[qi++][0];
       const tx = await rpc("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
-      const c = compact(tx, mint); if (c) txs.push(c); if (c && txs.length % 100 === 0) L("  tx", txs.length, "de", pick.length);
-    }
+      const c = compact(tx, mint); if (c) { txs.push(c); if (txs.length % 200 === 0) L("  tx", txs.length, "de", pick.length); } } };
+    await Promise.all(Array.from({ length: +(process.env.CONC || 5) }, worker));
+    txs.sort((a, b) => a[1] - b[1]);
     out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, winTotal, firstSig: sigs[0] ? sigs[0][0] : null, txs };
     console.log(new Date().toISOString(), mint, "curva", curveN, "ventana", winN, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
     fs.writeFileSync(`${__dirname}/out-${String(shard).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out)));
