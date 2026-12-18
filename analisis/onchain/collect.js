@@ -7,9 +7,9 @@ const RPC = process.env.RPC || "https://api.mainnet-beta.solana.com";
 const CAP = +(process.env.TX_CAP || 9000), HEAD = 2500;
 const { PublicKey } = require("@solana/web3.js");
 const PUMP = new PublicKey("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P");
-const WIN_S = 3 * 3600;
+const WIN_S = 20 * 60, WIN_TX = +(process.env.WIN_TX || 300), CURVE_TX = 1500;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let gap = +(process.env.GAP_MS || 260), last = 0;
+let gap = +(process.env.GAP_MS || 300), last = 0;
 async function rpc(method, params, tries = 0) {
   const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now();
   try {
@@ -29,7 +29,7 @@ function compact(tx, mint) {
   const pre = new Map(), post = new Map();
   for (const b of tx.meta.preTokenBalances || []) if (b.mint === mint) pre.set(b.accountIndex, b);
   for (const b of tx.meta.postTokenBalances || []) if (b.mint === mint) post.set(b.accountIndex, b);
-  const keys = tx.transaction.message.accountKeys.map(k => k.pubkey || k);
+  const la = tx.meta.loadedAddresses || {}; const keys = [...tx.transaction.message.accountKeys.map(k => k.pubkey || k), ...(la.writable || []), ...(la.readonly || [])];
   const rows = [];
   for (const i of new Set([...pre.keys(), ...post.keys()])) {
     const a = pre.get(i), b = post.get(i);
@@ -83,24 +83,24 @@ async function sigAt(t) {
     const curveSigs = await pageSigs(curve, null, null, 60);
     L("  firmas curva", curveSigs.length);
     // 2) ventana antes de cada compra: firmas del token desde un bloque justo después de T hacia atrás
-    const win = [];
+    const win = [], winTotal = [];
     for (const T of byMint.get(mint)) {
       const anchor = await sigAt(T / 1000 + 30); L("  ancla", T, anchor ? anchor.slice(0, 8) : null);
       if (!anchor) continue;
-      win.push(...await pageSigs(mint, anchor, T / 1000 - WIN_S, 25)); L("  ventana", win.length);
+      { const w = (await pageSigs(mint, anchor, T / 1000 - WIN_S, 10)).filter(x => x[1] <= T / 1000 && x[1] >= T / 1000 - WIN_S); const step = Math.max(1, w.length / WIN_TX); for (let q = 0; q < w.length && win.length < 1e6; q += step) win.push(w[Math.floor(q)]); winTotal.push(w.length); } L("  ventana", win.length);
     }
     const seen = new Set(); let sigs = [];
     for (const x of [...curveSigs, ...win]) if (!seen.has(x[0]) && x[1] <= tMax + 60) { seen.add(x[0]); sigs.push(x); }
     sigs.sort((a, b) => a[2] - b[2]);
-    const total = sigs.length; let pick = sigs, partial = false;
-    if (total > CAP) { partial = true; const curveSet = new Set(curveSigs.slice(-HEAD).map(x => x[0])); pick = sigs.filter((x, i) => curveSet.has(x[0]) || i >= total - (CAP - HEAD)); }
+    const total = sigs.length; let pick = sigs, partial = curveSigs.length > CURVE_TX;
+    if (partial) { const cs = new Set(curveSigs.slice(-CURVE_TX / 2).concat(curveSigs.slice(0, CURVE_TX / 2)).map(x => x[0])); const ws = new Set(win.map(x => x[0])); pick = sigs.filter(x => cs.has(x[0]) || ws.has(x[0])); }
     const curveN = curveSigs.length, winN = win.length;
     const txs = [];
     for (const [sig] of pick) {
-      const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
-      const c = compact(tx, mint); if (c) txs.push(c); if (txs.length % 100 === 0) L("  tx", txs.length, "de", pick.length);
+      const tx = await rpc("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
+      const c = compact(tx, mint); if (c) txs.push(c); if (c && txs.length % 100 === 0) L("  tx", txs.length, "de", pick.length);
     }
-    out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, firstSig: sigs[0] ? sigs[0][0] : null, txs };
+    out[mint] = { mintAuthority: mi ? mi.mintAuthority : "?", freezeAuthority: mi ? mi.freezeAuthority : "?", supply: mi ? +mi.supply : null, totalSigs: total, fetched: pick.length, partial, curve, curveN, winN, winTotal, firstSig: sigs[0] ? sigs[0][0] : null, txs };
     console.log(new Date().toISOString(), mint, "curva", curveN, "ventana", winN, "firmas", total, "pedidas", pick.length, "ok", txs.length, partial ? "PARCIAL" : "", "min", ((Date.now() - t0) / 60000).toFixed(1));
     fs.writeFileSync(`${__dirname}/out-${String(shard).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out)));
   }
