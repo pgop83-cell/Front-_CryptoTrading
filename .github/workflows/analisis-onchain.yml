@@ -1,0 +1,40 @@
+# Filtro antiestafas: historial on-chain de los tokens que compró la estricta (RPC pública de Solana).
+name: On-chain para el filtro antiestafas
+on:
+  push:
+    branches: [claude/project-thread-kijnzy]
+    paths: [analisis/onchain/run.txt]
+permissions:
+  contents: write
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Recoger
+        run: |
+          N=$(grep -oP 'shards=\K[0-9]+' analisis/onchain/run.txt || echo 16)
+          if [ "${{ matrix.idx }}" -ge "$N" ]; then exit 0; fi
+          export TX_CAP=$(grep -oP 'cap=\K[0-9]+' analisis/onchain/run.txt || echo 9000)
+          timeout 315m node analisis/onchain/collect.js ${{ matrix.idx }} $N || true
+      - name: Guardar en la rama
+        run: |
+          F=analisis/onchain/out-$(printf %02d ${{ matrix.idx }}).json.gz
+          [ -f "$F" ] || exit 0
+          cp "$F" /tmp/out.gz
+          git config user.name "cryptotrading-bot"; git config user.email "bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            mkdir -p analisis/onchain/data; cp /tmp/out.gz analisis/onchain/data/$(basename $F)
+            git add analisis/onchain/data; git commit -qm "analisis: on-chain shard ${{ matrix.idx }} [skip ci]" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
