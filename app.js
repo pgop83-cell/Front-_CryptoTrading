@@ -62,6 +62,8 @@
   const sgn = (v) => (n(v) >= 0 ? "+" : "");
   const hhmmss = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
   const hhmm = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", hour12: false });
+  /** «19/12 04:13»: día y hora, para saber de un vistazo qué operación es la última. */
+  const ddmmhhmm = (d) => { const x = new Date(d); return `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")} ${hhmm(x)}`; };
   function fmtPrice(p) {
     const v = n(p);
     if (!v) return "0";
@@ -781,21 +783,23 @@
     const total = closedAll.length + v.pos.length + v.fpos.length;
     const openRows = [...v.pos, ...v.fpos].map((p, i) => ({
       id: closedAll.length + i + 1,
-      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
+      opened: p.openedAt, at: p.openedAt, sortT: Date.parse(p.openedAt) || 0, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
       invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
       status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
       why: p.status.includes("PEND")
         ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
         : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
-    }));
+    })).sort((a, b) => b.sortT - a.sortT);
     // ⭐ = compras de la regla estricta. Con el filtro ⭐ se ven todas, sin limitar al tramo.
+    // Ventas hechas: de la más reciente a la más antigua por hora de venta (si no la hay, por la de compra).
+    const soldAt = (t) => Date.parse(t.time) || Date.parse(t.openedAt) || 0;
     const closedRows = closedAll.filter(t => !from || ui.opsFilter === "star" || Date.parse(t.time) >= from).map((t) => ({
-      id: closedAll.length - closedAll.indexOf(t),
+      id: closedAll.length - closedAll.indexOf(t), at: t.time || t.openedAt, sortT: soldAt(t),
       opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
       status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
-      open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
-    }));
+      open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.openedAt ? ` · compra ${ddmmhhmm(t.openedAt)}` : ""}`
+    })).sort((a, b) => b.sortT - a.sortT);
     let rows = [...openRows, ...closedRows];
     if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
     if (ui.opsFilter === "loss") rows = rows.filter(r => !r.open && r.net <= 0);
@@ -810,7 +814,7 @@
       const cls = r.net >= 0 ? "pos" : "neg";
       return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
         <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
-        <td class="c-time">${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
+        <td class="c-time" title="${r.open ? "Compra" : "Venta"}">${r.at ? `${r.open ? "" : "vendida "}${esc(ddmmhhmm(r.at))}` : "–"}</td>
         <td class="c-tok">${tok}</td>
         <td class="c-dex muted">${esc(r.dex)}</td>
         <td class="c-inv">${f2(r.invested)}</td>
