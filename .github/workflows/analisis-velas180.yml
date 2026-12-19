@@ -1,0 +1,47 @@
+# Velas de 1 minuto a 180 días de los tres grupos (búsqueda, nuevas, tanda 3) para el análisis de horario.
+name: Velas 180 días
+on:
+  push:
+    branches: [claude/project-thread-dppoo4]
+    paths: [analisis/run180.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: analisis-velas180-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Descargar velas
+        env: { GT_SPACING_MS: "2500", POOLS_FILE: analisis/pools-180.json, OUT_DIR: analisis/data180 }
+        run: |
+          DAYS=$(grep -oP 'days=\K[0-9]+' analisis/run180.txt || echo 180)
+          BUDGET=$(grep -oP 'budget=\K[0-9]+' analisis/run180.txt || echo 320)
+          node analisis/gt.js shard ${{ matrix.idx }} 24 "$DAYS" "$BUDGET"
+      - name: Guardar en la rama
+        if: always()
+        run: |
+          git config user.name "cryptotrading-bot"
+          git config user.email "bot@users.noreply.github.com"
+          F=analisis/data180/shard-$(printf %02d ${{ matrix.idx }}).json.gz
+          [ -f "$F" ] || exit 1
+          cp "$F" /tmp/shard.gz
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            mkdir -p analisis/data180 && cp /tmp/shard.gz "$F"
+            git add "$F"
+            git commit -qm "analisis: velas 180 d shard ${{ matrix.idx }} [skip ci]" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

@@ -64,7 +64,7 @@ async function discover() {
 async function shard(idx, of, days, budgetMin) {
   const t0 = Date.now();
   const wave = Number(process.env.WAVE || 1);
-  const all = JSON.parse(fs.readFileSync(wave > 1 ? `analisis/pools-w${wave}.json` : "analisis/pools.json", "utf8"));
+  const all = JSON.parse(fs.readFileSync(process.env.POOLS_FILE || (wave > 1 ? `analisis/pools-w${wave}.json` : "analisis/pools.json"), "utf8"));
   // Primero los del bot, luego el resto; reparto estable por posición
   all.sort((a, b) => (b.src.includes("bot") - a.src.includes("bot")) || (a.pairAddress < b.pairAddress ? -1 : 1));
   const mine = all.filter((_, i) => i % of === idx);
@@ -73,8 +73,9 @@ async function shard(idx, of, days, budgetMin) {
   const out = { shard: idx, of, from: startSec * 1000, to: endSec * 1000, pools: [], errors: [] };
   const save = () => {
     out.requests = reqs; out.http429 = n429; out.savedAt = new Date().toISOString();
-    fs.mkdirSync("analisis/data", { recursive: true });
-    fs.writeFileSync(`analisis/data/${wave > 1 ? `w${wave}-` : ""}shard-${String(idx).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
+    const dir = process.env.OUT_DIR || "analisis/data";
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(`${dir}/${process.env.OUT_DIR ? "" : wave > 1 ? `w${wave}-` : ""}shard-${String(idx).padStart(2, "0")}.json.gz`, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
   };
   let meta = new Map();
   for (let i = 0; i < mine.length; i += 30) {
@@ -105,7 +106,7 @@ async function shard(idx, of, days, budgetMin) {
     out.pools.push({
       pairAddress: p.pairAddress, tokenAddress, symbol: p.symbol || String(a.name || "").split(" / ")[0], dexId: p.dexId || m?.relationships?.dex?.data?.id || null,
       createdAt: a.pool_created_at || p.createdAt || null, liquidityNowUsd: Number(a.reserve_in_usd) || null, fdvNow: Number(a.fdv_usd) || null,
-      src: p.src, candles: uniq
+      src: p.src, grp: p.grp || null, candles: uniq
     });
     console.log(`[${k + 1}/${mine.length}] ${p.pairAddress.slice(0, 8)} ${p.symbol || ""} ${uniq.length} velas · ${reqs} peticiones · ${((Date.now() - t0) / 60000).toFixed(1)} min`);
     if (k % 15 === 14) save();
