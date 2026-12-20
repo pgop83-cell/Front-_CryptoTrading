@@ -1,0 +1,305 @@
+{
+  "_intro": "CryptoTrading Autonomous Desk v3.0.0 - SIMULACIÓN estrategia 6 agentes (pump.fun graduados) + Bot 7",
+  "meta": {
+    "appName": "CryptoTrading Autonomous Desk",
+    "version": "3.0.0-simulado",
+    "mode": "SIMULADO",
+    "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
+    "currency": "USD",
+    "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
+    "updatedAt": "2026-12-20T13:33:57.459Z",
+    "rangeStart": "2026-12-20T13:33:12.606Z",
+    "rangeEnd": "2026-12-20T13:33:57.459Z",
+    "resetFrom": null,
+    "config": {
+      "initialCapital": 500,
+      "allocPct": 0.13,
+      "feePct": 0.0035,
+      "slippagePct": 0.004,
+      "minVolumeH1": 40000,
+      "minLiquidityUsd": 25000,
+      "graduatedOnly": true,
+      "minPairAgeMin": 0,
+      "maxMove5mPct": 0,
+      "takeProfitPct": 0,
+      "partialTakePct": 0,
+      "partialFraction": 0.5,
+      "maxWeightPct": 0,
+      "minRise6hPct": 0.12,
+      "maxTradeDensity60": 0.62,
+      "vaultCap": -1,
+      "stopLossPct": 0.2,
+      "trailActivatePct": 0.3,
+      "trailRetracePct": 0.05,
+      "maxHoldMin": 0,
+      "maxHoldBelowPct": 0.1,
+      "maxOpenPositions": 6,
+      "reentryCooldownMin": 60,
+      "minAllocation": 1,
+      "drawdownLimitPct": 0.3,
+      "stormWindowSize": 20,
+      "stormExitWinRate": 0.6,
+      "stormExitTrades": 10,
+      "stormExitMinWinRate": 0,
+      "maxEntryDriftPct": 0.05,
+      "requireEntryHistory": false,
+      "livePriceSource": "dexscreener",
+      "tradingHours": "16:00-12:00",
+      "tradingTimeZone": "Europe/Madrid",
+      "tiers": [
+        {
+          "id": "estricta",
+          "label": "Estricta",
+          "enabled": true,
+          "allocPct": 0.2,
+          "maxOpenPositions": 5,
+          "minVolumeH1": 40000,
+          "minLiquidityUsd": 25000,
+          "minRise6hPct": 0.12,
+          "minRise1hPct": 0,
+          "maxTradeDensity60": 0.62,
+          "maxRise5mPct": 0,
+          "stopLossPct": 0.2,
+          "trailActivatePct": 0.3,
+          "trailRetracePct": 0.05,
+          "maxHoldMin": 50,
+          "maxHoldBelowPct": 0.1
+        },
+        {
+          "id": "intermedia",
+          "label": "Intermedia",
+          "enabled": false,
+          "allocPct": 0.08,
+          "maxOpenPositions": 2,
+          "minVolumeH1": 40000,
+          "minLiquidityUsd": 25000,
+          "minRise6hPct": 0.05,
+          "minRise1hPct": 0.29,
+          "maxTradeDensity60": 0.3,
+          "maxRise5mPct": 0,
+          "stopLossPct": 0.08,
+          "trailActivatePct": 0.15,
+          "trailRetracePct": 0.08,
+          "maxHoldMin": 0,
+          "maxHoldBelowPct": 0.1
+        },
+        {
+          "id": "laxa",
+          "label": "Laxa",
+          "enabled": false,
+          "allocPct": 0.05,
+          "maxOpenPositions": 2,
+          "minVolumeH1": 40000,
+          "minLiquidityUsd": 25000,
+          "minRise6hPct": 0,
+          "minRise1hPct": 0,
+          "maxTradeDensity60": 0,
+          "maxRise5mPct": 0,
+          "stopLossPct": 0.08,
+          "trailActivatePct": 0.15,
+          "trailRetracePct": 0.1,
+          "maxHoldMin": 0,
+          "maxHoldBelowPct": 0.1
+        }
+      ],
+      "minVolume1hUsd": 40000
+    },
+    "runner": "daemon",
+    "desk": {
+      "id": "sombra",
+      "label": "simulación 500"
+    }
+  },
+  "capital": {
+    "initial": 500,
+    "cash": 500,
+    "vault": 0,
+    "vaultCap": 500,
+    "current": 500,
+    "augmentedCapital": 500,
+    "drawdownLimitPct": 0.3,
+    "protectionFloor": 350,
+    "investedMtm": 0,
+    "totalWithVault": 500,
+    "totalPnlUsd": 0,
+    "totalPnlPct": 0,
+    "periodPnlUsd": 0,
+    "periodPnlPct": 0
+  },
+  "stormMode": {
+    "active": false,
+    "botName": "BOT 7 (TORMENTA)",
+    "windowSize": 20,
+    "exitThreshold": 0.6,
+    "exitTrades": 10,
+    "fictionalTrades": [],
+    "fictionalCount": 0,
+    "fictionalWins": 0,
+    "fictionalWinRate": 0,
+    "rearmBase": null,
+    "lastEvaluation": "Operativa simulada habilitada"
+  },
+  "marketPulse": {
+    "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
+    "query": "Tokens pump.fun graduados en Solana",
+    "status": "FUERA_DE_HORARIO",
+    "summary": "Pares leídos 0; graduados 0; filtrados 0."
+  },
+  "morningRecap": {
+    "generatedAt": "2026-12-20T13:33:57.459Z",
+    "headline": "Resumen v3.0.0 (simulado) · 13:33:57 UTC",
+    "highlights": [
+      "Saldo: 500.00 (liquidez 500.00 + posiciones 0.00)",
+      "Cap. aumentado: 500.00 | Suelo: 350.00",
+      "Baúl (beneficio apartado, no se juega): 0.00 · tope en juego 500",
+      "Operaciones: 0 cerradas (0G/0P, 0%) · 0 abiertas",
+      "Bot 7 Tormenta: EN ESPERA (últimas 0/10 ficticias, balance 0 $)"
+    ]
+  },
+  "counters": {
+    "scannedPairs": 0,
+    "filteredPairs": 0,
+    "closedTrades": 0,
+    "openTrades": 0,
+    "wins": 0,
+    "losses": 0,
+    "winRate": 0,
+    "feesUsd": 0,
+    "slippageUsd": 0
+  },
+  "agents": [
+    {
+      "id": "SCOUT",
+      "name": "SCOUT",
+      "count": 0,
+      "status": "PAUSED",
+      "summary": "Ciclo: 0 pares leídos, 0 graduados de pump.fun"
+    },
+    {
+      "id": "FILTER",
+      "name": "FILTER",
+      "count": 0,
+      "status": "ACTIVE",
+      "summary": "Vol 1h ≥ $40000 y liq ≥ $25000 → 0"
+    },
+    {
+      "id": "ANALYST",
+      "name": "ANALYST",
+      "count": 0,
+      "status": "READY",
+      "summary": "Sin candidatos en este ciclo"
+    },
+    {
+      "id": "EXECUTOR",
+      "name": "EXECUTOR",
+      "count": 0,
+      "status": "READY",
+      "summary": "13% por entrada · 0/6 abiertas · aperturas ciclo: 0"
+    },
+    {
+      "id": "RISK",
+      "name": "RISK",
+      "count": 0,
+      "status": "GUARD",
+      "summary": "Stop -20% · trailing desde +30% cierra a -5% del máx"
+    },
+    {
+      "id": "LOGGER",
+      "name": "LOGGER",
+      "count": 1,
+      "status": "OK",
+      "summary": "4 peticiones HTTP · 0 errores"
+    },
+    {
+      "id": "BOT7_STORM",
+      "name": "BOT 7 · TORMENTA",
+      "count": 0,
+      "status": "IDLE",
+      "summary": "Operativa simulada habilitada"
+    }
+  ],
+  "positions": [],
+  "fictionalPositions": [],
+  "afterExit": [],
+  "equityCurve": [],
+  "trades": [],
+  "fictionalTradesLog": [],
+  "logs": [
+    {
+      "timestamp": "2026-12-20T13:33:12.606Z",
+      "agent": "LOGGER",
+      "level": "INFO",
+      "message": "Inicio v3.0.0 (simulación)."
+    }
+  ],
+  "workerTelemetry": {
+    "workerVersion": "3.0.0",
+    "runStartedAt": "2026-12-20T13:33:12.582Z",
+    "runFinishedAt": "2026-12-20T13:33:57.127Z",
+    "githubRunId": null,
+    "githubRunNumber": null,
+    "httpRequests": [
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/76QJXjHW5yEHbqxXVLmyhK58m53q7NbnbWK75ok46E7R/ohlcv/minute?aggregate=1&limit=8&currency=usd&token=base",
+        "startedAt": "2026-12-20T13:33:13.996Z",
+        "status": 429,
+        "durationMs": 51,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 30 s"
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/76QJXjHW5yEHbqxXVLmyhK58m53q7NbnbWK75ok46E7R/ohlcv/minute?aggregate=1&limit=8&currency=usd&token=base",
+        "startedAt": "2026-12-20T13:33:50.564Z",
+        "status": 200,
+        "durationMs": 287,
+        "bytes": 1319,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3r8swwGe3hu3sesVGzo8GC1YaY1Yh1GJKtHGG6VLt4Zb/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
+        "startedAt": "2026-12-20T13:33:57.071Z",
+        "status": 200,
+        "durationMs": 791,
+        "bytes": 1164,
+        "error": null
+      },
+      {
+        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/76QJXjHW5yEHbqxXVLmyhK58m53q7NbnbWK75ok46E7R,3r8swwGe3hu3sesVGzo8GC1YaY1Yh1GJKtHGG6VLt4Zb",
+        "startedAt": "2026-12-20T13:33:57.863Z",
+        "status": 200,
+        "durationMs": 272,
+        "bytes": 1678,
+        "error": null
+      }
+    ],
+    "scoutSources": {},
+    "scannedCountThisRun": 0,
+    "graduatedCountThisRun": 0,
+    "filteredCountThisRun": 0,
+    "openedThisRun": 0,
+    "closedThisRun": 0,
+    "candidateSample": [],
+    "fetchError": null,
+    "lastFastTickAt": "2026-12-20T13:33:57.459Z",
+    "fastTickRequests": 1
+  },
+  "live": null,
+  "compare": {
+    "since": "2026-12-20T13:33:12.606Z",
+    "capital": 500,
+    "principal": {
+      "start": 160.77,
+      "now": 160.97,
+      "pnl": 0.2,
+      "pct": 0.12,
+      "closed": 0
+    },
+    "sombra": {
+      "start": 500,
+      "now": 500,
+      "pnl": 0,
+      "pct": 0,
+      "closed": 0
+    }
+  }
+}
