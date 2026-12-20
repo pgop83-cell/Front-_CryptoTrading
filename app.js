@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.3.0";
+  const APP_VERSION = "4.5.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -28,6 +28,12 @@
   let remoteKey = null;         // updatedAt + runId, para detectar cambios
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
   const ui = { rangeH: 8, chartMin: 15, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+
+  // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
+  const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
+  const desk = { mode: localStorage.getItem(STORAGE_DESK_KEY) === "sim" ? "sim" : "main", shadow: null, compare: null, fileOk: false, mainCap: 100 };
+  const simMode = () => desk.mode === "sim";
+  const simCapital = () => (desk.shadow && desk.shadow.capital) || 500;
   const net = {
     state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
     price: { fails: 0, lastOk: 0, latency: null, timer: null, ok: 0, total: 0 },
@@ -184,7 +190,7 @@
         return false;
       }
       const auth = { Authorization: `Bearer ${token}` };
-      const res = await fetchWithTimeout(`${base}/api/state`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
+      const res = await fetchWithTimeout(`${base}/api/state${simMode() ? "?desk=sombra" : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
       if (res.status === 401 || res.status === 429) {
         pc.needsKey = true; pc.alive = true; pc.info = null;
         // Sesión de socio caducada: socios.js vuelve a pedir usuario y contraseña.
@@ -192,6 +198,7 @@
         return false;
       }
       if (res.status === 409) { pc.alive = true; pc.info = null; return false; }   // socio sin bienvenida
+      if (res.status === 404 && simMode()) { setDesk("main"); return false; }       // esta cuenta no tiene simulación con otro capital
       pc.needsKey = false;
       pc.alive = true;
       if (res.status !== 304) {
@@ -199,6 +206,7 @@
         const etag = res.headers.get("ETag");
         const j = await res.json();
         pc.info = j.live || pc.info;
+        noteShadow(j);
         // Hora del bot (corregida con hora de internet en el PC): la que manda en la pantalla.
         if (j.live && j.live.serverNow) pc.skew = Date.parse(j.live.serverNow) + (performance.now() - t0) / 2 - Date.now();
         pc.etag = etag;
@@ -247,9 +255,11 @@
     }
     const t0 = performance.now();
     try {
-      const res = await fetchWithTimeout(`./state/latest.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetchWithTimeout(`./state/${simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const parsed = await res.json();
+      if (simMode()) desk.fileOk = true;
+      noteShadow(parsed);
       net.state.latency = Math.round(performance.now() - t0);
       net.state.lastOk = Date.now();
       net.state.fails = 0;
@@ -453,7 +463,72 @@
   }
 
   // ---------------------------------------------------------------- render
+  // ---------------------------------------------------------------- con 100 / con 500
+  /** Apunta si hay simulación con otro capital y su comparación con la mesa de verdad. */
+  function noteShadow(j) {
+    if (!j) return;
+    const sh = j.shadow || (j.live && j.live.shadow) || null;
+    if (sh) desk.shadow = sh;
+    else if (j.compare && j.compare.capital) desk.shadow = desk.shadow || { capital: j.compare.capital, since: j.compare.since };
+    if (j.compare) desk.compare = j.compare;
+  }
+
+  function setDesk(mode) {
+    if (mode === desk.mode) return;
+    desk.mode = mode;
+    localStorage.setItem(STORAGE_DESK_KEY, mode);
+    // Otra mesa: se olvida lo que se estaba viendo y se pide de nuevo.
+    remote = null;
+    remoteKey = null;
+    lastView = null;
+    secPoints.length = 0;
+    pc.etag = null;
+    live = { key: null, prices: {}, highs: {}, points: [], logs: [] };
+    if (typeof closePosModal === "function" && !$("posModal").hidden) closePosModal();
+    document.body.classList.toggle("desk-sim", simMode());
+    renderDeskBar();
+    renderPcControls();
+    refreshNow();
+  }
+
+  function renderDeskBar() {
+    const bar = $("deskBar");
+    if (!bar) return;
+    if (remote && !simMode() && n(remote.capital.initial) > 0) desk.mainCap = n(remote.capital.initial);
+    document.body.classList.toggle("desk-sim", simMode());
+    const has = !!desk.shadow || desk.fileOk;
+    bar.hidden = !has && !simMode();
+    if (bar.hidden) return;
+    const cap = simCapital();
+    const sw = $("deskSwitch");
+    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]');
+    main.textContent = `CON ${nf0.format(desk.mainCap)} $`;
+    sim.textContent = `CON ${nf0.format(cap)} $ · SIMULACIÓN`;
+    main.classList.toggle("on", !simMode());
+    sim.classList.toggle("on", simMode());
+    main.setAttribute("aria-pressed", String(!simMode()));
+    sim.setAttribute("aria-pressed", String(simMode()));
+    const c = desk.compare;
+    let html = simMode()
+      ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
+      : `<b>Bot de verdad</b> (el que corre en el PC) · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $.`;
+    if (c && c.principal && c.sombra) {
+      const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
+      const d = new Date(c.since);
+      const since = isNaN(d) ? "" : d.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const diff = n(c.sombra.pnl) - n(c.principal.pnl);
+      html += `<div class="desk-compare mono">
+        <span class="lbl">DESDE ${esc(since)}</span>
+        <span>CON ${nf0.format(desk.mainCap)}: <b class="${n(c.principal.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(c.principal.pnl))}${f2(n(c.principal.pnl))} $</b> (${pct(c.principal.pct)})</span>
+        <span>CON ${nf0.format(n(c.capital))}: <b class="${n(c.sombra.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(c.sombra.pnl))}${f2(n(c.sombra.pnl))} $</b> (${pct(c.sombra.pct)})</span>
+        <span>DIFERENCIA: <b class="${diff >= 0 ? "pos" : "neg"}">${sgn(diff)}${f2(diff)} $</b></span>
+      </div>`;
+    }
+    setHTML("deskNote", html);
+  }
+
   function render() {
+    renderDeskBar();
     if (!remote) return;
     const v = computeView();
     renderHeader(v);
@@ -1073,6 +1148,8 @@
 
   /** Quién puede mandar órdenes: hace falta el PC conectado y la clave o la sesión de socio. */
   function canTrade() { return pcLive() && !!pcConfig().token; }
+  /** Botones de comprar y vender: solo en la mesa de verdad (la simulación copia lo que hagas en ella). */
+  function canAct() { return canTrade() && !simMode(); }
 
   function renderPosModal(v) {
     if (!pm.id || $("posModal").hidden) return;
@@ -1134,6 +1211,7 @@
 
   // ---- ficha de una operación cerrada: gráfica del diario y explicación (Gemini en el PC)
   async function pcApi(method, pathq, body, timeoutMs) {
+    if (simMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=sombra`;
     const res = await fetchWithTimeout(`${pcUrl()}${pathq}`, {
       method, headers: Object.assign({ Authorization: `Bearer ${pcConfig().token}` }, body ? { "Content-Type": "application/json" } : {}),
       body: body ? JSON.stringify(body) : undefined
@@ -1274,12 +1352,13 @@
     const storm = !!(s.stormMode && s.stormMode.active);
     const cash = n(s.capital.cash);
     const open = (s.positions || []).find(p => (t.pairAddress && p.pairAddress === t.pairAddress) || (t.tokenAddress && p.tokenAddress === t.tokenAddress));
-    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : !canTrade() ? "nopc" : storm ? "storm" : "ok";
+    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : simMode() ? "sim" : !canTrade() ? "nopc" : storm ? "storm" : "ok";
     const key = `${t.id}|${state}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
       if (state === "ghost" || state === "nopair") setHTML("pmActions", "");
       else if (open) setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">${esc(t.symbol || "Este par")} ya está abierto otra vez. <button class="linkbtn" data-openpos="${esc(open.id)}">Abrir su ficha</button> para comprar más o vender.</p>`);
+      else if (state === "sim") setHTML("pmActions", `<p class="muted small">Simulación con ${simCapital()} $: no tiene botones propios. Lo que hagas en «Con ${nf0.format(desk.mainCap)} $» se copia aquí en la misma proporción.</p>`);
       else if (state === "nopc") setHTML("pmActions", `<p class="muted small">Para recomprar hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
       else if (state === "storm") setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">En modo tormenta las compras están bloqueadas.</p>`);
       else {
@@ -1305,10 +1384,10 @@
   function renderPosActions(p, v) {
     const s = remote;
     const storm = !!(s.stormMode && s.stormMode.active);
-    const can = canTrade();
+    const can = canAct();
     const cash = n(s.capital.cash);
     const vault = n(s.capital.vault);
-    const state = p.fictional ? "ghost" : !can ? "nopc" : "ok";
+    const state = p.fictional ? "ghost" : simMode() ? "sim" : !can ? "nopc" : "ok";
     const key = `${p.id}|${state}|${storm}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
@@ -1513,8 +1592,9 @@
     const on = pcLive();
     const paused = on && pc.info.paused;
     const bot = $("btnBot"), scan = $("btnScan");
-    bot.hidden = !on;
-    scan.hidden = !on || paused;
+    // La simulación se enciende y apaga con la mesa de verdad: sin botones propios.
+    bot.hidden = !on || simMode();
+    scan.hidden = !on || paused || simMode();
     $("btnWorker").hidden = on;
     bot.disabled = scan.disabled = pc.busy;
     bot.textContent = paused ? "⏻ Encender bot" : "⏻ Apagar bot";
@@ -1524,7 +1604,7 @@
     // Salir de la tormenta a mano: solo con el PC conectado, la clave puesta y la tormenta activa.
     const se = $("btnStormExit");
     if (se) {
-      se.hidden = !(on && pcConfig().token && remote && remote.stormMode && remote.stormMode.active);
+      se.hidden = !(on && !simMode() && pcConfig().token && remote && remote.stormMode && remote.stormMode.active);
       se.disabled = pc.busy;
     }
     setText("feedPoll", on ? `${PC_POLL_MS / 1000}s` : `${POLL_MS / 1000}s`);
@@ -1697,6 +1777,10 @@
 
   function bind() {
     bindMobileNav();
+    $("deskSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-desk]");
+      if (b) setDesk(b.dataset.desk);
+    });
     $("btnPause").addEventListener("click", () => setPaused(!ui.paused));
     $("btnRefresh").addEventListener("click", () => { toast("Actualizando…"); refreshNow(); });
     $("btnWorker").addEventListener("click", launchWorker);
