@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.5.0";
+  const APP_VERSION = "4.5.1";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -491,6 +491,14 @@
     refreshNow();
   }
 
+  /** Ajustes de realismo de la simulación (lo que mueve el precio una compra grande). */
+  function simRealism() {
+    const c = (remote && remote.meta && remote.meta.config) || {};
+    if (!c.priceImpact) return "";
+    const lim = Number(c.maxLiquidityPct) > 0 ? ` y sin pasar del ${String(Math.round(c.maxLiquidityPct * 1000) / 10).replace(".", ",")} % de la liquidez de cada moneda` : "";
+    return `, pagando lo que cada compra y venta mueve el precio${lim}`;
+  }
+
   function renderDeskBar() {
     const bar = $("deskBar");
     if (!bar) return;
@@ -510,7 +518,7 @@
     sim.setAttribute("aria-pressed", String(simMode()));
     const c = desk.compare;
     let html = simMode()
-      ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
+      ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
       : `<b>Bot de verdad</b> (el que corre en el PC) · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $.`;
     if (c && c.principal && c.sombra) {
       const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
