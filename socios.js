@@ -481,7 +481,7 @@
   const TIER_GROUPS = [
     { label: "Compra", keys: ["allocPct", "maxOpenPositions"] },
     { label: "Cuándo compra", keys: ["minVolumeH1", "minLiquidityUsd", "minRise6hPct", "minRise1hPct", "maxTradeDensity60", "maxRise5mPct"] },
-    { label: "Cuándo vende", keys: ["stopLossPct", "trailActivatePct", "trailRetracePct"] }
+    { label: "Cuándo vende", keys: ["stopLossPct", "trailActivatePct", "trailRetracePct", "maxHoldMin", "maxHoldBelowPct"] }
   ];
   const TIER_LABEL_OVERRIDE = { maxOpenPositions: "Compras abiertas de este nivel (máx.)", allocPct: "Tamaño de cada compra" };
 
@@ -536,7 +536,8 @@
         const v = t[k];
         const changed = saved && String(v) !== String(saved.tiers[i][k]);
         const off = ["minRise6hPct", "minRise1hPct", "maxTradeDensity60", "maxRise5mPct"].includes(k) && !(Number(v) > 0);
-        return `<div class="set-row ${changed ? "changed" : ""}"><div class="set-top"><span class="set-label">${esc(TIER_LABEL_OVERRIDE[k] || def.label)}</span><b class="set-val mono" id="tv_${t.id}_${k}">${off ? "no se mira" : esc(fmtSetting(def, v))}</b></div>
+        const noCap = k === "maxHoldMin" && !(Number(v) > 0);
+        return `<div class="set-row ${changed ? "changed" : ""}"><div class="set-top"><span class="set-label">${esc(TIER_LABEL_OVERRIDE[k] || def.label)}</span><b class="set-val mono" id="tv_${t.id}_${k}">${noCap ? "sin tope" : off ? "no se mira" : esc(fmtSetting(def, v))}</b></div>
           <input type="range" class="slider" data-t="${i}" data-k="${k}" min="${def.min}" max="${def.max}" step="${def.step}" value="${v}" ${t.enabled ? "" : "disabled"} />
           <div class="set-help">${esc(def.help)}</div></div>`;
       }).join("")).join("");
@@ -584,7 +585,8 @@
       inp.addEventListener("input", () => {
         t[k] = Number(inp.value);
         const off = ["minRise6hPct", "minRise1hPct", "maxTradeDensity60", "maxRise5mPct"].includes(k) && !(t[k] > 0);
-        $(`tv_${t.id}_${k}`).textContent = off ? "no se mira" : fmtSetting(def, inp.value);
+        const noCap = k === "maxHoldMin" && !(t[k] > 0);
+        $(`tv_${t.id}_${k}`).textContent = noCap ? "sin tope" : off ? "no se mira" : fmtSetting(def, inp.value);
       });
       inp.addEventListener("change", rerender);
     });
