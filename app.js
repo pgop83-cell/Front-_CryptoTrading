@@ -793,7 +793,7 @@
       id: closedAll.length - closedAll.indexOf(t),
       opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
-      status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING" }[t.exitReason] || "CERRADA"),
+      status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MAX_HOLD: "TOPE" }[t.exitReason] || "CERRADA"),
       open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
     }));
     let rows = [...openRows, ...closedRows];
@@ -1195,7 +1195,7 @@
     icon.textContent = sym.slice(0, 2).toUpperCase();
     icon.style.setProperty("--h", tokenHue(sym));
     setText("pmTitle", `${isStar(t) ? "⭐ " : ""}${t.pair || sym}`);
-    const kindTag = t.fictional ? "SOMBRA · BOT 7" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MANUAL: "MANUAL" }[t.exitReason] || "CERRADA");
+    const kindTag = t.fictional ? "SOMBRA · BOT 7" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MANUAL: "MANUAL", MAX_HOLD: "TOPE" }[t.exitReason] || "CERRADA");
     setHTML("pmTag", `<span class="pc-tag ${n(t.pnlNet) > 0 ? "pc-trail" : "pc-warn"}">${esc(kindTag)} · CERRADA</span>`);
     setText("pmValueLbl", "RESULTADO");
     const up = n(t.pnlNet) > 0;
