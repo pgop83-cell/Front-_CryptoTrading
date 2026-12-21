@@ -1,0 +1,67 @@
+name: android-apk
+on:
+  push:
+    branches: ["main", "claude/**", "android"]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Compilar APK
+        id: apk
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle -p android :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+          cp android/app/build/outputs/apk/release/app-release.apk CryptoTrading.apk
+      - name: Capturas de pantalla (Robolectric + Roborazzi)
+        if: steps.apk.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle -p android :app:testDebugUnitTest --stacktrace --no-daemon 2>&1 | tee test.log
+      - name: Empaquetar capturas
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p shots
+          find android/app -path '*roborazzi*' -name '*.png' -exec cp {} shots/ \; || true
+          (cd shots && zip -q -r ../screens.zip . ) || true
+          [ -s screens.zip ] || echo "sin capturas" > screens.zip
+          tail -c 200000 build.log > build-log.txt 2>/dev/null || echo "sin log" > build-log.txt
+          tail -c 200000 test.log > test-log.txt 2>/dev/null || echo "sin log" > test-log.txt
+          find android/app/build/test-results -name '*.xml' -exec cat {} \; 2>/dev/null | tail -c 300000 > test-results.txt || true
+          [ -s test-results.txt ] || echo "sin resultados" > test-results.txt
+          [ -s test-log.txt ] || echo "sin log" > test-log.txt
+      - name: Publicar en Releases
+        # En main solo se publica si el APK compiló: la app instala sola la última release de main.
+        if: always() && (github.ref != 'refs/heads/main' || steps.apk.outcome == 'success')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: "App Android · build ${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
+          # Solo las builds de main son «latest»: son las que la app instala sola.
+          # Las de ramas (PR) quedan como prerelease para probarlas a mano.
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: ${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}
+          body: "APK nativo (Kotlin + Jetpack Compose) de CryptoTrading Desk. Commit ${{ github.sha }}."
+          files: |
+            CryptoTrading.apk
+            screens.zip
+            build-log.txt
+            test-log.txt
+            test-results.txt
