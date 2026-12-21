@@ -256,8 +256,8 @@ html { scroll-behavior: smooth; }
 /* Con 100 / Con 500 */
 .deskbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .deskbar[hidden] { display: none; }
-#deskSwitch button { padding: 7px 14px; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
-#deskSwitch button[data-desk="sim"].on { background: #3a2f12; color: #ffcf5c; }
+#deskSwitch button, #stratSwitch button { padding: 7px 14px; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+#deskSwitch button[data-desk="sim"].on, #stratSwitch button[data-strat="big"].on { background: #3a2f12; color: #ffcf5c; }
 .desk-note { flex: 1; min-width: 240px; line-height: 1.45; }
 .desk-compare { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 12px; }
 body.desk-sim .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ffb020; }
