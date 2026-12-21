@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -660,7 +661,13 @@ fun Foot(d: Desk) {
     val r = d.remote
     val data = if (r != null) "worker v${r.o("meta").s("version")} · run #${r.o("workerTelemetry").s("githubRunNumber") ?: "–"} · ${r.o("meta").s("updatedAt")}" else "–"
     T("App Android v${BuildInfo.version} · socios · datos: state/latest.json (worker) + precios DexScreener en vivo · $data", ts(11f, C.muted, mono = true, lh = 1.5f),
-        Modifier.padding(start = 2.dp, end = 2.dp, top = 4.dp, bottom = 12.dp))
+        Modifier.padding(start = 2.dp, end = 2.dp, top = 4.dp, bottom = 4.dp))
+    // La app se actualiza sola; esto fuerza la consulta ahora mismo.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    T("⟳ Buscar actualización", ts(12f, C.green, mono = true),
+        Modifier.clickable { scope.launch { d.toast("Buscando actualización…"); d.toast(Updater.check(ctx, force = true)) } }
+            .padding(start = 2.dp, end = 2.dp, top = 4.dp, bottom = 12.dp))
 }
 
 object BuildInfo { var version = "1.0" }

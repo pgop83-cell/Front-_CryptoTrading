@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.5.1";
+  const APP_VERSION = "4.6.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -1921,6 +1921,44 @@
   });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=4.0.0").catch(() => null));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=4.0.0", { updateViaCache: "none" })
+      .then((reg) => { swReg = reg; }).catch(() => null));
   }
+
+  // ---------------------------------------------------------------- actualización automática
+  // Cada 2 min (y al volver a la pestaña) se baja index.html sin caché y se comparan las versiones
+  // (?v=…) de los ficheros que carga con las de esta página. Si GitHub Pages publica una nueva,
+  // la página se recarga sola; si hay una ficha o un formulario abierto, espera a que se cierre.
+  let swReg = null;
+  let updatePending = false;
+  const UPDATE_CHECK_MS = 120000;
+  const assetVersions = (root) => Array.from(root.querySelectorAll("script[src], link[rel=stylesheet][href]"))
+    .map((el) => el.getAttribute("src") || el.getAttribute("href")).filter((u) => /[?&]v=/.test(u)).sort().join("|");
+  const myAssets = assetVersions(document);
+  const busy = () => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return document.body.classList.contains("sheet-open") || !!document.querySelector(".modal:not([hidden]), .sheet:not([hidden])");
+  };
+  function applyUpdate() {
+    if (!updatePending || busy()) return;
+    try { if (swReg) swReg.update(); } catch (e) { /* sin service worker */ }
+    location.reload();
+  }
+  async function checkForUpdate() {
+    if (updatePending) return applyUpdate();
+    try {
+      const res = await fetch(`./index.html?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const html = await res.text();
+      const theirs = assetVersions(new DOMParser().parseFromString(html, "text/html"));
+      if (theirs && myAssets && theirs !== myAssets) {
+        updatePending = true;
+        if (typeof toast === "function") toast("Hay una versión nueva de la app: actualizando…");
+        setTimeout(applyUpdate, 2500);
+      }
+    } catch (e) { /* sin red: se reintenta en el siguiente ciclo */ }
+  }
+  setInterval(checkForUpdate, UPDATE_CHECK_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 })();

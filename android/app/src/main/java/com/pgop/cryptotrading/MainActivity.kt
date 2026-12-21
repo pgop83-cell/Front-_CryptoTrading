@@ -12,6 +12,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.lifecycle.viewModelScope
 
 class DeskVM(app: Application) : AndroidViewModel(app) {
@@ -19,6 +21,7 @@ class DeskVM(app: Application) : AndroidViewModel(app) {
 }
 
 class MainActivity : ComponentActivity() {
+    companion object { @Volatile var visible = false }
     private val vm: DeskVM by viewModels()
 
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { TradeWatch.sync(this) }
@@ -44,6 +47,11 @@ class MainActivity : ComponentActivity() {
         } else TradeWatch.sync(this)
     }
 
-    override fun onStart() { super.onStart(); vm.desk.visible = true; vm.desk.refreshNow() }
-    override fun onStop() { super.onStop(); vm.desk.visible = false }
+    override fun onStart() {
+        super.onStart(); visible = true; vm.desk.visible = true; vm.desk.refreshNow()
+        // Actualización automática: si hay una build nueva en main, se baja y se instala sola.
+        Updater.showPendingConfirm(this)
+        lifecycleScope.launch { val m = Updater.check(this@MainActivity); if (m.startsWith("Instalando")) vm.desk.toast(m) }
+    }
+    override fun onStop() { super.onStop(); visible = false; vm.desk.visible = false }
 }

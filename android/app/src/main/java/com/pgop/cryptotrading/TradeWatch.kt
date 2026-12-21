@@ -165,6 +165,8 @@ class TradeWatchService : Service() {
         if (loop?.isActive != true) loop = scope.launch {
             while (isActive) {
                 val wait = try { TradeWatch.checkOnce(this@TradeWatchService) } catch (_: Exception) { 60_000L }
+                // Con la app cerrada también se actualiza (como mucho una consulta cada 30 min).
+                try { Updater.check(this@TradeWatchService) } catch (_: Exception) {}
                 delay(wait)
             }
         }

@@ -1,7 +1,7 @@
 name: android-apk
 on:
   push:
-    branches: ["claude/**", "android"]
+    branches: ["main", "claude/**", "android"]
     paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
@@ -47,13 +47,17 @@ jobs:
           [ -s test-results.txt ] || echo "sin resultados" > test-results.txt
           [ -s test-log.txt ] || echo "sin log" > test-log.txt
       - name: Publicar en Releases
-        if: always()
+        # En main solo se publica si el APK compiló: la app instala sola la última release de main.
+        if: always() && (github.ref != 'refs/heads/main' || steps.apk.outcome == 'success')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-build-${{ github.run_number }}
           name: "App Android · build ${{ github.run_number }}"
           target_commitish: ${{ github.sha }}
-          prerelease: true
+          # Solo las builds de main son «latest»: son las que la app instala sola.
+          # Las de ramas (PR) quedan como prerelease para probarlas a mano.
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: ${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}
           body: "APK nativo (Kotlin + Jetpack Compose) de CryptoTrading Desk. Commit ${{ github.sha }}."
           files: |
             CryptoTrading.apk
