@@ -17,7 +17,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
-const val APP_VERSION = "4.3.0"
+const val APP_VERSION = "4.4.0"
 const val POLL_MS = 15000L
 const val MAX_BACKOFF_MS = 120000L
 const val PC_POLL_MS = 3000L
@@ -100,7 +100,16 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var mainCap by mutableStateOf(100.0)
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
-    private fun deskQuery(first: Boolean) = if (simMode()) (if (first) "?" else "&") + "desk=sombra" else ""
+    /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
+    fun deskId(): String? = when (deskMode) { "sim" -> "sombra"; "blofin" -> "blofin"; else -> null }
+    private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
+
+    // ---- Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros); la pinta Blofin.kt
+    fun blofinMode() = deskMode == "blofin"
+    /** Hay mesa BloFin: el PC la anuncia (state.blofin) o existe la foto state/latest-blofin.json. */
+    var hasBlofin by mutableStateOf(false)
+    var blofin by mutableStateOf<JsonObject?>(null)
+    var blofinSource by mutableStateOf("")
 
     /** Apunta si hay simulación con otro capital y su comparación con la mesa de verdad. */
     fun noteShadow(j: JsonObject) {
@@ -108,7 +117,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         if (sh != null) shadowCap = sh.n("capital").takeIf { it > 0 } ?: shadowCap
         val c = j.o("compare")
         if (c != null) { compare = c; if (shadowCap == null) shadowCap = c.n("capital").takeIf { it > 0 } }
-        if (!simMode()) j.o("capital").n("initial").takeIf { it > 0 }?.let { mainCap = it }
+        if (deskMode == "main") j.o("capital").n("initial").takeIf { it > 0 }?.let { mainCap = it }
+        if (j.o("blofin") != null) hasBlofin = true
     }
 
     fun setDesk(mode: String) {
@@ -116,7 +126,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         deskMode = mode
         store.deskMode = mode
         // Otra mesa: se olvida lo que se estaba viendo y se pide de nuevo.
-        remote = null; remoteKey = null; lastView = null; liveKey = null
+        remote = null; remoteKey = null; lastView = null; liveKey = null; blofin = null
         livePrices.clear(); liveHighs.clear(); livePoints.clear(); secPoints.clear(); priceHist.clear()
         pc.etag = null; pm.id = null
         bump()
@@ -217,9 +227,52 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
     }
 
+    /** Mesa BloFin: del PC (con la clave) o de la foto publicada state/latest-blofin.json. */
+    suspend fun pollBlofin(): Long {
+        val base = pcUrl(); val token = store.token
+        val t0 = System.nanoTime()
+        var j: JsonObject? = null; var src = ""
+        if (base.isNotEmpty() && token.isNotEmpty()) {
+            try {
+                val r = Net.call("GET", "$base/api/state?desk=blofin", token = token)
+                if (r.ok && r.body.o("capital") != null) {
+                    j = r.body; src = "pc"; pc.alive = true
+                    r.body.o("live")?.t("serverNow")?.let { sn -> pc.skew = sn + ((System.nanoTime() - t0) / 2_000_000) - now() }
+                }
+            } catch (e: Exception) { pushDiag("BLOFIN_PC_FAIL", e.toString()) }
+        }
+        if (j == null && !socios.blockFallback()) {
+            try {
+                val r = Net.call("GET", "${PAGES}state/latest-blofin.json?t=${now()}")
+                if (r.ok && r.body.o("capital") != null) { j = r.body; src = "foto"; hasBlofin = true }
+            } catch (e: Exception) { pushDiag("BLOFIN_FILE_FAIL", e.toString()) }
+        }
+        if (!blofinMode()) return 500
+        if (j != null) {
+            hasBlofin = true
+            blofin = j; blofinSource = src
+            netState.latency = (System.nanoTime() - t0) / 1_000_000
+            netState.lastOk = now(); netState.fails = 0; netState.syncs++
+        } else {
+            netState.fails++
+            if (!hasBlofin) { setDesk("main"); return 500 }
+        }
+        bump()
+        return if (j != null) PC_POLL_MS * 2 else backoff(netState.fails)
+    }
+
+    /** ¿Hay foto de la mesa BloFin? Una consulta al arrancar para enseñar el botón. */
+    suspend fun probeBlofin() {
+        try {
+            val r = Net.call("GET", "${PAGES}state/latest-blofin.json?t=${now()}")
+            if (r.ok && r.body.o("capital") != null) { hasBlofin = true; bump() }
+        } catch (_: Exception) { }
+    }
+
     /** Un ciclo del bucle de estado; devuelve la espera hasta el siguiente. */
     suspend fun pollState(): Long {
         loadEndpoint(false)
+        if (blofinMode()) return pollBlofin()
         if (pollPc()) {
             netState.latency = pc.latency; netState.lastOk = pc.lastOk; netState.fails = 0; netState.syncs++
             bump()
@@ -302,6 +355,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
         scope.launch { while (isActive) { tick(); delay(1000 - (now() % 1000)) } }
         scope.launch { socios.boot() }
+        scope.launch { probeBlofin() }
     }
 
     private var wakeFlag = false
@@ -557,13 +611,14 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
 
     fun canTrade() = pcLive() && store.token.isNotEmpty()
     /** Botones de comprar, vender y encender: solo en la mesa de verdad (la simulación la copia). */
-    fun canAct() = canTrade() && !simMode()
+    fun canAct() = canTrade() && deskMode == "main"
 
     fun deviceLabel() = "móvil · app"
 
     fun pcControl(action: String) {
         val base = pcUrl(); val token = store.token
         if (base.isEmpty() || !pcLive()) { toast("El PC de casa no responde ahora mismo."); return }
+        if (blofinMode()) { toast("La mesa BloFin es una simulación automática: no tiene botones."); return }
         if (simMode()) { toast("La simulación con ${Fmt.f0(simCapital())} $ no tiene botones propios: copia la de ${Fmt.f0(mainCap)} $."); return }
         if (token.isEmpty()) { openRules(); pcFeedback = "Escribe la clave del PC para usar los botones del bot."; return }
         pc.busy = true; bump()

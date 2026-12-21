@@ -115,4 +115,15 @@ class ScreensTest {
         val d = desk(); val p = d.remote!!.objs("positions")[0]
         shot("20-aviso-compra") { Section { Card { T("Aviso:", ts(12f, C.muted)); T(TradeWatchPreview.openTitle(p), ts(15f, C.text)); T(TradeWatchPreview.openText(p), ts(13f, C.muted)) } } }
     }
+
+    /** Mesa BloFin (simulada) con una foto generada por el motor del bot con datos reales de BloFin. */
+    private fun bfDesk(): Desk {
+        val d = desk()
+        d.deskMode = "blofin"; d.hasBlofin = true
+        d.blofin = parseObj(res("blofin.json")); d.blofinSource = "foto"
+        return d
+    }
+    @Test fun s30_blofin_pantalla() { val d = bfDesk(); shot("30-blofin-pantalla") { App(d) } }
+    @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
+    @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 }
