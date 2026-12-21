@@ -1,0 +1,203 @@
+{
+  "_intro": "Mesa BloFin · SIMULACIÓN: cobrar la financiación de futuros perpetuos (contado + corto). No hay órdenes reales.",
+  "meta": {
+    "appName": "Mesa BloFin",
+    "version": "1.0.0-simulado",
+    "mode": "SIMULADO",
+    "exchange": "BloFin",
+    "currency": "USDT",
+    "strategy": "Cobrar la financiación (contado + corto en futuros)",
+    "updatedAt": "2026-12-21T22:17:41.138Z",
+    "startedAt": "2026-12-21T22:16:41.393Z",
+    "sessionLabel": "SIMULADO · BTC, ETH, SOL · contado + corto a 2x · rebalanceo fuera de 1,0x–4,0x · suelo −10 %",
+    "config": {
+      "exchange": "BloFin",
+      "strategy": "Cobrar la financiación (contado + corto en futuros)",
+      "initialCapital": 100,
+      "coins": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "leverage": 2,
+      "rebalanceBand": 2,
+      "spotFeePct": 0.001,
+      "perpFeePct": 0.0002,
+      "maintenancePct": 0.005,
+      "floorPct": 0.1,
+      "tickSeconds": 60
+    },
+    "source": "API pública de BloFin (precio índice, precio de marca y financiación)"
+  },
+  "capital": {
+    "initial": 100,
+    "current": 99.92,
+    "cash": 0,
+    "spot": 66.66,
+    "margin": 33.26,
+    "pnlUsd": -0.08,
+    "pnlPct": -0.08,
+    "todayPnlUsd": null,
+    "fundingTotal": 0,
+    "fundingToday": 0,
+    "fees": 0.08,
+    "aprSinceStartPct": -99.9,
+    "floor": 90,
+    "floorPct": 0.1,
+    "floorHit": null,
+    "peak": 100,
+    "maxDrawdownPct": 0.08
+  },
+  "counters": {
+    "payments": 0,
+    "negativePayments": 0,
+    "fundingTotal": 0,
+    "rebalances": 0,
+    "liquidations": 0,
+    "fees": 0.08,
+    "openPositions": 3
+  },
+  "nextFundingTime": "2026-12-22T00:00:00.000Z",
+  "positions": [
+    {
+      "id": "BTC-1797891401124",
+      "coin": "BTC",
+      "instId": "BTC-USDT",
+      "openedAt": "2026-12-21T22:16:41.124Z",
+      "qty": 0.000494,
+      "spotValue": 22.22,
+      "shortValue": 22.21,
+      "margin": 11.09,
+      "effLeverage": 2,
+      "marginPct": 49.9,
+      "indexPrice": 45021.3,
+      "markPrice": 44997.8,
+      "basisPct": -0.052,
+      "liqPrice": 67241.58,
+      "fundingRate": 0.000023933000000000003,
+      "fundingAprPct": 2.6,
+      "nextFundingTime": "2026-12-22T00:00:00.000Z",
+      "nextPaymentEst": 0.000531,
+      "fundingCollected": 0,
+      "payments": 0,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.31,
+      "pnl": -0.03
+    },
+    {
+      "id": "ETH-1797891401124",
+      "coin": "ETH",
+      "instId": "ETH-USDT",
+      "openedAt": "2026-12-21T22:16:41.124Z",
+      "qty": 0.014976,
+      "spotValue": 22.22,
+      "shortValue": 22.21,
+      "margin": 11.09,
+      "effLeverage": 2,
+      "marginPct": 49.9,
+      "indexPrice": 1483.59,
+      "markPrice": 1482.84,
+      "basisPct": -0.051,
+      "liqPrice": 2215.92,
+      "fundingRate": 0.000080561,
+      "fundingAprPct": 8.8,
+      "nextFundingTime": "2026-12-22T00:00:00.000Z",
+      "nextPaymentEst": 0.001789,
+      "fundingCollected": 0,
+      "payments": 0,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.31,
+      "pnl": -0.03
+    },
+    {
+      "id": "SOL-1797891401124",
+      "coin": "SOL",
+      "instId": "SOL-USDT",
+      "openedAt": "2026-12-21T22:16:41.124Z",
+      "qty": 0.384601,
+      "spotValue": 22.22,
+      "shortValue": 22.21,
+      "margin": 11.08,
+      "effLeverage": 2,
+      "marginPct": 49.9,
+      "indexPrice": 57.78,
+      "markPrice": 57.75,
+      "basisPct": -0.052,
+      "liqPrice": 86.28,
+      "fundingRate": 0.00011982099999999999,
+      "fundingAprPct": 13.1,
+      "nextFundingTime": "2026-12-22T00:00:00.000Z",
+      "nextPaymentEst": 0.002661,
+      "fundingCollected": 0,
+      "payments": 0,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.31,
+      "pnl": -0.03
+    }
+  ],
+  "events": [
+    {
+      "id": "bf-3",
+      "time": "2026-12-21T22:16:41.124Z",
+      "timeMs": 1797891401124,
+      "type": "abrir",
+      "coin": "SOL",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 57.78,
+      "detail": "Compra 0,384601 SOL al contado (22,22 $) y vende la misma cantidad en futuros a 2x con 11,11 $ de margen."
+    },
+    {
+      "id": "bf-2",
+      "time": "2026-12-21T22:16:41.124Z",
+      "timeMs": 1797891401124,
+      "type": "abrir",
+      "coin": "ETH",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 1483.88,
+      "detail": "Compra 0,014976 ETH al contado (22,22 $) y vende la misma cantidad en futuros a 2x con 11,11 $ de margen."
+    },
+    {
+      "id": "bf-1",
+      "time": "2026-12-21T22:16:41.124Z",
+      "timeMs": 1797891401124,
+      "type": "abrir",
+      "coin": "BTC",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 45029,
+      "detail": "Compra 0,000494 BTC al contado (22,22 $) y vende la misma cantidad en futuros a 2x con 11,11 $ de margen."
+    }
+  ],
+  "equityCurve": [
+    {
+      "time": "2026-12-21T22:16:41.124Z",
+      "equity": 99.92
+    }
+  ],
+  "errors": [],
+  "compare": {
+    "since": "2026-12-21T22:16:41.393Z",
+    "memecoins": {
+      "start": 144.43,
+      "now": 144.43,
+      "pnl": 0,
+      "pct": 0,
+      "closed": 0
+    },
+    "blofin": {
+      "start": 100,
+      "now": 99.92,
+      "pnl": -0.08,
+      "pct": -0.08,
+      "closed": 3
+    }
+  }
+}
