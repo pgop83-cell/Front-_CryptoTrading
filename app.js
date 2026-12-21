@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.6.0";
+  const APP_VERSION = "4.7.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -33,6 +33,11 @@
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const desk = { mode: localStorage.getItem(STORAGE_DESK_KEY) === "sim" ? "sim" : "main", shadow: null, compare: null, fileOk: false, mainCap: 100 };
   const simMode = () => desk.mode === "sim";
+  // Dentro de la ventana de 500: copia de la principal o memecoins grandes (otra estrategia, otro saldo)
+  const STORAGE_STRAT_KEY = "cryptotrading_strat_v1";
+  desk.strat = localStorage.getItem(STORAGE_STRAT_KEY) === "big" ? "big" : "same";
+  const bigMode = () => simMode() && desk.strat === "big";
+  const deskParam = () => (bigMode() ? "grandes" : "sombra");
   const simCapital = () => (desk.shadow && desk.shadow.capital) || 500;
   const net = {
     state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
@@ -190,7 +195,7 @@
         return false;
       }
       const auth = { Authorization: `Bearer ${token}` };
-      const res = await fetchWithTimeout(`${base}/api/state${simMode() ? "?desk=sombra" : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
+      const res = await fetchWithTimeout(`${base}/api/state${simMode() ? `?desk=${deskParam()}` : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
       if (res.status === 401 || res.status === 429) {
         pc.needsKey = true; pc.alive = true; pc.info = null;
         // Sesión de socio caducada: socios.js vuelve a pedir usuario y contraseña.
@@ -198,6 +203,7 @@
         return false;
       }
       if (res.status === 409) { pc.alive = true; pc.info = null; return false; }   // socio sin bienvenida
+      if (res.status === 404 && bigMode()) { setDesk("sim", "same"); return false; }   // bot sin memecoins grandes todavía
       if (res.status === 404 && simMode()) { setDesk("main"); return false; }       // esta cuenta no tiene simulación con otro capital
       pc.needsKey = false;
       pc.alive = true;
@@ -255,7 +261,7 @@
     }
     const t0 = performance.now();
     try {
-      const res = await fetchWithTimeout(`./state/${simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetchWithTimeout(`./state/${bigMode() ? `latest-grandes-${simCapital()}` : simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const parsed = await res.json();
       if (simMode()) desk.fileOk = true;
@@ -473,10 +479,12 @@
     if (j.compare) desk.compare = j.compare;
   }
 
-  function setDesk(mode) {
-    if (mode === desk.mode) return;
+  function setDesk(mode, strat = desk.strat) {
+    if (mode === desk.mode && strat === desk.strat) return;
     desk.mode = mode;
+    desk.strat = strat;
     localStorage.setItem(STORAGE_DESK_KEY, mode);
+    localStorage.setItem(STORAGE_STRAT_KEY, strat);
     // Otra mesa: se olvida lo que se estaba viendo y se pide de nuevo.
     remote = null;
     remoteKey = null;
@@ -516,6 +524,16 @@
     sim.classList.toggle("on", simMode());
     main.setAttribute("aria-pressed", String(!simMode()));
     sim.setAttribute("aria-pressed", String(simMode()));
+    const big = desk.shadow && desk.shadow.big;
+    const ss = $("stratSwitch");
+    ss.hidden = !simMode() || !(big || bigMode());
+    for (const b of ss.querySelectorAll("[data-strat]")) {
+      const on = b.dataset.strat === desk.strat;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
+    renderBigButton(big);
+    if (bigMode()) { setHTML("deskNote", bigNote(big, cap)); return; }
     const c = desk.compare;
     let html = simMode()
       ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
@@ -533,6 +551,50 @@
       </div>`;
     }
     setHTML("deskNote", html);
+  }
+
+  /** Qué hace la simulación de memecoins grandes, cómo va y qué dio con el histórico. */
+  function bigNote(big, cap) {
+    let html = `<b class="amber">Memecoins grandes · simulación con ${nf0.format(cap)} $</b> · solo monedas conocidas (BONK, WIF, TRUMP, PENGU…). Compra cuando una cae un 8 % o más en 1 h y el SOL no sube en 24 h. Vende con stop del −20 %, trailing desde +30 % (−5 %) o a las 72 h. Tiene su propio saldo y no copia a la otra.`;
+    html += `<div class="muted">En el histórico: +2 % de media por compra en los últimos 6 meses, pero con tan pocas compras (62) que puede ser suerte.</div>`;
+    if (!big) return html;
+    if (!big.since) return `${html}<div class="desk-compare mono"><b class="amber">PREPARADA, SIN ENCENDER</b></div>`;
+    const pnl = n(big.total) - n(big.capital);
+    const d = new Date(big.since);
+    const since = isNaN(d) ? "" : d.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return `${html}<div class="desk-compare mono"><span class="lbl">DESDE ${esc(since)}</span>
+      <span><b class="${pnl >= 0 ? "pos" : "neg"}">${sgn(pnl)}${f2(pnl)} $</b> (${sgn(pnl)}${f2(pnl / n(big.capital) * 100)} %)</span>
+      <span>${n(big.open)} abiertas · ${n(big.closed)} cerradas</span><b class="${big.paused ? "amber" : "pos"}">${big.paused ? "APAGADA" : "EN MARCHA"}</b></div>`;
+  }
+
+  function renderBigButton(big) {
+    const b = $("btnBig");
+    b.hidden = !bigMode() || !big || !pcLive() || !pcConfig().token;
+    if (b.hidden || b.disabled) return;
+    b.textContent = big.paused ? "▶ Encender memecoins grandes" : "⏻ Apagar memecoins grandes";
+    b.classList.toggle("btn-green", !!big.paused);
+    b.classList.toggle("btn-amber-o", !big.paused);
+  }
+
+  async function toggleBig() {
+    const big = desk.shadow && desk.shadow.big, b = $("btnBig");
+    if (!big || b.disabled) return;
+    b.disabled = true;
+    b.textContent = "…";
+    try {
+      const r = await pcApi("POST", "/api/control", { action: big.paused ? "resume" : "pause" });
+      if (!r.ok) throw new Error(r.body.error || `HTTP ${r.status}`);
+      big.paused = !!r.body.paused;
+      if (!big.paused && !big.since) big.since = r.body.pausedChangedAt;
+      pc.etag = null;
+      b.disabled = false;
+      renderDeskBar();
+      refreshNow();
+    } catch (err) {
+      pushDiag("BIG_TOGGLE_FAIL", String(err));
+      b.textContent = "No se pudo; toca para reintentar";
+      b.disabled = false;
+    }
   }
 
   function render() {
@@ -1219,7 +1281,7 @@
 
   // ---- ficha de una operación cerrada: gráfica del diario y explicación (Gemini en el PC)
   async function pcApi(method, pathq, body, timeoutMs) {
-    if (simMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=sombra`;
+    if (simMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=${deskParam()}`;
     const res = await fetchWithTimeout(`${pcUrl()}${pathq}`, {
       method, headers: Object.assign({ Authorization: `Bearer ${pcConfig().token}` }, body ? { "Content-Type": "application/json" } : {}),
       body: body ? JSON.stringify(body) : undefined
@@ -1785,6 +1847,11 @@
 
   function bind() {
     bindMobileNav();
+    $("stratSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-strat]");
+      if (b) setDesk("sim", b.dataset.strat);
+    });
+    $("btnBig").addEventListener("click", toggleBig);
     $("deskSwitch").addEventListener("click", (e) => {
       const b = e.target.closest("[data-desk]");
       if (b) setDesk(b.dataset.desk);

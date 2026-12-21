@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.5.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.7.0" />
 </head>
 <body>
   <div class="shell">
@@ -52,6 +52,11 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <button data-desk="main" class="on" aria-pressed="true">CON 100 $</button>
         <button data-desk="sim" aria-pressed="false">CON 500 $ · SIMULACIÓN</button>
       </div>
+      <div class="seg mono" id="stratSwitch" role="group" aria-label="Estrategia de la simulación" hidden>
+        <button data-strat="same" class="on" aria-pressed="true">MISMAS REGLAS</button>
+        <button data-strat="big" aria-pressed="false">MEMECOINS GRANDES</button>
+      </div>
+      <button class="btn mono" id="btnBig" hidden></button>
       <div class="desk-note small" id="deskNote"></div>
     </section>
 
@@ -338,7 +343,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./app.js?v=4.6.0"></script>
+  <script src="./app.js?v=4.7.0"></script>
   <script src="./socios.js?v=4.1.2"></script>
 </body>
 </html>
