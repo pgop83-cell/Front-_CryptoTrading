@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.5.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.6.0" />
 </head>
 <body>
   <div class="shell">
@@ -51,8 +51,67 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       <div class="seg mono" id="deskSwitch" role="group" aria-label="Capital">
         <button data-desk="main" class="on" aria-pressed="true">CON 100 $</button>
         <button data-desk="sim" aria-pressed="false">CON 500 $ · SIMULACIÓN</button>
+        <button data-desk="blofin" aria-pressed="false" hidden>BLOFIN · SIMULACIÓN</button>
       </div>
       <div class="desk-note small" id="deskNote"></div>
+    </section>
+
+    <!-- MESA BLOFIN (SIMULADA): cobrar la financiación de futuros. La rellena blofin.js -->
+    <section class="bfdesk" id="blofinDesk" hidden>
+      <section class="card bf-capital" id="bfCapital">
+        <div class="card-h">
+          <span><b>Capital de un vistazo</b> <span class="chip chip-amber mono">SIMULADO · SIN DINERO REAL</span> <span class="lbl">BLOFIN · CONTADO + CORTO EN FUTUROS</span></span>
+          <span class="lbl" id="bfUpdated">–</span>
+        </div>
+        <div class="cap-tiles bf-tiles" id="bfTiles"></div>
+        <div class="cap-bar" title="Reparto del capital: contado, margen de los cortos y líquido">
+          <div class="cap-bar-inv" id="bfBarSpot"></div><div class="bf-bar-margin" id="bfBarMargin"></div><div class="cap-bar-cash" id="bfBarCash"></div>
+        </div>
+        <div class="cap-legend mono"><span><i class="cl-inv"></i> contado</span><span><i class="cl-margin"></i> margen de los cortos</span><span><i class="cl-cash"></i> líquido</span><span class="muted" id="bfNext">–</span></div>
+      </section>
+
+      <div class="bf-row">
+        <section class="card bf-chartcard" id="bfChartSection">
+          <div class="card-h"><span><b>Curva de capital</b> <span class="lbl">MESA BLOFIN · SIMULADA</span></span><span class="lbl" id="bfChartInfo">–</span></div>
+          <div class="bf-chart"><canvas id="bfCanvas"></canvas></div>
+        </section>
+        <section class="card bf-countcard">
+          <div class="card-h"><b>Contadores</b><span class="lbl" id="bfSince">–</span></div>
+          <div class="bf-counters mono" id="bfCounters"></div>
+        </section>
+      </div>
+
+      <section class="card bf-table" id="bfPosSection">
+        <div class="card-h"><span><b>Posiciones</b> <span class="lbl" id="bfPosCount">–</span></span><span class="lbl">CADA MONEDA: COMPRADA AL CONTADO Y VENDIDA EN FUTUROS</span></div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>MONEDA</th><th>CANTIDAD</th><th>CONTADO</th><th>MARGEN DEL CORTO</th><th>APALANC.</th><th>PRECIO</th><th>LIQUIDACIÓN</th><th>FINANCIACIÓN</th><th>PRÓXIMO COBRO</th><th>COBRADO</th><th>RESULTADO</th></tr></thead>
+            <tbody id="bfPosBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card bf-table" id="bfOpsSection">
+        <div class="card-h">
+          <span><b>Operaciones</b> <span class="lbl" id="bfOpsCount">–</span></span>
+          <div class="seg mono" id="bfOpsFilter">
+            <button data-f="all" class="on">TODAS</button>
+            <button data-f="funding">COBROS Y PAGOS</button>
+            <button data-f="trades">COMPRAS, REBALANCEOS Y CIERRES</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>HORA</th><th>TIPO</th><th>MONEDA</th><th>IMPORTE</th><th>COMISIÓN</th><th>DETALLE</th></tr></thead>
+            <tbody id="bfOpsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="bfRulesSection">
+        <div class="card-h"><b>Reglas de la mesa BloFin</b><span class="lbl">ESTRATEGIA: COBRAR LA FINANCIACIÓN</span></div>
+        <ul class="rules" id="bfRules"></ul>
+      </section>
     </section>
 
     <!-- BARRA DE FEED Y ACCIONES -->
@@ -338,7 +397,8 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./app.js?v=4.6.0"></script>
+  <script src="./blofin.js?v=1.0.0"></script>
+  <script src="./app.js?v=4.7.0"></script>
   <script src="./socios.js?v=4.1.2"></script>
 </body>
 </html>
