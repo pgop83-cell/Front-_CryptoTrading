@@ -678,21 +678,32 @@ object BuildInfo { var version = "1.0" }
 @Composable
 fun DeskBar(d: Desk) {
     @Suppress("UNUSED_VARIABLE") val rev = d.rev
-    if (d.shadowCap == null && !d.simMode()) return
+    val hasSim = d.shadowCap != null || d.simMode()
+    val hasBf = d.hasBlofin || d.blofinMode()
+    if (!hasSim && !hasBf) return
     val sim = d.simMode()
+    val bf = d.blofinMode()
     val cap = d.simCapital()
     val sh = RoundedCornerShape(12.dp)
-    Column(Modifier.fillMaxWidth().clip(sh).background(C.panel).border(1.dp, if (sim) C.rgba(245, 176, 65, .55f) else C.border, sh).padding(14.dp),
+    Column(Modifier.fillMaxWidth().clip(sh).background(C.panel).border(1.dp, if (sim || bf) C.rgba(245, 176, 65, .55f) else C.border, sh).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Seg(listOf("main" to "CON ${Fmt.f0(d.mainCap)} $", "sim" to "CON ${Fmt.f0(cap)} $ · SIM"), if (sim) "sim" else "main", Modifier.fillMaxWidth(),
-            size = 13f, pad = PaddingValues(horizontal = 6.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
+        val opts = ArrayList<Pair<String, String>>()
+        opts.add("main" to "CON ${Fmt.f0(d.mainCap)} $")
+        if (hasSim) opts.add("sim" to "CON ${Fmt.f0(cap)} $ · SIM")
+        if (hasBf) opts.add("blofin" to "BLOFIN · SIM")
+        Seg(opts, d.deskMode, Modifier.fillMaxWidth(),
+            size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
+        if (bf) { BlofinNote(d); return@Column }
         T(buildAnnotatedString {
             if (sim) {
                 withStyle(sp(C.amber, bold = true)) { append("Simulación con ${Fmt.f0(cap)} $") }
                 append(" · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${Fmt.f0(cap)} $. Copia lo que hagas en «Con ${Fmt.f0(d.mainCap)} $».")
             } else {
                 withStyle(sp(C.text, bold = true)) { append("Bot de verdad") }
-                append(" (el que corre en el PC) · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $.")
+                append(" (el que corre en el PC)")
+                if (hasSim) append(" · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $")
+                if (hasBf) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
+                append(".")
             }
         }, ts(13f, C.muted, lh = 1.45f))
         val c = d.compare

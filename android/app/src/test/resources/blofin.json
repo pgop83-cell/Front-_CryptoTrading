@@ -1,0 +1,1018 @@
+{
+  "_intro": "Mesa BloFin · SIMULACIÓN: cobrar la financiación de futuros perpetuos (contado + corto). No hay órdenes reales.",
+  "meta": {
+    "appName": "Mesa BloFin",
+    "version": "1.0.0-simulado",
+    "mode": "SIMULADO",
+    "exchange": "BloFin",
+    "currency": "USDT",
+    "strategy": "Cobrar la financiación (contado + corto en futuros)",
+    "updatedAt": "2026-12-21T01:30:00.000Z",
+    "startedAt": "2026-12-17T01:00:00.000Z",
+    "sessionLabel": "SIMULADO · BTC, ETH, SOL · contado + corto a 2x · rebalanceo fuera de 1.0x–4.0x · suelo −10 %",
+    "config": {
+      "exchange": "BloFin",
+      "strategy": "Cobrar la financiación (contado + corto en futuros)",
+      "initialCapital": 100,
+      "coins": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "leverage": 2,
+      "rebalanceBand": 2,
+      "spotFeePct": 0.001,
+      "perpFeePct": 0.0002,
+      "maintenancePct": 0.005,
+      "floorPct": 0.1,
+      "tickSeconds": 60
+    },
+    "source": "API pública de BloFin (precio índice, precio de marca y financiación)"
+  },
+  "capital": {
+    "initial": 100,
+    "current": 100.01,
+    "cash": 0,
+    "spot": 70.76,
+    "margin": 29.24,
+    "pnlUsd": 0.01,
+    "pnlPct": 0.01,
+    "todayPnlUsd": 0,
+    "fundingTotal": 0.091281,
+    "fundingToday": 0.002731,
+    "fees": 0.08,
+    "aprSinceStartPct": 0.9,
+    "floor": 90,
+    "floorPct": 0.1,
+    "floorHit": null,
+    "peak": 100.01,
+    "maxDrawdownPct": 0.08
+  },
+  "counters": {
+    "payments": 36,
+    "negativePayments": 3,
+    "fundingTotal": 0.091281,
+    "rebalances": 0,
+    "liquidations": 0,
+    "fees": 0.08,
+    "openPositions": 3
+  },
+  "nextFundingTime": "2026-12-21T08:00:00.000Z",
+  "positions": [
+    {
+      "id": "BTC-1797469200000",
+      "coin": "BTC",
+      "instId": "BTC-USDT",
+      "openedAt": "2026-12-17T01:00:00.000Z",
+      "qty": 0.000494,
+      "spotValue": 22.74,
+      "shortValue": 22.75,
+      "margin": 10.58,
+      "effLeverage": 2.15,
+      "marginPct": 46.5,
+      "indexPrice": 46060.177800000005,
+      "markPrice": 46074,
+      "basisPct": 0.03,
+      "liqPrice": 67269.46,
+      "fundingRate": 0.000065,
+      "fundingAprPct": 7.1,
+      "nextFundingTime": "2026-12-21T08:00:00.000Z",
+      "nextPaymentEst": 0.001479,
+      "fundingCollected": 0.012811,
+      "payments": 12,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.32,
+      "pnl": -0.01
+    },
+    {
+      "id": "ETH-1797469200000",
+      "coin": "ETH",
+      "instId": "ETH-USDT",
+      "openedAt": "2026-12-17T01:00:00.000Z",
+      "qty": 0.015963,
+      "spotValue": 24.23,
+      "shortValue": 24.24,
+      "margin": 9.12,
+      "effLeverage": 2.66,
+      "marginPct": 37.6,
+      "indexPrice": 1518.1744110000002,
+      "markPrice": 1518.63,
+      "basisPct": 0.03,
+      "liqPrice": 2082.48,
+      "fundingRate": 0.000039,
+      "fundingAprPct": 4.3,
+      "nextFundingTime": "2026-12-21T08:00:00.000Z",
+      "nextPaymentEst": 0.000945,
+      "fundingCollected": 0.049646,
+      "payments": 12,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.36,
+      "pnl": 0.02
+    },
+    {
+      "id": "SOL-1797469200000",
+      "coin": "SOL",
+      "instId": "SOL-USDT",
+      "openedAt": "2026-12-17T01:00:00.000Z",
+      "qty": 0.402916,
+      "spotValue": 23.79,
+      "shortValue": 23.8,
+      "margin": 9.54,
+      "effLeverage": 2.49,
+      "marginPct": 40.1,
+      "indexPrice": 59.052279000000006,
+      "markPrice": 59.07,
+      "basisPct": 0.03,
+      "liqPrice": 82.46,
+      "fundingRate": 0.000013,
+      "fundingAprPct": 1.4,
+      "nextFundingTime": "2026-12-21T08:00:00.000Z",
+      "nextPaymentEst": 0.000309,
+      "fundingCollected": 0.028825,
+      "payments": 12,
+      "rebalances": 0,
+      "fees": 0.026667,
+      "capital": 33.33,
+      "equity": 33.34,
+      "pnl": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "bf-39",
+      "time": "2026-12-21T00:00:00.000Z",
+      "timeMs": 1797811200000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.000308,
+      "rate": 0.000013,
+      "price": 58.77,
+      "settledAt": "2026-12-21T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0013 % de 23.68 $."
+    },
+    {
+      "id": "bf-38",
+      "time": "2026-12-21T00:00:00.000Z",
+      "timeMs": 1797811200000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.000948,
+      "rate": 0.000039,
+      "price": 1522.79,
+      "settledAt": "2026-12-21T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0039 % de 24.31 $."
+    },
+    {
+      "id": "bf-37",
+      "time": "2026-12-21T00:00:00.000Z",
+      "timeMs": 1797811200000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.001475,
+      "rate": 0.000065,
+      "price": 45972,
+      "settledAt": "2026-12-21T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0065 % de 22.7 $."
+    },
+    {
+      "id": "bf-36",
+      "time": "2026-12-20T16:00:00.000Z",
+      "timeMs": 1797782400000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.001985,
+      "rate": 0.000082,
+      "price": 60.07,
+      "settledAt": "2026-12-20T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0082 % de 24.2 $."
+    },
+    {
+      "id": "bf-35",
+      "time": "2026-12-20T16:00:00.000Z",
+      "timeMs": 1797782400000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.003744,
+      "rate": 0.000152,
+      "price": 1542.92,
+      "settledAt": "2026-12-20T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0152 % de 24.63 $."
+    },
+    {
+      "id": "bf-34",
+      "time": "2026-12-20T16:00:00.000Z",
+      "timeMs": 1797782400000,
+      "type": "pago",
+      "coin": "BTC",
+      "amount": -0.000231,
+      "rate": -0.00001,
+      "price": 46735.6,
+      "settledAt": "2026-12-20T16:00:00.000Z",
+      "detail": "Paga la financiación de las 16:00 UTC: -0.0010 % de 23.07 $."
+    },
+    {
+      "id": "bf-33",
+      "time": "2026-12-20T08:00:00.000Z",
+      "timeMs": 1797753600000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.003127,
+      "rate": 0.00013,
+      "price": 59.7,
+      "settledAt": "2026-12-20T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0130 % de 24.05 $."
+    },
+    {
+      "id": "bf-32",
+      "time": "2026-12-20T08:00:00.000Z",
+      "timeMs": 1797753600000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.009289,
+      "rate": 0.000375,
+      "price": 1551.71,
+      "settledAt": "2026-12-20T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0375 % de 24.77 $."
+    },
+    {
+      "id": "bf-31",
+      "time": "2026-12-20T08:00:00.000Z",
+      "timeMs": 1797753600000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.002483,
+      "rate": 0.000108,
+      "price": 46565.1,
+      "settledAt": "2026-12-20T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0108 % de 22.99 $."
+    },
+    {
+      "id": "bf-30",
+      "time": "2026-12-20T00:00:00.000Z",
+      "timeMs": 1797724800000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.002594,
+      "rate": 0.000107,
+      "price": 60.18,
+      "settledAt": "2026-12-20T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0107 % de 24.25 $."
+    },
+    {
+      "id": "bf-29",
+      "time": "2026-12-20T00:00:00.000Z",
+      "timeMs": 1797724800000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.007459,
+      "rate": 0.000299,
+      "price": 1562.87,
+      "settledAt": "2026-12-20T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0299 % de 24.95 $."
+    },
+    {
+      "id": "bf-28",
+      "time": "2026-12-20T00:00:00.000Z",
+      "timeMs": 1797724800000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.003014,
+      "rate": 0.00013,
+      "price": 46961.4,
+      "settledAt": "2026-12-20T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0130 % de 23.19 $."
+    },
+    {
+      "id": "bf-27",
+      "time": "2026-12-19T16:00:00.000Z",
+      "timeMs": 1797696000000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.003152,
+      "rate": 0.00013,
+      "price": 60.18,
+      "settledAt": "2026-12-19T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0130 % de 24.25 $."
+    },
+    {
+      "id": "bf-26",
+      "time": "2026-12-19T16:00:00.000Z",
+      "timeMs": 1797696000000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.003889,
+      "rate": 0.000156,
+      "price": 1561.89,
+      "settledAt": "2026-12-19T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0156 % de 24.93 $."
+    },
+    {
+      "id": "bf-25",
+      "time": "2026-12-19T16:00:00.000Z",
+      "timeMs": 1797696000000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.00128,
+      "rate": 0.000055,
+      "price": 47154.1,
+      "settledAt": "2026-12-19T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0055 % de 23.28 $."
+    },
+    {
+      "id": "bf-24",
+      "time": "2026-12-19T08:00:00.000Z",
+      "timeMs": 1797667200000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.003161,
+      "rate": 0.00013,
+      "price": 60.35,
+      "settledAt": "2026-12-19T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0130 % de 24.32 $."
+    },
+    {
+      "id": "bf-23",
+      "time": "2026-12-19T08:00:00.000Z",
+      "timeMs": 1797667200000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.005357,
+      "rate": 0.000214,
+      "price": 1568.22,
+      "settledAt": "2026-12-19T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0214 % de 25.03 $."
+    },
+    {
+      "id": "bf-22",
+      "time": "2026-12-19T08:00:00.000Z",
+      "timeMs": 1797667200000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.00195,
+      "rate": 0.000084,
+      "price": 47016.9,
+      "settledAt": "2026-12-19T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0084 % de 23.21 $."
+    },
+    {
+      "id": "bf-21",
+      "time": "2026-12-19T00:00:00.000Z",
+      "timeMs": 1797638400000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.003094,
+      "rate": 0.00013,
+      "price": 59.06,
+      "settledAt": "2026-12-19T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0130 % de 23.8 $."
+    },
+    {
+      "id": "bf-20",
+      "time": "2026-12-19T00:00:00.000Z",
+      "timeMs": 1797638400000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.005687,
+      "rate": 0.000231,
+      "price": 1542.42,
+      "settledAt": "2026-12-19T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0231 % de 24.62 $."
+    },
+    {
+      "id": "bf-19",
+      "time": "2026-12-19T00:00:00.000Z",
+      "timeMs": 1797638400000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.002785,
+      "rate": 0.000122,
+      "price": 46233.3,
+      "settledAt": "2026-12-19T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0122 % de 22.83 $."
+    },
+    {
+      "id": "bf-18",
+      "time": "2026-12-18T16:00:00.000Z",
+      "timeMs": 1797609600000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0,
+      "rate": 0,
+      "price": 56.83,
+      "settledAt": "2026-12-18T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0000 % de 22.9 $."
+    },
+    {
+      "id": "bf-17",
+      "time": "2026-12-18T16:00:00.000Z",
+      "timeMs": 1797609600000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.000909,
+      "rate": 0.000038,
+      "price": 1499.06,
+      "settledAt": "2026-12-18T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0038 % de 23.93 $."
+    },
+    {
+      "id": "bf-16",
+      "time": "2026-12-18T16:00:00.000Z",
+      "timeMs": 1797609600000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.00175,
+      "rate": 0.000078,
+      "price": 45451.7,
+      "settledAt": "2026-12-18T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0078 % de 22.44 $."
+    },
+    {
+      "id": "bf-15",
+      "time": "2026-12-18T08:00:00.000Z",
+      "timeMs": 1797580800000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.000848,
+      "rate": 0.000038,
+      "price": 55.36,
+      "settledAt": "2026-12-18T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0038 % de 22.31 $."
+    },
+    {
+      "id": "bf-14",
+      "time": "2026-12-18T08:00:00.000Z",
+      "timeMs": 1797580800000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0,
+      "rate": 0,
+      "price": 1432.95,
+      "settledAt": "2026-12-18T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0000 % de 22.87 $."
+    },
+    {
+      "id": "bf-13",
+      "time": "2026-12-18T08:00:00.000Z",
+      "timeMs": 1797580800000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0,
+      "rate": 0,
+      "price": 44693.9,
+      "settledAt": "2026-12-18T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0000 % de 22.07 $."
+    },
+    {
+      "id": "bf-12",
+      "time": "2026-12-18T00:00:00.000Z",
+      "timeMs": 1797552000000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.002299,
+      "rate": 0.000101,
+      "price": 56.49,
+      "settledAt": "2026-12-18T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0101 % de 22.76 $."
+    },
+    {
+      "id": "bf-11",
+      "time": "2026-12-18T00:00:00.000Z",
+      "timeMs": 1797552000000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.006515,
+      "rate": 0.000281,
+      "price": 1452.38,
+      "settledAt": "2026-12-18T00:00:00.000Z",
+      "detail": "Cobra la financiación de las 00:00 UTC: 0.0281 % de 23.18 $."
+    },
+    {
+      "id": "bf-10",
+      "time": "2026-12-18T00:00:00.000Z",
+      "timeMs": 1797552000000,
+      "type": "pago",
+      "coin": "BTC",
+      "amount": -0.000447,
+      "rate": -0.00002,
+      "price": 45255,
+      "settledAt": "2026-12-18T00:00:00.000Z",
+      "detail": "Paga la financiación de las 00:00 UTC: -0.0020 % de 22.34 $."
+    },
+    {
+      "id": "bf-9",
+      "time": "2026-12-17T16:00:00.000Z",
+      "timeMs": 1797523200000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.005291,
+      "rate": 0.000228,
+      "price": 57.6,
+      "settledAt": "2026-12-17T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0228 % de 23.21 $."
+    },
+    {
+      "id": "bf-8",
+      "time": "2026-12-17T16:00:00.000Z",
+      "timeMs": 1797523200000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.003072,
+      "rate": 0.00013,
+      "price": 1480.31,
+      "settledAt": "2026-12-17T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0130 % de 23.63 $."
+    },
+    {
+      "id": "bf-7",
+      "time": "2026-12-17T16:00:00.000Z",
+      "timeMs": 1797523200000,
+      "type": "cobro",
+      "coin": "BTC",
+      "amount": 0.001875,
+      "rate": 0.000083,
+      "price": 45744,
+      "settledAt": "2026-12-17T16:00:00.000Z",
+      "detail": "Cobra la financiación de las 16:00 UTC: 0.0083 % de 22.58 $."
+    },
+    {
+      "id": "bf-6",
+      "time": "2026-12-17T08:00:00.000Z",
+      "timeMs": 1797494400000,
+      "type": "cobro",
+      "coin": "SOL",
+      "amount": 0.002966,
+      "rate": 0.000131,
+      "price": 56.2,
+      "settledAt": "2026-12-17T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0131 % de 22.64 $."
+    },
+    {
+      "id": "bf-5",
+      "time": "2026-12-17T08:00:00.000Z",
+      "timeMs": 1797494400000,
+      "type": "cobro",
+      "coin": "ETH",
+      "amount": 0.002777,
+      "rate": 0.000124,
+      "price": 1402.79,
+      "settledAt": "2026-12-17T08:00:00.000Z",
+      "detail": "Cobra la financiación de las 08:00 UTC: 0.0124 % de 22.39 $."
+    },
+    {
+      "id": "bf-4",
+      "time": "2026-12-17T08:00:00.000Z",
+      "timeMs": 1797494400000,
+      "type": "pago",
+      "coin": "BTC",
+      "amount": -0.003124,
+      "rate": -0.000141,
+      "price": 44879.7,
+      "settledAt": "2026-12-17T08:00:00.000Z",
+      "detail": "Paga la financiación de las 08:00 UTC: -0.0141 % de 22.16 $."
+    },
+    {
+      "id": "bf-3",
+      "time": "2026-12-17T01:00:00.000Z",
+      "timeMs": 1797469200000,
+      "type": "abrir",
+      "coin": "SOL",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 55.153449,
+      "detail": "Compra 0.402916 SOL al contado (22.22 $) y vende la misma cantidad en futuros a 2x con 11.11 $ de margen."
+    },
+    {
+      "id": "bf-2",
+      "time": "2026-12-17T01:00:00.000Z",
+      "timeMs": 1797469200000,
+      "type": "abrir",
+      "coin": "ETH",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 1392.142232,
+      "detail": "Compra 0.015963 ETH al contado (22.22 $) y vende la misma cantidad en futuros a 2x con 11.11 $ de margen."
+    },
+    {
+      "id": "bf-1",
+      "time": "2026-12-17T01:00:00.000Z",
+      "timeMs": 1797469200000,
+      "type": "abrir",
+      "coin": "BTC",
+      "amount": 33.33,
+      "fee": 0.026667,
+      "price": 45009.59307,
+      "detail": "Compra 0.000494 BTC al contado (22.22 $) y vende la misma cantidad en futuros a 2x con 11.11 $ de margen."
+    }
+  ],
+  "equityCurve": [
+    {
+      "time": "2026-12-17T01:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T02:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T03:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T04:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T05:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T06:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T07:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T08:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T09:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T10:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T11:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T12:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T13:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T14:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T15:00:00.000Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-17T16:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T17:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T18:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T19:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T20:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T21:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T22:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-17T23:00:00.000Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-18T00:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T01:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T02:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T03:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T04:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T05:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T06:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T07:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T08:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T09:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T10:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T11:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T12:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T13:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T14:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T15:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T16:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T17:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T18:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T19:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T20:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T21:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T22:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-18T23:00:00.000Z",
+      "equity": 99.94
+    },
+    {
+      "time": "2026-12-19T00:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T01:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T02:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T03:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T04:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T05:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T06:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T07:00:00.000Z",
+      "equity": 99.95
+    },
+    {
+      "time": "2026-12-19T08:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T09:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T10:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T11:00:00.000Z",
+      "equity": 99.96
+    },
+    {
+      "time": "2026-12-19T12:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T13:00:00.000Z",
+      "equity": 99.96
+    },
+    {
+      "time": "2026-12-19T14:00:00.000Z",
+      "equity": 99.96
+    },
+    {
+      "time": "2026-12-19T15:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T16:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T17:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T18:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T19:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T20:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T21:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T22:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-19T23:00:00.000Z",
+      "equity": 99.97
+    },
+    {
+      "time": "2026-12-20T00:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T01:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T02:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T03:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T04:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T05:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T06:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T07:00:00.000Z",
+      "equity": 99.99
+    },
+    {
+      "time": "2026-12-20T08:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T09:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T10:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T11:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T12:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T13:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T14:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T15:00:00.000Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-20T16:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T17:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T18:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T19:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T20:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T21:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T22:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-20T23:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-21T00:00:00.000Z",
+      "equity": 100.01
+    },
+    {
+      "time": "2026-12-21T01:00:00.000Z",
+      "equity": 100.01
+    }
+  ],
+  "compare": {
+    "since": "2026-12-17T01:00:00.000Z",
+    "memecoins": {
+      "start": 100,
+      "now": 97.4,
+      "pnl": -2.6,
+      "pct": -2.6,
+      "closed": 41
+    },
+    "blofin": {
+      "start": 100,
+      "now": 100.01,
+      "pnl": 0.01,
+      "pct": 0.01,
+      "closed": 3
+    }
+  }
+}
