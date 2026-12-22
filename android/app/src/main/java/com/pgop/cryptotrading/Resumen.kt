@@ -694,6 +694,11 @@ fun DeskBar(d: Desk) {
         Seg(opts, d.deskMode, Modifier.fillMaxWidth(),
             size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
         if (bf) { BlofinNote(d); return@Column }
+        if (sim && (d.big != null || d.bigMode())) {
+            Seg(listOf("same" to "MISMAS REGLAS", "big" to "MEMECOINS GRANDES"), d.strat, Modifier.fillMaxWidth(),
+                size = 12f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk("sim", it) }
+        }
+        if (d.bigMode()) { BigNote(d); return@Column }
         T(buildAnnotatedString {
             if (sim) {
                 withStyle(sp(C.amber, bold = true)) { append("Simulación con ${Fmt.f0(cap)} $") }
@@ -720,4 +725,31 @@ fun DeskBar(d: Desk) {
             }, ts(12.5f, C.text, mono = true, lh = 1.6f))
         }
     }
+}
+
+/** Qué hace la simulación de memecoins grandes, cómo va y su botón de encender (mismos textos que la web). */
+@Composable
+fun BigNote(d: Desk) {
+    val big = d.big
+    T(buildAnnotatedString {
+        withStyle(sp(C.amber, bold = true)) { append("Memecoins grandes · simulación con ${Fmt.f0(d.simCapital())} $") }
+        append(" · solo monedas conocidas (BONK, WIF, TRUMP, PENGU…). Compra cuando una cae un 8 % o más en 1 h y el SOL no sube en 24 h. Vende con stop del −20 %, trailing desde +30 % (−5 %) o a las 72 h. Tiene su propio saldo y no copia a la otra.")
+    }, ts(13f, C.muted, lh = 1.45f))
+    T("En el histórico: +2 % de media por compra en los últimos 6 meses, pero con tan pocas compras (62) que puede ser suerte.", ts(13f, C.muted, lh = 1.45f))
+    if (big == null) return
+    val paused = big.b("paused")
+    val since = big.t("since")
+    if (since == null) T("PREPARADA, SIN ENCENDER", ts(12.5f, C.amber, mono = true, weight = FontWeight.Bold))
+    else {
+        val pnl = big.n("total") - big.n("capital")
+        T(buildAnnotatedString {
+            withStyle(sp(C.muted)) { append("DESDE ${java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(since))}\n") }
+            withStyle(sp(C.pn(pnl >= 0), bold = true)) { append("${Fmt.sgn(pnl)}${Fmt.f2(pnl)} $") }
+            if (big.n("capital") > 0) append(" (${Fmt.sgn(pnl)}${Fmt.f2(pnl / big.n("capital") * 100)} %)")
+            append(" · ${Fmt.f0(big.n("open"))} abiertas · ${Fmt.f0(big.n("closed"))} cerradas\n")
+            withStyle(sp(if (paused) C.amber else C.green, bold = true)) { append(if (paused) "APAGADA" else "EN MARCHA") }
+        }, ts(12.5f, C.text, mono = true, lh = 1.6f))
+    }
+    if (d.canTrade()) Btn(if (d.bigBusy) "…" else if (paused) "Encender memecoins grandes" else "Apagar memecoins grandes", if (paused) BtnKind.GREEN else BtnKind.AMBER,
+        Modifier.fillMaxWidth(), size = 13f, minHeight = 44.dp, enabled = !d.bigBusy, icon = { c -> PowerIcon(c) }) { d.toggleBig() }
 }

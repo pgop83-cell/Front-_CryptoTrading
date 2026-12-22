@@ -58,4 +58,6 @@ class Store(private val prefs: SharedPreferences) {
     var lastEndpoint: String get() = str("lastEndpoint"); set(v) = put("lastEndpoint", v)
     /** «main» = la mesa de verdad (Con 100); «sim» = la simulación con más capital (Con 500). */
     var deskMode: String get() = str("deskMode").ifEmpty { "main" }; set(v) = put("deskMode", v)
+    /** Dentro de la de 500: «same» = copia de la principal; «big» = memecoins grandes. */
+    var strat: String get() = str("strat").ifEmpty { "same" }; set(v) = put("strat", v)
 }

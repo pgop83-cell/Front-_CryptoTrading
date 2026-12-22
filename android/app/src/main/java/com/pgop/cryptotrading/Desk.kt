@@ -101,8 +101,15 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
     /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
-    fun deskId(): String? = when (deskMode) { "sim" -> "sombra"; "blofin" -> "blofin"; else -> null }
+    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; else -> null }
     private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
+
+    // ---- Memecoins grandes: otra estrategia dentro de la de 500, con su propio saldo
+    var strat by mutableStateOf(store.strat)
+    fun bigMode() = simMode() && strat == "big"
+    /** Resumen que anuncia el PC (state.shadow.big): total, abiertas, cerradas, encendida o apagada. */
+    var big by mutableStateOf<JsonObject?>(null)
+    var bigBusy by mutableStateOf(false)
 
     // ---- Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros); la pinta Blofin.kt
     fun blofinMode() = deskMode == "blofin"
@@ -115,16 +122,17 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun noteShadow(j: JsonObject) {
         val sh = j.o("shadow") ?: j.o("live").o("shadow")
         if (sh != null) shadowCap = sh.n("capital").takeIf { it > 0 } ?: shadowCap
+        sh.o("big")?.let { big = it }
         val c = j.o("compare")
         if (c != null) { compare = c; if (shadowCap == null) shadowCap = c.n("capital").takeIf { it > 0 } }
         if (deskMode == "main") j.o("capital").n("initial").takeIf { it > 0 }?.let { mainCap = it }
         if (j.o("blofin") != null) hasBlofin = true
     }
 
-    fun setDesk(mode: String) {
-        if (mode == deskMode) return
-        deskMode = mode
-        store.deskMode = mode
+    fun setDesk(mode: String, newStrat: String = strat) {
+        if (mode == deskMode && newStrat == strat) return
+        deskMode = mode; strat = newStrat
+        store.deskMode = mode; store.strat = newStrat
         // Otra mesa: se olvida lo que se estaba viendo y se pide de nuevo.
         remote = null; remoteKey = null; lastView = null; liveKey = null; blofin = null
         livePrices.clear(); liveHighs.clear(); livePoints.clear(); secPoints.clear(); priceHist.clear()
@@ -176,6 +184,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         val base = pcUrl()
         if (base.isEmpty()) return false
         val token = store.token
+        val asked = deskId()
         val t0 = System.nanoTime()
         try {
             if (token.isEmpty()) {
@@ -185,12 +194,15 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
             }
             val hdr = if (pc.etag != null) mapOf("If-None-Match" to pc.etag!!) else emptyMap()
             val res = Net.call("GET", "$base/api/state${deskQuery(true)}", token = token, headers = hdr)
+            if (asked != deskId()) return false   // se cambió de mesa mientras respondía
             if (res.status == 401 || res.status == 429) {
                 pc.needsKey = true; pc.alive = true; pc.info = null
                 if (res.status == 401 && store.user.isNotEmpty()) socios.sessionLost()
                 return false
             }
             if (res.status == 409) { pc.alive = true; pc.info = null; return false }
+            // Bot sin memecoins grandes todavía: se vuelve a la copia de la principal.
+            if (res.status == 404 && bigMode()) { setDesk("sim", "same"); return false }
             // Esta cuenta no tiene simulación con otro capital: de vuelta a la de verdad.
             if (res.status == 404 && simMode()) { setDesk("main"); return false }
             pc.needsKey = false; pc.alive = true
@@ -283,10 +295,12 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
             bump()
             return backoff(netState.fails)
         }
+        val asked = deskId()
         val t0 = System.nanoTime()
         try {
-            val file = if (simMode()) "latest-${simCapital().toLong()}" else "latest"
+            val file = if (bigMode()) "latest-grandes-${simCapital().toLong()}" else if (simMode()) "latest-${simCapital().toLong()}" else "latest"
             val res = Net.call("GET", "${PAGES}state/$file.json?t=${now()}")
+            if (asked != deskId()) return 200
             if (!res.ok) throw IllegalStateException("HTTP ${res.status}")
             noteShadow(res.body)
             netState.latency = (System.nanoTime() - t0) / 1_000_000
@@ -641,6 +655,29 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
                 toast("No se pudo contactar con el PC. Prueba de nuevo en un momento.")
                 pushDiag("PC_CONTROL_FAIL", e.toString())
             } finally { pc.busy = false; refreshNow(); bump() }
+        }
+    }
+
+    /** Enciende o apaga memecoins grandes; la mesa de verdad no cambia. */
+    fun toggleBig() {
+        val b = big ?: return
+        if (bigBusy) return
+        if (!canTrade()) { toast("El PC de casa no responde ahora mismo."); return }
+        bigBusy = true
+        scope?.launch {
+            try {
+                val res = Net.call("POST", "${pcUrl()}/api/control?desk=grandes", mapOf("action" to if (b.b("paused")) "resume" else "pause", "device" to deviceLabel()), store.token)
+                if (!res.ok) toast(res.err())
+                else {
+                    val paused = res.body.b("paused")
+                    big = b.with("paused" to paused, "since" to (b.s("since") ?: if (paused) null else res.body.s("pausedChangedAt")))
+                    pc.etag = null
+                    toast(if (paused) "Memecoins grandes apagada: no compra; vigila lo abierto hasta venderlo." else "Memecoins grandes encendida (simulación).")
+                }
+            } catch (e: Exception) {
+                toast("No se pudo contactar con el PC. Prueba de nuevo en un momento.")
+                pushDiag("BIG_TOGGLE_FAIL", e.toString())
+            } finally { bigBusy = false; refreshNow(); bump() }
         }
     }
 

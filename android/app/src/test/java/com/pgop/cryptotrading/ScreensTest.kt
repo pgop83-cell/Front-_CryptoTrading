@@ -126,4 +126,14 @@ class ScreensTest {
     @Test fun s30_blofin_pantalla() { val d = bfDesk(); shot("30-blofin-pantalla") { App(d) } }
     @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
+
+    /** Memecoins grandes, dentro de la de 500. */
+    private fun bigDesk(extra: String): Desk {
+        val d = desk(); d.hasBlofin = true; d.shadowCap = 500.0; d.deskMode = "sim"; d.strat = "big"
+        d.big = parseObj("""{"id":"grandes","capital":500,"open":0,"closed":0,$extra}""")
+        return d
+    }
+    @Test fun s33_grandes_apagada() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); org.junit.Assert.assertEquals("grandes", d.deskId()); sec("33-grandes-apagada") { DeskBar(d) } }
+    @Test fun s34_grandes_en_marcha() { val d = bigDesk(""""paused":false,"since":"2026-12-16T10:00:00Z","total":512.5"""); sec("34-grandes-en-marcha") { DeskBar(d) } }
+    @Test fun s35_quinientos_mismas_reglas() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); d.strat = "same"; org.junit.Assert.assertEquals("sombra", d.deskId()); sec("35-500-mismas-reglas") { DeskBar(d) } }
 }
