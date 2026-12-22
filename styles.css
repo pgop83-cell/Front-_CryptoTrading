@@ -681,3 +681,13 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
   body .bf-table td.why { min-width: 220px; }
   body .bf-capital .card-h > span:first-child .lbl { display: none; }
 }
+
+/* Zoom de las gráficas */
+.chart-box, .pm-chart { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.chart-box.dragging, .pm-chart.dragging { cursor: grabbing; }
+.chart-tools { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.chart-tools .seg button { padding: 6px 12px; font-size: 13px; min-width: 36px; }
+.chart-tools .btn-lv { background: transparent; color: var(--muted); border: 1px solid var(--border-2); border-radius: 4px; padding: 6px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+.chart-tools .btn-lv.on { background: #222b3a; color: var(--text); border-color: var(--muted); }
+.chart-hint { margin-left: auto; }
+@media (max-width: 760px) { .chart-hint { display: none; } }

@@ -2,14 +2,14 @@
  * CryptoTrading Autonomous Desk v3.2 - Rediseño + auto-refresco continuo (2026-12-15)
  * Service Worker v2.1.0 - Fuerza refresco de activos y nunca cachea state/latest.json
  */
-const CACHE_NAME = "cryptotrading-desk-v4.8.0";
+const CACHE_NAME = "cryptotrading-desk-v4.9.0";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=4.8.0",
+  "./styles.css?v=4.9.0",
   "./engine.js?v=4.0.0",
-  "./blofin.js?v=1.0.0",
-  "./app.js?v=4.8.0",
+  "./blofin.js?v=1.1.0",
+  "./app.js?v=4.9.0",
   "./socios.js?v=4.0.0",
   "./manifest.json?v=4.0.0",
   "./icons/icon.svg?v=4.0.0"
