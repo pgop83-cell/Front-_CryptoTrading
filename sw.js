@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   "./styles.css?v=4.9.0",
   "./engine.js?v=4.0.0",
   "./blofin.js?v=1.1.0",
+  "./velas.js?v=1.0.0",
   "./app.js?v=4.9.0",
   "./socios.js?v=4.0.0",
   "./manifest.json?v=4.0.0",
