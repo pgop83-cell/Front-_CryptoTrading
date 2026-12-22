@@ -97,7 +97,7 @@
       const rate = p.fundingRate == null ? "–" : `<span class="${cls(p.fundingRate)}">${sgn(n(p.fundingRate))}${(Math.abs(n(p.fundingRate)) * 100).toFixed(4).replace(".", ",")} %</span>${apr}`;
       const lev = p.effLeverage == null ? "–" : `${n(p.effLeverage).toFixed(2).replace(".", ",")}x`;
       const dist = p.liqPrice && p.markPrice ? ` <span class="muted">(${pct((p.liqPrice / p.markPrice - 1) * 100, 0)})</span>` : "";
-      return `<tr>
+      return `<tr class="op-row" data-pos="${esc(p.id)}" tabindex="0" title="Ver el gráfico y el detalle">
         <td><b>${coin(p.coin)}</b></td>
         <td>${esc(String(p.qty).replace(".", ","))}</td>
         <td>${usd(p.spotValue)}</td>
@@ -230,6 +230,14 @@
   }
 
   function bind() {
+    const open = (e) => {
+      const row = e.target.closest("[data-pos]");
+      if (!row || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      window.CTDesk.openPosTab(row.getAttribute("data-pos"), "blofin");
+    };
+    $("bfPosBody").addEventListener("click", open);
+    $("bfPosBody").addEventListener("keydown", open);
     const f = $("bfOpsFilter");
     if (f) f.addEventListener("click", (e) => {
       const b = e.target.closest("[data-f]");

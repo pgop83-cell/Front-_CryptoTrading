@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.8.0";
+  const APP_VERSION = "4.9.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -21,24 +21,34 @@
   const DEX_API = "https://api.dexscreener.com/latest/dex/pairs/solana/";
   const AGENTS = ["SCOUT", "FILTER", "ANALYST", "EXECUTOR", "RISK", "LOGGER", "BOT7_STORM"];
 
+  const V = window.CTVelas;
   const $ = (id) => document.getElementById(id);
 
   // ---------------------------------------------------------------- estado
   let remote = null;            // último latest.json bueno (normalizado)
   let remoteKey = null;         // updatedAt + runId, para detectar cambios
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
-  const ui = { rangeH: 8, chartMin: 15, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+  const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+
+  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|blofin (la abre openPosTab)
+  const PAGE = (() => {
+    const q = new URLSearchParams(location.search);
+    const id = q.get("pos"), mesa = q.get("mesa");
+    return id ? { id, mesa: ["sim", "grandes", "blofin"].includes(mesa) ? mesa : "main" } : null;
+  })();
 
   // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const savedDesk = localStorage.getItem(STORAGE_DESK_KEY);
   const desk = { mode: savedDesk === "sim" || savedDesk === "blofin" ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofinCompare: null };
+  if (PAGE) desk.mode = PAGE.mesa === "grandes" ? "sim" : PAGE.mesa;
   const simMode = () => desk.mode === "sim";
   /** Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros), la pinta blofin.js. */
   const blofinMode = () => desk.mode === "blofin";
   // Dentro de la ventana de 500: copia de la principal o memecoins grandes (otra estrategia, otro saldo)
   const STORAGE_STRAT_KEY = "cryptotrading_strat_v1";
   desk.strat = localStorage.getItem(STORAGE_STRAT_KEY) === "big" ? "big" : "same";
+  if (PAGE) desk.strat = PAGE.mesa === "grandes" ? "big" : "same";
   const bigMode = () => simMode() && desk.strat === "big";
   const deskParam = () => (bigMode() ? "grandes" : "sombra");
   const simCapital = () => (desk.shadow && desk.shadow.capital) || 500;
@@ -74,8 +84,12 @@
   const f2 = (v) => nf2.format(n(v));
   const f1 = (v) => nf1.format(n(v));
   const sgn = (v) => (n(v) >= 0 ? "+" : "");
-  const hhmmss = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  const hhmm = (d) => new Date(d).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  // Horas: acepta Date, ISO o milisegundos (también en texto); si no se entiende, «–» en vez de «Invalid Date».
+  const toDate = (d) => new Date(typeof d === "string" && /^\d+$/.test(d.trim()) ? Number(d) : d);
+  const fmtTime = (d, o) => { const x = toDate(d); return isNaN(x) ? "–" : x.toLocaleTimeString("es-ES", Object.assign({ hour: "2-digit", minute: "2-digit", hour12: false }, o)); };
+  const hhmmss = (d) => fmtTime(d, { second: "2-digit" });
+  const hhmm = (d) => fmtTime(d);
   function fmtPrice(p) {
     const v = n(p);
     if (!v) return "0";
@@ -221,6 +235,7 @@
         pc.etag = etag;
         applyRemote(j);
       }
+      if (PAGE) { pc.latency = Math.round(performance.now() - t0); pc.lastOk = Date.now(); pc.fails = 0; return true; }
       const rc = await fetchWithTimeout(`${base}/api/console?after=${pc.consoleAfter}`, { cache: "no-store", headers: auth });
       if (rc.ok) {
         const c = await rc.json();
@@ -272,7 +287,8 @@
       net.state.lastOk = Date.now();
       net.state.fails = 0;
       net.state.syncs++;
-      if (window.CTBlofin) window.CTBlofin.render(j, { source, nowFn: () => Date.now() + (source === "pc" ? pc.skew : 0) });
+      if (PAGE) { pm.bf = j; pm.bfPc = source === "pc"; renderPm(); }
+      else if (window.CTBlofin) window.CTBlofin.render(j, { source, nowFn: () => Date.now() + (source === "pc" ? pc.skew : 0) });
     } else {
       net.state.fails++;
       if (!desk.blofinFile && !desk.blofin) { setDesk("main"); return false; }   // no hay mesa BloFin que mirar
@@ -536,6 +552,7 @@
   }
 
   function setDesk(mode, strat = desk.strat) {
+    if (PAGE) return;   // la pestaña de una posición es siempre de su mesa
     if (mode === desk.mode && strat === desk.strat) return;
     desk.mode = mode;
     desk.strat = strat;
@@ -680,6 +697,10 @@
   }
 
   function render() {
+    if (PAGE) {
+      if (remote && !blofinMode()) { lastView = computeView(); renderPm(); }
+      return;
+    }
     renderDeskBar();
     if (!remote || blofinMode()) return;
     const v = computeView();
@@ -844,36 +865,44 @@
     ctx.clearRect(0, 0, W, H);
 
     const now = srvNow();
-    let pts = v.curve.slice();
-    const spanMs = ui.chartMin * 60e3;
-    if (ui.chartMin) {
-      const from = now - spanMs;
-      const inRange = pts.filter(p => p.t >= from);
-      const before = pts.filter(p => p.t < from);
-      pts = before.length ? [Object.assign({}, before[before.length - 1], { t: from, live: true }), ...inRange] : inRange;
-      if (!pts.length) pts = v.curve.slice(-1);
-    }
+    const all = v.curve.slice();
+    const first = all.length ? all[0].t : now;
+    // Ventana visible: la del selector (5M, 15M…) o la del zoom (rueda, pellizco, arrastrar).
+    let t0, t1;
+    if (ui.eq) { t1 = now - ui.eq.back; t0 = t1 - ui.eq.span; }
+    else { t1 = now; t0 = ui.chartMin ? now - ui.chartMin * 60e3 : Math.min(first, now - 60e3); }
+    const before = all.filter(p => p.t < t0);
+    let pts = all.filter(p => p.t >= t0 && p.t <= t1);
+    if (before.length) pts.unshift(Object.assign({}, before[before.length - 1], { t: t0, live: true }));
+    const after = all.find(p => p.t > t1);
+    if (!pts.length) pts = (before.length ? before : all).slice(-1);
     // Con muchos puntos por segundo, se aclaran los "en vivo" para no saturar el dibujo.
     const maxPts = Math.max(200, Math.floor((box.clientWidth || 800) * 1.5));
     if (pts.length > maxPts) {
       const step = Math.ceil(pts.length / maxPts);
       pts = pts.filter((p, i) => !p.live || i % step === 0 || i === pts.length - 1);
     }
-    // Último punto siempre "ahora" con el saldo vivo
     const last = pts[pts.length - 1];
-    if (last && now - last.t > 500) pts.push({ t: now, equity: v.balance, floor: last.floor, live: true });
+    const following = !ui.eq || ui.eq.back === 0;
+    // Último punto siempre "ahora" con el saldo vivo (si se está mirando el presente)
+    if (following && last && now - last.t > 500) pts.push({ t: now, equity: v.balance, floor: last.floor, live: true });
+    else if (!following && after) pts.push(Object.assign({}, after, { live: true }));
 
     const floorNow = n(s.capital.protectionFloor);
-    const vals = pts.flatMap(p => [p.equity, p.floor || floorNow]).concat([v.initial]);
+    // La altura se ajusta al saldo visible; con «Niveles» entran también el suelo y el capital inicial.
+    const visible = pts.filter(p => p.t <= t1);
+    const vals = visible.map(p => p.equity).concat(ui.eqLevels ? visible.map(p => p.floor || floorNow).concat([v.initial]) : []);
     let minV = Math.min(...vals), maxV = Math.max(...vals);
-    const padV = Math.max(4, (maxV - minV) * 0.12);
+    const padV = Math.max((maxV - minV) * 0.12, Math.abs(maxV) * 0.0004, 0.02);
     minV -= padV; maxV += padV;
-    const t1 = now;
-    const t0 = ui.chartMin ? now - spanMs : Math.min(pts[0].t, now - 60e3);
     const L = 52, R = 14, T = 12, B = 24;
     const pw = W - L - R, ph = H - T - B;
+    eqWin = { t0, t1, now, first, W, L, pw };
     const X = (t) => L + ((t - t0) / (t1 - t0)) * pw;
     const Y = (val) => T + ph - ((val - minV) / (maxV - minV)) * ph;
+    const yDec = maxV - minV < 2 ? 2 : maxV - minV < 20 ? 1 : 0;
+    const fmtY = (val) => val.toLocaleString("es-ES", { minimumFractionDigits: yDec, maximumFractionDigits: yDec });
+    const spanMin = (t1 - t0) / 60e3;
 
     ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillStyle = "#6b7789";
@@ -883,30 +912,45 @@
       const val = minV + ((maxV - minV) * i) / 4;
       const y = Math.round(Y(val)) + 0.5;
       ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
-      ctx.fillText(`${nf0.format(val)} $`, 6, y + 3);
+      ctx.fillText(`${fmtY(val)} $`, 4, y + 3);
     }
     const ticks = Math.max(2, Math.min(7, Math.floor(pw / 90)));
     for (let i = 0; i <= ticks; i++) {
       const t = t0 + ((t1 - t0) * i) / ticks;
       const x = X(t);
-      const label = ui.chartMin && ui.chartMin <= 15 ? hhmmss(t) : hhmm(t);
+      const label = spanMin <= 20 ? hhmmss(t) : hhmm(t);
       const lw = ctx.measureText(label).width;
       ctx.fillText(label, Math.min(W - R - lw, Math.max(L - lw / 2, x - lw / 2)), H - 6);
     }
+    // Niveles fuera de la altura visible: etiqueta en el borde con flecha.
+    let edgeUp = 0, edgeDown = 0;
+    const edge = (val, txt, color) => {
+      if (val >= minV && val <= maxV) return false;
+      const up = val > maxV;
+      const lbl = `${up ? "▲" : "▼"} ${txt}`;
+      ctx.fillStyle = color;
+      ctx.fillText(lbl, W - R - ctx.measureText(lbl).width - 2, up ? T + 26 + 12 * edgeUp++ : T + ph - 4 - 12 * edgeDown++);
+      return true;
+    };
     // inicial
     ctx.save();
-    ctx.setLineDash([2, 4]);
-    ctx.strokeStyle = "rgba(200,210,225,0.35)";
-    ctx.beginPath(); ctx.moveTo(L, Y(v.initial)); ctx.lineTo(W - R, Y(v.initial)); ctx.stroke();
-    ctx.fillStyle = "#8492a6";
-    ctx.fillText(`inicial ${nf0.format(v.initial)} $`, W - R - 80, Y(v.initial) - 5);
+    if (!edge(v.initial, `inicial ${nf0.format(v.initial)} $`, "#8492a6")) {
+      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = "rgba(200,210,225,0.35)";
+      ctx.beginPath(); ctx.moveTo(L, Y(v.initial)); ctx.lineTo(W - R, Y(v.initial)); ctx.stroke();
+      ctx.fillStyle = "#8492a6";
+      ctx.fillText(`inicial ${nf0.format(v.initial)} $`, W - R - 80, Y(v.initial) - 5);
+    }
+    edge(last ? (last.floor || floorNow) : floorNow, `suelo ${nf0.format(last ? (last.floor || floorNow) : floorNow)} $`, "rgba(245,176,65,0.9)");
+    // Lo que sigue se recorta al área de la gráfica (con zoom hay trazos que se salen).
+    ctx.beginPath(); ctx.rect(L, T - 2, pw, ph + 4); ctx.clip();
     // suelo
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = "rgba(245,176,65,0.75)";
     ctx.beginPath();
     pts.forEach((p, i) => { const y = Y(p.floor || floorNow); if (i) ctx.lineTo(X(p.t), y); else ctx.moveTo(X(p.t), y); });
     ctx.stroke();
-    ctx.restore();
+    ctx.setLineDash([]);
     // área + línea de saldo
     const grad = ctx.createLinearGradient(0, T, 0, T + ph);
     grad.addColorStop(0, "rgba(74,222,128,0.16)");
@@ -933,6 +977,13 @@
       ctx.fillStyle = up ? "#4ade80" : "#f87171";
       ctx.fill();
     });
+    ctx.restore();
+    if (!following) {
+      ctx.fillStyle = "#8492a6";
+      const msg = "mirando el pasado · doble toque o ⟲ para volver";
+      ctx.fillText(msg, L + 4, T + 10);
+      return;
+    }
     // línea vertical "ahora" con el reloj por segundos
     const lp = pts[pts.length - 1];
     const nx = X(lp.t);
@@ -1189,12 +1240,14 @@
   }
 
   // ---- ficha de una operación abierta (al pinchar una tarjeta)
-  const pm = { id: null, kind: "pos", tf: 1, actionsKey: null, armed: null, armTimer: null, busy: false, trade: null, explaining: false };
+  const DEF_CANDLES = 90, MIN_CANDLES = 8;
+  const pm = { page: !!PAGE, bf: null, bfPc: false, trend: true, buyT: null, id: null, kind: "pos", tf: 1, view: null, cv: null, levels: false, actionsKey: null, armed: null, armTimer: null, busy: false, trade: null, explaining: false };
 
   function openPosModal(id, kind = "pos") {
     pm.id = id;
     pm.kind = kind;
     pm.trade = null;
+    pm.view = null;
     $("pmExplain").hidden = kind !== "trade";
     setHTML("pmExplain", "");
     setHTML("pmActions", "");
@@ -1203,11 +1256,33 @@
     pm.actionsKey = null;
     pm.armed = null;
     $("posModal").hidden = false;
-    document.body.classList.add("sheet-open");
+    if (!pm.page) document.body.classList.add("sheet-open");
     if (kind === "trade") loadTrade(id);
-    else if (remote) renderPosModal(computeView());
+    else renderPm();
   }
+  /** Vuelve a pintar la ficha que esté abierta. */
+  function renderPm() {
+    if (!pm.id) return;
+    if (pm.page && blofinMode()) return renderBlofinPos();
+    if (!remote) return;
+    if (pm.kind === "trade") renderTradeModal(); else renderPosModal(computeView());
+  }
+
+  /** Abre la posición en su propia pestaña; si ya estaba abierta, la trae delante. */
+  function openPosTab(id, mesa) {
+    mesa = mesa || (bigMode() ? "grandes" : desk.mode);
+    const url = `./?pos=${encodeURIComponent(id)}&mesa=${mesa}`;
+    const w = window.open(url, `pos-${mesa}-${id}`);
+    if (w) w.focus(); else location.href = url;   // ventana emergente bloqueada: se abre aquí mismo
+  }
+  function closePosPage() {
+    window.close();
+    // Si la pestaña no la abrió la app, el navegador no deja cerrarla: se vuelve al resumen.
+    setTimeout(() => { location.href = "./"; }, 200);
+  }
+
   function closePosModal() {
+    if (pm.page) return closePosPage();
     pm.id = null;
     $("posModal").hidden = true;
     if (![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
@@ -1249,37 +1324,120 @@
   /**
    * Gráfica de velas en % sobre la entrada. lines: [{pct, cls, label}]; vlines: [{t, cls, label}];
    * dim: velas a partir de esta hora en gris (lo que pasó después de vender).
+   * Zoom: pm.view = {span, back, n} (velas visibles y cuántas quedan a la derecha). La altura se
+   * ajusta a las velas que se ven; con «Niveles» también entran el stop, la entrada y el trailing.
    */
-  function candleSvg(candles, entry, { lines = [], vlines = [], dim = null, marks = [], tf = 1 } = {}) {
-    if (!candles.length || !(entry > 0)) return `<div class="muted small pm-empty">Todavía no hay precios guardados para dibujar esta operación.</div>`;
-    const MAXC = 90;
-    const cut = candles.length > MAXC ? candles.slice(-MAXC) : candles;
+  function candleSvg(candles, entry, { lines = [], vlines = [], dim = null, marks = [], tf = 1, defSpan = 0, trend = false, now = 0 } = {}) {
+    if (!candles.length || !(entry > 0)) { pm.cv = null; return `<div class="muted small pm-empty">Todavía no hay precios guardados para dibujar esta operación.</div>`; }
+    const N = candles.length;
+    let vw = pm.view;
+    const lastM = candles[N - 1].t / (tf * 60000);
+    // Mirando el pasado, las velas nuevas no mueven la ventana.
+    if (vw && vw.last === undefined) vw.last = lastM;
+    if (vw && vw.last !== lastM) { if (vw.back > 0.5) vw.back += lastM - vw.last; vw.last = lastM; }
+    if (!vw) vw = { span: clamp(defSpan || DEF_CANDLES, Math.min(MIN_CANDLES, N), N), back: 0 };
+    if (vw.all) { vw.span = N; vw.back = 0; }   // TODO: sigue entera aunque lleguen más velas
+    vw.span = clamp(vw.span, Math.min(MIN_CANDLES, N), N);
+    vw.back = clamp(vw.back, 0, N - vw.span);
+    const iEnd = N - Math.round(vw.back), iStart = Math.max(0, iEnd - Math.round(vw.span));
+    const cut = candles.slice(iStart, iEnd);
+    const whole = iStart === 0 && iEnd === N;
     const pc = (x) => (x / entry - 1) * 100;
-    const W = Math.max(280, Math.round(($("pmChart") && $("pmChart").clientWidth) || 600) - 10), H = 200, L = 50, R = 10, T = 12, B = 22;
-    const ys = cut.flatMap(k => [pc(k.h), pc(k.l)]).concat(lines.map(l => l.pct), [0]);
+    const W = Math.max(280, Math.round(($("pmChart") && $("pmChart").clientWidth) || 600) - 10), H = pm.page ? Math.round(clamp(window.innerHeight * 0.46, 260, 480)) : 220, L = 58, R = 10, T = 12, B = 22;
+    pm.cv = { N, span: iEnd - iStart, back: N - iEnd, last: lastM, W, L, R, first: candles[0].t, step: tf * 60000 };
+    const avgs = trend ? [["cd-fast", V.ema(candles, 9)], ["cd-slow", V.ema(candles, 21)]].map(([cls, e]) => [cls, e.slice(iStart, iEnd)]) : [];
+    const ys = cut.flatMap(k => [pc(k.h), pc(k.l)]).concat(pm.levels ? lines.map(l => l.pct).concat([0]) : []);
     let lo = Math.min(...ys), hi = Math.max(...ys);
-    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const pad = (hi - lo) * 0.08 || Math.max(0.2, Math.abs(hi) * 0.02); lo -= pad; hi += pad;
     const step = tf * 60000;
-    // La compra y la venta siempre se ven, aunque caigan fuera de las velas guardadas.
+    // La compra y la venta siempre se ven si se mira la operación entera.
     const vts = vlines.map(v => v.t).filter(Number.isFinite);
-    const t0 = Math.min(cut[0].t, ...(candles.length > MAXC ? [] : vts)), t1 = Math.max(cut[cut.length - 1].t + step, ...vts.map(t => t + 1000));
+    const t0 = Math.min(cut[0].t, ...(whole ? vts : [])), t1 = Math.max(cut[cut.length - 1].t + step, ...(whole ? vts.map(t => t + 1000) : []));
     const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
     const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-    const cw = Math.max(1, Math.min(14, ((W - L - R) / cut.length) * 0.7));
+    const cw = Math.max(1, Math.min(14, ((W - L - R) * step / (t1 - t0)) * 0.7));
     const body = cut.map(k => {
       const x = X(k.t + step / 2), up = k.c >= k.o;
       const cls = dim && k.t >= dim ? "cd-dim" : up ? "cd-up" : "cd-down";
       const yo = Y(pc(k.o)), yc = Y(pc(k.c));
       return `<g class="${cls}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(pc(k.h)).toFixed(1)}" y2="${Y(pc(k.l)).toFixed(1)}" class="cd-wick"/><rect x="${(x - cw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1, Math.abs(yc - yo)).toFixed(1)}"/></g>`;
     }).join("");
-    const hline = (l) => `<line x1="${L}" x2="${W - R}" y1="${Y(l.pct).toFixed(1)}" y2="${Y(l.pct).toFixed(1)}" class="pm-h ${l.cls}"/><text x="${L + 4}" y="${(Y(l.pct) + (l.cls === "pm-entry" ? 13 : -4)).toFixed(1)}" class="pm-lbl ${l.cls}">${l.label}</text>`;
-    const vline = (v) => v.t >= t0 && v.t <= t1 ? `<line x1="${X(v.t).toFixed(1)}" x2="${X(v.t).toFixed(1)}" y1="${T}" y2="${H - B}" class="pm-v ${v.cls}"/><text x="${(X(v.t) + 3).toFixed(1)}" y="${T + 9}" class="pm-lbl ${v.cls}">${v.label}</text>` : "";
-    const axis = [hi - pad, (hi + lo) / 2, lo + pad].map(v => `<text x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="pm-axis">${sgn(v)}${f1(v)} %</text>`).join("");
+    // Niveles fuera de la altura visible: una etiqueta en el borde con flecha.
+    const right = (v) => X(v.t) > W * 0.55;
+    let nUp = vlines.some(v => v.t >= t0 && v.t <= t1 && right(v)) ? 1 : 0, nDown = 0;
+    const hline = (l) => {
+      if (l.pct > hi) return `<text x="${W - R - 2}" y="${T + 9 + 11 * nUp++}" text-anchor="end" class="pm-lbl ${l.cls}">▲ ${l.label}</text>`;
+      if (l.pct < lo) return `<text x="${W - R - 2}" y="${H - B - 4 - 11 * nDown++}" text-anchor="end" class="pm-lbl ${l.cls}">▼ ${l.label}</text>`;
+      return `<line x1="${L}" x2="${W - R}" y1="${Y(l.pct).toFixed(1)}" y2="${Y(l.pct).toFixed(1)}" class="pm-h ${l.cls}"/><text x="${L + 4}" y="${(Y(l.pct) + (l.cls === "pm-entry" ? 13 : -4)).toFixed(1)}" class="pm-lbl ${l.cls}">${l.label}</text>`;
+    };
+    // Tendencia: medias de 9 y 21 velas y la recta que mejor sigue al precio en lo que se ve.
+    const poly = (cls, pts) => pts.length > 1 ? `<polyline class="cd-line ${cls}" points="${pts.map(([t, p]) => `${X(t).toFixed(1)},${Y(pc(p)).toFixed(1)}`).join(" ")}"/>` : "";
+    const fit = trend ? V.fitLine(cut) : null;
+    const over = avgs.map(([cls, e]) => poly(cls, cut.map((k, i) => [k.t + step / 2, e[i]]).filter(x => x[1] != null))).join("")
+      + (fit ? poly("cd-fit", [[cut[0].t + step / 2, fit.a], [cut[cut.length - 1].t + step / 2, fit.a + fit.b * (cut.length - 1)]]) : "");
+    let nowTag = "";
+    if (now > 0 && pc(now) >= lo && pc(now) <= hi) {
+      const y = Y(pc(now)), cls = now >= entry ? "pm-now-up" : "pm-now-down";
+      nowTag = `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="pm-h ${cls}"/><text x="${W - R - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" class="pm-lbl ${cls}">ahora ${sgn(pc(now))}${f1(pc(now))} %</text>`;
+    }
+    const vline = (v) => v.t >= t0 && v.t <= t1 ? `<line x1="${X(v.t).toFixed(1)}" x2="${X(v.t).toFixed(1)}" y1="${T}" y2="${H - B}" class="pm-v ${v.cls}"/><text x="${(X(v.t) + (right(v) ? -3 : 3)).toFixed(1)}" y="${T + 9}"${right(v) ? ' text-anchor="end"' : ""} class="pm-lbl ${v.cls}">${v.label}</text>` : "";
+    const dec = hi - lo < 3 ? 2 : 1;
+    const axis = [hi - pad, (hi + lo) / 2, lo + pad].map(v => `<text x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="pm-axis">${sgn(v)}${v.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec })} %</text>`).join("");
     const span = Math.round((t1 - t0) / 60000);
-    const xlab = `<text x="${L}" y="${H - 6}" class="pm-axis">${hhmm(t0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" class="pm-axis">${hhmm(t1)} · ${span >= 60 ? `${Math.floor(span / 60)} h ${span % 60} min` : `${span} min`}</text>`;
+    const nMid = Math.max(0, Math.floor((W - L - R) / 120) - 1);
+    const mids = Array.from({ length: nMid }, (_, i) => t0 + ((t1 - t0) * (i + 1)) / (nMid + 1)).filter(t => X(t) < W - R - 150)
+      .map(t => `<text x="${X(t).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="pm-axis">${hhmm(t)}</text>`).join("");
+    const early = vlines.filter(v => v.t < t0 && pm.page).map(v => `<text x="${L + 4}" y="${T + 9}" class="pm-lbl ${v.cls}">◀ ${v.label}</text>`).join("");
+    const xlab = `${early}<text x="${L}" y="${H - 6}" class="pm-axis">${hhmm(t0)}</text>${mids}<text x="${W - R}" y="${H - 6}" text-anchor="end" class="pm-axis">${hhmm(t1)} · ${span >= 60 ? `${Math.floor(span / 60)} h ${span % 60} min` : `${span} min`}</text>`;
     const mk = marks.map(m => m.t >= t0 && m.t <= t1 ? `<circle cx="${X(m.t).toFixed(1)}" cy="${Y(pc(m.p)).toFixed(1)}" r="4" class="pm-add"><title>${esc(m.title || "")}</title></circle>` : "").join("");
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg">${axis}${xlab}${lines.map(hline).join("")}${vlines.map(vline).join("")}${body}${mk}</svg>`
-      + (candles.length > MAXC ? `<div class="muted small pm-note">Se ven las últimas ${MAXC} velas de ${candles.length}. Cambia a 5 o 10 min para verla entera.</div>` : "");
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg"><defs><clipPath id="pmClip"><rect x="${L}" y="0" width="${W - L - R}" height="${H}"/></clipPath></defs>${axis}${xlab}<g clip-path="url(#pmClip)">${vlines.map(vline).join("")}${body}${over}${mk}</g>${lines.map(hline).join("")}${nowTag}</svg>${pm.page ? miniMap(candles, iStart, iEnd, W, L, R) : ""}`
+      + `<div class="muted small pm-note">${whole ? `Se ven las ${N} velas.` : `Velas ${iStart + 1}–${iEnd} de ${N}.`} Pellizca o usa la rueda para acercar y alejar; arrastra para moverte.</div>`;
+  }
+
+  /** Tira con las 24 horas enteras y el trozo que se ve marcado: se arrastra para desplazarse. */
+  function miniMap(candles, iStart, iEnd, W, L, R) {
+    const H = 34, N = candles.length, w = W - L - R;
+    const lo = Math.min(...candles.map(k => k.l)), hi = Math.max(...candles.map(k => k.h));
+    const x = (i) => L + (i / N) * w, y = (p) => 3 + (1 - (p - lo) / ((hi - lo) || 1)) * (H - 6);
+    const every = Math.max(1, Math.floor(N / w));
+    const pts = candles.filter((_, i) => i % every === 0 || i === N - 1).map((k, i) => `${x(Math.min(N - 1, i * every) + 0.5).toFixed(1)},${y(k.c).toFixed(1)}`).join(" ");
+    const buy = pm.buyT != null ? (pm.buyT - candles[0].t) / (candles[1] ? candles[1].t - candles[0].t : 60000) : -1;
+    return `<svg id="pmMini" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg pm-mini"><rect x="${L}" y="0" width="${w}" height="${H}" class="mm-bg"/><polyline points="${pts}" class="mm-line"/>`
+      + (buy >= 0 && buy <= N ? `<line x1="${x(buy).toFixed(1)}" x2="${x(buy).toFixed(1)}" y1="0" y2="${H}" class="pm-v pm-buy"/>` : "")
+      + `<rect x="${x(iStart).toFixed(1)}" y="0.5" width="${Math.max(6, x(iEnd) - x(iStart)).toFixed(1)}" height="${H - 1}" class="mm-win"/></svg>`;
+  }
+
+  /**
+   * Gráfica de la pestaña: velas de mercado de las últimas 24 h (o desde la compra, si es anterior) más
+   * lo que sabe la pantalla. Deja en pm.trends las tendencias. local: velas de 1 min.
+   */
+  function pageChart(src, entry, t0, price, local, opts, flat) {
+    const now = srvNow();
+    const from = src.kind === "gt" ? Math.min(now - V.DAY, t0 - 3600e3) : now - V.DAY;
+    const mk = V.get(src, pm.tf, from, renderPm);
+    const candles = V.build(mk.rows, local, pm.tf, from, now);
+    pm.buyT = t0;
+    pm.market = mk.state;
+    // Al abrir se ve desde un poco antes de la compra, sin que las velas queden diminutas.
+    const wide = Math.floor((($("pmChart") && $("pmChart").clientWidth) || 600) / 5);
+    const since = candles.filter(k => k.t >= t0).length;
+    const defSpan = Math.round(clamp(since * 1.25, 60, Math.max(60, wide)));
+    const e = entry > 0 ? entry : (candles.find(k => k.t + pm.tf * 60000 > t0) || candles[0] || {}).o;
+    renderTrends(V.trends(candles, price, now, flat), candles.length && e > 0 ? (price / e - 1) * 100 : null, flat);
+    return { svg: candleSvg(candles, e, Object.assign({ tf: pm.tf, defSpan, trend: pm.trend, now: price, vlines: [{ t: t0, cls: "pm-buy", label: `compra ${hhmm(t0)}` }] }, opts(e))), candles };
+  }
+  function renderTrends(list, sinceBuy, flat) {
+    const T = { sube: ["▲", "SUBE", "pos"], baja: ["▼", "BAJA", "neg"], lateral: ["▶", "LATERAL", "muted"] };
+    const cell = (label, pct, dir) => {
+      const d = T[dir];
+      return `<div class="pm-tr"><div class="lbl">${label}</div>${d ? `<b class="${d[2]}">${d[0]} ${d[1]}</b><span class="${d[2]}">${sgn(pct)}${f1(pct)} %</span>` : `<b class="muted">–</b><span class="muted">sin datos</span>`}</div>`;
+    };
+    setHTML("pmTrends", list.map(x => cell(`${x.h} H`, x.pct, x.dir)).join("") + cell("DESDE LA COMPRA", sinceBuy, sinceBuy == null ? null : V.dirOf(sinceBuy, flat)));
+  }
+  function pageLegend(source) {
+    return pm.market === "ok" ? `Velas de las últimas 24 horas: ${source}.`
+      : pm.market === "error" ? `${source} no responde ahora mismo: se ve lo guardado por el bot. Se reintenta solo.`
+        : `Pidiendo las velas de las últimas 24 horas a ${source}…`;
   }
 
   function posChartSvg(p) {
@@ -1289,13 +1447,204 @@
     const extra = (priceHist[String(p.pairAddress || p.id).toLowerCase()] || []).filter(x => x.t >= t0).slice();
     if (p.livePrice) extra.push({ t: srvNow(), p: p.livePrice });
     if (!(p.path && p.path.samples && p.path.samples.length) && !(p.ticks && p.ticks.length)) extra.unshift({ t: t0, p: entry });
-    const candles = buildCandles({ samples: p.path && p.path.samples, ticks: p.ticks, t0, entry, extra }, pm.tf);
+    const local = (tf) => buildCandles({ samples: p.path && p.path.samples, ticks: p.ticks, t0, entry, extra }, tf);
     const stopPct = -r.stopLossPct * 100, armPct = r.trailActivatePct * 100;
     const lines = [{ pct: 0, cls: "pm-entry", label: `entrada ${fmtPrice(entry)}` }, { pct: stopPct, cls: "pm-stop", label: `stop ${sgn(stopPct)}${f1(stopPct)} %` }];
     if (p.trailing) { const tp = (p.trailLvl / entry - 1) * 100; lines.push({ pct: tp, cls: "pm-trail", label: `trailing ${sgn(tp)}${f1(tp)} %` }); }
     else lines.push({ pct: armPct, cls: "pm-arm", label: `arma trailing +${f1(armPct)} %` });
     const marks = (p.adds || []).map(a => ({ t: Date.parse(a.at) || a.atMs, p: n(a.price), title: `Compra manual ${usd(a.amount)} a ${fmtPrice(a.price)}` }));
-    return candleSvg(candles, entry, { lines, marks, tf: pm.tf });
+    if (pm.page && p.pairAddress) return pageChart({ kind: "gt", key: p.pairAddress }, entry, t0, n(p.livePrice), local(1), () => ({ lines, marks }), 1).svg;
+    return candleSvg(local(pm.tf), entry, { lines, marks, tf: pm.tf });
+  }
+
+  /** Pestaña de una moneda de la mesa BloFin: contado y corto a la vez, así que manda la financiación. */
+  function renderBlofinPos() {
+    const s = pm.bf;
+    if (!s) return;
+    const p = (s.positions || []).find(x => x.id === pm.id);
+    if (!p) {
+      setHTML("pmFacts", `<div class="muted">Esta posición ya no está abierta.</div>`);
+      for (const id of ["pmChart", "pmLegend", "pmTrends", "pmActions"]) setHTML(id, "");
+      return;
+    }
+    const f4 = (v) => `${sgn(v)}${n(v).toLocaleString("es-ES", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+    const px = (v) => n(v).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const t0 = Date.parse(p.openedAt), pct = n(p.capital) ? n(p.pnl) / n(p.capital) * 100 : 0, up = n(p.pnl) >= 0;
+    const icon = $("pmIcon");
+    icon.textContent = String(p.coin).slice(0, 3);
+    icon.style.setProperty("--h", tokenHue(String(p.coin)));
+    setText("pmTitle", `${p.coin} · contado + corto`);
+    setHTML("pmTag", `<span class="pc-tag">BLOFIN · SIMULADO</span>`);
+    setText("pmValueLbl", "VALE AHORA");
+    setText("pmValue", usd(p.equity));
+    setText("pmPnl", `${sUsd(p.pnl)} · ${sgn(pct)}${f2(pct)} %`);
+    $("pmPnl").className = `pm-pnl mono ${up ? "pos" : "neg"}`;
+    document.title = `${p.coin} ${sUsd(p.pnl)} · BloFin`;
+    const evs = (s.events || []).filter(e => e.coin === p.coin && Date.parse(e.time) >= t0 - 1000);
+    const open = evs.find(e => e.type === "abrir");
+    const price = n(p.markPrice);
+    const chart = pageChart({ kind: "blofin", key: p.instId || `${p.coin}-USDT` }, n(open && open.price), t0, price, [{ t: srvNow(), o: price, h: price, l: price, c: price }], (e) => ({
+      lines: [{ pct: 0, cls: "pm-entry", label: `entrada ${px(e)}` }].concat(p.liqPrice ? [{ pct: (p.liqPrice / e - 1) * 100, cls: "pm-stop", label: `liquidación del corto ${px(p.liqPrice)}` }] : []),
+      marks: evs.filter(x => x.type === "rebalanceo").map(x => ({ t: Date.parse(x.time), p: n(x.price), title: x.detail }))
+    }), 0.3);
+    setHTML("pmChart", chart.svg);
+    setText("pmLegend", pageLegend("BloFin"));
+    const rows = [
+      ["Compra", `${new Date(t0).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} ${hhmmss(t0)} · hace ${ago(srvNow() - t0)}`],
+      ["Capital puesto", usd(p.capital)],
+      ["Precio entrada", open ? `${px(open.price)} $` : "–"],
+      ["Precio ahora", `${px(price)} $`],
+      ["Comprado al contado", `${String(p.qty).replace(".", ",")} ${esc(p.coin)} · ${usd(p.spotValue)}`],
+      ["Vendido en futuros", usd(p.shortValue)],
+      ["Margen del corto", `${usd(p.margin)}${p.effLeverage == null ? "" : ` · ${f2(p.effLeverage)}x`}`],
+      ["Liquidación del corto", p.liqPrice ? `si sube a ${px(p.liqPrice)} $ (${sgn(p.liqPrice / price - 1)}${f1((p.liqPrice / price - 1) * 100)} %)` : "–"],
+      ["Financiación", p.fundingRate == null ? "–" : `${f4(p.fundingRate * 100)} % cada 8 h (${sgn(p.fundingAprPct)}${f1(p.fundingAprPct)} % al año)`],
+      ["Próximo cobro", p.nextFundingTime ? `${hhmm(p.nextFundingTime)} · estimado ${f4(p.nextPaymentEst)} $` : "–"],
+      ["Cobrado hasta ahora", `${f4(p.fundingCollected)} $ en ${n(p.payments)} cobros`],
+      ["Rebalanceos", String(n(p.rebalances))],
+      ["Comisiones", `${f4(-n(p.fees))} $`]
+    ];
+    setHTML("pmFacts", rows.map(([k, val]) => `<div class="pm-row"><span class="muted">${esc(k)}</span><span>${val}</span></div>`).join(""));
+    setHTML("pmActions", `<p class="muted small">Que ${esc(p.coin)} suba o baje casi no cambia el resultado: lo que gana el contado lo pierde el corto. La ganancia sale de la financiación. La mesa es automática y no tiene botones.</p>`
+      + (evs.length ? `<h4>Movimientos</h4>${evs.slice(0, 12).map(e => `<div class="pm-ev small"><span class="mono muted">${hhmm(e.time)}</span> <b>${esc(String(e.type).toUpperCase())}</b> ${esc(e.detail)}</div>`).join("")}` : ""));
+  }
+
+  // ---- zoom de las gráficas: rueda del ratón, pellizco con dos dedos, arrastrar y botones
+  /**
+   * Engancha los gestos a un elemento. h.zoom(factor, fx): factor > 1 aleja, fx es la posición
+   * (0–1 del ancho) que queda quieta. h.pan(dx): desplazamiento en fracción del ancho. h.reset().
+   */
+  function chartGestures(el, h) {
+    const ptr = new Map();
+    let pinch = 0, lastX = 0, moved = false;
+    const frac = (x) => { const r = el.getBoundingClientRect(); return r.width ? (x - r.left) / r.width : 0.5; };
+    el.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); h.pan(-e.deltaX / (el.clientWidth || 1)); return; }
+      e.preventDefault();
+      h.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0025), frac(e.clientX));
+    }, { passive: false });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      ptr.set(e.pointerId, e.clientX);
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.abs(a - b) || 1; }
+      lastX = e.clientX; moved = false;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      el.classList.add("dragging");
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!ptr.has(e.pointerId)) return;
+      ptr.set(e.pointerId, e.clientX);
+      if (ptr.size >= 2) {
+        const [a, b] = [...ptr.values()];
+        const d = Math.abs(a - b) || 1;
+        if (pinch) h.zoom(pinch / d, frac((a + b) / 2));
+        pinch = d;
+      } else {
+        const dx = e.clientX - lastX;
+        if (Math.abs(dx) < 1) return;
+        moved = true;
+        h.pan(dx / (el.clientWidth || 1));
+        lastX = e.clientX;
+      }
+    });
+    const end = (e) => {
+      ptr.delete(e.pointerId);
+      pinch = 0;
+      if (ptr.size === 1) lastX = [...ptr.values()][0];
+      if (!ptr.size) el.classList.remove("dragging");
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    // En el móvil, con dos dedos sobre la gráfica no se hace zoom a la página entera.
+    el.addEventListener("touchmove", (e) => { if (e.touches.length > 1 || moved) e.preventDefault(); }, { passive: false });
+    el.addEventListener("dblclick", (e) => { e.preventDefault(); h.reset(); });
+  }
+
+  /** Tira de las 24 h: tocar lleva la ventana ahí y arrastrar la mueve. */
+  function bindMini() {
+    const box = $("pmChart");
+    let on = false;
+    const go = (e) => {
+      const c = pm.cv, r = $("pmMini") && $("pmMini").getBoundingClientRect();
+      if (!c || !r || !r.width) return;
+      const f = clamp(((e.clientX - r.left) / r.width * c.W - c.L) / (c.W - c.L - c.R), 0, 1);
+      const span = pm.view ? pm.view.span : c.span;
+      pm.view = { span, back: clamp(c.N - f * c.N - span / 2, 0, c.N - span), last: c.last };
+      rerenderPm();
+    };
+    const mini = (e) => e.target.closest && e.target.closest("#pmMini");
+    // En captura: así el gesto de la gráfica principal no se entera.
+    box.addEventListener("pointerdown", (e) => { if (!mini(e)) return; on = true; e.stopImmediatePropagation(); e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (_) {} go(e); }, true);
+    box.addEventListener("pointermove", (e) => { if (on) { e.stopImmediatePropagation(); go(e); } }, true);
+    for (const t of ["pointerup", "pointercancel"]) box.addEventListener(t, () => { on = false; }, true);
+  }
+
+  let pmRaf = 0;
+  function rerenderPm() {
+    if (pmRaf) return;
+    pmRaf = requestAnimationFrame(() => {
+      pmRaf = 0;
+      renderPm();
+    });
+  }
+  function pmZoom(factor, fx) {
+    const c = pm.cv; if (!c) return;
+    const pw = c.W - c.L - c.R;
+    const f = clamp((fx * (c.W + 10) - 4 - c.L) / pw, 0, 1);
+    const cur = pm.view || { span: c.span, back: c.back };
+    const anchor = c.N - cur.back - cur.span + f * cur.span;
+    const span = clamp(cur.span * factor, Math.min(MIN_CANDLES, c.N), c.N);
+    const start = clamp(anchor - f * span, 0, c.N - span);
+    pm.view = { span, back: c.N - span - start, last: c.last };
+    rerenderPm();
+  }
+  function pmPan(dx) {
+    const c = pm.cv; if (!c) return;
+    const cur = pm.view || { span: c.span, back: c.back };
+    const pw = c.W - c.L - c.R;
+    pm.view = { span: cur.span, back: clamp(cur.back + dx * cur.span * (c.W + 10) / pw, 0, c.N - cur.span), last: c.last };
+    rerenderPm();
+  }
+  function pmZoomCmd(cmd) {
+    if (cmd === "in") pmZoom(0.6, 1);
+    else if (cmd === "out") pmZoom(1 / 0.6, 1);
+    else if (cmd === "all") { const c = pm.cv; if (c) { pm.view = { span: c.N, back: 0, last: c.last, all: true }; rerenderPm(); } }
+    else if (cmd === "reset") { pm.view = null; rerenderPm(); }
+    else if (cmd === "buy") {
+      // La compra, centrada.
+      const c = pm.cv; if (!c || pm.buyT == null) return;
+      const at = (pm.buyT - c.first) / c.step;
+      pm.view = { span: c.span, back: clamp(c.N - at - c.span / 2, 0, c.N - c.span), last: c.last };
+      rerenderPm();
+    } else if (cmd === "trend") { pm.trend = !pm.trend; $("pmZoom").querySelector('[data-z="trend"]').classList.toggle("on", pm.trend); $("pmKey").hidden = !pm.trend; rerenderPm(); }
+    else if (cmd === "levels") { pm.levels = !pm.levels; $("pmZoom").querySelector('[data-z="levels"]').classList.toggle("on", pm.levels); rerenderPm(); }
+  }
+
+  // Curva de capital: ui.eq = {span, back} en ms (back = cuánto se ha ido hacia atrás desde ahora).
+  let eqWin = null;
+  function eqZoom(factor, fx) {
+    const w = eqWin; if (!w) return;
+    const f = clamp((fx * w.W - w.L) / w.pw, 0, 1);
+    const anchor = w.t0 + f * (w.t1 - w.t0);
+    const maxSpan = Math.max(w.now - w.first, w.t1 - w.t0, 60e3);
+    const span = clamp((w.t1 - w.t0) * factor, 20e3, maxSpan);
+    let t1 = Math.min(w.now, anchor - f * span + span);
+    const back = w.now - t1 < span * 0.02 ? 0 : w.now - t1;
+    ui.eq = { span, back };
+    if (lastView) renderChart(lastView);
+  }
+  function eqPan(dx) {
+    const w = eqWin; if (!w) return;
+    const span = w.t1 - w.t0;
+    const back = clamp((ui.eq ? ui.eq.back : w.now - w.t1) + dx * span * w.W / w.pw, 0, Math.max(0, w.now - w.first - span));
+    ui.eq = { span, back: back < span * 0.02 ? 0 : back };
+    if (lastView) renderChart(lastView);
+  }
+  function eqZoomCmd(cmd) {
+    if (cmd === "in") eqZoom(0.6, 1);
+    else if (cmd === "out") eqZoom(1 / 0.6, 1);
+    else if (cmd === "reset") { ui.eq = null; if (lastView) renderChart(lastView); }
+    else if (cmd === "levels") { ui.eqLevels = !ui.eqLevels; $("eqZoom").querySelector('[data-z="levels"]').classList.toggle("on", ui.eqLevels); if (lastView) renderChart(lastView); }
   }
 
   /** Quién puede mandar órdenes: hace falta el PC conectado y la clave o la sesión de socio. */
@@ -1309,6 +1658,10 @@
     setText("pmValueLbl", "VALE AHORA");
     const p = [...v.pos, ...v.fpos].find(x => x.id === pm.id);
     if (!p) {
+      // Se ha vendido con la pestaña abierta: se enseña la ficha de la venta (la última, si fue por partes).
+      const sold = pm.page && [...remote.trades, ...(remote.fictionalTradesLog || [])].filter(t => String(t.id).startsWith(pm.id)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time))[0];
+      if (sold) { document.body.classList.add("pos-sold"); document.title = `${sold.symbol || sold.pair} · vendida`; return openPosModal(sold.id, "trade"); }
+      setHTML("pmTrends", "");
       setHTML("pmFacts", `<div class="muted">Esta operación ya no está abierta${remote.trades.some(t => String(t.id).startsWith(pm.id)) ? ": se ha vendido (la tienes en Operaciones)." : "."}</div>`);
       setHTML("pmActions", "");
       setHTML("pmChart", "");
@@ -1330,7 +1683,8 @@
     pnlEl.className = `pm-pnl mono ${up ? "pos" : "neg"}`;
     setHTML("pmChart", posChartSvg(p));
     const nTicks = Array.isArray(p.ticks) ? p.ticks.length : 0;
-    setText("pmLegend", nTicks > 1 ? `Recorrido guardado por el bot: ${nf0.format(nTicks)} precios desde la compra.` : "Recorrido: velas de 1 minuto y precios vistos en esta pantalla.");
+    if (pm.page) document.title = `${sym} ${sgn(p.pct)}${f1(p.pct)} % · posición`;
+    setText("pmLegend", pm.page && p.pairAddress ? pageLegend("GeckoTerminal") : nTicks > 1 ? `Recorrido guardado por el bot: ${nf0.format(nTicks)} precios desde la compra.` : "Recorrido: velas de 1 minuto y precios vistos en esta pantalla.");
 
     const entry = n(p.entryPrice);
     const t0 = Date.parse(p.openedAt);
@@ -1716,6 +2070,7 @@
     setText("chartClock", hhmmss(now));
     renderEngine();
     // Un punto nuevo en la curva cada segundo, aunque el saldo no cambie.
+    if (PAGE) return;
     if (remote && lastView && !document.hidden) {
       secPoints.push({ t: now, equity: Math.round(lastView.balance * 100) / 100 });
       if (secPoints.length > 8 * 3600) secPoints.splice(0, secPoints.length - 8 * 3600);
@@ -1959,7 +2314,7 @@
       const chip = e.target.closest("[data-pos]");
       if (!chip || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
       e.preventDefault();
-      openPosModal(chip.getAttribute("data-pos"));
+      openPosTab(chip.getAttribute("data-pos"));
     };
     $("posChips").addEventListener("click", chipOpen);
     $("opsBody").addEventListener("click", (e) => {
@@ -1967,19 +2322,24 @@
       const row = e.target.closest("[data-pos],[data-trade]");
       if (!row) return;
       if (row.hasAttribute("data-trade")) openPosModal(row.getAttribute("data-trade"), "trade");
-      else openPosModal(row.getAttribute("data-pos"));
+      else openPosTab(row.getAttribute("data-pos"));
     });
     $("posChips").addEventListener("keydown", chipOpen);
     $("btnClosePos").addEventListener("click", closePosModal);
     $("posModal").addEventListener("click", (e) => {
-      if (e.target.id === "posModal") return closePosModal();
+      if (e.target.id === "posModal") { if (!pm.page) closePosModal(); return; }
       const tf = e.target.closest("[data-tf]");
       if (tf) {
+        const prevTf = pm.tf;
         pm.tf = Number(tf.getAttribute("data-tf")) || 1;
+        // Se sigue mirando el mismo tramo de tiempo con velas más gordas o más finas.
+        if (pm.view && prevTf !== pm.tf) pm.view = { span: pm.view.span * prevTf / pm.tf, back: pm.view.back * prevTf / pm.tf, last: undefined };
         document.querySelectorAll("#pmTf [data-tf]").forEach(b => b.classList.toggle("on", b === tf));
-        if (pm.kind === "trade") renderTradeModal(); else if (remote) renderPosModal(computeView());
+        renderPm();
         return;
       }
+      const z = e.target.closest("#pmZoom [data-z]");
+      if (z) { pmZoomCmd(z.getAttribute("data-z")); return; }
       const ex = e.target.closest("[data-ex]");
       if (ex) { if (ex.getAttribute("data-ex") === "key") saveGeminiKey(); else explainTrade(true); return; }
       const amt = e.target.closest("[data-amt]");
@@ -1987,9 +2347,9 @@
       const act = e.target.closest("[data-act]");
       if (act && !act.disabled) posOrder(act.getAttribute("data-act"));
       const op = e.target.closest("[data-openpos]");
-      if (op) openPosModal(op.getAttribute("data-openpos"));
+      if (op) { if (pm.page) location.href = `./?pos=${encodeURIComponent(op.getAttribute("data-openpos"))}&mesa=${PAGE.mesa}`; else openPosTab(op.getAttribute("data-openpos")); }
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id) closePosModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id && !pm.page) closePosModal(); });
     $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
     $("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") $("rulesModal").hidden = true; });
     $("btnSaveGh").addEventListener("click", () => {
@@ -2038,6 +2398,7 @@
     $("chartRange").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       ui.chartMin = Number(b.dataset.min);
+      ui.eq = null;
       $("chartRange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
       if (lastView) renderChart(lastView);
     });
@@ -2046,6 +2407,10 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !ui.paused) refreshNow(); });
     window.addEventListener("online", () => { if (!ui.paused) refreshNow(); });
     window.addEventListener("offline", renderEngine);
+    chartGestures($("equityCanvas").parentElement, { zoom: eqZoom, pan: eqPan, reset: () => eqZoomCmd("reset") });
+    $("eqZoom").addEventListener("click", (e) => { const z = e.target.closest("[data-z]"); if (z) eqZoomCmd(z.getAttribute("data-z")); });
+    chartGestures($("pmChart"), { zoom: pmZoom, pan: pmPan, reset: () => pmZoomCmd("reset") });
+    bindMini();
     if ("ResizeObserver" in window) new ResizeObserver(() => lastView && renderChart(lastView)).observe($("equityCanvas").parentElement);
   }
 
@@ -2053,6 +2418,7 @@
   window.CTDesk = {
     pcUrl, toast, openRules,
     getState: () => remote,
+    openPosTab,
     loadEndpoint: () => loadEndpoint(true),
     resetPc() { pc.etag = null; pc.info = null; pc.consoleAfter = 0; pc.lines = []; refreshNow(); },
     setView(view) {
@@ -2063,12 +2429,21 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     bind();
+    if (PAGE) {
+      document.body.classList.add("pos-page");
+      pm.tf = 5;
+      document.querySelectorAll("#pmTf [data-tf]").forEach(b => b.classList.toggle("on", b.getAttribute("data-tf") === "5"));
+      $("btnClosePos").textContent = "✕ Cerrar";
+      openPosModal(PAGE.id);
+      setText("pmTitle", "Cargando la posición…");
+      window.addEventListener("resize", rerenderPm);
+    }
     renderLogChips();
     tick();
     setInterval(tick, 1000);
     if (blofinMode()) document.body.classList.add("desk-blofin");
     pollState().then(pollPrices);
-    probeBlofin();
+    if (!PAGE) probeBlofin();
   });
 
   if ("serviceWorker" in navigator) {
@@ -2089,6 +2464,7 @@
   const busy = () => {
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    if (PAGE) return pm.busy || !!pm.armed;
     return document.body.classList.contains("sheet-open") || !!document.querySelector(".modal:not([hidden]), .sheet:not([hidden])");
   };
   function applyUpdate() {

@@ -3,6 +3,7 @@ package com.pgop.cryptotrading
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,7 +94,7 @@ fun BlofinScreen(d: Desk) {
     BfCapital(d, s)
     BfChart(s)
     BfCounters(s)
-    BfPositions(s)
+    BfPositions(d, s)
     BfOps(s)
     BfRules(s)
 }
@@ -267,18 +268,18 @@ private fun KV(k: String, v: String, col: Color = C.text, modifier: Modifier = M
 }
 
 @Composable
-private fun BfPositions(s: JsonObject) {
+private fun BfPositions(d: Desk, s: JsonObject) {
     val pos = s.objs("positions")
     Card {
         Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             T(titleWithLbl("Posiciones", "${pos.size} abiertas"), titleStyle)
-            T("CADA MONEDA: COMPRADA AL CONTADO Y VENDIDA EN FUTUROS", lblStyle())
+            T("TOCA UNA MONEDA PARA VER SU GRÁFICO", lblStyle())
         }
         if (pos.isEmpty()) T(if (s.o("capital").o("floorHit") != null) "La mesa tocó el suelo y lo cerró todo." else "Sin posiciones todavía: la mesa abre las tres monedas en cuanto lee los precios de BloFin.", ts(12f, C.muted, mono = true))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (p in pos) {
                 val sh = RoundedCornerShape(6.dp)
-                Column(Modifier.fillMaxWidth().clip(sh).background(C.panel2).border(1.dp, C.border, sh).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().clip(sh).background(C.panel2).border(1.dp, C.border, sh).clickable { p.s("id")?.let { d.openPos(it, "blofin") } }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CoinIcon(p.s("coin") ?: "?")
                         Column(Modifier.weight(1f)) {

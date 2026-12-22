@@ -681,3 +681,48 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
   body .bf-table td.why { min-width: 220px; }
   body .bf-capital .card-h > span:first-child .lbl { display: none; }
 }
+
+/* Zoom de las gráficas */
+.chart-box, .pm-chart { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.chart-box.dragging, .pm-chart.dragging { cursor: grabbing; }
+.chart-tools { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.chart-tools .seg button { padding: 6px 12px; font-size: 13px; min-width: 36px; }
+.chart-tools .btn-lv { background: transparent; color: var(--muted); border: 1px solid var(--border-2); border-radius: 4px; padding: 6px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+.chart-tools .btn-lv.on { background: #222b3a; color: var(--text); border-color: var(--muted); }
+.chart-hint { margin-left: auto; }
+@media (max-width: 760px) { .chart-hint { display: none; } }
+
+/* v4.9: cada posición abierta en su propia pestaña, con 24 h de velas y tendencias */
+.pg-only { display: none !important; }
+.pos-page .pg-only { display: inline-block !important; }
+.pos-page .shell, .pos-page .mnav, .pos-page .tabbar { display: none !important; }
+.pos-page #posModal { position: static; background: none; display: block; padding: 10px; }
+.pos-page .pos-modal { width: 100%; max-width: 1400px; max-height: none; margin: 0 auto; border-radius: 8px; overflow: visible; }
+.pos-page #pmTf .pg-only { border-left: 1px solid var(--border-2); }
+.pm-trends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.pm-trends:empty, .pos-sold .pm-trends { display: none; }
+.pm-tr { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; min-width: 0; }
+.pm-tr b { font-size: 13px; } .pm-tr span { font-size: 12px; }
+.pm-key i { display: inline-block; width: 14px; height: 2px; margin: 0 4px 3px 8px; vertical-align: middle; }
+.pm-key[hidden] { display: none !important; }
+.pos-sold .pg-only { display: none !important; }
+.k-fast { background: var(--cyan); } .k-slow { background: var(--purple); } .k-fit { background: var(--amber); }
+.pm-svg .cd-line { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.pm-svg .cd-fast { stroke: var(--cyan); } .pm-svg .cd-slow { stroke: var(--purple); }
+.pm-svg .cd-fit { stroke: var(--amber); stroke-dasharray: 7 5; }
+.pm-svg .pm-now-up { stroke: var(--green); fill: var(--green); } .pm-svg .pm-now-down { stroke: var(--red); fill: var(--red); }
+.pm-mini { margin-top: 4px; cursor: ew-resize; touch-action: none; }
+.pm-mini .mm-bg { fill: rgba(255,255,255,.025); } .pm-mini .mm-line { fill: none; stroke: var(--muted); stroke-width: 1; }
+.pm-mini .mm-win { fill: rgba(96,165,250,.16); stroke: var(--blue); stroke-width: 1; }
+.pm-ev { padding: 5px 0; border-bottom: 1px dashed var(--border); }
+#bfPosBody tr { cursor: pointer; }
+@media (min-width: 1000px) {
+  .pos-page .pm-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+}
+@media (max-width: 640px) {
+  .pos-page #posModal { padding: 0; }
+  .pos-page .pos-modal { border: 0; border-radius: 0; min-height: 100vh; }
+  .pm-trends { grid-template-columns: 1fr 1fr; }
+}
+.pm-svg text.pm-lbl { stroke: var(--panel-2); stroke-width: 3px; stroke-dasharray: none; paint-order: stroke; }
+.pos-page .pm-now { justify-content: flex-start; gap: 24px; }

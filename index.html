@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.8.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.9.0" />
 </head>
 <body>
   <div class="shell">
@@ -87,7 +87,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       </div>
 
       <section class="card bf-table" id="bfPosSection">
-        <div class="card-h"><span><b>Posiciones</b> <span class="lbl" id="bfPosCount">–</span></span><span class="lbl">CADA MONEDA: COMPRADA AL CONTADO Y VENDIDA EN FUTUROS</span></div>
+        <div class="card-h"><span><b>Posiciones</b> <span class="lbl" id="bfPosCount">–</span></span><span class="lbl">PINCHA UNA MONEDA PARA VER SU GRÁFICO</span></div>
         <div class="table-wrap">
           <table class="mono">
             <thead><tr><th>MONEDA</th><th>CANTIDAD</th><th>CONTADO</th><th>MARGEN DEL CORTO</th><th>APALANC.</th><th>PRECIO</th><th>LIQUIDACIÓN</th><th>FINANCIACIÓN</th><th>PRÓXIMO COBRO</th><th>COBRADO</th><th>RESULTADO</th></tr></thead>
@@ -284,6 +284,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
               </span>
             </div>
             <div class="chart-box"><canvas id="equityCanvas"></canvas></div>
+            <div class="chart-tools mono" id="eqZoom"><span class="seg"><button data-z="in" aria-label="Acercar">＋</button><button data-z="out" aria-label="Alejar">−</button><button data-z="reset" aria-label="Volver a la vista normal">⟲</button></span><button class="btn-lv" data-z="levels" title="Meter el suelo y el capital inicial en la altura">NIVELES</button><span class="lbl chart-hint">Pellizca o rueda para el zoom · arrastra para moverte</span></div>
           </section>
           <section class="card dex">
             <div class="card-h"><span><b>Rendimiento por DEX</b> <span class="lbl">ATRIBUCIÓN PNL</span></span><span class="lbl" id="dexTop">–</span></div>
@@ -346,14 +347,22 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <div><div class="lbl" id="pmValueLbl">VALE AHORA</div><div class="cap-big mono" id="pmValue">–</div></div>
         <div class="pm-pnl mono" id="pmPnl">–</div>
       </div>
+      <div class="pm-cols">
+      <div class="pm-main">
+      <div class="pm-trends mono" id="pmTrends" aria-label="Tendencias"></div>
       <div class="pm-tf"><span class="lbl">VELAS DE</span>
-        <div class="seg mono" id="pmTf" role="group" aria-label="Velas de"><button class="on" data-tf="1">1 MIN</button><button data-tf="5">5 MIN</button><button data-tf="10">10 MIN</button></div>
+        <div class="seg mono" id="pmTf" role="group" aria-label="Velas de"><button class="on" data-tf="1">1 MIN</button><button data-tf="5">5 MIN</button><button data-tf="10">10 MIN</button><button data-tf="15" class="pg-only">15 MIN</button></div>
       </div>
       <div class="pm-chart" id="pmChart"></div>
+      <div class="chart-tools mono" id="pmZoom"><span class="seg"><button data-z="in" aria-label="Acercar">＋</button><button data-z="out" aria-label="Alejar">−</button><button data-z="all">TODO</button><button data-z="buy" class="pg-only">COMPRA</button><button data-z="reset" aria-label="Volver a la vista normal">⟲</button></span><button class="btn-lv" data-z="levels" title="Meter el stop, la entrada y el trailing en la altura">NIVELES</button><button class="btn-lv on pg-only" data-z="trend" title="Medias de 9 y 21 velas y recta de tendencia de lo que se ve">TENDENCIA</button><span class="pm-key small muted pg-only" id="pmKey"><i class="k-fast"></i>media 9 <i class="k-slow"></i>media 21 <i class="k-fit"></i>tendencia</span></div>
       <div class="pm-legend mono muted small" id="pmLegend"></div>
+      </div>
+      <div class="pm-side">
       <div class="pm-explain" id="pmExplain" hidden></div>
       <div class="pm-facts mono" id="pmFacts"></div>
       <div class="pm-actions" id="pmActions"></div>
+      </div>
+      </div>
     </div>
   </div>
 
@@ -402,8 +411,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./blofin.js?v=1.0.0"></script>
-  <script src="./app.js?v=4.8.0"></script>
+  <script src="./blofin.js?v=1.1.0"></script>
+  <script src="./velas.js?v=1.0.0"></script>
+  <script src="./app.js?v=4.9.0"></script>
   <script src="./socios.js?v=4.1.2"></script>
 </body>
 </html>

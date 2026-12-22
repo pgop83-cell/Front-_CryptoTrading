@@ -6,8 +6,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -126,6 +126,68 @@ class ScreensTest {
     @Test fun s30_blofin_pantalla() { val d = bfDesk(); shot("30-blofin-pantalla") { App(d) } }
     @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
+
+    /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */
+    private fun fakeRows(now: Long, step: Long, n: Int, price: Double, ms: Boolean): String = (0 until n).joinToString(",", "[", "]") { i ->
+        val t = now / step * step - i * step
+        fun f(x: Long) = price * (1 + .12 * Math.sin((now - x) / 7e6) + .04 * Math.sin((now - x) / 1.1e6))
+        val o = f(t); val c = f(minOf(now, t + step))
+        "[${if (ms) t else t / 1000},$o,${maxOf(o, c) * 1.004},${minOf(o, c) * .996},$c,1]"
+    }
+    private fun seed(d: Desk, src: Src, rows: List<Candle>) {
+        // Sin red en las pruebas: se dejan las velas ya guardadas (d.scope es null y no se pide nada).
+        val e = d.velas.get(src, 5, 0); e.rows = rows; e.state = "ok"
+    }
+    private fun gtRows(price: Double) = Velas.parseRows(parseObj("""{"data":{"attributes":{"ohlcv_list":${fakeRows(NOW, 300_000, 1000, price, false)}}}}""")!!, listOf("data", "attributes", "ohlcv_list"), 1000)
+    private fun posDesk(): Desk {
+        val d = desk(); val p = d.lastView!!.pos[0]
+        seed(d, Src("gt", p.p.s("pairAddress")!!), gtRows(p.livePrice)); d.openPos(p.id)
+        return d
+    }
+
+    @Test fun s40_posicion() { val d = posDesk(); shot("40-posicion") { App(d) } }
+    @Config(qualifiers = TALL) @Test fun s41_posicion_entera() { val d = posDesk(); d.pm.tf = 15; d.pm.zoom.showAll(); shot("41-posicion-entera") { App(d) } }
+    @Config(qualifiers = TALL) @Test fun s42_blofin_posicion() {
+        val d = bfDesk(); val p = d.blofin.objs("positions")[0]
+        seed(d, Src("blofin", "BTC-USDT"), Velas.parseRows(parseObj("""{"data":${fakeRows(NOW, 300_000, 1000, p.n("markPrice"), true)}}""")!!, listOf("data"), 1))
+        d.openPos(p.s("id")!!, "blofin"); shot("42-blofin-posicion") { App(d) }
+    }
+    @Test fun s43_gestos() {
+        val d = posDesk(); val z = d.pm.zoom
+        rule.setContent { App(d) }; rule.waitForIdle()
+        val span0 = z.span; val back0 = z.back
+        org.junit.Assert.assertEquals(0.0, back0, 0.0)
+        val chart = rule.onNodeWithTag("candles", useUnmergedTree = true)
+        chart.performTouchInput { swipe(Offset(width * .4f, height * .5f), Offset(width * .8f, height * .5f), 200) }
+        rule.waitForIdle()
+        org.junit.Assert.assertTrue("arrastrar va al pasado: ${z.back}", z.back > 10)
+        chart.performTouchInput { pinch(Offset(width * .45f, height * .5f), Offset(width * .2f, height * .5f), Offset(width * .55f, height * .5f), Offset(width * .8f, height * .5f), 300) }
+        rule.waitForIdle()
+        org.junit.Assert.assertTrue("abrir los dedos acerca: ${z.span} < $span0", z.span < span0 * .7)
+        rule.onNodeWithTag("minimapa", useUnmergedTree = true).performTouchInput { click(Offset(width * .3f, height * .5f)) }
+        rule.waitForIdle()
+        org.junit.Assert.assertTrue("la tira lleva al pasado: ${z.back}", z.back > 150)
+        chart.performTouchInput { doubleClick() }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(0.0, z.back, 0.0)
+        org.junit.Assert.assertEquals(span0, z.span, 1.0)
+    }
+    @Test fun s44_vendida() {
+        val d = posDesk(); val id = d.pm.id!!
+        rule.setContent { App(d) }; rule.waitForIdle()
+        val s = d.remote!!; val t = s.objs("trades")[0].with("id" to "$id-m1")
+        d.applyRemote(s.with("positions" to s.objs("positions").drop(1), "trades" to listOf(t) + s.objs("trades"), "meta" to s.o("meta")!!.with("updatedAt" to "2026-12-17T09:30:00Z")))
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals("trade", d.pm.kind); org.junit.Assert.assertEquals("$id-m1", d.pm.id)
+    }
+    @Test fun s45_velas() {
+        // Huecos rellenos, 24 h justas y tendencia calculada.
+        val rows = gtRows(1.0).filterIndexed { i, _ -> i % 7 != 3 }
+        val ks = Velas.build(rows, emptyList(), 5, NOW - Velas.DAY, NOW)
+        org.junit.Assert.assertEquals(289, ks.size)
+        org.junit.Assert.assertTrue(ks.zipWithNext().all { (a, b) -> b.t - a.t == 300_000L })
+        org.junit.Assert.assertTrue(Velas.trends(ks, 1.0, NOW).all { it.pct != null })
+    }
 
     /** Memecoins grandes, dentro de la de 500. */
     private fun bigDesk(extra: String): Desk {

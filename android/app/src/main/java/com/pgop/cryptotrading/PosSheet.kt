@@ -36,14 +36,137 @@ fun PosSheet(d: Desk) {
     val id = d.pm.id ?: return
     @Suppress("UNUSED_VARIABLE") val rev = d.rev
     @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
+    if (d.pm.kind != "trade") { PosPage(d, id); return }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.92f).dp
     Scrim({ d.closePos() }) {
         val sh = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = maxH).clip(sh).background(C.panel).border(1.dp, C.border2, sh)
             .noRipple { }.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
-            if (d.pm.kind == "trade") TradeBody(d, id) else PosBody(d, id)
+            TradeBody(d, id)
         }
     }
+}
+
+/** Una posición abierta a pantalla completa: gráfico de 24 h, tendencias, detalle y estado. */
+@Composable
+private fun PosPage(d: Desk, id: String) {
+    // key: al pasar de una posición a otra se empieza arriba del todo.
+    key(id) {
+        Column(Modifier.fillMaxSize().background(C.panel).noRipple { }.verticalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 40.dp)) {
+            if (d.pm.kind == "blofin") BlofinPosBody(d, id) else PosBody(d, id)
+        }
+    }
+}
+
+/** Tendencia de 1 h, 6 h, 24 h y desde la compra. flat: % por debajo del cual es lateral. */
+@Composable
+private fun Trends(list: List<Trend>, flat: Double) {
+    Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (row in list.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (t in row) {
+                val sh = RoundedCornerShape(6.dp); val p = t.pct
+                val (txt, col) = when { p == null -> "–" to C.muted; p > flat -> "▲ SUBE" to C.green; p < -flat -> "▼ BAJA" to C.red; else -> "▶ LATERAL" to C.muted }
+                Column(Modifier.weight(1f).clip(sh).background(C.panel2).border(1.dp, C.border, sh).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    Lbl(t.label)
+                    T(txt, ts(13f, col, mono = true, weight = FontWeight.Bold))
+                    T(if (p == null) "sin datos" else "${Fmt.sgn(p)}${Fmt.f1(p)} %", ts(12f, col, mono = true))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoomBar(d: Desk, buyT: Long?) {
+    val z = d.pm.zoom
+    val pad = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Btn("+", size = 13f, pad = pad) { z.zoom(0.6, 1.0) }
+        Btn("−", size = 13f, pad = pad) { z.zoom(1 / 0.6, 1.0) }
+        Btn("TODO", if (z.all) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.showAll() }
+        if (buyT != null) Btn("COMPRA", pad = pad) { z.goTo(buyT) }
+        Btn("INICIO", pad = pad) { z.reset() }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Btn("NIVELES", if (z.levels) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.levels = !z.levels }
+        if (buyT != null) {
+            Btn("TENDENCIA", if (z.trend) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.trend = !z.trend }
+            if (z.trend) for ((c, s) in listOf(C.cyan to "media 9", C.purple to "21", C.amber to "recta")) { Box(Modifier.size(12.dp, 2.dp).background(c)); T(s, ts(10.5f, C.muted), maxLines = 1) }
+        }
+    }
+}
+
+/** Gráfico de la pantalla de una posición: velas de mercado de 24 h más lo que sabe la app. */
+@Composable
+private fun PageChart(d: Desk, src: Src, entry0: Double, t0: Long, price: Double, local: List<Candle>, flat: Double, source: String, lines: (Double) -> List<HLine>, marks: List<Mark>) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
+    val now = d.srvNow()
+    val from = if (src.kind == "gt") minOf(now - Velas.DAY, t0 - 3600_000L) else now - Velas.DAY
+    val mk = d.velas.get(src, d.pm.tf, from)
+    val ks = Velas.build(mk.rows, local, d.pm.tf, from, now)
+    val entry = if (entry0 > 0) entry0 else (ks.find { it.t + d.pm.tf * 60000L > t0 } ?: ks.firstOrNull())?.o ?: 0.0
+    Trends(Velas.trends(ks, price, now) + Trend("DESDE LA COMPRA", if (entry > 0 && price > 0) (price / entry - 1) * 100 else null), flat)
+    TfSeg(d, page = true)
+    val def = (ks.count { it.t >= t0 } * 1.25).toInt().coerceIn(60, 75)
+    ChartBox { Column { CandleChart(ks, entry, lines(entry), listOf(VLine(t0, "pm-buy", "compra ${Fmt.hhmm(t0)}")), marks = marks, tf = d.pm.tf, z = d.pm.zoom,
+        height = (LocalConfiguration.current.screenHeightDp * 0.4f).coerceIn(240f, 420f), def = def, trend = d.pm.zoom.trend, now = price, buyT = t0, mini = true) } }
+    ZoomBar(d, t0)
+    T(when (mk.state) {
+        "ok" -> "Velas de las últimas 24 horas: $source."
+        "error" -> "$source no responde ahora mismo: se ve lo guardado por el bot. Se reintenta solo."
+        else -> "Pidiendo las velas de las últimas 24 horas a $source…"
+    }, ts(11f, C.muted, mono = true), Modifier.padding(top = 6.dp, bottom = 10.dp))
+}
+
+/** Una moneda de la mesa BloFin: contado y corto a la vez, así que manda la financiación. */
+@Composable
+private fun BlofinPosBody(d: Desk, id: String) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
+    val s = d.blofin
+    val p = s.objs("positions").find { it.s("id") == id }
+    if (s == null || p == null) {
+        Header(d, "··", "–") {}
+        T("Esta posición ya no está abierta.", ts(12f, C.muted, mono = true))
+        return
+    }
+    val coin = p.s("coin") ?: "?"
+    val t0 = p.t("openedAt") ?: 0L
+    val pnl = p.n("pnl"); val cap = p.n("capital"); val price = p.n("markPrice")
+    Header(d, coin, "$coin · contado + corto") { Tag("BLOFIN") }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+        Column { Lbl("VALE AHORA"); T(Fmt.usd(p.n("equity")), ts(36f, C.text, mono = true, weight = FontWeight.Bold, ls = -0.01f)) }
+        T("${Fmt.sUsd(pnl)} · ${Fmt.sPct(if (cap > 0) pnl / cap * 100 else 0.0)}", ts(16f, C.pn(pnl >= 0), mono = true, weight = FontWeight.Bold))
+    }
+    val evs = s.objs("events").filter { it.s("coin") == coin && (it.t("time") ?: 0L) >= t0 - 1000 }
+    val entry = evs.find { it.s("type") == "abrir" }.n("price")
+    val liq = p.n("liqPrice")
+    val now = d.srvNow()
+    PageChart(d, Src("blofin", p.s("instId") ?: "$coin-USDT"), entry, t0, price, listOf(Candle(now / 60000, now, price, price, price, price)), 0.3, "BloFin", { e ->
+        listOf(HLine(0.0, "pm-entry", "entrada ${Fmt.f2(e)}")) + (if (liq > 0 && e > 0) listOf(HLine((liq / e - 1) * 100, "pm-stop", "liquidación del corto ${Fmt.f2(liq)}")) else emptyList())
+    }, evs.filter { it.s("type") == "rebalanceo" }.map { Mark(it.t("time") ?: 0L, it.n("price")) })
+    val f4 = { v: Double -> "${Fmt.sgn(v)}${Fmt.num(v, 4, 4)}" }
+    Facts(listOf(
+        "Compra" to "${Fmt.shortDay(t0)} ${Fmt.hhmmss(t0)} · hace ${Fmt.ago(now - t0)}",
+        "Capital puesto" to Fmt.usd(cap),
+        "Precio entrada" to (if (entry > 0) Fmt.usd(entry) else "–"),
+        "Precio ahora" to Fmt.usd(price),
+        "Comprado al contado" to "${Fmt.num(p.n("qty"), 0, 6)} $coin · ${Fmt.usd(p.n("spotValue"))}",
+        "Vendido en futuros" to Fmt.usd(p.n("shortValue")),
+        "Margen del corto" to "${Fmt.usd(p.n("margin"))}${if (p.has("effLeverage")) " · ${Fmt.f2(p.n("effLeverage"))}x" else ""}",
+        "Liquidación del corto" to (if (liq > 0 && price > 0) "si sube a ${Fmt.usd(liq)} (${Fmt.sgn(liq / price - 1)}${Fmt.f1((liq / price - 1) * 100)} %)" else "–"),
+        "Financiación" to (if (p.has("fundingRate")) "${f4(p.n("fundingRate") * 100)} % cada 8 h (${Fmt.sgn(p.n("fundingAprPct"))}${Fmt.f1(p.n("fundingAprPct"))} % al año)" else "–"),
+        "Próximo cobro" to (p.t("nextFundingTime")?.let { "${Fmt.hhmm(it)} · estimado ${f4(p.n("nextPaymentEst"))} $" } ?: "–"),
+        "Cobrado hasta ahora" to "${f4(p.n("fundingCollected"))} $ en ${Fmt.f0(p.n("payments"))} cobros",
+        "Rebalanceos" to Fmt.f0(p.n("rebalances")),
+        "Comisiones" to "${f4(-p.n("fees"))} $"
+    ), null)
+    T("Que $coin suba o baje casi no cambia el resultado: lo que gana el contado lo pierde el corto. La ganancia sale de la financiación. La mesa es automática y no tiene botones.", ts(11f, C.muted), Modifier.padding(top = 11.dp))
+    if (evs.isNotEmpty()) T("Movimientos", ts(13f, C.text, weight = FontWeight.Bold), Modifier.padding(top = 14.dp, bottom = 4.dp))
+    for (e in evs.take(12)) T("${e.t("time")?.let { "${Fmt.shortDay(it)} ${Fmt.hhmm(it)}" } ?: "–"} · ${(e.s("type") ?: "").uppercase(Fmt.ES)} · ${e.s("detail") ?: ""}", ts(11.5f, C.muted, mono = true), Modifier.padding(vertical = 4.dp))
 }
 
 @Composable
@@ -58,10 +181,10 @@ private fun Header(d: Desk, sym: String, title: String, tag: @Composable () -> U
 }
 
 @Composable
-private fun TfSeg(d: Desk) {
+private fun TfSeg(d: Desk, page: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Lbl("VELAS DE")
-        Seg(listOf("1" to "1 MIN", "5" to "5 MIN", "10" to "10 MIN"), d.pm.tf.toString(), size = 12f, pad = PaddingValues(horizontal = 12.dp, vertical = 7.dp)) { d.pm.tf = it.toInt() }
+        Seg(listOf("1" to "1 MIN", "5" to "5 MIN", "10" to "10 MIN") + (if (page) listOf("15" to "15 MIN") else emptyList()), d.pm.tf.toString(), size = 12f, pad = PaddingValues(horizontal = if (page) 9.dp else 12.dp, vertical = 7.dp)) { d.pm.tf = it.toInt() }
     }
 }
 
@@ -90,9 +213,15 @@ private fun Facts(rows: List<Pair<String, String>>, url: String?) {
 
 @Composable
 private fun PosBody(d: Desk, id: String) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
     val v = d.lastView ?: return
     val p = (v.pos + v.fpos).find { it.id == id }
     if (p == null) {
+        // Se ha vendido con la ficha abierta: se pasa a la ficha de la venta (la última, si fue por partes).
+        val trade = (d.remote.objs("trades") + d.remote.objs("fictionalTradesLog")).filter { (it.s("id") ?: "").startsWith(id) }.maxByOrNull { it.t("time") ?: 0L }?.s("id")
+        if (trade != null) LaunchedEffect(trade) { d.openPos(trade, "trade") }
         Header(d, "··", "–") {}
         val sold = d.remote.objs("trades").any { (it.s("id") ?: "").startsWith(id) }
         T("Esta operación ya no está abierta${if (sold) ": se ha vendido (la tienes en Operaciones)." else "."}", ts(12f, C.muted, mono = true))
@@ -108,7 +237,6 @@ private fun PosBody(d: Desk, id: String) {
         Column { Lbl("VALE AHORA"); T(Fmt.usd(p.value), ts(40f, C.text, mono = true, weight = FontWeight.Bold, ls = -0.01f)) }
         T("${Fmt.sUsd(p.pnl)} · ${Fmt.sgn(p.pct)}${Fmt.f1(p.pct)} %", ts(17f, C.pn(up), mono = true, weight = FontWeight.Bold))
     }
-    TfSeg(d)
     val entry = p.entry
     val t0 = p.p.t("openedAt") ?: p.p.n("openedAtMs").toLong()
     val k = (p.p.s("pairAddress") ?: p.id).lowercase()
@@ -117,16 +245,18 @@ private fun PosBody(d: Desk, id: String) {
     val samples = p.p.o("path").a("samples").map { e -> e.a().map { it.n() } }
     val ticks = p.p.a("ticks").map { e -> e.a().map { it.n() } }
     if (samples.isEmpty() && ticks.isEmpty()) extra.add(0, Px(t0, entry))
-    val candles = buildCandles(samples, ticks, t0, entry, extra, d.pm.tf)
     val stopPct = -r.n("stopLossPct") * 100; val armPct = r.n("trailActivatePct") * 100
     val lines = arrayListOf(HLine(0.0, "pm-entry", "entrada ${Fmt.price(entry)}"), HLine(stopPct, "pm-stop", "stop ${Fmt.sgn(stopPct)}${Fmt.f1(stopPct)} %"))
     if (p.trailing) { val tp = (p.trailLvl / entry - 1) * 100; lines.add(HLine(tp, "pm-trail", "trailing ${Fmt.sgn(tp)}${Fmt.f1(tp)} %")) }
     else lines.add(HLine(armPct, "pm-arm", "arma trailing +${Fmt.f1(armPct)} %"))
     val marks = p.p.objs("adds").map { a -> Mark(a.t("at") ?: a.n("atMs").toLong(), a.n("price")) }
-    ChartBox { Column { CandleChart(candles, entry, lines, marks = marks, tf = d.pm.tf) } }
-    val nTicks = ticks.size
-    T(if (nTicks > 1) "Recorrido guardado por el bot: ${Fmt.f0(nTicks)} precios desde la compra." else "Recorrido: velas de 1 minuto y precios vistos en esta pantalla.",
-        ts(11f, C.muted, mono = true), Modifier.padding(top = 4.dp, bottom = 10.dp))
+    val pool = p.p.s("pairAddress")
+    if (!pool.isNullOrEmpty()) PageChart(d, Src("gt", pool), entry, t0, p.livePrice, buildCandles(samples, ticks, t0, entry, extra, 1), 1.0, "GeckoTerminal", { lines }, marks)
+    else {
+        TfSeg(d)
+        ChartBox { Column { CandleChart(buildCandles(samples, ticks, t0, entry, extra, d.pm.tf), entry, lines, marks = marks, tf = d.pm.tf, z = d.pm.zoom) } }
+        ZoomBar(d, null)
+    }
 
     val pth = p.p.o("path")
     val maxUp = if (entry != 0.0) (maxOf(pth.n("high"), p.high) / entry - 1) * 100 else 0.0
@@ -224,7 +354,8 @@ private fun TradeBody(d: Desk, id: String) {
         val r = merge(d.cfg(), ch.o("rules"))
         val stopPct = -r.n("stopLossPct") * 100
         ChartBox { Column { CandleChart(candles, entry, listOf(HLine(0.0, "pm-entry", "entrada ${Fmt.price(entry)}"), HLine(stopPct, "pm-stop", "stop ${Fmt.sgn(stopPct)}${Fmt.f1(stopPct)} %")),
-            listOf(VLine(t0, "pm-buy", "compra"), VLine(tEnd, "pm-sell", "venta")), if (after.isNotEmpty()) tEnd + 1 else null, tf = d.pm.tf) } }
+            listOf(VLine(t0, "pm-buy", "compra"), VLine(tEnd, "pm-sell", "venta")), if (after.isNotEmpty()) tEnd + 1 else null, tf = d.pm.tf, z = d.pm.zoom) } }
+        ZoomBar(d, null)
         if (after.isNotEmpty()) legend = "En gris: lo que hizo el precio en la hora siguiente a la venta."
     } else {
         ChartBox {

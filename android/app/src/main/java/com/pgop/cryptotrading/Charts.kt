@@ -1,6 +1,11 @@
 package com.pgop.cryptotrading
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -10,11 +15,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.*
@@ -186,49 +195,133 @@ private fun clsColor(cls: String): Color = when (cls) {
     "pm-buy" -> C.blue; "pm-sell" -> C.amber; else -> C.muted
 }
 
-/** Gráfica de velas en % sobre la entrada (candleSvg de la web). */
+/**
+ * Zoom y desplazamiento de una gráfica de velas: cuántas se ven (span) y cuántas quedan a la
+ * derecha (back). Sin tocar nada (touched = false) manda la vista por defecto.
+ */
+class ChartZoom {
+    var span by mutableStateOf(0.0); var back by mutableStateOf(0.0)
+    var touched by mutableStateOf(false)
+    var all by mutableStateOf(false)
+    var levels by mutableStateOf(false)
+    var trend by mutableStateOf(true)
+    // Lo que hay dibujado: lo apunta la propia gráfica para que los gestos sepan por dónde van.
+    internal var n = 0; internal var last = 0L; internal var first = 0L; internal var step = 60000L
+    private var minC = 8.0
+
+    fun reset() { touched = false; all = false }
+    fun showAll() { touched = true; all = true }
+
+    /** Ajusta la ventana a las velas que hay; mirando el pasado, las velas nuevas no la mueven. */
+    internal fun fit(ks: List<Candle>, tf: Int, def: Int): Pair<Int, Int> {
+        val newStep = tf * 60000L; val newLast = ks.last().t / newStep
+        if (touched && n > 0) {
+            if (newStep != step) { val f = step.toDouble() / newStep; span *= f; back *= f }
+            else if (back > 0.5) back += (newLast - last).toDouble()
+        }
+        n = ks.size; last = newLast; first = ks[0].t; step = newStep
+        val lo = min(minC, n.toDouble())
+        if (all) { span = n.toDouble(); back = 0.0 }
+        else if (!touched) { span = def.toDouble().coerceIn(lo, n.toDouble()); back = 0.0 }
+        span = span.coerceIn(lo, n.toDouble()); back = back.coerceIn(0.0, n - span)
+        val end = n - back.roundToInt()
+        return max(0, end - span.roundToInt()) to end
+    }
+    /** factor > 1 aleja; fx (0–1) es el punto del ancho que queda quieto. */
+    fun zoom(factor: Double, fx: Double) {
+        if (n == 0) return
+        val f = fx.coerceIn(0.0, 1.0)
+        val anchor = n - back - span + f * span
+        val ns = (span * factor).coerceIn(min(minC, n.toDouble()), n.toDouble())
+        val start = (anchor - f * ns).coerceIn(0.0, n - ns)
+        touched = true; all = false; span = ns; back = n - ns - start
+    }
+    fun pan(dx: Double) { if (n == 0) return; val b = (back + dx * span).coerceIn(0.0, n - span); touched = true; all = false; back = b }
+    /** Centra la ventana en la posición f (0–1) de todas las velas. */
+    fun center(f: Double) { if (n == 0) return; val b = (n - f * n - span / 2).coerceIn(0.0, n - span); touched = true; all = false; back = b }
+    fun goTo(t: Long) = center(((t - first).toDouble() / step) / max(1, n))
+}
+
+/** Pellizco y arrastre a los lados; el dedo hacia arriba o abajo sigue moviendo la pantalla. */
+private fun Modifier.chartGestures(z: ChartZoom, padL: Float, padR: Float): Modifier = this
+    .pointerInput(z) { detectTapGestures(onDoubleTap = { z.reset() }) }
+    .pointerInput(z, padL, padR) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            val w = max(1f, size.width - padL - padR)
+            var locked = false; var dx = 0f; var dy = 0f
+            while (true) {
+                val ev = awaitPointerEvent()
+                val down = ev.changes.filter { it.pressed }
+                if (down.isEmpty()) break
+                if (down.size >= 2) {
+                    locked = true
+                    val c = ev.calculateCentroid()
+                    val k = ev.calculateZoom()
+                    if (k > 0f && k != 1f) z.zoom(1.0 / k, ((c.x - padL) / w).toDouble())
+                    ev.changes.forEach { it.consume() }
+                    continue
+                }
+                val p = down[0].positionChange()
+                if (!locked) {
+                    dx += p.x; dy += p.y
+                    if (abs(dy) > viewConfiguration.touchSlop && abs(dy) > abs(dx)) break
+                    if (abs(dx) > viewConfiguration.touchSlop) { locked = true; z.pan((dx / w).toDouble()) }
+                } else z.pan((p.x / w).toDouble())
+                if (locked) down[0].consume()
+            }
+        }
+    }
+
+private const val CH_L = 54f
+private const val CH_R = 10f
+
+/** Gráfica de velas en % sobre la entrada (candleSvg de la web), con zoom y desplazamiento. */
 @Composable
-fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines: List<VLine> = emptyList(), dim: Long? = null, marks: List<Mark> = emptyList(), tf: Int = 1) {
+fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines: List<VLine> = emptyList(), dim: Long? = null, marks: List<Mark> = emptyList(), tf: Int = 1,
+                z: ChartZoom = remember { ChartZoom() }, height: Float = 220f, def: Int = 90, trend: Boolean = false, now: Double = 0.0, buyT: Long? = null, mini: Boolean = false) {
     if (candles.isEmpty() || !(entry > 0)) {
         T("Todavía no hay precios guardados para dibujar esta operación.", ts(11f, C.muted), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 30.dp),
             align = androidx.compose.ui.text.style.TextAlign.Center)
         return
     }
-    val MAXC = 90
-    val cut = if (candles.size > MAXC) candles.takeLast(MAXC) else candles
+    val (iStart, iEnd) = z.fit(candles, tf, def)
+    val cut = candles.subList(iStart, iEnd)
+    val whole = cut.size == candles.size
+    val levels = z.levels
+    val fast = if (trend) Velas.ema(candles, 9).subList(iStart, iEnd) else emptyList()
+    val slow = if (trend) Velas.ema(candles, 21).subList(iStart, iEnd) else emptyList()
+    val fit = if (trend) Velas.fitLine(cut) else null
     val tm = rememberTextMeasurer()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val W = max(280f, maxWidth.value); val H = 200f
-        val scale = maxWidth.value / W
-        Canvas(Modifier.fillMaxWidth().height((H * scale).dp)) {
-            val k = size.width / W
-            val L = 50f; val R = 10f; val T = 12f; val B = 22f
-            fun pc(x: Double) = (x / entry - 1) * 100
-            val ys = cut.flatMap { listOf(pc(it.h), pc(it.l)) } + lines.map { it.pct } + 0.0
-            var lo = ys.min(); var hi = ys.max()
-            val pad = ((hi - lo) * 0.08).let { if (it == 0.0) 1.0 else it }; lo -= pad; hi += pad
-            val step = tf * 60000L
-            val vts = vlines.map { it.t }
-            val t0 = (listOf(cut[0].t) + (if (candles.size > MAXC) emptyList() else vts)).min()
-            val t1 = (listOf(cut.last().t + step) + vts.map { it + 1000 }).max()
-            fun X(t: Long) = (L + ((t - t0).toDouble() / (t1 - t0)) * (W - L - R)).toFloat() * k
-            fun Y(v: Double) = (T + (1 - (v - lo) / (hi - lo)) * (H - T - B)).toFloat() * k
-            val cw = max(1.0, min(14.0, ((W - L - R) / cut.size) * 0.7)).toFloat() * k
-            for (v in listOf(hi - pad, (hi + lo) / 2, lo + pad)) text(tm, "${Fmt.sgn(v)}${Fmt.f1(v)} %", (L - 6) * k, Y(v) + 3 * k, C.muted, anchorEnd = true)
-            val span = ((t1 - t0) / 60000.0).roundToLong()
-            text(tm, Fmt.hhmm(t0), L * k, (H - 6) * k, C.muted)
-            text(tm, "${Fmt.hhmm(t1)} · ${if (span >= 60) "${span / 60} h ${span % 60} min" else "$span min"}", (W - R) * k, (H - 6) * k, C.muted, anchorEnd = true)
-            val dash = PathEffect.dashPathEffect(floatArrayOf(4 * density, 4 * density))
-            for (l in lines) {
-                val col = clsColor(l.cls)
-                drawLine(col, Offset(L * k, Y(l.pct)), Offset((W - R) * k, Y(l.pct)), density, pathEffect = dash)
-                text(tm, l.label, (L + 4) * k, Y(l.pct) + (if (l.cls == "pm-entry") 13 else -4) * k, col, bold = true)
-            }
-            for (v in vlines) {
-                if (v.t < t0 || v.t > t1) continue
+    val dens = androidx.compose.ui.platform.LocalDensity.current.density
+    Canvas(Modifier.fillMaxWidth().height(height.dp).testTag("candles").chartGestures(z, CH_L * dens, CH_R * dens)) {
+        val k = density
+        val W = size.width / k; val H = height
+        val L = CH_L; val R = CH_R; val T = 12f; val B = 22f
+        fun pc(x: Double) = (x / entry - 1) * 100
+        val ys = cut.flatMap { listOf(pc(it.h), pc(it.l)) } + (if (levels) lines.map { it.pct } + 0.0 else emptyList())
+        var lo = ys.min(); var hi = ys.max()
+        val pad = ((hi - lo) * 0.08).let { if (it == 0.0) max(0.2, abs(hi) * 0.02) else it }; lo -= pad; hi += pad
+        val step = tf * 60000L
+        val vts = if (whole && !mini) vlines.map { it.t } else emptyList()
+        val t0 = (listOf(cut[0].t) + vts).min()
+        val t1 = (listOf(cut.last().t + step) + vts.map { it + 1000 }).max()
+        fun X(t: Long) = (L + ((t - t0).toDouble() / (t1 - t0)) * (W - L - R)).toFloat() * k
+        fun Y(v: Double) = (T + (1 - (v - lo) / (hi - lo)) * (H - T - B)).toFloat() * k
+        val cw = max(1.0, min(14.0, ((W - L - R) * step.toDouble() / (t1 - t0)) * 0.7)).toFloat() * k
+        val dec = if (hi - lo < 3) 2 else 1
+        for (v in listOf(hi - pad, (hi + lo) / 2, lo + pad)) text(tm, "${Fmt.sgn(v)}${Fmt.num(v, dec, dec)} %", (L - 5) * k, Y(v) + 3 * k, C.muted, size = 9f, anchorEnd = true)
+        val span = ((t1 - t0) / 60000.0).roundToLong()
+        text(tm, Fmt.hhmm(t0), L * k, (H - 6) * k, C.muted)
+        text(tm, "${Fmt.hhmm(t1)} · ${if (span >= 60) "${span / 60} h ${span % 60} min" else "$span min"}", (W - R) * k, (H - 6) * k, C.muted, anchorEnd = true)
+        val dash = PathEffect.dashPathEffect(floatArrayOf(4 * density, 4 * density))
+        val inV = vlines.filter { it.t in t0..t1 }
+        fun right(v: VLine) = X(v.t) > size.width * .55f
+        var nUp = if (inV.any { right(it) }) 1 else 0; var nDown = 0
+        clipRect(L * k, 0f, (W - R) * k, size.height) {
+            for (v in inV) {
                 val col = clsColor(v.cls)
                 drawLine(col, Offset(X(v.t), T * k), Offset(X(v.t), (H - B) * k), density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * density, 3 * density)))
-                text(tm, v.label, X(v.t) + 3 * k, (T + 9) * k, col, bold = true)
             }
             for (c in cut) {
                 val x = X(c.t + step / 2); val up = c.c >= c.o
@@ -237,12 +330,77 @@ fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines
                 val yo = Y(pc(c.o)); val yc = Y(pc(c.c))
                 drawRect(col, Offset(x - cw / 2, min(yo, yc)), Size(cw, max(1 * k, abs(yc - yo))))
             }
+            for ((vals, col) in listOf(fast to C.cyan, slow to C.purple)) {
+                val path = Path(); var on = false
+                vals.forEachIndexed { i, v -> if (v != null) { val x = X(cut[i].t + step / 2); val y = Y(pc(v)); if (on) path.lineTo(x, y) else { path.moveTo(x, y); on = true } } }
+                if (on) drawPath(path, col, style = Stroke(1.4f * k))
+            }
+            if (fit != null) drawLine(C.amber, Offset(X(cut[0].t + step / 2), Y(pc(fit.first))), Offset(X(cut.last().t + step / 2), Y(pc(fit.first + fit.second * (cut.size - 1)))), 1.4f * k,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(7 * k, 5 * k)))
             for (m in marks) {
                 if (m.t < t0 || m.t > t1) continue
                 val o = Offset(X(m.t), Y(pc(m.p)))
                 drawCircle(C.blue, 4 * k, o); drawCircle(Color.White, 4 * k, o, style = Stroke(density))
             }
         }
+        fun label(s: String, x: Float, y: Float, col: Color, end: Boolean = false) {
+            val w = measureW(tm, s, true)
+            drawRect(C.panel2.copy(alpha = .75f), Offset(if (end) x - w else x, y - 9 * k), Size(w, 11.5f * k))
+            text(tm, s, x, y, col, bold = true, anchorEnd = end)
+        }
+        for (v in inV) label(v.label, X(v.t) + (if (right(v)) -3 else 3) * k, (T + 9) * k, clsColor(v.cls), right(v))
+        if (mini) vlines.firstOrNull { it.t < t0 }?.let { label("◀ ${it.label}", (L + 4) * k, (T + 9) * k, clsColor(it.cls)) }
+        // Niveles fuera de la altura visible: etiqueta en el borde con flecha.
+        for (l in lines) {
+            val col = clsColor(l.cls)
+            if (l.pct > hi) label("▲ ${l.label}", (W - R - 2) * k, (T + 9 + 13 * nUp++) * k, col, true)
+            else if (l.pct < lo) label("▼ ${l.label}", (W - R - 2) * k, (H - B - 4 - 13 * nDown++) * k, col, true)
+            else {
+                drawLine(col, Offset(L * k, Y(l.pct)), Offset((W - R) * k, Y(l.pct)), density, pathEffect = dash)
+                label(l.label, (L + 4) * k, Y(l.pct) + (if (l.cls == "pm-entry") 13 else -4) * k, col)
+            }
+        }
+        if (now > 0 && pc(now) in lo..hi) {
+            val col = C.pn(now >= entry); val y = Y(pc(now))
+            drawLine(col, Offset(L * k, y), Offset((W - R) * k, y), density, pathEffect = dash)
+            label("ahora ${Fmt.sgn(pc(now))}${Fmt.f1(pc(now))} %", (W - R - 2) * k, y - 4 * k, col, true)
+        }
     }
-    if (candles.size > MAXC) T("Se ven las últimas $MAXC velas de ${candles.size}. Cambia a 5 o 10 min para verla entera.", ts(11f, C.muted), Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 4.dp))
+    if (mini) MiniMap(candles, iStart, iEnd, buyT, z)
+    T(if (whole) "Se ven las ${candles.size} velas. Pellizca para acercar." else "Velas ${iStart + 1}–$iEnd de ${candles.size}. Pellizca para acercar y alejar; arrastra para moverte.",
+        ts(11f, C.muted), Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 4.dp))
+}
+
+/** Tira con todas las velas y el trozo que se ve marcado: se arrastra para desplazarse. */
+@Composable
+private fun MiniMap(ks: List<Candle>, iStart: Int, iEnd: Int, buyT: Long?, z: ChartZoom) {
+    val dens = androidx.compose.ui.platform.LocalDensity.current.density
+    Canvas(Modifier.fillMaxWidth().padding(top = 4.dp).height(40.dp).testTag("minimapa").pointerInput(z) {
+        awaitEachGesture {
+            fun go(x: Float) = z.center(((x - CH_L * dens) / max(1f, size.width - (CH_L + CH_R) * dens)).toDouble().coerceIn(0.0, 1.0))
+            val d = awaitFirstDown(requireUnconsumed = false); d.consume(); go(d.position.x)
+            while (true) {
+                val c = awaitPointerEvent().changes.firstOrNull { it.pressed } ?: break
+                go(c.position.x); c.consume()
+            }
+        }
+    }) {
+        val k = density; val l = CH_L * k; val w = size.width - (CH_L + CH_R) * k; val h = size.height
+        val lo = ks.minOf { it.l }; val hi = ks.maxOf { it.h }; val n = ks.size
+        drawRect(Color(1f, 1f, 1f, .025f), Offset(l, 0f), Size(w, h))
+        val path = Path()
+        val every = max(1, n / max(1, (w / k).toInt()))
+        ks.forEachIndexed { i, c ->
+            if (i % every != 0 && i != n - 1) return@forEachIndexed
+            val x = l + (i + .5f) / n * w; val y = 3 * k + ((1 - (c.c - lo) / (if (hi > lo) hi - lo else 1.0)) * (h - 6 * k)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(path, C.muted, style = Stroke(k))
+        if (buyT != null && n > 1) {
+            val b = (buyT - ks[0].t).toFloat() / (ks[1].t - ks[0].t) / n
+            if (b in 0f..1f) drawLine(C.blue, Offset(l + b * w, 0f), Offset(l + b * w, h), k, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * k, 3 * k)))
+        }
+        val x0 = l + iStart.toFloat() / n * w; val ww = max(8 * k, (iEnd - iStart).toFloat() / n * w)
+        drawRect(C.blue.copy(alpha = .16f), Offset(x0, 0f), Size(ww, h)); drawRect(C.blue, Offset(x0, 0f), Size(ww, h), style = Stroke(k))
+    }
 }
