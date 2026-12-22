@@ -99,6 +99,9 @@ private fun ZoomBar(d: Desk, buyT: Long?) {
 /** Gráfico de la pantalla de una posición: velas de mercado de 24 h más lo que sabe la app. */
 @Composable
 private fun PageChart(d: Desk, src: Src, entry0: Double, t0: Long, price: Double, local: List<Candle>, flat: Double, source: String, lines: (Double) -> List<HLine>, marks: List<Mark>) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
     val now = d.srvNow()
     val from = if (src.kind == "gt") minOf(now - Velas.DAY, t0 - 3600_000L) else now - Velas.DAY
     val mk = d.velas.get(src, d.pm.tf, from)
@@ -120,6 +123,9 @@ private fun PageChart(d: Desk, src: Src, entry0: Double, t0: Long, price: Double
 /** Una moneda de la mesa BloFin: contado y corto a la vez, así que manda la financiación. */
 @Composable
 private fun BlofinPosBody(d: Desk, id: String) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
     val s = d.blofin
     val p = s.objs("positions").find { it.s("id") == id }
     if (s == null || p == null) {
@@ -207,6 +213,9 @@ private fun Facts(rows: List<Pair<String, String>>, url: String?) {
 
 @Composable
 private fun PosBody(d: Desk, id: String) {
+    // Se leen aquí: Compose se salta esta función si sus parámetros no cambian y la ficha se quedaría parada.
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    @Suppress("UNUSED_VARIABLE") val tick = d.nowTick
     val v = d.lastView ?: return
     val p = (v.pos + v.fpos).find { it.id == id }
     if (p == null) {

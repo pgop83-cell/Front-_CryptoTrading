@@ -157,14 +157,14 @@ class ScreensTest {
         rule.setContent { App(d) }; rule.waitForIdle()
         val span0 = z.span; val back0 = z.back
         org.junit.Assert.assertEquals(0.0, back0, 0.0)
-        val chart = rule.onNodeWithTag("candles")
+        val chart = rule.onNodeWithTag("candles", useUnmergedTree = true)
         chart.performTouchInput { swipe(Offset(width * .4f, height * .5f), Offset(width * .8f, height * .5f), 200) }
         rule.waitForIdle()
         org.junit.Assert.assertTrue("arrastrar va al pasado: ${z.back}", z.back > 10)
         chart.performTouchInput { pinch(Offset(width * .45f, height * .5f), Offset(width * .2f, height * .5f), Offset(width * .55f, height * .5f), Offset(width * .8f, height * .5f), 300) }
         rule.waitForIdle()
         org.junit.Assert.assertTrue("abrir los dedos acerca: ${z.span} < $span0", z.span < span0 * .7)
-        rule.onNodeWithTag("minimapa").performTouchInput { click(Offset(width * .3f, height * .5f)) }
+        rule.onNodeWithTag("minimapa", useUnmergedTree = true).performTouchInput { click(Offset(width * .3f, height * .5f)) }
         rule.waitForIdle()
         org.junit.Assert.assertTrue("la tira lleva al pasado: ${z.back}", z.back > 150)
         chart.performTouchInput { doubleClick() }
