@@ -44,6 +44,8 @@ class PmState {
     var explainError by mutableStateOf<String?>(null)
     var amount by mutableStateOf("")
     var armJob: Job? = null
+    /** Zoom de la gráfica de la ficha abierta. */
+    var zoom by mutableStateOf(ChartZoom())
 }
 
 /**
@@ -83,6 +85,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var retries = 0
     val pc = PcState()
     val pm = PmState()
+    val velas = Velas(this)
 
     var toastMsg by mutableStateOf<String?>(null)
     private var toastJob: Job? = null
@@ -708,7 +711,9 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun resetPc() { pc.etag = null; pc.info = null; pc.consoleAfter = 0; pc.lines.clear(); refreshNow() }
 
     // ---- ficha de una operación
+    /** kind: "pos" y "blofin" (abiertas, a pantalla completa con 24 h de velas) o "trade" (cerrada). */
     fun openPos(id: String, kind: String = "pos") {
+        pm.zoom = ChartZoom(); pm.tf = if (kind == "trade") 1 else 5
         pm.id = id; pm.kind = kind; pm.trade = null; pm.armed = null; pm.explainError = null; pm.amount = ""
         if (kind == "trade") loadTrade(id)
         bump()
