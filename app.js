@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "4.9.0";
+  const APP_VERSION = "4.10.0";
   const POLL_MS = 15000;
   const MAX_BACKOFF_MS = 120000;
   const FETCH_TIMEOUT_MS = 9000;
@@ -30,21 +30,24 @@
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
   const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
 
-  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|blofin (la abre openPosTab)
+  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|blofin|blofin8 (la abre openPosTab)
   const PAGE = (() => {
     const q = new URLSearchParams(location.search);
     const id = q.get("pos"), mesa = q.get("mesa");
-    return id ? { id, mesa: ["sim", "grandes", "blofin"].includes(mesa) ? mesa : "main" } : null;
+    return id ? { id, mesa: ["sim", "grandes", "blofin", "blofin8"].includes(mesa) ? mesa : "main" } : null;
   })();
 
   // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const savedDesk = localStorage.getItem(STORAGE_DESK_KEY);
-  const desk = { mode: savedDesk === "sim" || savedDesk === "blofin" ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofinCompare: null };
+  const desk = { mode: ["sim", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null };
   if (PAGE) desk.mode = PAGE.mesa === "grandes" ? "sim" : PAGE.mesa;
   const simMode = () => desk.mode === "sim";
   /** Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros), la pinta blofin.js. */
-  const blofinMode = () => desk.mode === "blofin";
+  const blofinMode = () => desk.mode === "blofin" || desk.mode === "blofin8";
+  /** Qué mesa BloFin se mira: "blofin" (BTC, ETH y SOL) o "blofin8" (las 8 que mejor pagan). */
+  const bfId = () => (desk.mode === "blofin8" ? "blofin8" : "blofin");
+  const bfFileKey = (id = bfId()) => (id === "blofin8" ? "blofin8File" : "blofinFile");
   // Dentro de la ventana de 500: copia de la principal o memecoins grandes (otra estrategia, otro saldo)
   const STORAGE_STRAT_KEY = "cryptotrading_strat_v1";
   desk.strat = localStorage.getItem(STORAGE_STRAT_KEY) === "big" ? "big" : "same";
@@ -258,14 +261,15 @@
     }
   }
 
-  /** Mesa BloFin: del PC (con la clave) o de la foto publicada state/latest-blofin.json. */
+  /** Mesa BloFin (o la de 8 monedas): del PC (con la clave) o de la foto publicada state/latest-<id>.json. */
   async function pollBlofin() {
     const base = pcUrl(), token = pcConfig().token;
     const t0 = performance.now();
+    const id = bfId();
     let j = null, source = "";
     if (base && token) {
       try {
-        const res = await fetchWithTimeout(`${base}/api/state?desk=blofin`, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetchWithTimeout(`${base}/api/state?desk=${id}`, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) {
           j = await res.json();
           source = "pc";
@@ -276,11 +280,11 @@
     }
     if (!j && !(window.CTSocios && window.CTSocios.blockFallback())) {
       try {
-        const res = await fetchWithTimeout(`./state/latest-blofin.json?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) { j = await res.json(); source = "foto"; desk.blofinFile = true; }
+        const res = await fetchWithTimeout(`./state/latest-${id}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) { j = await res.json(); source = "foto"; desk[bfFileKey(id)] = true; }
       } catch (err) { pushDiag("BLOFIN_FILE_FAIL", String(err)); }
     }
-    if (!blofinMode()) return false;
+    if (!blofinMode() || bfId() !== id) return false;
     if (j) {
       desk.blofinCompare = j.compare || null;
       net.state.latency = Math.round(performance.now() - t0);
@@ -291,18 +295,20 @@
       else if (window.CTBlofin) window.CTBlofin.render(j, { source, nowFn: () => Date.now() + (source === "pc" ? pc.skew : 0) });
     } else {
       net.state.fails++;
-      if (!desk.blofinFile && !desk.blofin) { setDesk("main"); return false; }   // no hay mesa BloFin que mirar
+      if (!desk[bfFileKey(id)] && !desk[id]) { setDesk("main"); return false; }   // no hay mesa BloFin que mirar
     }
     renderDeskBar();
     return !!j;
   }
 
-  /** ¿Hay mesa BloFin publicada? Una consulta al arrancar para enseñar el botón. */
+  /** ¿Hay mesas BloFin publicadas? Una consulta al arrancar para enseñar los botones. */
   async function probeBlofin() {
-    try {
-      const res = await fetchWithTimeout(`./state/latest-blofin.json?t=${Date.now()}`, { cache: "no-store" });
-      if (res.ok) { desk.blofinFile = true; renderDeskBar(); }
-    } catch (_) { /* sin foto: el botón sale si el PC dice que hay mesa */ }
+    for (const id of ["blofin", "blofin8"]) {
+      try {
+        const res = await fetchWithTimeout(`./state/latest-${id}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) { desk[bfFileKey(id)] = true; renderDeskBar(); }
+      } catch (_) { /* sin foto: el botón sale si el PC dice que hay mesa */ }
+    }
   }
 
   async function pollState() {
@@ -549,6 +555,7 @@
     else if (j.compare && j.compare.capital) desk.shadow = desk.shadow || { capital: j.compare.capital, since: j.compare.since };
     if (j.compare && j.compare.capital) desk.compare = j.compare;
     if (j.blofin) desk.blofin = j.blofin;
+    if (j.blofin8) desk.blofin8 = j.blofin8;
   }
 
   function setDesk(mode, strat = desk.strat) {
@@ -568,7 +575,8 @@
     if (typeof closePosModal === "function" && !$("posModal").hidden) closePosModal();
     document.body.classList.toggle("desk-sim", simMode());
     document.body.classList.toggle("desk-blofin", blofinMode());
-    if (!blofinMode() && window.CTBlofin) window.CTBlofin.clear();
+    if (window.CTBlofin) window.CTBlofin.clear();
+    desk.blofinCompare = null;
     renderDeskBar();
     renderPcControls();
     refreshNow();
@@ -590,16 +598,18 @@
     document.body.classList.toggle("desk-blofin", blofinMode());
     const hasSim = !!desk.shadow || desk.fileOk;
     const hasBlofin = !!desk.blofin || desk.blofinFile;
-    bar.hidden = !hasSim && !hasBlofin && !simMode() && !blofinMode();
+    const hasBlofin8 = !!desk.blofin8 || desk.blofin8File;
+    bar.hidden = !hasSim && !hasBlofin && !hasBlofin8 && !simMode() && !blofinMode();
     if (bar.hidden) return;
     const cap = simCapital();
     const sw = $("deskSwitch");
-    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]');
+    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]'), bf8 = sw.querySelector('[data-desk="blofin8"]');
     main.textContent = `CON ${nf0.format(desk.mainCap)} $`;
     sim.textContent = `CON ${nf0.format(cap)} $ · SIMULACIÓN`;
     sim.hidden = !hasSim && !simMode();
-    if (bf) bf.hidden = !hasBlofin && !blofinMode();
-    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, blofinMode()]]) {
+    if (bf) bf.hidden = !hasBlofin && desk.mode !== "blofin";
+    if (bf8) bf8.hidden = !hasBlofin8 && desk.mode !== "blofin8";
+    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, desk.mode === "blofin"], [bf8, desk.mode === "blofin8"]]) {
       if (!b) continue;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
@@ -618,7 +628,7 @@
     const c = desk.compare;
     let html = simMode()
       ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
-      : `<b>Bot de verdad</b> (el que corre en el PC)${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}.`;
+      : `<b>Bot de verdad</b> (el que corre en el PC)${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}.`;
     if (c && c.principal && c.sombra) {
       const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
       const d = new Date(c.since);
@@ -636,7 +646,9 @@
 
   /** Nota de la barra en la mesa BloFin: qué es y cómo va frente a la de memecoins. */
   function blofinNote() {
-    let html = `<b class="amber">Mesa BloFin · simulación</b> · otra estrategia: compra BTC, ETH y SOL al contado y vende lo mismo en futuros para cobrar la financiación cada 8 h. Precios reales de BloFin, sin dinero ni órdenes.`;
+    let html = bfId() === "blofin8"
+      ? `<b class="amber">Mesa BloFin 8 monedas · simulación</b> · la misma estrategia que «BloFin», pero cada semana elige las 8 monedas que mejor han pagado en el último mes (de 25 grandes). En la prueba de 3 años dio 11,6 % al año en el tramo de comprobación, frente al 6,1 % de BTC, ETH y SOL. Precios reales de BloFin, sin dinero ni órdenes.`
+      : `<b class="amber">Mesa BloFin · simulación</b> · otra estrategia: compra BTC, ETH y SOL al contado y vende lo mismo en futuros para cobrar la financiación cada 8 h. Precios reales de BloFin, sin dinero ni órdenes.`;
     const c = desk.blofinCompare;
     if (c && c.memecoins && c.blofin) {
       const p = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
@@ -646,7 +658,8 @@
       html += `<div class="desk-compare mono">
         <span class="lbl">DESDE ${esc(since)}</span>
         <span>MEMECOINS: <b class="${n(m.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(m.pnl))}${f2(n(m.pnl))} $</b> (${p(m.pct)}) · ${nf0.format(n(m.closed))} ops</span>
-        <span>BLOFIN: <b class="${n(b.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(b.pnl))}${f2(n(b.pnl))} $</b> (${p(b.pct)}) · ${nf0.format(n(b.closed))} ops</span>
+        <span>${bfId() === "blofin8" ? "BLOFIN 8" : "BLOFIN"}: <b class="${n(b.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(b.pnl))}${f2(n(b.pnl))} $</b> (${p(b.pct)}) · ${nf0.format(n(b.closed))} ops</span>
+        ${c.blofinFija ? `<span>BLOFIN BTC·ETH·SOL (desde su inicio): <b class="${n(c.blofinFija.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(c.blofinFija.pnl))}${f2(n(c.blofinFija.pnl))} $</b> (${p(c.blofinFija.pct)})</span>` : ""}
       </div>`;
     }
     return html;

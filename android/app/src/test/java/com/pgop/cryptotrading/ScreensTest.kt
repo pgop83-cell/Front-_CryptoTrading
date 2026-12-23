@@ -125,6 +125,10 @@ class ScreensTest {
     }
     @Test fun s30_blofin_pantalla() { val d = bfDesk(); shot("30-blofin-pantalla") { App(d) } }
     @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
+    private fun bf8Desk(): Desk { val d = desk(); d.deskMode = "blofin8"; d.hasBlofin = true; d.hasBlofin8 = true
+        d.blofin = parseObj(res("blofin8.json")); d.blofinSource = "foto"; return d }
+    @Config(qualifiers = TALL) @Test fun s60_blofin8_pantalla() { val d = bf8Desk(); org.junit.Assert.assertEquals("blofin8", d.deskId()); sec("60-blofin8-pantalla") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
+    @Test fun s61_barra_cuatro_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; sec("61-barra-cuatro-mesas") { DeskBar(d) } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
     /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */
