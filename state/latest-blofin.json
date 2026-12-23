@@ -7,7 +7,7 @@
     "exchange": "BloFin",
     "currency": "USDT",
     "strategy": "Cobrar la financiación (contado + corto en futuros)",
-    "updatedAt": "2026-12-23T11:20:06.028Z",
+    "updatedAt": "2026-12-23T11:38:37.147Z",
     "startedAt": "2026-12-23T08:49:04.564Z",
     "sessionLabel": "SIMULADO · BTC, ETH, SOL · contado + corto a 2x · rebalanceo fuera de 1,0x–4,0x · suelo −10 %",
     "config": {
@@ -25,23 +25,24 @@
       "perpFeePct": 0.0002,
       "maintenancePct": 0.005,
       "floorPct": 0.1,
-      "tickSeconds": 60
+      "tickSeconds": 60,
+      "rotation": null
     },
     "source": "API pública de BloFin (precio índice, precio de marca y financiación)"
   },
   "capital": {
     "initial": 100,
-    "current": 99.93,
+    "current": 99.92,
     "cash": 0,
-    "spot": 66.54,
-    "margin": 33.38,
-    "pnlUsd": -0.07,
-    "pnlPct": -0.07,
+    "spot": 66.56,
+    "margin": 33.36,
+    "pnlUsd": -0.08,
+    "pnlPct": -0.08,
     "todayPnlUsd": null,
     "fundingTotal": 0,
     "fundingToday": 0,
     "fees": 0.08,
-    "aprSinceStartPct": -90.9,
+    "aprSinceStartPct": -91.9,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
@@ -58,6 +59,7 @@
     "openPositions": 3
   },
   "nextFundingTime": "2026-12-23T16:00:00.000Z",
+  "selection": null,
   "positions": [
     {
       "id": "BTC-1798015744191",
@@ -65,26 +67,26 @@
       "instId": "BTC-USDT",
       "openedAt": "2026-12-23T08:49:04.191Z",
       "qty": 0.00047,
-      "spotValue": 22.2,
-      "shortValue": 22.19,
-      "margin": 11.11,
-      "effLeverage": 2,
-      "marginPct": 50.1,
-      "indexPrice": 47216.9,
-      "markPrice": 47196,
-      "basisPct": -0.044,
-      "liqPrice": 70604.59,
-      "fundingRate": 0.00014434144666155462,
-      "fundingAprPct": 15.8,
+      "spotValue": 22.18,
+      "shortValue": 22.17,
+      "margin": 11.13,
+      "effLeverage": 1.99,
+      "marginPct": 50.2,
+      "indexPrice": 47185.9,
+      "markPrice": 47171.9,
+      "basisPct": -0.03,
+      "liqPrice": 70604.71,
+      "fundingRate": 0.0001512290486582287,
+      "fundingAprPct": 16.6,
       "nextFundingTime": "2026-12-23T16:00:00.000Z",
-      "nextPaymentEst": 0.003202,
+      "nextPaymentEst": 0.003353,
       "fundingCollected": 0,
       "payments": 0,
       "rebalances": 0,
       "fees": 0.026667,
       "capital": 33.33,
       "equity": 33.31,
-      "pnl": -0.02
+      "pnl": -0.03
     },
     {
       "id": "ETH-1798015744191",
@@ -92,19 +94,19 @@
       "instId": "ETH-USDT",
       "openedAt": "2026-12-23T08:49:04.191Z",
       "qty": 0.014605,
-      "spotValue": 22.16,
+      "spotValue": 22.15,
       "shortValue": 22.15,
-      "margin": 11.14,
+      "margin": 11.15,
       "effLeverage": 1.99,
-      "marginPct": 50.3,
-      "indexPrice": 1517.57,
-      "markPrice": 1516.92,
-      "basisPct": -0.043,
-      "liqPrice": 2272.34,
+      "marginPct": 50.4,
+      "indexPrice": 1516.94,
+      "markPrice": 1516.39,
+      "basisPct": -0.036,
+      "liqPrice": 2272.35,
       "fundingRate": 0.00013000000000000002,
       "fundingAprPct": 14.2,
       "nextFundingTime": "2026-12-23T16:00:00.000Z",
-      "nextPaymentEst": 0.00288,
+      "nextPaymentEst": 0.002879,
       "fundingCollected": 0,
       "payments": 0,
       "rebalances": 0,
@@ -119,26 +121,26 @@
       "instId": "SOL-USDT",
       "openedAt": "2026-12-23T08:49:04.191Z",
       "qty": 0.376201,
-      "spotValue": 22.18,
-      "shortValue": 22.17,
-      "margin": 11.13,
-      "effLeverage": 1.99,
-      "marginPct": 50.2,
-      "indexPrice": 58.96,
-      "markPrice": 58.92,
-      "basisPct": -0.068,
+      "spotValue": 22.23,
+      "shortValue": 22.22,
+      "margin": 11.08,
+      "effLeverage": 2.01,
+      "marginPct": 49.8,
+      "indexPrice": 59.09,
+      "markPrice": 59.07,
+      "basisPct": -0.034,
       "liqPrice": 88.22,
-      "fundingRate": 0.00008569600000000001,
-      "fundingAprPct": 9.4,
+      "fundingRate": 0.00009718799999999999,
+      "fundingAprPct": 10.6,
       "nextFundingTime": "2026-12-23T16:00:00.000Z",
-      "nextPaymentEst": 0.0019,
+      "nextPaymentEst": 0.00216,
       "fundingCollected": 0,
       "payments": 0,
       "rebalances": 0,
       "fees": 0.026667,
       "capital": 33.33,
       "equity": 33.31,
-      "pnl": -0.02
+      "pnl": -0.03
     }
   ],
   "events": [
@@ -296,6 +298,22 @@
     {
       "time": "2026-12-23T11:16:06.009Z",
       "equity": 99.93
+    },
+    {
+      "time": "2026-12-23T11:21:06.035Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-23T11:26:06.061Z",
+      "equity": 99.93
+    },
+    {
+      "time": "2026-12-23T11:31:06.108Z",
+      "equity": 99.92
+    },
+    {
+      "time": "2026-12-23T11:36:06.144Z",
+      "equity": 99.92
     }
   ],
   "errors": [],
@@ -310,9 +328,9 @@
     },
     "blofin": {
       "start": 100,
-      "now": 99.93,
-      "pnl": -0.07,
-      "pct": -0.07,
+      "now": 99.92,
+      "pnl": -0.08,
+      "pct": -0.08,
       "closed": 3
     }
   }
