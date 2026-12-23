@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.9.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.10.0" />
 </head>
 <body>
   <div class="shell">
@@ -52,6 +52,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <button data-desk="main" class="on" aria-pressed="true">CON 100 $</button>
         <button data-desk="sim" aria-pressed="false">CON 500 $ · SIMULACIÓN</button>
         <button data-desk="blofin" aria-pressed="false" hidden>BLOFIN · SIMULACIÓN</button>
+        <button data-desk="blofin8" aria-pressed="false" hidden>BLOFIN 8 MONEDAS · SIMULACIÓN</button>
       </div>
       <div class="seg mono" id="stratSwitch" role="group" aria-label="Estrategia de la simulación" hidden>
         <button data-strat="same" class="on" aria-pressed="true">MISMAS REGLAS</button>
@@ -96,6 +97,16 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         </div>
       </section>
 
+      <section class="card bf-table" id="bfSelSection" hidden>
+        <div class="card-h"><span><b id="bfSelTitle">Monedas elegidas</b></span><span class="lbl" id="bfSelInfo">–</span></div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>#</th><th>MONEDA</th><th>FINANCIACIÓN MEDIA (AL AÑO)</th><th>ESTADO</th></tr></thead>
+            <tbody id="bfSelBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="card bf-table" id="bfOpsSection">
         <div class="card-h">
           <span><b>Operaciones</b> <span class="lbl" id="bfOpsCount">–</span></span>
@@ -114,7 +125,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       </section>
 
       <section class="card" id="bfRulesSection">
-        <div class="card-h"><b>Reglas de la mesa BloFin</b><span class="lbl">ESTRATEGIA: COBRAR LA FINANCIACIÓN</span></div>
+        <div class="card-h"><b id="bfRulesTitle">Reglas de la mesa BloFin</b><span class="lbl">ESTRATEGIA: COBRAR LA FINANCIACIÓN</span></div>
         <ul class="rules" id="bfRules"></ul>
       </section>
     </section>
@@ -411,9 +422,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <div class="toast mono" id="toast" hidden></div>
 
   <script src="./engine.js?v=4.0.0"></script>
-  <script src="./blofin.js?v=1.1.0"></script>
+  <script src="./blofin.js?v=1.2.0"></script>
   <script src="./velas.js?v=1.0.0"></script>
-  <script src="./app.js?v=4.9.0"></script>
+  <script src="./app.js?v=4.10.0"></script>
   <script src="./socios.js?v=4.1.3"></script>
 </body>
 </html>

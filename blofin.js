@@ -1,6 +1,6 @@
 /*
  * Mesa BloFin (SIMULADA) · cobrar la financiación de futuros perpetuos.
- * Pinta el estado que publica el bot del PC (GET /api/state?desk=blofin o state/latest-blofin.json)
+ * Pinta el estado que publica el bot del PC (GET /api/state?desk=blofin|blofin8 o state/latest-<id>.json)
  * con el mismo formato que la mesa de memecoins: capital de un vistazo, curva, contadores,
  * posiciones, operaciones y reglas. No manda órdenes: no hay botones.
  */
@@ -51,7 +51,7 @@
       tile("cap-total", "CAPITAL TOTAL", "", usd(cur), `<span class="${cls(c.pnlUsd)}">${susd(c.pnlUsd)} (${pct(c.pnlPct)})</span> desde ${usd(init)} · máx. ${usd(c.peak)}`, true),
       tile("cap-fund", "FINANCIACIÓN COBRADA", "lo que gana la estrategia", `<span class="${cls(c.fundingTotal)}">${susd4(c.fundingTotal)}</span>`, `${n(cnt.payments)} liquidaciones · ${n(cnt.negativePayments)} pagadas`),
       tile("cap-day", "RESULTADO DE HOY", "", `<span class="${cls(c.todayPnlUsd)}">${c.todayPnlUsd == null ? "–" : susd4(c.todayPnlUsd)}</span>`, `financiación de hoy ${susd4(c.fundingToday)}`),
-      tile("", "CONTADO", "BTC, ETH y SOL comprados", usd(c.spot), init > 0 ? `${nf0.format(n(c.spot) / Math.max(cur, 1e-9) * 100)} % del capital` : "–"),
+      tile("", "CONTADO", d.selection ? `${(d.selection.chosen || []).length} monedas compradas` : "BTC, ETH y SOL comprados", usd(c.spot), init > 0 ? `${nf0.format(n(c.spot) / Math.max(cur, 1e-9) * 100)} % del capital` : "–"),
       tile("cap-margin", "MARGEN DE LOS CORTOS", "garantía en futuros", usd(c.margin), levTxt),
       tile("", "LÍQUIDO (LIBRE)", "", usd(c.cash), `comisiones pagadas ${susd4(-n(c.fees))}`),
       tile("cap-floor", "MARGEN HASTA EL SUELO", `suelo −${nf0.format(n(c.floorPct) * 100)} %`, c.floorHit ? `<span class="neg">TOCADO</span>` : usd(toFloor), c.floorHit ? `cerrado el ${ddhh(c.floorHit.time)}` : `suelo ${usd(c.floor)} · caída máx. ${pct(-n(c.maxDrawdownPct))}`)
@@ -111,13 +111,13 @@
         <td class="${cls(p.pnl)}"><b>${susd(p.pnl)}</b></td>
       </tr>`;
     }).join("");
-    setHTML("bfPosBody", rows || `<tr><td colspan="11" class="bf-empty">${d.capital && d.capital.floorHit ? "La mesa tocó el suelo y lo cerró todo." : "Sin posiciones todavía: la mesa abre las tres monedas en cuanto lee los precios de BloFin."}</td></tr>`);
+    setHTML("bfPosBody", rows || `<tr><td colspan="11" class="bf-empty">${d.capital && d.capital.floorHit ? "La mesa tocó el suelo y lo cerró todo." : (d.selection ? "Sin posiciones todavía: la mesa abre las monedas elegidas en cuanto lee los precios de BloFin." : "Sin posiciones todavía: la mesa abre las tres monedas en cuanto lee los precios de BloFin.")}</td></tr>`);
     setHTML("bfPosCount", `${(d.positions || []).length} ABIERTAS`);
   }
 
   const TYPE = {
     abrir: ["st-open", "ABRIR"], cobro: ["st-fund", "COBRO"], pago: ["st-pay", "PAGO"],
-    rebalanceo: ["st-pend", "REBALANCEO"], cerrar: ["st-grey", "CERRAR"]
+    rebalanceo: ["st-pend", "REBALANCEO"], cerrar: ["st-grey", "CERRAR"], seleccion: ["st-pend", "CAMBIO SEMANAL"]
   };
 
   function renderOps(d) {
@@ -127,7 +127,7 @@
     const rows = list.map(e => {
       const t = TYPE[e.type] || ["st-grey", String(e.type).toUpperCase()];
       const amt = e.type === "cobro" || e.type === "pago" ? `<span class="${cls(e.amount)}">${susd4(e.amount)}</span>`
-        : e.type === "cerrar" ? `${usd(e.amount)} <span class="${cls(e.pnl)}">(${susd(e.pnl)})</span>` : usd(e.amount);
+        : e.type === "cerrar" ? `${usd(e.amount)} <span class="${cls(e.pnl)}">(${susd(e.pnl)})</span>` : e.amount == null ? "–" : usd(e.amount);
       return `<tr><td>${esc(ddhh(e.time))}</td><td><span class="st ${t[0]}">${t[1]}</span></td><td>${e.coin ? coin(e.coin) : "–"}</td>` +
         `<td>${amt}</td><td class="muted">${e.fee ? susd4(-n(e.fee)) : "–"}</td><td class="why">${esc(e.detail)}</td></tr>`;
     }).join("");
@@ -139,7 +139,17 @@
     const c = (d.meta && d.meta.config) || {};
     const L = n(c.leverage, 2), band = n(c.rebalanceBand, 2);
     const coins = (c.coins || []).join(", ");
-    const items = [
+    const r = c.rotation;
+    const items = r ? [
+      `<b>Qué hace:</b> la misma estrategia que la mesa «BloFin» (contado + corto en futuros para cobrar la financiación), pero con más monedas. Cada ${nf0.format(n(r.everyDays))} días mira cuánto han pagado de media en los últimos ${nf0.format(n(r.lookbackDays))} días estas ${(c.coins || []).length}: ${esc(coins)}, y se queda con las ${nf0.format(n(r.top))} que mejor pagan.`,
+      `<b>Cambio semanal:</b> las que salen se cierran y su dinero se reparte entre las que entran; las que siguen no se tocan. Solo entran monedas con un mes entero de historial y con la media positiva; si pagan menos de ${nf0.format(n(r.top))}, el resto espera en líquido.`,
+      `<b>Capital:</b> ${usd(c.initialCapital)}, 1/${nf0.format(n(r.top))} para cada moneda. De cada parte, dos tercios al contado y un tercio de margen del corto, que va a ${L}x.`,
+      `<b>Rebalanceo, liquidación y suelo:</b> los mismos que la otra mesa: vuelve a ${L}x si el corto sale de ${String(L / band).replace(".", ",")}x–${String(L * band).replace(".", ",")}x, cierra una moneda si su margen baja del ${String(n(c.maintenancePct) * 100).replace(".", ",")} % y lo cierra todo si el capital cae un ${nf0.format(n(c.floorPct) * 100)} %.`,
+      `<b>Comisiones simuladas:</b> ${String(n(c.spotFeePct) * 100).replace(".", ",")} % al contado y ${String(n(c.perpFeePct) * 100).replace(".", ",")} % en futuros, también en cada cambio semanal.`,
+      `<b>Precios reales, dinero ficticio:</b> lee la API pública de BloFin. No hay cuenta, ni clave, ni órdenes.`,
+      `<b>Por qué esta regla:</b> prueba de tres años (dic. 2023 – dic. 2026) con las 30 monedas más grandes de diciembre de 2023, incluidas las que ya no cotizan. Elegida con el primer año y medio; en el año y medio reservado para comprobar dio un 11,6 % al año, frente al 6,1 % de BTC, ETH y SOL. Gana menos cada año (2024 +21 %, 2025 +15 %, 2026 +8 %) porque la financiación ha bajado.`,
+      `<b>Riesgo extra:</b> monedas más pequeñas pueden dar subidas bruscas que obligan a rebalancear (en la prueba no hubo liquidaciones a ${L}x).`
+    ] : [
       `<b>Qué hace:</b> compra ${esc(coins)} al contado y vende la misma cantidad en futuros perpetuos de BloFin. Lo que gana una pata lo pierde la otra, así que el precio no importa.`,
       `<b>De dónde sale la ganancia:</b> la financiación. BloFin la liquida cada 8 h (01:00, 09:00 y 17:00 en España en invierno). Si la tasa es positiva, el corto cobra; si es negativa, paga.`,
       `<b>Capital:</b> ${usd(c.initialCapital)} repartidos a partes iguales. De cada parte, dos tercios al contado y un tercio de margen del corto, que va a ${L}x.`,
@@ -151,6 +161,23 @@
       `<b>Resultado esperado</b> según la prueba de tres años: entre el 2 % y el 13 % al año según el ciclo del mercado, con caídas de menos del 1,5 %. En 2026 la financiación está baja (1,7–5,3 % al año).`
     ];
     setHTML("bfRules", items.map(x => `<li>${x}</li>`).join(""));
+    setHTML("bfRulesTitle", r ? "Reglas de la mesa BloFin 8 monedas" : "Reglas de la mesa BloFin");
+  }
+
+  /** Mesa de 8 monedas: qué monedas ha elegido esta semana y cuánto pagaba cada una. */
+  function renderSelection(d) {
+    const sec = $("bfSelSection");
+    const s = d.selection;
+    if (sec) sec.hidden = !s;
+    if (!s) return;
+    const rows = (s.ranking || []).map((x, i) => `<tr class="${x.chosen ? "" : "muted"}">
+        <td>${i + 1}</td><td><b>${coin(x.coin)}</b></td>
+        <td class="${cls(x.aprPct)}">${x.aprPct == null ? "–" : pct(x.aprPct, 1)}</td>
+        <td>${x.chosen ? `<span class="st st-open">ELEGIDA</span>` : x.enough === false ? "sin un mes de historial" : n(x.aprPct) <= 0 ? "paga negativo" : "fuera"}</td>
+      </tr>`).join("");
+    setHTML("bfSelBody", rows || `<tr><td colspan="4" class="bf-empty">Todavía no ha elegido: lo hace al arrancar, con el historial de financiación de BloFin.</td></tr>`);
+    setHTML("bfSelInfo", `${s.at ? `ELEGIDAS EL ${esc(ddhh(s.at))}` : "SIN ELEGIR"}${s.next ? ` · PRÓXIMO CAMBIO ${esc(ddhh(s.next))}` : ""}`);
+    setHTML("bfSelTitle", `Las ${nf0.format(n(s.top))} que mejor pagan · media de ${nf0.format(n(s.lookbackDays))} días`);
   }
 
   function renderChart(d) {
@@ -215,6 +242,7 @@
     renderNext();
     renderCounters(data);
     renderPositions(data);
+    renderSelection(data);
     renderOps(data);
     renderRules(data);
     renderChart(data);
@@ -234,7 +262,7 @@
       const row = e.target.closest("[data-pos]");
       if (!row || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
       e.preventDefault();
-      window.CTDesk.openPosTab(row.getAttribute("data-pos"), "blofin");
+      window.CTDesk.openPosTab(row.getAttribute("data-pos"), st.data && st.data.selection ? "blofin8" : "blofin");
     };
     $("bfPosBody").addEventListener("click", open);
     $("bfPosBody").addEventListener("keydown", open);

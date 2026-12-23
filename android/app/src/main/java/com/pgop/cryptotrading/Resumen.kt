@@ -679,8 +679,9 @@ object BuildInfo { var version = "1.0" }
 fun DeskBar(d: Desk) {
     @Suppress("UNUSED_VARIABLE") val rev = d.rev
     val hasSim = d.shadowCap != null || d.simMode()
-    val hasBf = d.hasBlofin || d.blofinMode()
-    if (!hasSim && !hasBf) return
+    val hasBf = d.hasBlofin || d.deskMode == "blofin"
+    val hasBf8 = d.hasBlofin8 || d.deskMode == "blofin8"
+    if (!hasSim && !hasBf && !hasBf8) return
     val sim = d.simMode()
     val bf = d.blofinMode()
     val cap = d.simCapital()
@@ -691,8 +692,9 @@ fun DeskBar(d: Desk) {
         opts.add("main" to "CON ${Fmt.f0(d.mainCap)} $")
         if (hasSim) opts.add("sim" to "CON ${Fmt.f0(cap)} $ · SIM")
         if (hasBf) opts.add("blofin" to "BLOFIN · SIM")
+        if (hasBf8) opts.add("blofin8" to "BLOFIN 8 · SIM")
         Seg(opts, d.deskMode, Modifier.fillMaxWidth(),
-            size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
+            size = if (opts.size > 3) 10.5f else if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
         if (bf) { BlofinNote(d); return@Column }
         if (sim && (d.big != null || d.bigMode())) {
             Seg(listOf("same" to "MISMAS REGLAS", "big" to "MEMECOINS GRANDES"), d.strat, Modifier.fillMaxWidth(),
@@ -707,7 +709,8 @@ fun DeskBar(d: Desk) {
                 withStyle(sp(C.text, bold = true)) { append("Bot de verdad") }
                 append(" (el que corre en el PC)")
                 if (hasSim) append(" · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $")
-                if (hasBf) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
+                if (hasBf || hasBf8) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
+                if (hasBf8) append(" (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)")
                 append(".")
             }
         }, ts(13f, C.muted, lh = 1.45f))

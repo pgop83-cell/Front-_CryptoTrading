@@ -68,8 +68,13 @@ private fun CoinIcon(c: String, size: Int = 30) {
 @Composable
 fun BlofinNote(d: Desk) {
     T(buildAnnotatedString {
-        withStyle(sp(C.amber, bold = true)) { append("Mesa BloFin · simulación") }
-        append(" · otra estrategia: compra BTC, ETH y SOL al contado y vende lo mismo en futuros para cobrar la financiación cada 8 h. Precios reales de BloFin, sin dinero ni órdenes.")
+        if (d.bfId() == "blofin8") {
+            withStyle(sp(C.amber, bold = true)) { append("Mesa BloFin 8 monedas · simulación") }
+            append(" · la misma estrategia que «BloFin», pero cada semana elige las 8 monedas que mejor han pagado en el último mes (de 25 grandes). En la prueba de 3 años dio 11,6 % al año en el tramo de comprobación, frente al 6,1 % de BTC, ETH y SOL. Precios reales de BloFin, sin dinero ni órdenes.")
+        } else {
+            withStyle(sp(C.amber, bold = true)) { append("Mesa BloFin · simulación") }
+            append(" · otra estrategia: compra BTC, ETH y SOL al contado y vende lo mismo en futuros para cobrar la financiación cada 8 h. Precios reales de BloFin, sin dinero ni órdenes.")
+        }
     }, ts(13f, C.muted, lh = 1.45f))
     val c = d.blofin.o("compare")
     val m = c.o("memecoins"); val b = c.o("blofin")
@@ -78,7 +83,8 @@ fun BlofinNote(d: Desk) {
         T(buildAnnotatedString {
             withStyle(sp(C.muted)) { append("DESDE ${BfFmt.dm(c.t("since"))}\n") }
             append("MEMECOINS: "); withStyle(sp(C.pn(m.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(m.n("pnl"))) }; append(" (${pct(m)}) · ${Fmt.f0(m.n("closed"))} ops\n")
-            append("BLOFIN: "); withStyle(sp(C.pn(b.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(b.n("pnl"))) }; append(" (${pct(b)}) · ${Fmt.f0(b.n("closed"))} ops")
+            append(if (d.bfId() == "blofin8") "BLOFIN 8: " else "BLOFIN: "); withStyle(sp(C.pn(b.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(b.n("pnl"))) }; append(" (${pct(b)}) · ${Fmt.f0(b.n("closed"))} ops")
+            c.o("blofinFija")?.let { f -> append("\nBLOFIN BTC·ETH·SOL (desde su inicio): "); withStyle(sp(C.pn(f.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(f.n("pnl"))) }; append(" (${pct(f)})") }
         }, ts(12.5f, C.text, mono = true, lh = 1.6f))
     }
 }
@@ -95,6 +101,7 @@ fun BlofinScreen(d: Desk) {
     BfChart(s)
     BfCounters(s)
     BfPositions(d, s)
+    BfSelection(s)
     BfOps(s)
     BfRules(s)
 }
@@ -137,7 +144,7 @@ private fun BfCapital(d: Desk, s: JsonObject) {
                     T("financiación de hoy ${BfFmt.sUsd4(c.n("fundingToday"))}", subSt(C.muted), Modifier.padding(top = 3.dp))
                 } },
                 { m -> CapTile(m, "") {
-                    CapLbl("CONTADO", "BTC, ETH y SOL comprados")
+                    CapLbl("CONTADO", s.o("selection")?.let { "${it.a("chosen").size} monedas compradas" } ?: "BTC, ETH y SOL comprados")
                     T(Fmt.usd(c.n("spot")), valSt(C.text), Modifier.padding(top = 4.dp))
                     T("${Fmt.f0(if (cur > 0) c.n("spot") / cur * 100 else 0.0)} % del capital", subSt(C.muted), Modifier.padding(top = 3.dp))
                 } },
@@ -275,7 +282,7 @@ private fun BfPositions(d: Desk, s: JsonObject) {
             T(titleWithLbl("Posiciones", "${pos.size} abiertas"), titleStyle)
             T("TOCA UNA MONEDA PARA VER SU GRÁFICO", lblStyle())
         }
-        if (pos.isEmpty()) T(if (s.o("capital").o("floorHit") != null) "La mesa tocó el suelo y lo cerró todo." else "Sin posiciones todavía: la mesa abre las tres monedas en cuanto lee los precios de BloFin.", ts(12f, C.muted, mono = true))
+        if (pos.isEmpty()) T(if (s.o("capital").o("floorHit") != null) "La mesa tocó el suelo y lo cerró todo." else if (s.o("selection") != null) "Sin posiciones todavía: la mesa abre las monedas elegidas en cuanto lee los precios de BloFin." else "Sin posiciones todavía: la mesa abre las tres monedas en cuanto lee los precios de BloFin.", ts(12f, C.muted, mono = true))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (p in pos) {
                 val sh = RoundedCornerShape(6.dp)
@@ -330,12 +337,14 @@ private fun BfOps(s: JsonObject) {
                 "cobro" -> Triple(C.rgba(74, 222, 128, .13f), C.green, "COBRO")
                 "pago" -> Triple(C.rgba(248, 113, 113, .13f), C.red, "PAGO")
                 "rebalanceo" -> Triple(C.rgba(245, 176, 65, .13f), C.amber, "REBALANCEO")
+                "seleccion" -> Triple(C.rgba(245, 176, 65, .13f), C.amber, "CAMBIO SEMANAL")
                 else -> Triple(Color(0xFF1E2633), C.muted, type.uppercase(Fmt.ES))
             }
             val amt = e.n("amount")
             val amtTxt = when (type) {
                 "cobro", "pago" -> BfFmt.sUsd4(amt)
                 "cerrar" -> "${Fmt.usd(amt)} (${Fmt.sUsd(e.n("pnl"))})"
+                "seleccion" -> ""
                 else -> Fmt.usd(amt)
             }
             Column(Modifier.fillMaxWidth()
@@ -355,6 +364,43 @@ private fun BfOps(s: JsonObject) {
     }
 }
 
+/** Mesa de 8 monedas: qué monedas ha elegido esta semana y cuánto pagaba cada una. */
+@Composable
+private fun BfSelection(s: JsonObject) {
+    val sel = s.o("selection") ?: return
+    val rows = sel.objs("ranking")
+    Card {
+        CardH(bottom = 8.dp, left = {
+            T("Las ${Fmt.f0(sel.n("top"))} que mejor pagan", ts(17f, C.text, weight = FontWeight.SemiBold))
+        }, right = {
+            T("MEDIA DE ${Fmt.f0(sel.n("lookbackDays"))} DÍAS", lblStyle())
+        })
+        T(buildString {
+            append(sel.t("at")?.let { "Elegidas el ${BfFmt.dm(it)}" } ?: "Todavía sin elegir")
+            sel.t("next")?.let { append(" · próximo cambio ${BfFmt.dm(it)}") }
+        }, ts(12f, C.muted, mono = true), Modifier.padding(bottom = 6.dp))
+        if (rows.isEmpty()) T("Elige al arrancar, con el historial de financiación de BloFin.", ts(12f, C.muted, mono = true))
+        rows.forEachIndexed { i, x ->
+            val chosen = x.b("chosen")
+            val coin = x.s("coin") ?: "?"
+            Row(Modifier.fillMaxWidth()
+                .drawBehind { drawRect(C.border, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+                .padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                T("${i + 1}", ts(12f, C.muted, mono = true), Modifier.width(22.dp))
+                CoinIcon(coin, 20)
+                T(coin, ts(13f, if (chosen) C.text else C.muted, mono = true, weight = FontWeight.Bold), Modifier.weight(1f))
+                T(if (x.has("aprPct")) BfFmt.pct(x.n("aprPct"), 1) else "–", ts(12.5f, C.pn(x.n("aprPct") >= 0), mono = true))
+                T(when {
+                    chosen -> "ELEGIDA"
+                    x.has("enough") && !x.b("enough") -> "SIN 1 MES"
+                    x.n("aprPct") <= 0 -> "NEGATIVA"
+                    else -> "FUERA"
+                }, ts(11f, if (chosen) C.blue else C.muted, mono = true, weight = FontWeight.Bold), Modifier.width(76.dp), align = TextAlign.End)
+            }
+        }
+    }
+}
+
 @Composable
 private fun BfRules(s: JsonObject) {
     val c = s.o("meta").o("config")
@@ -362,7 +408,17 @@ private fun BfRules(s: JsonObject) {
     val band = c.n("rebalanceBand").takeIf { it > 0 } ?: 2.0
     val coins = c.a("coins").mapNotNull { it.s() }.joinToString(", ").ifEmpty { "BTC, ETH, SOL" }
     val f = { v: Double -> Fmt.num(v, 0, 2) }
-    val items = listOf(
+    val rot = c.o("rotation")
+    val items = if (rot != null) listOf(
+        "Qué hace" to "la misma estrategia que la mesa «BloFin» (contado + corto en futuros para cobrar la financiación), pero con más monedas. Cada ${Fmt.f0(rot.n("everyDays"))} días mira cuánto han pagado de media en los últimos ${Fmt.f0(rot.n("lookbackDays"))} días estas ${c.a("coins").size}: $coins, y se queda con las ${Fmt.f0(rot.n("top"))} que mejor pagan.",
+        "Cambio semanal" to "las que salen se cierran y su dinero se reparte entre las que entran; las que siguen no se tocan. Solo entran monedas con un mes entero de historial y con la media positiva; si pagan menos de ${Fmt.f0(rot.n("top"))}, el resto espera en líquido.",
+        "Capital" to "${Fmt.usd(c.n("initialCapital"))}, 1/${Fmt.f0(rot.n("top"))} para cada moneda. De cada parte, dos tercios al contado y un tercio de margen del corto, que va a ${f(L)}x.",
+        "Rebalanceo, liquidación y suelo" to "los mismos que la otra mesa: vuelve a ${f(L)}x si el corto sale de ${f(L / band)}x–${f(L * band)}x, cierra una moneda si su margen baja del ${f(c.n("maintenancePct") * 100)} % y lo cierra todo si el capital cae un ${Fmt.f0(c.n("floorPct") * 100)} %.",
+        "Comisiones simuladas" to "${f(c.n("spotFeePct") * 100)} % al contado y ${f(c.n("perpFeePct") * 100)} % en futuros, también en cada cambio semanal.",
+        "Precios reales, dinero ficticio" to "lee la API pública de BloFin. No hay cuenta, ni clave, ni órdenes.",
+        "Por qué esta regla" to "prueba de tres años (dic. 2023 – dic. 2026) con las 30 monedas más grandes de diciembre de 2023, incluidas las que ya no cotizan. Elegida con el primer año y medio; en el año y medio reservado para comprobar dio un 11,6 % al año, frente al 6,1 % de BTC, ETH y SOL. Gana menos cada año (2024 +21 %, 2025 +15 %, 2026 +8 %) porque la financiación ha bajado.",
+        "Riesgo extra" to "monedas más pequeñas pueden dar subidas bruscas que obligan a rebalancear (en la prueba no hubo liquidaciones a ${f(L)}x)."
+    ) else listOf(
         "Qué hace" to "compra $coins al contado y vende la misma cantidad en futuros perpetuos de BloFin. Lo que gana una pata lo pierde la otra, así que el precio no importa.",
         "De dónde sale la ganancia" to "la financiación. BloFin la liquida cada 8 h (01:00, 09:00 y 17:00 en España en invierno). Si la tasa es positiva, el corto cobra; si es negativa, paga.",
         "Capital" to "${Fmt.usd(c.n("initialCapital"))} repartidos a partes iguales. De cada parte, dos tercios al contado y un tercio de margen del corto, que va a ${f(L)}x.",
@@ -374,7 +430,7 @@ private fun BfRules(s: JsonObject) {
         "Resultado esperado" to "según la prueba de tres años, entre el 2 % y el 13 % al año según el ciclo del mercado, con caídas de menos del 1,5 %. En 2026 la financiación está baja (1,7–5,3 % al año)."
     )
     Card {
-        CardH(left = { T("Reglas de la mesa BloFin", ts(17f, C.text, weight = FontWeight.SemiBold)) })
+        CardH(left = { T(if (rot != null) "Reglas de la mesa BloFin 8 monedas" else "Reglas de la mesa BloFin", ts(17f, C.text, weight = FontWeight.SemiBold)) })
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((k, v) in items) T(buildAnnotatedString {
                 withStyle(sp(C.text, bold = true)) { append("$k: ") }

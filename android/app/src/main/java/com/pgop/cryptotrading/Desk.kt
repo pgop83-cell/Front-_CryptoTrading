@@ -17,7 +17,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
-const val APP_VERSION = "4.4.0"
+const val APP_VERSION = "4.5.0"
 const val POLL_MS = 15000L
 const val MAX_BACKOFF_MS = 120000L
 const val PC_POLL_MS = 3000L
@@ -104,7 +104,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
     /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
-    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; else -> null }
+    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; else -> null }
     private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
 
     // ---- Memecoins grandes: otra estrategia dentro de la de 500, con su propio saldo
@@ -115,9 +115,15 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var bigBusy by mutableStateOf(false)
 
     // ---- Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros); la pinta Blofin.kt
-    fun blofinMode() = deskMode == "blofin"
+    fun blofinMode() = deskMode == "blofin" || deskMode == "blofin8"
+    /** Qué mesa BloFin se mira: "blofin" (BTC, ETH y SOL) o "blofin8" (las 8 monedas que mejor pagan). */
+    fun bfId() = if (deskMode == "blofin8") "blofin8" else "blofin"
     /** Hay mesa BloFin: el PC la anuncia (state.blofin) o existe la foto state/latest-blofin.json. */
     var hasBlofin by mutableStateOf(false)
+    /** Hay mesa BloFin de 8 monedas (state.blofin8 o state/latest-blofin8.json). */
+    var hasBlofin8 by mutableStateOf(false)
+    private fun markBf(id: String) { if (id == "blofin8") hasBlofin8 = true else hasBlofin = true }
+    private fun hasBf(id: String) = if (id == "blofin8") hasBlofin8 else hasBlofin
     var blofin by mutableStateOf<JsonObject?>(null)
     var blofinSource by mutableStateOf("")
 
@@ -130,6 +136,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         if (c != null) { compare = c; if (shadowCap == null) shadowCap = c.n("capital").takeIf { it > 0 } }
         if (deskMode == "main") j.o("capital").n("initial").takeIf { it > 0 }?.let { mainCap = it }
         if (j.o("blofin") != null) hasBlofin = true
+        if (j.o("blofin8") != null) hasBlofin8 = true
     }
 
     fun setDesk(mode: String, newStrat: String = strat) {
@@ -246,10 +253,11 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     suspend fun pollBlofin(): Long {
         val base = pcUrl(); val token = store.token
         val t0 = System.nanoTime()
+        val id = bfId()
         var j: JsonObject? = null; var src = ""
         if (base.isNotEmpty() && token.isNotEmpty()) {
             try {
-                val r = Net.call("GET", "$base/api/state?desk=blofin", token = token)
+                val r = Net.call("GET", "$base/api/state?desk=$id", token = token)
                 if (r.ok && r.body.o("capital") != null) {
                     j = r.body; src = "pc"; pc.alive = true
                     r.body.o("live")?.t("serverNow")?.let { sn -> pc.skew = sn + ((System.nanoTime() - t0) / 2_000_000) - now() }
@@ -258,19 +266,19 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
         if (j == null && !socios.blockFallback()) {
             try {
-                val r = Net.call("GET", "${PAGES}state/latest-blofin.json?t=${now()}")
-                if (r.ok && r.body.o("capital") != null) { j = r.body; src = "foto"; hasBlofin = true }
+                val r = Net.call("GET", "${PAGES}state/latest-$id.json?t=${now()}")
+                if (r.ok && r.body.o("capital") != null) { j = r.body; src = "foto"; markBf(id) }
             } catch (e: Exception) { pushDiag("BLOFIN_FILE_FAIL", e.toString()) }
         }
-        if (!blofinMode()) return 500
+        if (!blofinMode() || bfId() != id) return 500
         if (j != null) {
-            hasBlofin = true
+            markBf(id)
             blofin = j; blofinSource = src
             netState.latency = (System.nanoTime() - t0) / 1_000_000
             netState.lastOk = now(); netState.fails = 0; netState.syncs++
         } else {
             netState.fails++
-            if (!hasBlofin) { setDesk("main"); return 500 }
+            if (!hasBf(id)) { setDesk("main"); return 500 }
         }
         bump()
         return if (j != null) PC_POLL_MS * 2 else backoff(netState.fails)
@@ -278,10 +286,12 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
 
     /** ¿Hay foto de la mesa BloFin? Una consulta al arrancar para enseñar el botón. */
     suspend fun probeBlofin() {
-        try {
-            val r = Net.call("GET", "${PAGES}state/latest-blofin.json?t=${now()}")
-            if (r.ok && r.body.o("capital") != null) { hasBlofin = true; bump() }
-        } catch (_: Exception) { }
+        for (id in listOf("blofin", "blofin8")) {
+            try {
+                val r = Net.call("GET", "${PAGES}state/latest-$id.json?t=${now()}")
+                if (r.ok && r.body.o("capital") != null) { markBf(id); bump() }
+            } catch (_: Exception) { }
+        }
     }
 
     /** Un ciclo del bucle de estado; devuelve la espera hasta el siguiente. */
