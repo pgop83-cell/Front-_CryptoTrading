@@ -292,6 +292,7 @@ private fun PosActions(d: Desk, p: LivePos) {
     Column(Modifier.padding(top = 2.dp)) {
         when {
             p.fictional -> T("Es una compra ficticia del Bot 7 (modo tormenta): no lleva dinero y no se puede ampliar ni vender a mano.", small, Modifier.padding(top = 11.dp))
+            d.ferMode() -> T("La mesa Fer compra y vende sola con sus reglas. No admite órdenes a mano, para que la prueba sea limpia.", small, Modifier.padding(top = 11.dp))
             d.bigMode() -> T("Memecoins grandes es una simulación automática: compra y vende sola, sin botones por posición.", small, Modifier.padding(top = 11.dp))
             d.simMode() -> T("Simulación con ${Fmt.f0(d.simCapital())} $: no tiene botones propios. Lo que hagas en «Con ${Fmt.f0(d.mainCap)} $» se copia aquí en la misma proporción.", small, Modifier.padding(top = 11.dp))
             !d.canTrade() -> T("Para comprar más o vender a mano hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.", small, Modifier.padding(top = 11.dp))

@@ -129,6 +129,15 @@ class ScreensTest {
         d.blofin = parseObj(res("blofin8.json")); d.blofinSource = "foto"; return d }
     @Config(qualifiers = TALL) @Test fun s60_blofin8_pantalla() { val d = bf8Desk(); org.junit.Assert.assertEquals("blofin8", d.deskId()); sec("60-blofin8-pantalla") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
     @Test fun s61_barra_cuatro_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; sec("61-barra-cuatro-mesas") { DeskBar(d) } }
+    /** Mesa Inversiones con una foto generada por el motor del bot (precios inventados). */
+    private fun invDesk(): Desk { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.deskMode = "inversiones"
+        d.blofin = parseObj(res("inversiones.json")); d.blofinSource = "pc"; return d }
+    @Test fun s70_inversiones_pantalla() { val d = invDesk(); shot("70-inversiones-pantalla") { App(d) } }
+    @Config(qualifiers = "w412dp-h5200dp-xhdpi") @Test fun s71_inversiones() { val d = invDesk(); org.junit.Assert.assertEquals("inversiones", d.deskId()); sec("71-inversiones") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); InversionesScreen(d) } } }
+    @Test fun s72_fer_pantalla() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasInv = true; d.deskMode = "fer"
+        d.noteShadow(parseObj("""{"fer":{"id":"fer","capital":100,"since":"2026-12-24T17:00:00Z","paused":false,"reviewedAt":null,"reviewTrades":30,"open":1,"compare":{"principal":{"pnl":-0.89,"pct":-0.89,"closed":4,"meanPct":-1.2},"fer":{"pnl":0.52,"pct":0.52,"closed":1,"meanPct":5.2}}}}""")!!)
+        org.junit.Assert.assertEquals("fer", d.deskId()); org.junit.Assert.assertFalse(d.canAct()); shot("72-fer-pantalla") { App(d) } }
+    @Test fun s73_barra_seis_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; sec("73-barra-seis-mesas") { DeskBar(d) } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
     /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */

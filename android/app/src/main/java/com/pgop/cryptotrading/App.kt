@@ -30,9 +30,11 @@ fun App(d: Desk, scroll: ScrollState = rememberScrollState()) {
             Spacer(Modifier.height(with(density) { headerH.toDp() }))
             val r = d.remote
             val v = d.lastView
-            if (d.view != "log" || d.blofinMode()) DeskBar(d)
+            if (d.view != "log" || d.ownMode()) DeskBar(d)
             if (d.blofinMode()) {
                 BlofinScreen(d)
+            } else if (d.invMode()) {
+                InversionesScreen(d)
             } else if (r == null || v == null) {
                 Card { T("Conectando con el estado del worker…", ts(15f, C.muted)) }
                 if (d.view != "log") { FeedBar(d); EngineBar(d) }
