@@ -1,0 +1,129 @@
+{
+  "_intro": "Mesa Inversiones · SIMULACIÓN con las reglas del documento de Fernando. No hay órdenes reales.",
+  "meta": {
+    "appName": "Mesa Inversiones",
+    "version": "1.0.0-simulado",
+    "mode": "SIMULADO",
+    "currency": "USD",
+    "updatedAt": "2026-12-24T09:54:27.978Z",
+    "startedAt": "2026-12-24T09:54:22.312Z",
+    "config": {
+      "initialCapital": 1000,
+      "btcFeePct": 0.0025,
+      "fundFeePct": 0,
+      "rebalanceBand": 0.05,
+      "minTradePct": 0.02,
+      "refugeSlack": 0.05,
+      "brakePct": 0.25,
+      "maxJumpPct": 0.25
+    },
+    "source": "Yahoo Finance (reserva: Kraken y Nasdaq)"
+  },
+  "capital": {
+    "initial": 1000,
+    "current": 1000,
+    "cash": 1000,
+    "refuge": 0,
+    "invested": 0,
+    "pnlUsd": 0,
+    "pnlPct": 0,
+    "todayPnlUsd": null,
+    "peak": 1000,
+    "drawdownPct": 0,
+    "maxDrawdownPct": 0,
+    "brake": null,
+    "brakeAt": 750
+  },
+  "benchmark": {
+    "name": "S&P 500 (SPY)",
+    "value": 1000,
+    "pnlPct": 0
+  },
+  "market": {
+    "open": false,
+    "lastSession": null,
+    "choiceMonth": null,
+    "choiceAt": null,
+    "lastClose": null
+  },
+  "counters": {
+    "trades": 0,
+    "fees": 0,
+    "dividends": 0
+  },
+  "parts": [
+    {
+      "id": "A",
+      "name": "Los 2 mejores de 5",
+      "weightPct": 30,
+      "holds": [],
+      "ranking": []
+    },
+    {
+      "id": "B",
+      "name": "Los 8 fondos",
+      "weightPct": 30,
+      "holds": [],
+      "tipPct": null,
+      "refuge": null,
+      "ranking": []
+    },
+    {
+      "id": "C",
+      "name": "Rebotes de SPY y QQQ",
+      "weightPct": 20,
+      "signals": [
+        {
+          "sym": "SPY",
+          "inside": false,
+          "rsi": 85.67
+        },
+        {
+          "sym": "QQQ",
+          "inside": false,
+          "rsi": 72.14
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Bitcoin por tercios",
+      "weightPct": 20,
+      "thirds": 0,
+      "pending": false,
+      "close": 46998.78515625,
+      "means": [
+        {
+          "n": 50,
+          "sma": 57750.7,
+          "inside": false
+        },
+        {
+          "n": 100,
+          "sma": 69823.51,
+          "inside": false
+        },
+        {
+          "n": 200,
+          "sma": 68581.84,
+          "inside": false
+        }
+      ]
+    }
+  ],
+  "positions": [],
+  "errors": [],
+  "fernando": {
+    "from": "2027-01-04T21:00:00.000Z",
+    "rows": [],
+    "now": null
+  },
+  "events": [],
+  "equityCurve": [
+    {
+      "time": "2026-12-24T09:54:27.978Z",
+      "equity": 1000,
+      "spy": 1000
+    }
+  ]
+}
