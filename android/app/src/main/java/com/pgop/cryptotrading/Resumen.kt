@@ -584,7 +584,7 @@ fun SentinelCard(d: Desk, v: View) {
                     append(if (active) "TORMENTA ACTIVA" else "VIGILANCIA PREVENTIVA")
                 }, ts(12.5f, C.text, mono = true, lh = 1.5f))
                 T(desc, ts(14f, C.text, lh = 1.5f), Modifier.padding(top = 6.dp))
-                if (d.pcLive() && d.store.token.isNotEmpty() && active && !d.simMode()) {
+                if (d.pcLive() && d.store.token.isNotEmpty() && active && d.deskMode == "main") {
                     var ask by remember { mutableStateOf(false) }
                     Btn("☀ Salir de tormenta", BtnKind.GREEN, Modifier.padding(top = 8.dp), enabled = !d.pc.busy) { ask = true }
                     if (ask) ConfirmDialog("¿Salir del modo tormenta ahora? El bot volverá a comprar (simulado) y el nuevo suelo será un 10 % por debajo del saldo actual.",
@@ -625,8 +625,8 @@ fun FeedBar(d: Desk) {
         btns.add { m -> Btn(if (d.paused) "▶ Reanudar auto-refresco" else "❚❚ Pausar auto-refresco", if (d.paused) BtnKind.AMBER else BtnKind.GREEN, m, size = 13f, minHeight = 44.dp) { d.setPausedTo(!d.paused) } }
         btns.add { m -> Btn("⚡ Actualizar ahora", BtnKind.AMBER, m, size = 13f, minHeight = 44.dp) { d.toast("Actualizando…"); d.refreshNow() } }
         if (!on) btns.add { m -> Btn("▶ Ejecutar 1 ciclo", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp) { d.launchWorker() } }
-        if (on && !d.simMode()) btns.add { m -> Btn(if (paused) "Encender bot" else "Apagar bot", if (paused) BtnKind.GREEN else BtnKind.AMBER, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> PowerIcon(c) }) { d.pcControl(if (paused) "resume" else "pause") } }
-        if (on && !paused && !d.simMode()) btns.add { m -> Btn("Buscar ahora", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> RefreshIcon(c) }) { d.pcControl("scan-now") } }
+        if (on && d.deskMode == "main") btns.add { m -> Btn(if (paused) "Encender bot" else "Apagar bot", if (paused) BtnKind.GREEN else BtnKind.AMBER, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> PowerIcon(c) }) { d.pcControl(if (paused) "resume" else "pause") } }
+        if (on && !paused && d.deskMode == "main") btns.add { m -> Btn("Buscar ahora", BtnKind.PLAIN, m, size = 13f, minHeight = 44.dp, enabled = !d.pc.busy, icon = { c -> RefreshIcon(c) }) { d.pcControl("scan-now") } }
         Grid2(items = btns)
     }
 }
@@ -681,21 +681,28 @@ fun DeskBar(d: Desk) {
     val hasSim = d.shadowCap != null || d.simMode()
     val hasBf = d.hasBlofin || d.deskMode == "blofin"
     val hasBf8 = d.hasBlofin8 || d.deskMode == "blofin8"
-    if (!hasSim && !hasBf && !hasBf8) return
+    val hasFer = d.hasFer || d.ferMode()
+    val hasInv = d.hasInv || d.invMode()
+    if (!hasSim && !hasBf && !hasBf8 && !hasFer && !hasInv) return
     val sim = d.simMode()
     val bf = d.blofinMode()
     val cap = d.simCapital()
     val sh = RoundedCornerShape(12.dp)
-    Column(Modifier.fillMaxWidth().clip(sh).background(C.panel).border(1.dp, if (sim || bf) C.rgba(245, 176, 65, .55f) else C.border, sh).padding(14.dp),
+    Column(Modifier.fillMaxWidth().clip(sh).background(C.panel).border(1.dp, if (d.deskMode != "main") C.rgba(245, 176, 65, .55f) else C.border, sh).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val opts = ArrayList<Pair<String, String>>()
         opts.add("main" to "CON ${Fmt.f0(d.mainCap)} $")
         if (hasSim) opts.add("sim" to "CON ${Fmt.f0(cap)} $ · SIM")
         if (hasBf) opts.add("blofin" to "BLOFIN · SIM")
         if (hasBf8) opts.add("blofin8" to "BLOFIN 8 · SIM")
-        Seg(opts, d.deskMode, Modifier.fillMaxWidth(),
-            size = if (opts.size > 3) 10.5f else if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
+        if (hasFer) opts.add("fer" to "FER · SIM")
+        if (hasInv) opts.add("inversiones" to "INVERSIONES")
+        // Con más de 3 mesas, en varias filas para que los nombres se lean y se puedan tocar.
+        Seg(opts, d.deskMode, Modifier.fillMaxWidth(), cols = if (opts.size <= 3) 0 else if (opts.size == 4) 2 else 3,
+            size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
         if (bf) { BlofinNote(d); return@Column }
+        if (d.invMode()) { InversionesNote(d); return@Column }
+        if (d.ferMode()) { FerNote(d); return@Column }
         if (sim && (d.big != null || d.bigMode())) {
             Seg(listOf("same" to "MISMAS REGLAS", "big" to "MEMECOINS GRANDES"), d.strat, Modifier.fillMaxWidth(),
                 size = 12f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk("sim", it) }
@@ -711,6 +718,8 @@ fun DeskBar(d: Desk) {
                 if (hasSim) append(" · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $")
                 if (hasBf || hasBf8) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
                 if (hasBf8) append(" (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)")
+                if (hasFer) append(" · «Fer» son memecoins con lo mejor de Fernando y lo nuestro")
+                if (hasInv) append(" · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo")
                 append(".")
             }
         }, ts(13f, C.muted, lh = 1.45f))
@@ -728,6 +737,33 @@ fun DeskBar(d: Desk) {
             }, ts(12.5f, C.text, mono = true, lh = 1.6f))
         }
     }
+}
+
+/** Qué es la mesa Fer, cómo va frente a la principal y su botón de encender (mismos textos que la web). */
+@Composable
+fun FerNote(d: Desk) {
+    val f = d.fer
+    T(buildAnnotatedString {
+        withStyle(sp(C.amber, bold = true)) { append("Mesa Fer · simulación") }
+        append(" · memecoins con nuestra regla más estricta y lo mejor del documento de Fernando: pide vendedores distintos para no caer en monedas de las que no se puede salir, no repite un nombre con el que ya perdió y cobra comisiones más reales. Tiene su propio saldo.")
+    }, ts(13f, C.muted, lh = 1.45f))
+    val stop = if (f.n("reviewTrades") > 0) " A las ${Fmt.f0(f.n("reviewTrades"))} ventas, si pierde de media, se apaga sola." else ""
+    T("Ninguna de las dos reglas ha demostrado ganar con el histórico: es una prueba.$stop", ts(13f, C.muted, lh = 1.45f))
+    if (f == null) return
+    val paused = f.b("paused")
+    val mine = f.o("compare").o("fer"); val main = f.o("compare").o("principal")
+    if (mine != null && main != null) T(buildAnnotatedString {
+        f.t("since")?.let { withStyle(sp(C.muted)) { append("DESDE ${java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(it))}\n") } }
+        for ((name, x) in listOf("FER" to mine, "PRINCIPAL" to main)) {
+            append("$name: "); withStyle(sp(C.pn(x.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(x.n("pnl"))) }
+            append(" (${if (x.has("pct")) Fmt.sPct(x.n("pct")) else "–"}) · ${if (x.n("closed") == 1.0) "1 venta" else "${Fmt.f0(x.n("closed"))} ventas"}")
+            if (x.has("meanPct")) append(", media ${Fmt.sPct(x.n("meanPct"))}")
+            append("\n")
+        }
+        withStyle(sp(if (paused) C.amber else C.green, bold = true)) { append(if (!paused) "EN MARCHA" else if (f.has("reviewedAt")) "APAGADA POR EL FRENO DE LAS 30 VENTAS" else "APAGADA") }
+    }, ts(12.5f, C.text, mono = true, lh = 1.6f))
+    if (d.canTrade()) Btn(if (d.bigBusy) "…" else if (paused) "Encender la mesa Fer" else "Apagar la mesa Fer", if (paused) BtnKind.GREEN else BtnKind.AMBER,
+        Modifier.fillMaxWidth(), size = 13f, minHeight = 44.dp, enabled = !d.bigBusy, icon = { c -> PowerIcon(c) }) { d.toggleBig() }
 }
 
 /** Qué hace la simulación de memecoins grandes, cómo va y su botón de encender (mismos textos que la web). */

@@ -104,7 +104,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
     /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
-    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; else -> null }
+    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; "fer" -> "fer"; "inversiones" -> "inversiones"; else -> null }
     private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
 
     // ---- Memecoins grandes: otra estrategia dentro de la de 500, con su propio saldo
@@ -114,16 +114,31 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var big by mutableStateOf<JsonObject?>(null)
     var bigBusy by mutableStateOf(false)
 
+    // ---- Mesa Fer (simulada): memecoins con lo mejor de Fernando y lo nuestro; se pinta como la principal
+    fun ferMode() = deskMode == "fer"
+    /** Resumen de la mesa Fer (state.fer): saldo frente a la principal, encendida o apagada. */
+    var fer by mutableStateOf<JsonObject?>(null)
+    var hasFer by mutableStateOf(false)
+
+    // ---- Mesa Inversiones (simulada): fondos, oro, bonos y bitcoin; la pinta Inversiones.kt
+    fun invMode() = deskMode == "inversiones"
+    var hasInv by mutableStateOf(false)
+    /** Lo que dice el PC cuando la mesa no puede dar datos (preparándose o parada). */
+    var invError by mutableStateOf("")
+    /** Mesas con pantalla propia: no usan la de memecoins. */
+    fun ownMode() = blofinMode() || invMode()
+
     // ---- Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros); la pinta Blofin.kt
     fun blofinMode() = deskMode == "blofin" || deskMode == "blofin8"
-    /** Qué mesa BloFin se mira: "blofin" (BTC, ETH y SOL) o "blofin8" (las 8 monedas que mejor pagan). */
-    fun bfId() = if (deskMode == "blofin8") "blofin8" else "blofin"
+    /** Qué mesa con pantalla propia se mira: "blofin" (BTC, ETH y SOL), "blofin8" (las 8 monedas que mejor pagan) o "inversiones". */
+    fun bfId() = if (ownMode()) deskMode else "blofin"
     /** Hay mesa BloFin: el PC la anuncia (state.blofin) o existe la foto state/latest-blofin.json. */
     var hasBlofin by mutableStateOf(false)
     /** Hay mesa BloFin de 8 monedas (state.blofin8 o state/latest-blofin8.json). */
     var hasBlofin8 by mutableStateOf(false)
-    private fun markBf(id: String) { if (id == "blofin8") hasBlofin8 = true else hasBlofin = true }
-    private fun hasBf(id: String) = if (id == "blofin8") hasBlofin8 else hasBlofin
+    private fun markBf(id: String) { when (id) { "blofin8" -> hasBlofin8 = true; "fer" -> hasFer = true; "inversiones" -> hasInv = true; else -> hasBlofin = true } }
+    private fun hasBf(id: String) = when (id) { "blofin8" -> hasBlofin8; "fer" -> hasFer; "inversiones" -> hasInv; else -> hasBlofin }
+    /** Estado de la mesa con pantalla propia que se está viendo (BloFin, BloFin 8 o Inversiones). */
     var blofin by mutableStateOf<JsonObject?>(null)
     var blofinSource by mutableStateOf("")
 
@@ -137,6 +152,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         if (deskMode == "main") j.o("capital").n("initial").takeIf { it > 0 }?.let { mainCap = it }
         if (j.o("blofin") != null) hasBlofin = true
         if (j.o("blofin8") != null) hasBlofin8 = true
+        j.o("fer")?.let { fer = it; hasFer = true }
+        if (j.o("inversiones") != null) hasInv = true
     }
 
     fun setDesk(mode: String, newStrat: String = strat) {
@@ -214,7 +231,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
             // Bot sin memecoins grandes todavía: se vuelve a la copia de la principal.
             if (res.status == 404 && bigMode()) { setDesk("sim", "same"); return false }
             // Esta cuenta no tiene simulación con otro capital: de vuelta a la de verdad.
-            if (res.status == 404 && simMode()) { setDesk("main"); return false }
+            if (res.status == 404 && (simMode() || ferMode())) { setDesk("main"); return false }
             pc.needsKey = false; pc.alive = true
             if (res.status != 304) {
                 if (!res.ok) throw IllegalStateException("HTTP ${res.status}")
@@ -249,7 +266,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
     }
 
-    /** Mesa BloFin: del PC (con la clave) o de la foto publicada state/latest-blofin.json. */
+    /** Mesas con pantalla propia (BloFin, BloFin 8, Inversiones): del PC (con la clave) o de la foto state/latest-<id>.json. */
     suspend fun pollBlofin(): Long {
         val base = pcUrl(); val token = store.token
         val t0 = System.nanoTime()
@@ -262,6 +279,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
                     j = r.body; src = "pc"; pc.alive = true
                     r.body.o("live")?.t("serverNow")?.let { sn -> pc.skew = sn + ((System.nanoTime() - t0) / 2_000_000) - now() }
                 }
+                if (id == "inversiones") invError = if (r.status == 503) r.err() else ""
             } catch (e: Exception) { pushDiag("BLOFIN_PC_FAIL", e.toString()) }
         }
         if (j == null && !socios.blockFallback()) {
@@ -270,7 +288,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
                 if (r.ok && r.body.o("capital") != null) { j = r.body; src = "foto"; markBf(id) }
             } catch (e: Exception) { pushDiag("BLOFIN_FILE_FAIL", e.toString()) }
         }
-        if (!blofinMode() || bfId() != id) return 500
+        if (!ownMode() || bfId() != id) return 500
         if (j != null) {
             markBf(id)
             blofin = j; blofinSource = src
@@ -284,9 +302,9 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         return if (j != null) PC_POLL_MS * 2 else backoff(netState.fails)
     }
 
-    /** ¿Hay foto de la mesa BloFin? Una consulta al arrancar para enseñar el botón. */
+    /** ¿Hay foto de las otras mesas? Una consulta al arrancar para enseñar el botón. */
     suspend fun probeBlofin() {
-        for (id in listOf("blofin", "blofin8")) {
+        for (id in listOf("blofin", "blofin8", "fer", "inversiones")) {
             try {
                 val r = Net.call("GET", "${PAGES}state/latest-$id.json?t=${now()}")
                 if (r.ok && r.body.o("capital") != null) { markBf(id); bump() }
@@ -297,7 +315,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     /** Un ciclo del bucle de estado; devuelve la espera hasta el siguiente. */
     suspend fun pollState(): Long {
         loadEndpoint(false)
-        if (blofinMode()) return pollBlofin()
+        if (ownMode()) return pollBlofin()
         if (pollPc()) {
             netState.latency = pc.latency; netState.lastOk = pc.lastOk; netState.fails = 0; netState.syncs++
             bump()
@@ -311,7 +329,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         val asked = deskId()
         val t0 = System.nanoTime()
         try {
-            val file = if (bigMode()) "latest-grandes-${simCapital().toLong()}" else if (simMode()) "latest-${simCapital().toLong()}" else "latest"
+            val file = if (ferMode()) "latest-fer" else if (bigMode()) "latest-grandes-${simCapital().toLong()}" else if (simMode()) "latest-${simCapital().toLong()}" else "latest"
             val res = Net.call("GET", "${PAGES}state/$file.json?t=${now()}")
             if (asked != deskId()) return 200
             if (!res.ok) throw IllegalStateException("HTTP ${res.status}")
@@ -645,7 +663,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun pcControl(action: String) {
         val base = pcUrl(); val token = store.token
         if (base.isEmpty() || !pcLive()) { toast("El PC de casa no responde ahora mismo."); return }
-        if (blofinMode()) { toast("La mesa BloFin es una simulación automática: no tiene botones."); return }
+        if (ownMode()) { toast("Esta mesa es una simulación automática: no tiene botones."); return }
+        if (ferMode()) { toast("La mesa Fer se enciende y se apaga con su propio botón, arriba."); return }
         if (simMode()) { toast("La simulación con ${Fmt.f0(simCapital())} $ no tiene botones propios: copia la de ${Fmt.f0(mainCap)} $."); return }
         if (token.isEmpty()) { openRules(); pcFeedback = "Escribe la clave del PC para usar los botones del bot."; return }
         pc.busy = true; bump()
@@ -671,21 +690,24 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
     }
 
-    /** Enciende o apaga memecoins grandes; la mesa de verdad no cambia. */
+    /** Enciende o apaga la mesa que se mira (Fer o memecoins grandes); la de verdad no cambia. */
     fun toggleBig() {
-        val b = big ?: return
+        val isFer = ferMode()
+        val b = (if (isFer) fer else big) ?: return
+        val name = if (isFer) "Mesa Fer" else "Memecoins grandes"
         if (bigBusy) return
         if (!canTrade()) { toast("El PC de casa no responde ahora mismo."); return }
         bigBusy = true
         scope?.launch {
             try {
-                val res = Net.call("POST", "${pcUrl()}/api/control?desk=grandes", mapOf("action" to if (b.b("paused")) "resume" else "pause", "device" to deviceLabel()), store.token)
+                val res = Net.call("POST", "${pcUrl()}/api/control?desk=${if (isFer) "fer" else "grandes"}", mapOf("action" to if (b.b("paused")) "resume" else "pause", "device" to deviceLabel()), store.token)
                 if (!res.ok) toast(res.err())
                 else {
                     val paused = res.body.b("paused")
-                    big = b.with("paused" to paused, "since" to (b.s("since") ?: if (paused) null else res.body.s("pausedChangedAt")))
+                    val upd = b.with("paused" to paused, "since" to (b.s("since") ?: if (paused) null else res.body.s("pausedChangedAt")))
+                    if (isFer) fer = upd else big = upd
                     pc.etag = null
-                    toast(if (paused) "Memecoins grandes apagada: no compra; vigila lo abierto hasta venderlo." else "Memecoins grandes encendida (simulación).")
+                    toast(if (paused) "$name apagada: no compra; vigila lo abierto hasta venderlo." else "$name encendida (simulación).")
                 }
             } catch (e: Exception) {
                 toast("No se pudo contactar con el PC. Prueba de nuevo en un momento.")
