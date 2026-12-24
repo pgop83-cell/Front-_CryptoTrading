@@ -30,30 +30,36 @@
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
   const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
 
-  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|blofin|blofin8 (la abre openPosTab)
+  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|fer|blofin|blofin8 (la abre openPosTab)
   const PAGE = (() => {
     const q = new URLSearchParams(location.search);
     const id = q.get("pos"), mesa = q.get("mesa");
-    return id ? { id, mesa: ["sim", "grandes", "blofin", "blofin8"].includes(mesa) ? mesa : "main" } : null;
+    return id ? { id, mesa: ["sim", "grandes", "fer", "blofin", "blofin8"].includes(mesa) ? mesa : "main" } : null;
   })();
 
   // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const savedDesk = localStorage.getItem(STORAGE_DESK_KEY);
-  const desk = { mode: ["sim", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null };
+  const desk = { mode: ["sim", "fer", "inversiones", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null, fer: null, ferFile: false, inversiones: null, inversionesFile: false, inversionesError: "" };
   if (PAGE) desk.mode = PAGE.mesa === "grandes" ? "sim" : PAGE.mesa;
   const simMode = () => desk.mode === "sim";
+  /** Mesa Fer (simulada): memecoins con lo mejor de Fernando y lo nuestro. Se pinta como la principal, sin órdenes a mano. */
+  const ferMode = () => desk.mode === "fer";
   /** Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros), la pinta blofin.js. */
   const blofinMode = () => desk.mode === "blofin" || desk.mode === "blofin8";
-  /** Qué mesa BloFin se mira: "blofin" (BTC, ETH y SOL) o "blofin8" (las 8 que mejor pagan). */
-  const bfId = () => (desk.mode === "blofin8" ? "blofin8" : "blofin");
-  const bfFileKey = (id = bfId()) => (id === "blofin8" ? "blofin8File" : "blofinFile");
+  /** Mesa Inversiones (simulada): fondos, oro, bonos y bitcoin, la pinta inversiones.js. */
+  const invMode = () => desk.mode === "inversiones";
+  /** Mesas con pantalla propia (no usan la de memecoins). */
+  const ownMode = () => blofinMode() || invMode();
+  /** Qué mesa con pantalla propia se mira: "blofin" (BTC, ETH y SOL), "blofin8" (las 8 que mejor pagan) o "inversiones". */
+  const bfId = () => (ownMode() ? desk.mode : "blofin");
+  const bfFileKey = (id = bfId()) => `${id}File`;
   // Dentro de la ventana de 500: copia de la principal o memecoins grandes (otra estrategia, otro saldo)
   const STORAGE_STRAT_KEY = "cryptotrading_strat_v1";
   desk.strat = localStorage.getItem(STORAGE_STRAT_KEY) === "big" ? "big" : "same";
   if (PAGE) desk.strat = PAGE.mesa === "grandes" ? "big" : "same";
   const bigMode = () => simMode() && desk.strat === "big";
-  const deskParam = () => (bigMode() ? "grandes" : "sombra");
+  const deskParam = () => (ferMode() ? "fer" : bigMode() ? "grandes" : "sombra");
   const simCapital = () => (desk.shadow && desk.shadow.capital) || 500;
   const net = {
     state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
@@ -215,7 +221,7 @@
         return false;
       }
       const auth = { Authorization: `Bearer ${token}` };
-      const res = await fetchWithTimeout(`${base}/api/state${simMode() ? `?desk=${deskParam()}` : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
+      const res = await fetchWithTimeout(`${base}/api/state${simMode() || ferMode() ? `?desk=${deskParam()}` : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
       if (res.status === 401 || res.status === 429) {
         pc.needsKey = true; pc.alive = true; pc.info = null;
         // Sesión de socio caducada: socios.js vuelve a pedir usuario y contraseña.
@@ -224,7 +230,7 @@
       }
       if (res.status === 409) { pc.alive = true; pc.info = null; return false; }   // socio sin bienvenida
       if (res.status === 404 && bigMode()) { setDesk("sim", "same"); return false; }   // bot sin memecoins grandes todavía
-      if (res.status === 404 && simMode()) { setDesk("main"); return false; }       // esta cuenta no tiene simulación con otro capital
+      if (res.status === 404 && (simMode() || ferMode())) { setDesk("main"); return false; }       // esta cuenta no tiene esa simulación
       pc.needsKey = false;
       pc.alive = true;
       if (res.status !== 304) {
@@ -261,7 +267,7 @@
     }
   }
 
-  /** Mesa BloFin (o la de 8 monedas): del PC (con la clave) o de la foto publicada state/latest-<id>.json. */
+  /** Mesas con pantalla propia (BloFin, BloFin 8 monedas, Inversiones): del PC (con la clave) o de la foto publicada state/latest-<id>.json. */
   async function pollBlofin() {
     const base = pcUrl(), token = pcConfig().token;
     const t0 = performance.now();
@@ -276,6 +282,7 @@
           pc.alive = true;
           if (j.live && j.live.serverNow) pc.skew = Date.parse(j.live.serverNow) + (performance.now() - t0) / 2 - Date.now();
         }
+        if (id === "inversiones") desk.inversionesError = res.status === 503 ? String((await res.json().catch(() => ({}))).error || "") : "";
       } catch (err) { pushDiag("BLOFIN_PC_FAIL", String(err)); }
     }
     if (!j && !(window.CTSocios && window.CTSocios.blockFallback())) {
@@ -284,7 +291,7 @@
         if (res.ok) { j = await res.json(); source = "foto"; desk[bfFileKey(id)] = true; }
       } catch (err) { pushDiag("BLOFIN_FILE_FAIL", String(err)); }
     }
-    if (!blofinMode() || bfId() !== id) return false;
+    if (!ownMode() || bfId() !== id) return false;
     if (j) {
       desk.blofinCompare = j.compare || null;
       net.state.latency = Math.round(performance.now() - t0);
@@ -292,18 +299,19 @@
       net.state.fails = 0;
       net.state.syncs++;
       if (PAGE) { pm.bf = j; pm.bfPc = source === "pc"; renderPm(); }
+      else if (invMode()) window.CTInversiones.render(j, { source });
       else if (window.CTBlofin) window.CTBlofin.render(j, { source, nowFn: () => Date.now() + (source === "pc" ? pc.skew : 0) });
     } else {
       net.state.fails++;
-      if (!desk[bfFileKey(id)] && !desk[id]) { setDesk("main"); return false; }   // no hay mesa BloFin que mirar
+      if (!desk[bfFileKey(id)] && !desk[id]) { setDesk("main"); return false; }   // no hay mesa que mirar
     }
     renderDeskBar();
     return !!j;
   }
 
-  /** ¿Hay mesas BloFin publicadas? Una consulta al arrancar para enseñar los botones. */
+  /** ¿Hay más mesas publicadas (BloFin, Fer, Inversiones)? Una consulta al arrancar para enseñar los botones. */
   async function probeBlofin() {
-    for (const id of ["blofin", "blofin8"]) {
+    for (const id of ["blofin", "blofin8", "fer", "inversiones"]) {
       try {
         const res = await fetchWithTimeout(`./state/latest-${id}.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) { desk[bfFileKey(id)] = true; renderDeskBar(); }
@@ -314,7 +322,7 @@
   async function pollState() {
     if (ui.paused || document.hidden) return;
     await loadEndpoint(false);
-    if (blofinMode()) {
+    if (ownMode()) {
       const ok = await pollBlofin();
       renderEngine();
       if (!ui.paused) schedule("state", pollState, ok ? PC_POLL_MS * 2 : backoff(net.state.fails));
@@ -338,7 +346,7 @@
     }
     const t0 = performance.now();
     try {
-      const res = await fetchWithTimeout(`./state/${bigMode() ? `latest-grandes-${simCapital()}` : simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetchWithTimeout(`./state/${ferMode() ? "latest-fer" : bigMode() ? `latest-grandes-${simCapital()}` : simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const parsed = await res.json();
       if (simMode()) desk.fileOk = true;
@@ -556,6 +564,8 @@
     if (j.compare && j.compare.capital) desk.compare = j.compare;
     if (j.blofin) desk.blofin = j.blofin;
     if (j.blofin8) desk.blofin8 = j.blofin8;
+    if (j.fer) desk.fer = j.fer;
+    if (j.inversiones) desk.inversiones = j.inversiones;
   }
 
   function setDesk(mode, strat = desk.strat) {
@@ -573,9 +583,10 @@
     pc.etag = null;
     live = { key: null, prices: {}, highs: {}, points: [], logs: [] };
     if (typeof closePosModal === "function" && !$("posModal").hidden) closePosModal();
-    document.body.classList.toggle("desk-sim", simMode());
-    document.body.classList.toggle("desk-blofin", blofinMode());
+    document.body.classList.toggle("desk-sim", simMode() || ferMode());
+    document.body.classList.toggle("desk-blofin", ownMode());
     if (window.CTBlofin) window.CTBlofin.clear();
+    if (window.CTInversiones) window.CTInversiones.clear();
     desk.blofinCompare = null;
     renderDeskBar();
     renderPcControls();
@@ -593,23 +604,27 @@
   function renderDeskBar() {
     const bar = $("deskBar");
     if (!bar) return;
-    if (remote && !simMode() && n(remote.capital.initial) > 0) desk.mainCap = n(remote.capital.initial);
-    document.body.classList.toggle("desk-sim", simMode());
-    document.body.classList.toggle("desk-blofin", blofinMode());
+    if (remote && desk.mode === "main" && n(remote.capital.initial) > 0) desk.mainCap = n(remote.capital.initial);
+    document.body.classList.toggle("desk-sim", simMode() || ferMode());
+    document.body.classList.toggle("desk-blofin", ownMode());
     const hasSim = !!desk.shadow || desk.fileOk;
     const hasBlofin = !!desk.blofin || desk.blofinFile;
     const hasBlofin8 = !!desk.blofin8 || desk.blofin8File;
-    bar.hidden = !hasSim && !hasBlofin && !hasBlofin8 && !simMode() && !blofinMode();
+    const hasFer = !!desk.fer || desk.ferFile;
+    const hasInv = !!desk.inversiones || desk.inversionesFile;
+    bar.hidden = !hasSim && !hasBlofin && !hasBlofin8 && !hasFer && !hasInv && desk.mode === "main";
     if (bar.hidden) return;
     const cap = simCapital();
     const sw = $("deskSwitch");
-    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]'), bf8 = sw.querySelector('[data-desk="blofin8"]');
+    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]'), bf8 = sw.querySelector('[data-desk="blofin8"]'), fer = sw.querySelector('[data-desk="fer"]'), inv = sw.querySelector('[data-desk="inversiones"]');
     main.textContent = `CON ${nf0.format(desk.mainCap)} $`;
     sim.textContent = `CON ${nf0.format(cap)} $ · SIMULACIÓN`;
     sim.hidden = !hasSim && !simMode();
     if (bf) bf.hidden = !hasBlofin && desk.mode !== "blofin";
     if (bf8) bf8.hidden = !hasBlofin8 && desk.mode !== "blofin8";
-    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, desk.mode === "blofin"], [bf8, desk.mode === "blofin8"]]) {
+    if (fer) fer.hidden = !hasFer && !ferMode();
+    if (inv) inv.hidden = !hasInv && !invMode();
+    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, desk.mode === "blofin"], [bf8, desk.mode === "blofin8"], [fer, ferMode()], [inv, invMode()]]) {
       if (!b) continue;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
@@ -622,13 +637,15 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     }
-    renderBigButton(big);
+    renderBigButton();
     if (blofinMode()) { setHTML("deskNote", blofinNote()); return; }
+    if (invMode()) { setHTML("deskNote", invNote()); return; }
+    if (ferMode()) { setHTML("deskNote", ferNote(desk.fer)); return; }
     if (bigMode()) { setHTML("deskNote", bigNote(big, cap)); return; }
     const c = desk.compare;
     let html = simMode()
       ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
-      : `<b>Bot de verdad</b> (el que corre en el PC)${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}.`;
+      : `<b>Bot de verdad</b> (el que corre en el PC)${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}${hasFer ? " · «Fer» son memecoins con lo mejor de Fernando y lo nuestro" : ""}${hasInv ? " · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo" : ""}.`;
     if (c && c.principal && c.sombra) {
       const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
       const d = new Date(c.since);
@@ -665,6 +682,27 @@
     return html;
   }
 
+  /** Qué es la mesa Fer y cómo va frente a la principal desde el mismo día. */
+  function ferNote(f) {
+    let html = `<b class="amber">Mesa Fer · simulación</b> · memecoins con nuestra regla más estricta y lo mejor del documento de Fernando: pide vendedores distintos para no caer en monedas de las que no se puede salir, no repite un nombre con el que ya perdió y cobra comisiones más reales. Tiene su propio saldo.`;
+    html += `<div class="muted">Ninguna de las dos reglas ha demostrado ganar con el histórico: es una prueba.${f ? ` A las ${nf0.format(n(f.reviewTrades, 30))} ventas, si pierde de media, se apaga sola.` : ""}</div>`;
+    if (!f || !f.compare) return html;
+    const d = new Date(f.since);
+    const since = isNaN(d) ? "" : d.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const p = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
+    const side = (name, x) => `<span>${name}: <b class="${n(x.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(x.pnl))}${f2(n(x.pnl))} $</b> (${p(x.pct)}) · ${n(x.closed) === 1 ? "1 venta" : `${nf0.format(n(x.closed))} ventas`}${x.meanPct == null ? "" : `, media ${p(x.meanPct)}`}</span>`;
+    return `${html}<div class="desk-compare mono"><span class="lbl">DESDE ${esc(since)}</span>${side("FER", f.compare.fer)}${side("PRINCIPAL", f.compare.principal)}
+      <b class="${f.paused ? "amber" : "pos"}">${f.paused ? (f.reviewedAt ? "APAGADA POR EL FRENO DE LAS 30 VENTAS" : "APAGADA") : "EN MARCHA"}</b></div>`;
+  }
+
+  function invNote() {
+    const has = window.CTInversiones && window.CTInversiones.data;
+    let html = `<b class="amber">Mesa Inversiones · simulación</b> · la parte de inversión del documento de Fernando, copiada tal cual: fondos de bolsa, oro, bonos y bitcoin. Decide una vez al día y es para meses, no para horas. Precios reales, sin dinero ni órdenes.`;
+    if (desk.inversionesError) html += `<div class="neg">${esc(desk.inversionesError)}</div>`;
+    else if (!has) html += `<div class="muted">Cargando los datos…</div>`;
+    return html;
+  }
+
   /** Qué hace la simulación de memecoins grandes, cómo va y qué dio con el histórico. */
   function bigNote(big, cap) {
     let html = `<b class="amber">Memecoins grandes · simulación con ${nf0.format(cap)} $</b> · solo monedas conocidas (BONK, WIF, TRUMP, PENGU…). Compra cuando una cae un 8 % o más en 1 h y el SOL no sube en 24 h. Vende con stop del −20 %, trailing desde +30 % (−5 %) o a las 72 h. Tiene su propio saldo y no copia a la otra.`;
@@ -679,17 +717,20 @@
       <span>${n(big.open)} abiertas · ${n(big.closed)} cerradas</span><b class="${big.paused ? "amber" : "pos"}">${big.paused ? "APAGADA" : "EN MARCHA"}</b></div>`;
   }
 
-  function renderBigButton(big) {
-    const b = $("btnBig");
-    b.hidden = !bigMode() || !big || !pcLive() || !pcConfig().token;
+  /** Mesa con su propio botón de encender y apagar: Fer o memecoins grandes. */
+  const switchable = () => (ferMode() ? { info: desk.fer, name: "la mesa Fer" } : bigMode() ? { info: desk.shadow && desk.shadow.big, name: "memecoins grandes" } : null);
+
+  function renderBigButton() {
+    const b = $("btnBig"), t = switchable(), big = t && t.info;
+    b.hidden = !big || !pcLive() || !pcConfig().token;
     if (b.hidden || b.disabled) return;
-    b.textContent = big.paused ? "▶ Encender memecoins grandes" : "⏻ Apagar memecoins grandes";
+    b.textContent = `${big.paused ? "▶ Encender" : "⏻ Apagar"} ${t.name}`;
     b.classList.toggle("btn-green", !!big.paused);
     b.classList.toggle("btn-amber-o", !big.paused);
   }
 
   async function toggleBig() {
-    const big = desk.shadow && desk.shadow.big, b = $("btnBig");
+    const t = switchable(), big = t && t.info, b = $("btnBig");
     if (!big || b.disabled) return;
     b.disabled = true;
     b.textContent = "…";
@@ -711,11 +752,11 @@
 
   function render() {
     if (PAGE) {
-      if (remote && !blofinMode()) { lastView = computeView(); renderPm(); }
+      if (remote && !ownMode()) { lastView = computeView(); renderPm(); }
       return;
     }
     renderDeskBar();
-    if (!remote || blofinMode()) return;
+    if (!remote || ownMode()) return;
     const v = computeView();
     renderHeader(v);
     renderSentinel(v);
@@ -1663,7 +1704,7 @@
   /** Quién puede mandar órdenes: hace falta el PC conectado y la clave o la sesión de socio. */
   function canTrade() { return pcLive() && !!pcConfig().token; }
   /** Botones de comprar y vender: solo en la mesa de verdad (la simulación copia lo que hagas en ella). */
-  function canAct() { return canTrade() && !simMode() && !blofinMode(); }
+  function canAct() { return canTrade() && desk.mode === "main"; }
 
   function renderPosModal(v) {
     if (!pm.id || $("posModal").hidden) return;
@@ -1730,7 +1771,7 @@
 
   // ---- ficha de una operación cerrada: gráfica del diario y explicación (Gemini en el PC)
   async function pcApi(method, pathq, body, timeoutMs) {
-    if (simMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=${deskParam()}`;
+    if (simMode() || ferMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=${deskParam()}`;
     const res = await fetchWithTimeout(`${pcUrl()}${pathq}`, {
       method, headers: Object.assign({ Authorization: `Bearer ${pcConfig().token}` }, body ? { "Content-Type": "application/json" } : {}),
       body: body ? JSON.stringify(body) : undefined
@@ -1865,19 +1906,26 @@
     if (!box.contains(document.activeElement) || document.activeElement.id !== "pmGemKey") setHTML(box, html);
   }
 
+  /** Por qué no hay botones de comprar y vender en las mesas simuladas. */
+  function simActionsNote() {
+    if (ferMode()) return "Mesa Fer: compra y vende sola con sus reglas. No admite órdenes a mano, para que la prueba sea limpia.";
+    if (bigMode()) return "Memecoins grandes: compra y vende sola con sus reglas. No admite órdenes a mano.";
+    return `Simulación con ${simCapital()} $: no tiene botones propios. Lo que hagas en «Con ${nf0.format(desk.mainCap)} $» se copia aquí en la misma proporción.`;
+  }
+
   /** Recompra del par de una venta hecha. Solo se repinta cuando cambia lo que se puede hacer. */
   function renderTradeActions(t) {
     const s = remote;
     const storm = !!(s.stormMode && s.stormMode.active);
     const cash = n(s.capital.cash);
     const open = (s.positions || []).find(p => (t.pairAddress && p.pairAddress === t.pairAddress) || (t.tokenAddress && p.tokenAddress === t.tokenAddress));
-    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : simMode() ? "sim" : !canTrade() ? "nopc" : storm ? "storm" : "ok";
+    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : simMode() || ferMode() ? "sim" : !canTrade() ? "nopc" : storm ? "storm" : "ok";
     const key = `${t.id}|${state}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
       if (state === "ghost" || state === "nopair") setHTML("pmActions", "");
       else if (open) setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">${esc(t.symbol || "Este par")} ya está abierto otra vez. <button class="linkbtn" data-openpos="${esc(open.id)}">Abrir su ficha</button> para comprar más o vender.</p>`);
-      else if (state === "sim") setHTML("pmActions", `<p class="muted small">Simulación con ${simCapital()} $: no tiene botones propios. Lo que hagas en «Con ${nf0.format(desk.mainCap)} $» se copia aquí en la misma proporción.</p>`);
+      else if (state === "sim") setHTML("pmActions", `<p class="muted small">${simActionsNote()}</p>`);
       else if (state === "nopc") setHTML("pmActions", `<p class="muted small">Para recomprar hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
       else if (state === "storm") setHTML("pmActions", `<h4>Recomprar</h4><p class="muted small">En modo tormenta las compras están bloqueadas.</p>`);
       else {
@@ -1906,12 +1954,14 @@
     const can = canAct();
     const cash = n(s.capital.cash);
     const vault = n(s.capital.vault);
-    const state = p.fictional ? "ghost" : simMode() ? "sim" : !can ? "nopc" : "ok";
+    const state = p.fictional ? "ghost" : simMode() || ferMode() ? "sim" : !can ? "nopc" : "ok";
     const key = `${p.id}|${state}|${storm}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
       if (state === "ghost") {
         setHTML("pmActions", `<p class="muted small">Es una compra ficticia del Bot 7 (modo tormenta): no lleva dinero y no se puede ampliar ni vender a mano.</p>`);
+      } else if (state === "sim") {
+        setHTML("pmActions", `<p class="muted small">${simActionsNote()}</p>`);
       } else if (state === "nopc") {
         setHTML("pmActions", `<p class="muted small">Para comprar más o vender a mano hace falta el bot del PC encendido y conectado, con tu clave o tu sesión de socio.</p>`);
       } else {
@@ -2035,6 +2085,11 @@
       dot.className = "pulse amber-dot idle";
       chip.className = "chip chip-grey mono";
       setText("liveChipText", "AUTO-REFRESCO EN PAUSA");
+    } else if (ownMode() && net.state.lastOk && !net.state.fails) {
+      status = "Mesa al día.";
+      dot.className = "pulse amber-dot";
+      chip.className = "chip chip-green mono";
+      setText("liveChipText", "AUTO-REFRESCO ACTIVO");
     } else if (!remote) {
       status = net.state.fails ? `Conectando con el estado del worker… (reintento ${net.state.fails})` : "Conectando con el estado del worker…";
       dot.className = "pulse amber-dot warn";
@@ -2112,9 +2167,9 @@
     const on = pcLive();
     const paused = on && pc.info.paused;
     const bot = $("btnBot"), scan = $("btnScan");
-    // La simulación se enciende y apaga con la mesa de verdad: sin botones propios.
-    bot.hidden = !on || simMode();
-    scan.hidden = !on || paused || simMode();
+    // Solo la mesa de verdad: la simulación se enciende con ella, y Fer y grandes tienen su propio botón en la barra.
+    bot.hidden = !on || desk.mode !== "main";
+    scan.hidden = !on || paused || desk.mode !== "main";
     $("btnWorker").hidden = on;
     bot.disabled = scan.disabled = pc.busy;
     bot.textContent = paused ? "⏻ Encender bot" : "⏻ Apagar bot";
@@ -2124,7 +2179,7 @@
     // Salir de la tormenta a mano: solo con el PC conectado, la clave puesta y la tormenta activa.
     const se = $("btnStormExit");
     if (se) {
-      se.hidden = !(on && !simMode() && pcConfig().token && remote && remote.stormMode && remote.stormMode.active);
+      se.hidden = !(on && desk.mode === "main" && pcConfig().token && remote && remote.stormMode && remote.stormMode.active);
       se.disabled = pc.busy;
     }
     setText("feedPoll", on ? `${PC_POLL_MS / 1000}s` : `${POLL_MS / 1000}s`);
@@ -2243,7 +2298,13 @@
       `Tamaño: ${nf0.format(c.allocPct * 100)} % del saldo por entrada · máximo ${c.maxOpenPositions} posiciones abiertas.`,
       `Stop duro: −${nf0.format(c.stopLossPct * 100)} % desde la entrada.`,
       `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
-      `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
+      ...(ferMode() ? [
+        `Vendedores (Fernando): en la última hora, ${nf0.format(n(c.minSellsH1))} ventas o más, 1 por cada ${nf0.format(1 / n(c.minSellsPerBuy, 1))} compras, y ${nf0.format(n(c.minSellersH1))} vendedores distintos o más, 1 por cada ${nf0.format(1 / n(c.minSellersPerBuyer, 1))} compradores. Sin el dato, no compra.`,
+        `Subida en 6 h: entre el ${nf0.format(n(c.minRise6hPct) * 100)} % y el ${nf0.format(n(c.maxRise6hPct) * 100)} %. Edad del par: ${nf0.format(n(c.minPairAgeMin))} minutos o más.`,
+        `Nombres repetidos (Fernando): no compra otra moneda con el nombre de una con la que ya perdió.`,
+        `Tiempo: cierra a los ${nf0.format(n(c.maxHoldMin))} minutos si no gana al menos un ${nf0.format(n(c.maxHoldBelowPct) * 100)} %. Si vacían el fondo de la moneda, vende por lo que den.`
+      ] : []),
+      ferMode() ? `Costes simulados (Fernando): comisión del 0,30 % al 1,25 % por lado según el valor de la moneda, slippage ${f2(c.slippagePct * 100)} % y lo que mueve el precio cada compra.` : `Costes simulados: comisión ${f2(c.feePct * 100)} % y slippage ${f2(c.slippagePct * 100)} % por lado.`,
       (remote && remote.stormMode && n(remote.stormMode.exitTrades) > 0)
         ? `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta que las últimas ${n(remote.stormMode.exitTrades)} compras ficticias vendidas sumen en positivo (o hasta pulsar «Salir de tormenta»).`
         : `Suelo: −${nf0.format(c.drawdownLimitPct * 100)} % del capital de trabajo (con baúl, su tope es el capital inicial). Al perforarlo, Bot 7 (Tormenta) bloquea compras hasta ≥ ${nf0.format(c.stormExitWinRate * 100)} % de acierto en ${c.stormWindowSize} operaciones ficticias.`,
@@ -2454,7 +2515,7 @@
     renderLogChips();
     tick();
     setInterval(tick, 1000);
-    if (blofinMode()) document.body.classList.add("desk-blofin");
+    if (ownMode()) document.body.classList.add("desk-blofin");
     pollState().then(pollPrices);
     if (!PAGE) probeBlofin();
   });

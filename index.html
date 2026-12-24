@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.10.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.11.0" />
 </head>
 <body>
   <div class="shell">
@@ -53,6 +53,8 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <button data-desk="sim" aria-pressed="false">CON 500 $ · SIMULACIÓN</button>
         <button data-desk="blofin" aria-pressed="false" hidden>BLOFIN · SIMULACIÓN</button>
         <button data-desk="blofin8" aria-pressed="false" hidden>BLOFIN 8 MONEDAS · SIMULACIÓN</button>
+        <button data-desk="fer" aria-pressed="false" hidden>FER · SIMULACIÓN</button>
+        <button data-desk="inversiones" aria-pressed="false" hidden>INVERSIONES · SIMULACIÓN</button>
       </div>
       <div class="seg mono" id="stratSwitch" role="group" aria-label="Estrategia de la simulación" hidden>
         <button data-strat="same" class="on" aria-pressed="true">MISMAS REGLAS</button>
@@ -127,6 +129,70 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
       <section class="card" id="bfRulesSection">
         <div class="card-h"><b id="bfRulesTitle">Reglas de la mesa BloFin</b><span class="lbl">ESTRATEGIA: COBRAR LA FINANCIACIÓN</span></div>
         <ul class="rules" id="bfRules"></ul>
+      </section>
+    </section>
+
+    <!-- MESA INVERSIONES (SIMULADA): fondos, oro, bonos y bitcoin. La rellena inversiones.js -->
+    <section class="bfdesk" id="invDesk" hidden>
+      <section class="card bf-capital">
+        <div class="card-h">
+          <span><b>Capital de un vistazo</b> <span class="chip chip-amber mono">SIMULADO · SIN DINERO REAL</span></span>
+          <span class="lbl" id="invUpdated">–</span>
+        </div>
+        <div class="small" id="invErrors" hidden></div>
+        <div class="cap-tiles inv-tiles" id="invTiles"></div>
+        <div class="cap-bar" title="Reparto del capital: invertido, refugio y suelto">
+          <div class="cap-bar-inv" id="invBarInv"></div><div class="inv-bar-ref" id="invBarRef"></div><div class="cap-bar-cash" id="invBarCash"></div>
+        </div>
+        <div class="cap-legend mono"><span><i class="cl-inv"></i> invertido</span><span><i class="cl-ref"></i> refugio</span><span><i class="cl-cash"></i> suelto</span></div>
+      </section>
+
+      <div class="bf-row">
+        <section class="card bf-chartcard">
+          <div class="card-h"><b>Curva de capital</b><span class="inv-legend mono"><span><i class="il-me"></i> la mesa</span><span><i class="il-spy"></i> todo al S&amp;P 500</span></span></div>
+          <div class="bf-chart"><canvas id="invCanvas"></canvas></div>
+        </section>
+        <section class="card bf-countcard">
+          <div class="card-h"><b>Contadores</b><span class="lbl" id="invSince">–</span></div>
+          <div class="bf-counters mono" id="invCounters"></div>
+        </section>
+      </div>
+
+      <section class="card bf-table">
+        <div class="card-h"><span><b>Qué tiene comprado</b> <span class="lbl" id="invPosCount">–</span></span></div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>FONDO</th><th>VALOR</th><th>PESO / OBJETIVO</th><th>CANTIDAD</th><th>PRECIO</th><th>COSTE</th><th>RESULTADO</th></tr></thead>
+            <tbody id="invPosBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="inv-parts" id="invParts"></div>
+
+      <section class="card bf-table">
+        <div class="card-h"><span><b>Operaciones</b> <span class="lbl" id="invOpsCount">–</span></span></div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>HORA</th><th>TIPO</th><th>FONDO</th><th>IMPORTE</th><th>RESULTADO</th><th>COMISIÓN</th><th>DETALLE</th></tr></thead>
+            <tbody id="invOpsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card bf-table">
+        <div class="card-h"><b>Comparación con Fernando</b><span class="lbl">TODO EMPIEZA EN 100 EL 4 DE ENERO DE 2027</span></div>
+        <div class="table-wrap">
+          <table class="mono">
+            <thead><tr><th>FECHA</th><th>NUESTRA MESA</th><th>S&amp;P 500</th><th>OPERACIONES</th><th>CAÍDA MÁXIMA</th></tr></thead>
+            <tbody id="invFerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><b>Reglas de la mesa Inversiones</b></div>
+        <ul class="rules" id="invRules"></ul>
       </section>
     </section>
 
@@ -423,8 +489,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
 
   <script src="./engine.js?v=4.0.0"></script>
   <script src="./blofin.js?v=1.2.0"></script>
+  <script src="./inversiones.js?v=1.0.0"></script>
   <script src="./velas.js?v=1.0.0"></script>
-  <script src="./app.js?v=4.10.0"></script>
+  <script src="./app.js?v=4.11.0"></script>
   <script src="./socios.js?v=4.1.3"></script>
 </body>
 </html>
