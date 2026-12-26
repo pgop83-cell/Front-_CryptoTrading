@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-26T08:36:35.572Z",
+    "updatedAt": "2026-12-26T09:06:36.067Z",
     "rangeStart": "2026-12-24T09:54:22.300Z",
-    "rangeEnd": "2026-12-26T08:36:35.572Z",
+    "rangeEnd": "2026-12-26T09:06:36.067Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -93,19 +93,19 @@
   },
   "capital": {
     "initial": 100,
-    "cash": 98.91,
-    "vault": 0,
+    "cash": 100,
+    "vault": 2.73,
     "vaultCap": 100,
-    "current": 98.91,
+    "current": 100,
     "augmentedCapital": 100,
     "drawdownLimitPct": 0.3,
     "protectionFloor": 70,
     "investedMtm": 0,
-    "totalWithVault": 98.91,
-    "totalPnlUsd": -1.09,
-    "totalPnlPct": -1.09,
-    "periodPnlUsd": -1.09,
-    "periodPnlPct": -1.09
+    "totalWithVault": 102.73,
+    "totalPnlUsd": 2.73,
+    "totalPnlPct": 2.73,
+    "periodPnlUsd": 2.73,
+    "periodPnlPct": 2.73
   },
   "stormMode": {
     "active": false,
@@ -124,42 +124,42 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 120; graduados 50; filtrados 0."
+    "summary": "Pares leídos 117; graduados 51; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-26T08:36:35.572Z",
-    "headline": "Resumen v3.0.0 (simulado) · 08:36:35 UTC",
+    "generatedAt": "2026-12-26T09:06:36.067Z",
+    "headline": "Resumen v3.0.0 (simulado) · 09:06:36 UTC",
     "highlights": [
-      "Saldo: 98.91 (liquidez 98.91 + posiciones 0.00)",
+      "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
-      "Baúl (beneficio apartado, no se juega): 0.00 · tope en juego 100",
-      "Operaciones: 4 cerradas (2G/2P, 50%) · 0 abiertas",
+      "Baúl (beneficio apartado, no se juega): 2.73 · tope en juego 100",
+      "Operaciones: 5 cerradas (3G/2P, 60%) · 0 abiertas",
       "Bot 7 Tormenta: EN ESPERA (últimas 0/10 ficticias, balance 0 $)"
     ]
   },
   "counters": {
-    "scannedPairs": 115590,
-    "filteredPairs": 7,
-    "closedTrades": 4,
+    "scannedPairs": 117719,
+    "filteredPairs": 8,
+    "closedTrades": 5,
     "openTrades": 0,
-    "wins": 2,
+    "wins": 3,
     "losses": 2,
-    "winRate": 50,
-    "feesUsd": 0.78,
-    "slippageUsd": 0.34
+    "winRate": 60,
+    "feesUsd": 1.08,
+    "slippageUsd": 0.45
   },
   "agents": [
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 115590,
+      "count": 117719,
       "status": "ACTIVE",
-      "summary": "Ciclo: 120 pares leídos, 50 graduados de pump.fun"
+      "summary": "Ciclo: 117 pares leídos, 51 graduados de pump.fun"
     },
     {
       "id": "FILTER",
       "name": "FILTER",
-      "count": 7,
+      "count": 8,
       "status": "ACTIVE",
       "summary": "Vol 1h ≥ $40000 y liq ≥ $25000 → 0"
     },
@@ -173,7 +173,7 @@
     {
       "id": "EXECUTOR",
       "name": "EXECUTOR",
-      "count": 4,
+      "count": 5,
       "status": "READY",
       "summary": "10% por entrada · 0/3 abiertas · aperturas ciclo: 0"
     },
@@ -201,217 +201,19 @@
   ],
   "positions": [],
   "fictionalPositions": [],
-  "afterExit": [],
+  "afterExit": [
+    {
+      "id": "DSsiYKmsC1Xz5m41iWPgBjeXs4f6EAdZZtAygsA7Csah-1798274410016",
+      "pair": "ARRAKEEN/SOL",
+      "pairAddress": "DSsiYKmsC1Xz5m41iWPgBjeXs4f6EAdZZtAygsA7Csah",
+      "exitMs": 1798274580000,
+      "exitPrice": 0.0005401524711768305,
+      "entryPrice": 0.0003765,
+      "reason": "TRAILING_STOP",
+      "pnlPct": 38.64
+    }
+  ],
   "equityCurve": [
-    {
-      "time": "2026-12-25T13:42:22.210Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:45:11.240Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:48:01.361Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:50:14.126Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:53:03.220Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:55:53.265Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T13:58:06.050Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:00:18.836Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:03:08.871Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:05:21.764Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:08:12.005Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:11:00.936Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:13:13.950Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:16:03.900Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:18:16.711Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:21:06.651Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:23:19.521Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:26:09.629Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-25T14:28:22.457Z",
-      "equity": 98.62,
-      "cash": 98.62,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
     {
       "time": "2026-12-25T14:31:11.566Z",
       "equity": 98.62,
@@ -5702,9 +5504,257 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:37:21.948Z",
+      "equity": 98.91,
+      "cash": 98.91,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:40:10.016Z",
+      "equity": 98.58,
+      "cash": 89.02,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:42:08.843Z",
+      "equity": 99.42,
+      "cash": 89.02,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:44:01.512Z",
+      "equity": 102.7,
+      "cash": 89.02,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:45:55.201Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:47:04.683Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:48:51.365Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:50:01.742Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:51:48.407Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:52:58.853Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:54:03.247Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:55:06.602Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:56:17.053Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:58:04.817Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T08:59:08.195Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T09:00:54.838Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T09:02:05.309Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T09:03:53.070Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-26T09:05:09.580Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [
+    {
+      "id": "DSsiYKmsC1Xz5m41iWPgBjeXs4f6EAdZZtAygsA7Csah-1798274410016",
+      "time": "2026-12-26T08:43:00.000Z",
+      "timeMs": 1798274580000,
+      "detectedAt": "2026-12-26T08:45:55.201Z",
+      "exitSource": "vela-1m",
+      "livePriceSource": null,
+      "exitCandle": {
+        "o": 0.0005028030935782948,
+        "h": 0.0005695825476102011,
+        "l": 0.00042241671735905806,
+        "c": 0.0005401524711768305
+      },
+      "exitLevel": 0.000541103420229691,
+      "gap": false,
+      "holdMinutes": 3,
+      "openedAt": "2026-12-26T08:40:10.016Z",
+      "pair": "ARRAKEEN/SOL",
+      "symbol": "ARRAKEEN",
+      "tokenAddress": "3oUZobaFH3gdcfTYG6vswQVBYtqpNBDj1faf3Mofpump",
+      "pairAddress": "DSsiYKmsC1Xz5m41iWPgBjeXs4f6EAdZZtAygsA7Csah",
+      "dexId": "pumpswap",
+      "url": "https://dexscreener.com/solana/dssiykmsc1xz5m41iwpgbjexs4f6eadzztaygsa7csah",
+      "mode": "SIMULADA",
+      "fictional": false,
+      "entryPrice": 0.0003765,
+      "exitPrice": 0.0005401524711768305,
+      "highPrice": 0.0005695825476102011,
+      "entryAmount": 9.89,
+      "exitAmount": 13.71,
+      "pnlNet": 3.82,
+      "pnlPct": 38.64,
+      "fees": 0.3,
+      "slippage": 0.11,
+      "ruleId": "fer",
+      "ruleLabel": "Fer",
+      "reason": "Trailing: -5 % desde máximo · máx 51.28 %",
+      "exitReason": "TRAILING_STOP"
+    },
     {
       "id": "5wNu5QhdpRGrL37ffcd6TMMqZugQgxwafgz477rShtHy-1798262708926",
       "time": "2026-12-26T06:15:09.881Z",
@@ -5864,6 +5914,510 @@
   ],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-26T09:05:09.580Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (44 por vol 1h < $40000, 24 por liq < $25000, 6 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 3 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1221 < $25000, edad 25 min < 120 min) · Freenet (liq $9235 < $25000, edad 17 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T09:05:09.580Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 117 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T09:05:09.580Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube -2.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · GOAT ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T09:05:09.580Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T09:03:53.070Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (45 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1195 < $25000, edad 24 min < 120 min) · Freenet (liq $9105 < $25000, edad 16 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T09:03:53.070Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "109 tokens de 7 fuentes → 109 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T09:03:53.070Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 1.1 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T09:03:53.070Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T09:02:05.309Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (44 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1195 < $25000, edad 22 min < 120 min) · AATS (liq $2851 < $25000, edad 46 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T09:02:05.309Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 116 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T09:02:05.309Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 6.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T09:02:05.309Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T09:00:54.838Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (44 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1217 < $25000, edad 21 min < 120 min) · AATS (liq $2884 < $25000, edad 45 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T09:00:54.838Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 116 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T09:00:54.838Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 11.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T09:00:54.838Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:59:08.195Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (44 por vol 1h < $40000, 24 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1217 < $25000, edad 19 min < 120 min) · AATS (liq $2928 < $25000, edad 43 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T08:59:08.195Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "107 tokens de 7 fuentes → 107 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:59:08.195Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:59:08.195Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:58:04.817Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (45 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1255 < $25000, edad 18 min < 120 min) · AATS (liq $3342 < $25000, edad 42 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T08:58:04.817Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "119 tokens de 7 fuentes → 119 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:58:04.817Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 10.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:58:04.817Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:56:17.053Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (45 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $1429 < $25000, edad 16 min < 120 min) · AATS (liq $2845 < $25000, edad 40 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T08:56:17.053Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "119 tokens de 7 fuentes → 119 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:56:17.053Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 9.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:56:17.053Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:55:06.602Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (46 por vol 1h < $40000, 24 por liq < $25000, 5 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · zMeme (liq $18724 < $25000, edad 15 min < 120 min) · AATS (liq $2854 < $25000, edad 39 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T08:55:06.602Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "106 tokens de 7 fuentes → 106 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:55:06.602Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube 9.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:55:06.602Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:54:03.247Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "49 graduados: 0 pasan, 49 descartados (45 por vol 1h < $40000, 23 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: zMeme (liq $18357 < $25000, edad 14 min < 120 min) · AATS (liq $2564 < $25000, edad 38 min < 120 min) · FlyTrader (liq $24816 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:54:03.247Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "118 tokens de 7 fuentes → 118 pares leídos → 49 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:54:03.247Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:54:03.247Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:52:58.853Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "49 graduados: 0 pasan, 49 descartados (45 por vol 1h < $40000, 22 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: zMeme (liq $18931 < $25000, edad 13 min < 120 min) · AATS (liq $2296 < $25000, edad 37 min < 120 min) · GOAT (vol 1h $33798 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:52:58.853Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 116 pares leídos → 49 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:52:58.853Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:52:58.853Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:51:48.407Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (46 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: zMeme (liq $18113 < $25000, edad 12 min < 120 min) · AATS (liq $3020 < $25000, edad 35 min < 120 min) · Freenet (vol 1h $35643 < $40000, liq $11458 < $25000, edad 3 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-26T08:51:48.407Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "112 tokens de 7 fuentes → 112 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:51:48.407Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:51:48.407Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:50:01.742Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (46 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: zMeme (liq $18417 < $25000, edad 10 min < 120 min) · AATS (liq $3159 < $25000, edad 34 min < 120 min) · GOAT (vol 1h $34175 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:50:01.742Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "118 tokens de 7 fuentes → 118 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:50:01.742Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:50:01.742Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:48:51.365Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (46 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: AATS (liq $6122 < $25000, edad 32 min < 120 min) · zMeme (liq $18902 < $25000, edad 9 min < 120 min) · GOAT (vol 1h $34869 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:48:51.365Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "108 tokens de 7 fuentes → 107 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:48:51.365Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): FlyTrader ✗ operaciones en 60 de 60 min > 37 · TAPP ✗ sube 9.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:48:51.365Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:47:04.683Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "49 graduados: 0 pasan, 49 descartados (45 por vol 1h < $40000, 23 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: AATS (liq $8069 < $25000, edad 31 min < 120 min) · zMeme (liq $18066 < $25000, edad 7 min < 120 min) · FlyTrader (liq $24826 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:47:04.683Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "107 tokens de 7 fuentes → 107 pares leídos → 49 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:47:04.683Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube 8.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:47:04.683Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (46 por vol 1h < $40000, 23 por liq < $25000, 4 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: ARRAKEEN (pausa de recompra 60 min) · AATS (liq $8077 < $25000, edad 30 min < 120 min) · FlyTrader (liq $24442 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "110 tokens de 7 fuentes → 109 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube 10.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Baúl: aparto 2.73 $ que pasan del tope de 100 $. En el baúl: 2.73 $ (no se juegan)."
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Venta ARRAKEEN/SOL (vela 08:43 UTC, 3 min): compra 0.0003765 → venta 0.0005401524711768305 · máx +54.3 % · +3.82 $ (38.64 %) · motivo: Trailing: -5 % desde máximo · máx 51.28 % · fuente vela-1m"
+    },
+    {
+      "timestamp": "2026-12-26T08:45:55.201Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 1 cierres, 0 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-26T08:44:01.512Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "50 graduados: 0 pasan, 50 descartados (46 por vol 1h < $40000, 22 por liq < $25000, 3 con menos de 120 min de vida, 1 ya abiertas, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: ARRAKEEN (ya abierta) · AATS (liq $8382 < $25000, edad 28 min < 120 min) · FlyTrader (liq $24065 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:44:01.512Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "112 tokens de 7 fuentes → 112 pares leídos → 50 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:44:01.512Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): neet ✗ operaciones en 43 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:44:01.512Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 102.70 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:44:01.512Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-26T08:42:08.843Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "49 graduados: 0 pasan, 49 descartados (45 por vol 1h < $40000, 22 por liq < $25000, 3 con menos de 120 min de vida, 1 ya abiertas, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: ARRAKEEN (ya abierta) · AATS (liq $9031 < $25000, edad 26 min < 120 min) · FlyTrader (liq $23242 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:42:08.843Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "106 tokens de 7 fuentes → 106 pares leídos → 49 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:42:08.843Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): neet ✗ operaciones en 43 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:42:08.843Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.42 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:42:08.843Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Compra simulada ARRAKEEN/SOL: REGLA FER · SCOUT ✓ graduado (pumpswap) · FILTER ✓ vol 1h $361130 ≥ $40000, liq $39631 ≥ $25000 · ANALYST ✓ #1 de 1 · BOT7 ✓ · EXECUTOR 10 % = 9.89 $ a 0.0003765 (deslizamiento 0.45 %)"
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "EXECUTOR",
+      "level": "INFO",
+      "message": "Precio de ARRAKEEN/SOL al comprar: 0.0003765 (dexscreener) frente a 0.0003657 en la búsqueda (+2.95 %)."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "ANALYST",
+      "level": "INFO",
+      "message": "Ranking por volumen 1h: 1. ARRAKEEN $283522. Huecos libres: 3."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 1 pasan, 50 descartados (46 por vol 1h < $40000, 24 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: AATS (liq $9869 < $25000, edad 24 min < 120 min) · FlyTrader (liq $23562 < $25000) · FMM (vol 1h $37735 < $40000, liq $14210 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "102 tokens de 7 fuentes → 102 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): ARRAKEEN ✓ (recién salida: 275 min de vida) · neet ✗ sube 11.8 % en 6 h < 12 % y operaciones en 43 de 60 min > 37 · TAPP ✗ sube -2.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:40:10.016Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-26T08:37:21.948Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (46 por vol 1h < $40000, 24 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida, 3 sin precio). Mayores descartados: AATS (liq $10483 < $25000, edad 21 min < 120 min) · FlyTrader (liq $23746 < $25000) · FMM (vol 1h $37861 < $40000, liq $14603 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-26T08:37:21.948Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "114 tokens de 7 fuentes → 113 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-26T08:37:21.948Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): ARRAKEEN ✗ 11 vendedores distintos por 97 compradores en 1 h · neet ✗ operaciones en 42 de 60 min > 37 · TAPP ✗ sube -4.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-26T08:37:21.948Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-26T08:35:58.431Z",
       "agent": "FILTER",
@@ -7159,545 +7713,41 @@
       "agent": "SCOUT",
       "level": "INFO",
       "message": "117 tokens de 7 fuentes → 117 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:19:05.626Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:18:08.263Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (48 por vol 1h < $40000, 23 por liq < $25000, 5 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $16306 < $25000, edad 111 min < 120 min) · ZEAL (liq $1170 < $25000, edad 12 min < 120 min) · FMM (liq $20080 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:18:08.263Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "108 tokens de 7 fuentes → 108 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:18:08.263Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:16:57.799Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (48 por vol 1h < $40000, 22 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15721 < $25000, edad 110 min < 120 min) · ZEAL (liq $1172 < $25000, edad 11 min < 120 min) · FMM (liq $20460 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:16:57.799Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "106 tokens de 7 fuentes → 104 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:16:57.799Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:15:51.332Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (48 por vol 1h < $40000, 22 por liq < $25000, 4 con menos de 120 min de vida, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $16037 < $25000, edad 109 min < 120 min) · ZEAL (liq $1254 < $25000, edad 9 min < 120 min) · FMM (liq $19993 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:15:51.332Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "97 tokens de 7 fuentes → 96 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:15:51.332Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:14:51.964Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (48 por vol 1h < $40000, 22 por liq < $25000, 4 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15937 < $25000, edad 108 min < 120 min) · FMM (liq $20470 < $25000) · ZEAL (liq $18621 < $25000, edad 8 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-26T07:14:51.964Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "102 tokens de 7 fuentes → 101 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:14:51.964Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:13:51.660Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (47 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $16122 < $25000, edad 107 min < 120 min) · FMM (liq $20910 < $25000) · ZEAL (liq $18014 < $25000, edad 7 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-26T07:13:51.660Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 111 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:13:51.660Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:12:51.259Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "50 graduados: 0 pasan, 50 descartados (47 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $14883 < $25000, edad 106 min < 120 min) · FMM (liq $21099 < $25000) · CRM (liq $15508 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:12:51.259Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "115 tokens de 7 fuentes → 113 pares leídos → 50 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:12:51.259Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:11:50.876Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15301 < $25000, edad 105 min < 120 min) · FMM (liq $21279 < $25000) · CRM (liq $16043 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:11:50.876Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "115 tokens de 7 fuentes → 115 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:11:50.876Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:10:51.473Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15010 < $25000, edad 104 min < 120 min) · FMM (liq $20996 < $25000) · CRM (liq $16505 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:10:51.473Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 113 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:10:51.473Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:09:51.169Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "50 graduados: 0 pasan, 50 descartados (47 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $14808 < $25000, edad 103 min < 120 min) · FMM (liq $21540 < $25000) · CRM (liq $15274 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:09:51.169Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "115 tokens de 7 fuentes → 115 pares leídos → 50 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:09:51.169Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:08:51.768Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $13922 < $25000, edad 102 min < 120 min) · FMM (liq $21724 < $25000) · CRM (liq $14956 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:08:51.768Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "107 tokens de 7 fuentes → 107 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:08:51.768Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:07:51.413Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (48 por vol 1h < $40000, 22 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $14660 < $25000, edad 101 min < 120 min) · FMM (liq $21229 < $25000) · CRM (liq $15389 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:07:51.413Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "106 tokens de 7 fuentes → 105 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:07:51.413Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:06:51.007Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15450 < $25000, edad 100 min < 120 min) · FMM (liq $20777 < $25000) · CRM (liq $15208 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:06:51.007Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "102 tokens de 7 fuentes → 101 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:06:51.007Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:05:51.598Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (49 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15086 < $25000, edad 99 min < 120 min) · FMM (liq $20811 < $25000) · CRM (liq $14026 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:05:51.598Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "99 tokens de 7 fuentes → 99 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:05:51.598Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:04:52.200Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15076 < $25000, edad 98 min < 120 min) · FMM (liq $20723 < $25000) · CRM (liq $14415 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:04:52.200Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "114 tokens de 7 fuentes → 114 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:04:52.200Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:03:50.822Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (49 por vol 1h < $40000, 22 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $15179 < $25000, edad 97 min < 120 min) · FMM (liq $20578 < $25000) · CRM (liq $14828 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:03:50.822Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 114 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:03:50.822Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:02:51.482Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida). Mayores descartados: FlyTrader (liq $14800 < $25000, edad 96 min < 120 min) · FMM (liq $20253 < $25000) · CRM (liq $14627 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:02:51.482Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 113 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:02:51.482Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:01:53.160Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 21 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $15214 < $25000, edad 95 min < 120 min) · FMM (liq $19565 < $25000) · CRM (vol 1h $36828 < $40000, liq $14074 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:01:53.160Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "114 tokens de 7 fuentes → 113 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:01:53.160Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -33.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T07:01:53.160Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T07:00:49.803Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (49 por vol 1h < $40000, 22 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $16264 < $25000, edad 94 min < 120 min) · FMM (liq $19330 < $25000) · CRM (vol 1h $31985 < $40000, liq $13633 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T07:00:49.803Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "110 tokens de 7 fuentes → 110 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T07:00:49.803Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -39.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T07:00:49.803Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:59:09.175Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $16704 < $25000, edad 92 min < 120 min) · FMM (liq $19967 < $25000) · Eden (vol 1h $30915 < $40000, liq $2328 < $25000, edad 85 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-26T06:59:09.175Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "114 tokens de 7 fuentes → 114 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:59:09.175Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -36.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:59:09.175Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:58:04.788Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $16808 < $25000, edad 91 min < 120 min) · FMM (liq $20178 < $25000) · Eden (vol 1h $32129 < $40000, liq $2469 < $25000, edad 84 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-26T06:58:04.788Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 116 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:58:04.788Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -36.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:58:04.788Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:57:01.345Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (48 por vol 1h < $40000, 20 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: UGR (edad 2 min < 120 min) · FlyTrader (liq $17391 < $25000, edad 90 min < 120 min) · FMM (liq $20007 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-26T06:57:01.345Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "115 tokens de 7 fuentes → 114 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:57:01.345Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -34.1 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:57:01.345Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:55:56.959Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (49 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $17090 < $25000, edad 89 min < 120 min) · FMM (liq $20282 < $25000) · Eden (vol 1h $34831 < $40000, liq $2375 < $25000, edad 82 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-26T06:55:56.959Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 115 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:55:56.959Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -38.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:55:56.959Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:54:16.389Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $18398 < $25000, edad 87 min < 120 min) · FMM (liq $19360 < $25000) · JELLYT (vol 1h $36738 < $40000)."
-    },
-    {
-      "timestamp": "2026-12-26T06:54:16.389Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "109 tokens de 7 fuentes → 104 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:54:16.389Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -38.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:54:16.389Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:53:12.952Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "52 graduados: 0 pasan, 52 descartados (49 por vol 1h < $40000, 21 por liq < $25000, 3 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $18789 < $25000, edad 86 min < 120 min) · FMM (liq $20193 < $25000) · JELLYT (vol 1h $39017 < $40000)."
-    },
-    {
-      "timestamp": "2026-12-26T06:53:12.952Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 115 pares leídos → 52 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:53:12.952Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -40.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-26T06:53:12.952Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 98.91 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-26T06:52:08.597Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "51 graduados: 0 pasan, 51 descartados (48 por vol 1h < $40000, 20 por liq < $25000, 2 con menos de 120 min de vida, 1 en pausa de recompra, 1 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: FlyTrader (liq $18569 < $25000, edad 85 min < 120 min) · FMM (liq $20220 < $25000) · JELLYT (vol 1h $39276 < $40000)."
-    },
-    {
-      "timestamp": "2026-12-26T06:52:08.597Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "110 tokens de 7 fuentes → 110 pares leídos → 51 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-26T06:52:08.597Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TAPP ✗ sube -40.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-24T09:54:22.272Z",
-    "runFinishedAt": "2026-12-26T08:35:58.431Z",
+    "runFinishedAt": "2026-12-26T09:05:09.580Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
         "url": "https://api.dexscreener.com/latest/dex/pairs/solana/4AZRPNEfCJ7iw28rJu5aUyeQhYcvdcNm8cswyL51AY9i",
-        "startedAt": "2026-12-26T08:35:58.833Z",
+        "startedAt": "2026-12-26T09:05:09.993Z",
         "status": 200,
-        "durationMs": 20,
-        "bytes": 2700,
+        "durationMs": 16,
+        "bytes": 2722,
         "error": null
       }
     ],
     "scoutSources": {
-      "/token-profiles/latest/v1": 27,
-      "/token-boosts/latest/v1": 15,
-      "/token-boosts/top/v1": 15,
+      "/token-profiles/latest/v1": 28,
+      "/token-boosts/latest/v1": 14,
+      "/token-boosts/top/v1": 14,
       "search:pumpswap": 30,
       "/networks/solana/new_pools?page=1": 20,
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 120,
-    "graduatedCountThisRun": 50,
+    "scannedCountThisRun": 117,
+    "graduatedCountThisRun": 51,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-26T08:36:35.572Z",
+    "lastFastTickAt": "2026-12-26T09:06:36.067Z",
     "fastTickRequests": 1
   },
   "live": null,
@@ -7712,19 +7762,19 @@
     "compare": {
       "principal": {
         "start": 111.84,
-        "now": 105.88,
-        "pnl": -5.96,
-        "pct": -5.33,
-        "closed": 5,
-        "meanPct": -5.15
+        "now": 116.43,
+        "pnl": 4.59,
+        "pct": 4.1,
+        "closed": 6,
+        "meanPct": 5.06
       },
       "fer": {
         "start": 100,
-        "now": 98.91,
-        "pnl": -1.09,
-        "pct": -1.09,
-        "closed": 4,
-        "meanPct": -2.52
+        "now": 102.73,
+        "pnl": 2.73,
+        "pct": 2.73,
+        "closed": 5,
+        "meanPct": 5.71
       }
     }
   }
