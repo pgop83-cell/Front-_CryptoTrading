@@ -139,7 +139,7 @@ class ScreensTest {
         org.junit.Assert.assertEquals("fer", d.deskId()); org.junit.Assert.assertFalse(d.canAct()); shot("72-fer-pantalla") { App(d) } }
     @Test fun s73_barra_seis_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; sec("73-barra-seis-mesas") { DeskBar(d) } }
     /** Prueba «¿Comprar ya o esperar?» con datos inventados que cubren todos los estados. */
-    @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.applyRemote(d.remote!!.with("espera" to parseObj(res("espera.json")))); sec("74-espera") { EsperaCard(d) } }
+    @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.remote = d.remote!!.with("espera" to parseObj(res("espera.json"))); sec("74-espera") { EsperaCard(d) } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
     /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */

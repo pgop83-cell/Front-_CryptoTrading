@@ -61,7 +61,7 @@ fun EsperaCard(d: Desk) {
                 }
                 Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                     T(usd(a.n("pnl")), ts(17f, col(a.n("pnl")), mono = true, weight = FontWeight.Bold), maxLines = 1)
-                    if (i > 0 && done > 0) T("${usd(a.n("pnl") - base)} que ya", ts(12f, C.muted, mono = true), maxLines = 1)
+                    if (i > 0 && done > 0) T("dif. ${usd(a.n("pnl") - base)}", ts(12f, C.muted, mono = true), maxLines = 1)
                 }
             }
         }

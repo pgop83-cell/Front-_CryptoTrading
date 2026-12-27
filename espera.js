@@ -31,8 +31,8 @@
     const rows = arms.map((a, i) => {
       const past = e.past && e.past.arms[a.id], v = num(a.pnl);
       return `<tr${done && v === best && best !== base ? ` class="best"` : ""}><td>${esc(name(a))}</td>
-        <td>${plural(num(a.bought), "compra", "compras")}<div class="muted">${plural(num(a.wins), "ganada", "ganadas")}</div></td>
-        <td class="${cls(v)}"><b>${usd(v)}</b>${i && done ? `<div class="muted">${usd(v - base)} que ya</div>` : ""}</td>
+        <td>${num(a.bought)}<div class="muted">${plural(num(a.wins), "ganada", "ganadas")}</div></td>
+        <td class="${cls(v)}"><b>${usd(v)}</b>${i && done ? `<div class="muted">dif. ${usd(v - base)}</div>` : ""}</td>
         ${e.past ? `<td class="${past ? cls(past.pnl) : ""}">${past ? usd(past.pnl) : "–"}<div class="muted">${past ? plural(past.bought, "compra", "compras") : ""}</div></td>` : ""}</tr>`;
     }).join("");
     const list = (e.signals || []).slice(0, 12).map(s => `<tr><td><b>${esc(s.symbol)}</b><div class="muted">${when(s.at)}</div></td>${s.void
