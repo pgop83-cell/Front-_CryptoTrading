@@ -587,6 +587,7 @@
     document.body.classList.toggle("desk-blofin", ownMode());
     if (window.CTBlofin) window.CTBlofin.clear();
     if (window.CTInversiones) window.CTInversiones.clear();
+    if (window.CTEspera) window.CTEspera.render(null);
     desk.blofinCompare = null;
     renderDeskBar();
     renderPcControls();
@@ -756,6 +757,7 @@
       return;
     }
     renderDeskBar();
+    if (window.CTEspera) window.CTEspera.render((desk.mode === "main" && remote && remote.espera) || null);
     if (!remote || ownMode()) return;
     const v = computeView();
     renderHeader(v);
