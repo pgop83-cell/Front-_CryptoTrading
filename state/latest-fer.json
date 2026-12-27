@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-27T23:44:39.294Z",
+    "updatedAt": "2026-12-27T23:46:02.838Z",
     "rangeStart": "2026-12-24T09:54:22.300Z",
-    "rangeEnd": "2026-12-27T23:44:39.294Z",
+    "rangeEnd": "2026-12-27T23:46:02.838Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -124,11 +124,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 101; graduados 43; filtrados 0."
+    "summary": "Pares leídos 113; graduados 42; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-27T23:44:39.294Z",
-    "headline": "Resumen v3.0.0 (simulado) · 23:44:39 UTC",
+    "generatedAt": "2026-12-27T23:46:02.838Z",
+    "headline": "Resumen v3.0.0 (simulado) · 23:46:02 UTC",
     "highlights": [
       "Saldo: 95.38 (liquidez 95.38 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -138,7 +138,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 232644,
+    "scannedPairs": 232757,
     "filteredPairs": 23,
     "closedTrades": 8,
     "openTrades": 0,
@@ -152,9 +152,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 232644,
+      "count": 232757,
       "status": "ACTIVE",
-      "summary": "Ciclo: 101 pares leídos, 43 graduados de pump.fun"
+      "summary": "Ciclo: 113 pares leídos, 42 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -214,17 +214,6 @@
     }
   ],
   "equityCurve": [
-    {
-      "time": "2026-12-27T11:27:58.737Z",
-      "equity": 97.54,
-      "cash": 97.54,
-      "vault": 2.73,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
     {
       "time": "2026-12-27T11:29:09.187Z",
       "equity": 97.54,
@@ -5713,6 +5702,17 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-27T23:45:42.757Z",
+      "equity": 95.38,
+      "cash": 95.38,
+      "vault": 2.73,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [
@@ -6031,6 +6031,30 @@
   ],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-27T23:45:42.757Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "42 graduados: 0 pasan, 42 descartados (35 por vol 1h < $40000, 15 por liq < $25000, 5 con menos de 120 min de vida, 3 con un nombre ya vendido con pérdida, 1 sin precio). Mayores descartados: MEOWZILLA (nombre ya vendido con pérdida) · Hako (liq $1377 < $25000, edad 64 min < 120 min) · CLARK (edad 28 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-27T23:45:42.757Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 113 pares leídos → 42 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-27T23:45:42.757Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): Hedwig ✗ sube -43.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-27T23:45:42.757Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 95.38 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-27T23:43:55.183Z",
       "agent": "FILTER",
@@ -7806,36 +7830,12 @@
       "agent": "BOT7_STORM",
       "level": "INFO",
       "message": "Guardia: saldo 97.54 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-27T22:06:55.132Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "45 graduados: 0 pasan, 45 descartados (41 por vol 1h < $40000, 19 por liq < $25000, 3 con menos de 120 min de vida, 2 con un nombre ya vendido con pérdida, 2 sin precio). Mayores descartados: SCOOP (liq $2994 < $25000, edad 47 min < 120 min) · FABU (liq $5568 < $25000, edad 11 min < 120 min) · AgenC (vol 1h $23969 < $40000)."
-    },
-    {
-      "timestamp": "2026-12-27T22:06:55.132Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "102 tokens de 7 fuentes → 100 pares leídos → 45 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-27T22:06:55.132Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): TESTNET ✗ operaciones en 60 de 60 min > 37 · Hedwig ✗ sube -64.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-27T22:06:55.132Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 97.54 $ ≥ suelo 70.00 $ → compras permitidas."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
-    "runStartedAt": "2026-12-24T09:54:22.272Z",
-    "runFinishedAt": "2026-12-27T23:43:55.183Z",
+    "runStartedAt": "2026-12-27T23:44:38.479Z",
+    "runFinishedAt": "2026-12-27T23:45:42.757Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [],
@@ -7848,14 +7848,14 @@
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 101,
-    "graduatedCountThisRun": 43,
+    "scannedCountThisRun": 113,
+    "graduatedCountThisRun": 42,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-27T23:44:39.294Z",
+    "lastFastTickAt": "2026-12-27T23:46:02.838Z",
     "fastTickRequests": 0
   },
   "live": null,
