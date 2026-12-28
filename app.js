@@ -30,21 +30,26 @@
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
   const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
 
-  // ---- pestaña de una posición: ?pos=<id>&mesa=main|sim|grandes|fer|blofin|blofin8 (la abre openPosTab)
+  // ---- pestaña de una posición: ?pos=<id>&mesa=main|espera2|rebote|sim|grandes|fer|blofin|blofin8 (la abre openPosTab)
   const PAGE = (() => {
     const q = new URLSearchParams(location.search);
     const id = q.get("pos"), mesa = q.get("mesa");
-    return id ? { id, mesa: ["sim", "grandes", "fer", "blofin", "blofin8"].includes(mesa) ? mesa : "main" } : null;
+    return id ? { id, mesa: ["espera2", "rebote", "sim", "grandes", "fer", "blofin", "blofin8"].includes(mesa) ? mesa : "main" } : null;
   })();
 
   // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const savedDesk = localStorage.getItem(STORAGE_DESK_KEY);
-  const desk = { mode: ["sim", "fer", "inversiones", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null, fer: null, ferFile: false, inversiones: null, inversionesFile: false, inversionesError: "" };
+  const desk = { mode: ["espera2", "rebote", "sim", "fer", "inversiones", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null, fer: null, ferFile: false, inversiones: null, inversionesFile: false, inversionesError: "", waits: null, espera2File: false, reboteFile: false };
   if (PAGE) desk.mode = PAGE.mesa === "grandes" ? "sim" : PAGE.mesa;
   const simMode = () => desk.mode === "sim";
   /** Mesa Fer (simulada): memecoins con lo mejor de Fernando y lo nuestro. Se pinta como la principal, sin órdenes a mano. */
   const ferMode = () => desk.mode === "fer";
+  /** «Espera 2 min» y «Caída y rebote» (simuladas): las reglas de la principal sin comprar a la primera. */
+  const WAIT_DESKS = ["espera2", "rebote"];
+  const waitMode = () => WAIT_DESKS.includes(desk.mode);
+  /** Mesas simuladas que se pintan como la principal, sin órdenes a mano. */
+  const copyMode = () => simMode() || ferMode() || waitMode();
   /** Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros), la pinta blofin.js. */
   const blofinMode = () => desk.mode === "blofin" || desk.mode === "blofin8";
   /** Mesa Inversiones (simulada): fondos, oro, bonos y bitcoin, la pinta inversiones.js. */
@@ -59,7 +64,7 @@
   desk.strat = localStorage.getItem(STORAGE_STRAT_KEY) === "big" ? "big" : "same";
   if (PAGE) desk.strat = PAGE.mesa === "grandes" ? "big" : "same";
   const bigMode = () => simMode() && desk.strat === "big";
-  const deskParam = () => (ferMode() ? "fer" : bigMode() ? "grandes" : "sombra");
+  const deskParam = () => (waitMode() ? desk.mode : ferMode() ? "fer" : bigMode() ? "grandes" : "sombra");
   const simCapital = () => (desk.shadow && desk.shadow.capital) || 500;
   const net = {
     state: { fails: 0, lastOk: 0, latency: null, timer: null, syncs: 0 },
@@ -221,7 +226,7 @@
         return false;
       }
       const auth = { Authorization: `Bearer ${token}` };
-      const res = await fetchWithTimeout(`${base}/api/state${simMode() || ferMode() ? `?desk=${deskParam()}` : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
+      const res = await fetchWithTimeout(`${base}/api/state${copyMode() ? `?desk=${deskParam()}` : ""}`, { cache: "no-store", headers: Object.assign(pc.etag ? { "If-None-Match": pc.etag } : {}, auth) });
       if (res.status === 401 || res.status === 429) {
         pc.needsKey = true; pc.alive = true; pc.info = null;
         // Sesión de socio caducada: socios.js vuelve a pedir usuario y contraseña.
@@ -230,7 +235,7 @@
       }
       if (res.status === 409) { pc.alive = true; pc.info = null; return false; }   // socio sin bienvenida
       if (res.status === 404 && bigMode()) { setDesk("sim", "same"); return false; }   // bot sin memecoins grandes todavía
-      if (res.status === 404 && (simMode() || ferMode())) { setDesk("main"); return false; }       // esta cuenta no tiene esa simulación
+      if (res.status === 404 && copyMode()) { setDesk("main"); return false; }       // esta cuenta no tiene esa simulación
       pc.needsKey = false;
       pc.alive = true;
       if (res.status !== 304) {
@@ -311,7 +316,7 @@
 
   /** ¿Hay más mesas publicadas (BloFin, Fer, Inversiones)? Una consulta al arrancar para enseñar los botones. */
   async function probeBlofin() {
-    for (const id of ["blofin", "blofin8", "fer", "inversiones"]) {
+    for (const id of [...WAIT_DESKS, "blofin", "blofin8", "fer", "inversiones"]) {
       try {
         const res = await fetchWithTimeout(`./state/latest-${id}.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) { desk[bfFileKey(id)] = true; renderDeskBar(); }
@@ -346,7 +351,7 @@
     }
     const t0 = performance.now();
     try {
-      const res = await fetchWithTimeout(`./state/${ferMode() ? "latest-fer" : bigMode() ? `latest-grandes-${simCapital()}` : simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetchWithTimeout(`./state/${waitMode() ? `latest-${desk.mode}` : ferMode() ? "latest-fer" : bigMode() ? `latest-grandes-${simCapital()}` : simMode() ? `latest-${simCapital()}` : "latest"}.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const parsed = await res.json();
       if (simMode()) desk.fileOk = true;
@@ -565,6 +570,7 @@
     if (j.blofin) desk.blofin = j.blofin;
     if (j.blofin8) desk.blofin8 = j.blofin8;
     if (j.fer) desk.fer = j.fer;
+    if (j.waitDesks) desk.waits = j.waitDesks;
     if (j.inversiones) desk.inversiones = j.inversiones;
   }
 
@@ -583,7 +589,7 @@
     pc.etag = null;
     live = { key: null, prices: {}, highs: {}, points: [], logs: [] };
     if (typeof closePosModal === "function" && !$("posModal").hidden) closePosModal();
-    document.body.classList.toggle("desk-sim", simMode() || ferMode());
+    document.body.classList.toggle("desk-sim", copyMode());
     document.body.classList.toggle("desk-blofin", ownMode());
     if (window.CTBlofin) window.CTBlofin.clear();
     if (window.CTInversiones) window.CTInversiones.clear();
@@ -606,14 +612,15 @@
     const bar = $("deskBar");
     if (!bar) return;
     if (remote && desk.mode === "main" && n(remote.capital.initial) > 0) desk.mainCap = n(remote.capital.initial);
-    document.body.classList.toggle("desk-sim", simMode() || ferMode());
+    document.body.classList.toggle("desk-sim", copyMode());
     document.body.classList.toggle("desk-blofin", ownMode());
     const hasSim = !!desk.shadow || desk.fileOk;
     const hasBlofin = !!desk.blofin || desk.blofinFile;
     const hasBlofin8 = !!desk.blofin8 || desk.blofin8File;
     const hasFer = !!desk.fer || desk.ferFile;
     const hasInv = !!desk.inversiones || desk.inversionesFile;
-    bar.hidden = !hasSim && !hasBlofin && !hasBlofin8 && !hasFer && !hasInv && desk.mode === "main";
+    const hasWait = (id) => !!desk.waits || desk[`${id}File`] || desk.mode === id;
+    bar.hidden = !WAIT_DESKS.some(hasWait) && !hasSim && !hasBlofin && !hasBlofin8 && !hasFer && !hasInv && desk.mode === "main";
     if (bar.hidden) return;
     const cap = simCapital();
     const sw = $("deskSwitch");
@@ -621,6 +628,13 @@
     main.textContent = `CON ${nf0.format(desk.mainCap)} $`;
     sim.textContent = `CON ${nf0.format(cap)} $ · SIMULACIÓN`;
     sim.hidden = !hasSim && !simMode();
+    for (const id of WAIT_DESKS) {
+      const b = sw.querySelector(`[data-desk="${id}"]`), on = desk.mode === id;
+      if (!b) continue;
+      b.hidden = !hasWait(id);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
     if (bf) bf.hidden = !hasBlofin && desk.mode !== "blofin";
     if (bf8) bf8.hidden = !hasBlofin8 && desk.mode !== "blofin8";
     if (fer) fer.hidden = !hasFer && !ferMode();
@@ -641,12 +655,13 @@
     renderBigButton();
     if (blofinMode()) { setHTML("deskNote", blofinNote()); return; }
     if (invMode()) { setHTML("deskNote", invNote()); return; }
+    if (waitMode()) { setHTML("deskNote", waitNote(desk.waits, remote && remote.waits)); return; }
     if (ferMode()) { setHTML("deskNote", ferNote(desk.fer)); return; }
     if (bigMode()) { setHTML("deskNote", bigNote(big, cap)); return; }
     const c = desk.compare;
     let html = simMode()
       ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
-      : `<b>Bot de verdad</b> (el que corre en el PC)${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}${hasFer ? " · «Fer» son memecoins con lo mejor de Fernando y lo nuestro" : ""}${hasInv ? " · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo" : ""}.`;
+      : `<b>Bot de verdad</b> (el que corre en el PC)${desk.waits ? " · «Espera 2 min» y «Caída y rebote» usan las mismas reglas, pero no compran a la primera" : ""}${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}${hasFer ? " · «Fer» son memecoins con lo mejor de Fernando y lo nuestro" : ""}${hasInv ? " · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo" : ""}.`;
     if (c && c.principal && c.sombra) {
       const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
       const d = new Date(c.since);
@@ -694,6 +709,24 @@
     const side = (name, x) => `<span>${name}: <b class="${n(x.pnl) >= 0 ? "pos" : "neg"}">${sgn(n(x.pnl))}${f2(n(x.pnl))} $</b> (${p(x.pct)}) · ${n(x.closed) === 1 ? "1 venta" : `${nf0.format(n(x.closed))} ventas`}${x.meanPct == null ? "" : `, media ${p(x.meanPct)}`}</span>`;
     return `${html}<div class="desk-compare mono"><span class="lbl">DESDE ${esc(since)}</span>${side("FER", f.compare.fer)}${side("PRINCIPAL", f.compare.principal)}
       <b class="${f.paused ? "amber" : "pos"}">${f.paused ? (f.reviewedAt ? "APAGADA POR EL FRENO DE LAS 30 VENTAS" : "APAGADA") : "EN MARCHA"}</b></div>`;
+  }
+
+  /** Qué hace la mesa que espera antes de comprar, cómo va frente a las otras dos y qué tiene en espera. */
+  function waitNote(w, waits) {
+    let html = desk.mode === "espera2"
+      ? `<b class="amber">Espera 2 min · simulación</b> · mismas reglas e importes que la principal, pero al dar la señal no compra: a los 2 minutos la vuelve a mirar y compra solo si sigue cumpliendo la regla y va más cara.`
+      : `<b class="amber">Caída y rebote · simulación</b> · mismas reglas e importes que la principal, pero al dar la señal no compra: espera a que caiga un 10 % y rebote un 10 %, como mucho 30 minutos.`;
+    html += ` Tiene su propio saldo${w ? ` de ${nf0.format(n(w.capital))} $` : ""} y se enciende y apaga con la principal.`;
+    const at = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
+    if (w && w.sides) {
+      html += `<div class="desk-compare mono"><span class="lbl">DESDE ${esc(at(w.since))}</span>${w.sides.map(x => `<span${x.id === desk.mode ? ` class="me"` : ""}>${esc(x.label.toUpperCase())}: <b class="${n(x.pnl) >= 0 ? "pos" : "neg"}">${sgn(x.pnl)}${f2(x.pnl)} $</b> (${x.pct == null ? "–" : `${sgn(x.pct)}${f2(x.pct)} %`}) · ${n(x.closed) === 1 ? "1 venta" : `${nf0.format(n(x.closed))} ventas`}${n(x.closed) ? `, ${n(x.wins)} con ganancia` : ""}</span>`).join("")}</div>`;
+    }
+    if (waits) {
+      html += `<div class="desk-compare mono"><span>${n(waits.signals) === 1 ? "1 señal" : `${nf0.format(n(waits.signals))} señales`} · ${n(waits.bought) === 1 ? "1 comprada" : `${nf0.format(n(waits.bought))} compradas`} · ${n(waits.skipped) === 1 ? "1 descartada" : `${nf0.format(n(waits.skipped))} descartadas`}</span>
+        ${(waits.waiting || []).length ? `<span class="amber">EN ESPERA: ${waits.waiting.map(x => `${esc(x.symbol)} (hasta las ${hhmm(x.dueMs)})`).join(", ")}</span>` : ""}</div>`;
+      if ((waits.last || []).length) html += `<div class="muted small">Últimas descartadas: ${waits.last.slice(0, 3).map(x => `${esc(x.symbol)} (${esc(x.why)})`).join(" · ")}</div>`;
+    }
+    return html;
   }
 
   function invNote() {
@@ -1773,7 +1806,7 @@
 
   // ---- ficha de una operación cerrada: gráfica del diario y explicación (Gemini en el PC)
   async function pcApi(method, pathq, body, timeoutMs) {
-    if (simMode() || ferMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=${deskParam()}`;
+    if (copyMode()) pathq += `${pathq.includes("?") ? "&" : "?"}desk=${deskParam()}`;
     const res = await fetchWithTimeout(`${pcUrl()}${pathq}`, {
       method, headers: Object.assign({ Authorization: `Bearer ${pcConfig().token}` }, body ? { "Content-Type": "application/json" } : {}),
       body: body ? JSON.stringify(body) : undefined
@@ -1910,6 +1943,7 @@
 
   /** Por qué no hay botones de comprar y vender en las mesas simuladas. */
   function simActionsNote() {
+    if (waitMode()) return "Esta mesa compra y vende sola. No admite órdenes a mano, para que la prueba sea limpia.";
     if (ferMode()) return "Mesa Fer: compra y vende sola con sus reglas. No admite órdenes a mano, para que la prueba sea limpia.";
     if (bigMode()) return "Memecoins grandes: compra y vende sola con sus reglas. No admite órdenes a mano.";
     return `Simulación con ${simCapital()} $: no tiene botones propios. Lo que hagas en «Con ${nf0.format(desk.mainCap)} $» se copia aquí en la misma proporción.`;
@@ -1921,7 +1955,7 @@
     const storm = !!(s.stormMode && s.stormMode.active);
     const cash = n(s.capital.cash);
     const open = (s.positions || []).find(p => (t.pairAddress && p.pairAddress === t.pairAddress) || (t.tokenAddress && p.tokenAddress === t.tokenAddress));
-    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : simMode() || ferMode() ? "sim" : !canTrade() ? "nopc" : storm ? "storm" : "ok";
+    const state = t.fictional ? "ghost" : !t.pairAddress ? "nopair" : open ? `open:${open.id}` : copyMode() ? "sim" : !canTrade() ? "nopc" : storm ? "storm" : "ok";
     const key = `${t.id}|${state}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
@@ -1956,7 +1990,7 @@
     const can = canAct();
     const cash = n(s.capital.cash);
     const vault = n(s.capital.vault);
-    const state = p.fictional ? "ghost" : simMode() || ferMode() ? "sim" : !can ? "nopc" : "ok";
+    const state = p.fictional ? "ghost" : copyMode() ? "sim" : !can ? "nopc" : "ok";
     const key = `${p.id}|${state}|${storm}|${pm.busy}|${pm.armed || ""}`;
     if (pm.actionsKey !== key) {
       pm.actionsKey = key;
@@ -2300,6 +2334,9 @@
       `Tamaño: ${nf0.format(c.allocPct * 100)} % del saldo por entrada · máximo ${c.maxOpenPositions} posiciones abiertas.`,
       `Stop duro: −${nf0.format(c.stopLossPct * 100)} % desde la entrada.`,
       `Trailing: se arma a +${nf0.format(c.trailActivatePct * 100)} % y cierra al retroceder ${nf0.format(c.trailRetracePct * 100)} % desde el máximo.`,
+      ...(c.entryWait ? [c.entryWait.kind === "wait"
+        ? `Espera: no compra al dar la señal; a los ${n(c.entryWait.min)} minutos vuelve a mirar la regla y compra solo si la cumple y el precio ha subido.`
+        : `Espera: no compra al dar la señal; compra si cae un ${nf0.format(n(c.entryWait.dropPct) * 100)} % desde el máximo y rebota un ${nf0.format(n(c.entryWait.reboundPct) * 100)} %, en ${n(c.entryWait.maxWaitMin)} minutos como mucho.`] : []),
       ...(ferMode() ? [
         `Vendedores (Fernando): en la última hora, ${nf0.format(n(c.minSellsH1))} ventas o más, 1 por cada ${nf0.format(1 / n(c.minSellsPerBuy, 1))} compras, y ${nf0.format(n(c.minSellersH1))} vendedores distintos o más, 1 por cada ${nf0.format(1 / n(c.minSellersPerBuyer, 1))} compradores. Sin el dato, no compra.`,
         `Subida en 6 h: entre el ${nf0.format(n(c.minRise6hPct) * 100)} % y el ${nf0.format(n(c.maxRise6hPct) * 100)} %. Edad del par: ${nf0.format(n(c.minPairAgeMin))} minutos o más.`,

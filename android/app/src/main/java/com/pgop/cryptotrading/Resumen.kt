@@ -683,7 +683,7 @@ fun DeskBar(d: Desk) {
     val hasBf8 = d.hasBlofin8 || d.deskMode == "blofin8"
     val hasFer = d.hasFer || d.ferMode()
     val hasInv = d.hasInv || d.invMode()
-    if (!hasSim && !hasBf && !hasBf8 && !hasFer && !hasInv) return
+    if (WAIT_DESKS.none { d.hasWait(it) } && !hasSim && !hasBf && !hasBf8 && !hasFer && !hasInv) return
     val sim = d.simMode()
     val bf = d.blofinMode()
     val cap = d.simCapital()
@@ -692,6 +692,8 @@ fun DeskBar(d: Desk) {
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val opts = ArrayList<Pair<String, String>>()
         opts.add("main" to "CON ${Fmt.f0(d.mainCap)} $")
+        if (d.hasWait("espera2")) opts.add("espera2" to "ESPERA 2 MIN")
+        if (d.hasWait("rebote")) opts.add("rebote" to "CAÍDA Y REBOTE")
         if (hasSim) opts.add("sim" to "CON ${Fmt.f0(cap)} $ · SIM")
         if (hasBf) opts.add("blofin" to "BLOFIN · SIM")
         if (hasBf8) opts.add("blofin8" to "BLOFIN 8 · SIM")
@@ -702,6 +704,7 @@ fun DeskBar(d: Desk) {
             size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
         if (bf) { BlofinNote(d); return@Column }
         if (d.invMode()) { InversionesNote(d); return@Column }
+        if (d.waitMode()) { WaitNote(d); return@Column }
         if (d.ferMode()) { FerNote(d); return@Column }
         if (sim && (d.big != null || d.bigMode())) {
             Seg(listOf("same" to "MISMAS REGLAS", "big" to "MEMECOINS GRANDES"), d.strat, Modifier.fillMaxWidth(),
@@ -715,6 +718,7 @@ fun DeskBar(d: Desk) {
             } else {
                 withStyle(sp(C.text, bold = true)) { append("Bot de verdad") }
                 append(" (el que corre en el PC)")
+                if (d.waitDesks != null) append(" · «Espera 2 min» y «Caída y rebote» usan las mismas reglas, pero no compran a la primera")
                 if (hasSim) append(" · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $")
                 if (hasBf || hasBf8) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
                 if (hasBf8) append(" (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)")

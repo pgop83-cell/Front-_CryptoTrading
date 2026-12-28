@@ -140,6 +140,12 @@ class ScreensTest {
     @Test fun s73_barra_seis_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; sec("73-barra-seis-mesas") { DeskBar(d) } }
     /** Prueba «¿Comprar ya o esperar?» con datos inventados que cubren todos los estados. */
     @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.remote = d.remote!!.with("espera" to parseObj(res("espera.json"))); sec("74-espera") { EsperaCard(d) } }
+    private fun waitDesk(mode: String) = desk().also { d -> d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.setDesk(mode)
+        val j = parseObj(res("mesa-espera.json")); d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
+    @Test fun s75_espera2_pantalla() { val d = waitDesk("espera2"); org.junit.Assert.assertEquals("espera2", d.deskId()); org.junit.Assert.assertFalse(d.canAct())
+        org.junit.Assert.assertNotNull("las esperas llegan a la pantalla", d.remote.o("waits")); shot("75-espera2-pantalla") { App(d) } }
+    @Test fun s76_rebote_barra() { val d = waitDesk("rebote"); org.junit.Assert.assertEquals("rebote", d.deskId()); sec("76-rebote-barra") { DeskBar(d) } }
+    @Test fun s77_sin_mesas_de_espera() { val d = desk(); org.junit.Assert.assertTrue("con un bot sin ellas no salen", WAIT_DESKS.none { d.hasWait(it) }) }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
     /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */
