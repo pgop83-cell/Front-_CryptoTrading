@@ -147,6 +147,14 @@ class ScreensTest {
         org.junit.Assert.assertNotNull("las esperas llegan a la pantalla", d.remote.o("waits")); shot("75-espera2-pantalla") { App(d) } }
     @Test fun s76_rebote_barra() { val d = waitDesk("rebote"); org.junit.Assert.assertEquals("rebote", d.deskId()); sec("76-rebote-barra") { DeskBar(d, open = true) } }
     @Test fun s77_sin_mesas_de_espera() { val d = desk(); org.junit.Assert.assertTrue("con un bot sin ellas no salen", WAIT_DESKS.none { d.hasWait(it) }) }
+    @Test fun s78_tendencia() { val d = desk()
+        d.noteShadow(parseObj("""{"waitDesks":{"capital":100,"sides":[{"id":"main"},{"id":"espera2"},{"id":"rebote"}]}}""")!!)
+        org.junit.Assert.assertFalse("un bot sin ella no la enseña", d.hasWait("tendencia"))
+        d.setDesk("tendencia")
+        d.noteShadow(parseObj("""{"waitDesks":{"since":"2026-12-28T22:30:00Z","capital":100,"sides":[{"id":"main","label":"Comprar ya","pnl":-1.28,"pct":-1.2,"closed":6},{"id":"tendencia","label":"Tendencia 3 h","pnl":2.35,"pct":2.35,"closed":4}]}}""")!!)
+        org.junit.Assert.assertEquals("tendencia", d.deskId()); org.junit.Assert.assertFalse(d.canAct())
+        org.junit.Assert.assertEquals("no pisa la comparación de las que esperan", 3, d.waitDesks.objs("sides").size)
+        sec("78-tendencia") { DeskBar(d, open = true) } }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
     /** Velas inventadas con la forma de la respuesta de GeckoTerminal (horas en s) o BloFin (en ms). */

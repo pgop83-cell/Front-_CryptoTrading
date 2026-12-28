@@ -107,7 +107,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
     /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
-    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; "fer" -> "fer"; "inversiones" -> "inversiones"; "scalping" -> "scalping"; "espera2", "rebote" -> deskMode; else -> null }
+    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; "fer" -> "fer"; "inversiones" -> "inversiones"; "scalping" -> "scalping"; in WAIT_DESKS -> deskMode; else -> null }
     private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
 
     // ---- Memecoins grandes: otra estrategia dentro de la de 500, con su propio saldo
@@ -123,12 +123,14 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var fer by mutableStateOf<JsonObject?>(null)
     var hasFer by mutableStateOf(false)
 
-    // ---- «Espera 2 min» y «Caída y rebote» (simuladas): las reglas de la principal sin comprar a la primera
+    // ---- «Espera 2 min», «Caída y rebote» y «Tendencia 3 h» (simuladas): las reglas de la principal con otra forma de comprar
     fun waitMode() = deskMode in WAIT_DESKS
-    /** Cómo van las dos frente a la principal (state.waitDesks). */
+    /** Cómo van las dos que esperan frente a la principal (state.waitDesks). */
     var waitDesks by mutableStateOf<JsonObject?>(null)
+    /** Lo mismo para «Tendencia 3 h», que empezó otro día (state.trendDesk; en su mesa, waitDesks). */
+    var trendDesk by mutableStateOf<JsonObject?>(null)
     private var waitFiles by mutableStateOf(emptySet<String>())
-    fun hasWait(id: String) = waitDesks != null || id in waitFiles || deskMode == id
+    fun hasWait(id: String) = (if (id == "tendencia") trendDesk else waitDesks) != null || id in waitFiles || deskMode == id
 
     // ---- Mesa Inversiones (simulada): fondos, oro, bonos y bitcoin; la pinta Inversiones.kt
     fun invMode() = deskMode == "inversiones"
@@ -168,7 +170,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         j.o("fer")?.let { fer = it; hasFer = true }
         if (j.o("inversiones") != null) hasInv = true
         if (j.o("scalping") != null) hasScalp = true
-        j.o("waitDesks")?.let { waitDesks = it }
+        j.o("waitDesks")?.let { w -> if (w.objs("sides").any { it.s("id") == "tendencia" }) trendDesk = w else waitDesks = w }
+        j.o("trendDesk")?.let { trendDesk = it }
     }
 
     fun setDesk(mode: String, newStrat: String = strat) {
