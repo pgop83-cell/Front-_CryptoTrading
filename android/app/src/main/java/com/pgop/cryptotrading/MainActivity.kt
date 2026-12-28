@@ -31,12 +31,13 @@ class MainActivity : ComponentActivity() {
         BuildInfo.version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0" } catch (_: Exception) { "1.0" }
         val d = vm.desk
         setContent {
-            BackHandler(enabled = d.pm.id != null || d.rulesOpen || d.socios.sheet == Sheet.AJUSTES || d.socios.sheet == Sheet.REGLAS || d.view == "log") {
+            BackHandler(enabled = d.pm.id != null || d.rulesOpen || d.socios.sheet == Sheet.AJUSTES || d.socios.sheet == Sheet.REGLAS || d.view == "log" || (d.view == "resumen" && d.mesas.list().size > 1)) {
                 when {
                     d.pm.id != null -> d.closePos()
                     d.rulesOpen -> { d.rulesOpen = false }
                     d.socios.sheet == Sheet.AJUSTES || d.socios.sheet == Sheet.REGLAS -> d.socios.closeAjustes()
-                    else -> { d.view = "resumen"; d.socios.tab = "resumen" }
+                    d.view == "log" -> d.view = "resumen"
+                    else -> d.view = "carteras"
                 }
                 Unit
             }
