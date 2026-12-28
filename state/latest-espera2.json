@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-28T21:30:04.682Z",
+    "updatedAt": "2026-12-28T21:34:51.168Z",
     "rangeStart": "2026-12-28T20:56:47.558Z",
-    "rangeEnd": "2026-12-28T21:30:04.682Z",
+    "rangeEnd": "2026-12-28T21:34:51.168Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -151,11 +151,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 117; graduados 46; filtrados 0."
+    "summary": "Pares leídos 102; graduados 45; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-28T21:30:04.682Z",
-    "headline": "Resumen v3.0.0 (simulado) · 21:30:04 UTC",
+    "generatedAt": "2026-12-28T21:34:51.168Z",
+    "headline": "Resumen v3.0.0 (simulado) · 21:34:51 UTC",
     "highlights": [
       "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -165,7 +165,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 2139,
+    "scannedPairs": 2358,
     "filteredPairs": 0,
     "closedTrades": 0,
     "openTrades": 0,
@@ -179,9 +179,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 2139,
+      "count": 2358,
       "status": "ACTIVE",
-      "summary": "Ciclo: 117 pares leídos, 46 graduados de pump.fun"
+      "summary": "Ciclo: 102 pares leídos, 45 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -214,7 +214,7 @@
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 77,
+      "count": 85,
       "status": "OK",
       "summary": "0 peticiones HTTP · 0 errores"
     },
@@ -438,6 +438,28 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-28T21:32:05.323Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-28T21:34:04.943Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [],
@@ -450,6 +472,54 @@
   },
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-28T21:34:04.943Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "45 graduados: 0 pasan, 45 descartados (35 por vol 1h < $40000, 19 por liq < $25000, 11 con menos de 120 min de vida, 5 sin precio). Mayores descartados: PQC (liq $24946 < $25000, edad 34 min < 120 min) · LONG (liq $4127 < $25000, edad 35 min < 120 min) · CHAD (liq $4844 < $25000, edad 15 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-28T21:34:04.943Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "103 tokens de 7 fuentes → 102 pares leídos → 45 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-28T21:34:04.943Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ operaciones en 59 de 60 min > 37 · GPROINU ✗ operaciones en 59 de 60 min > 37 · Ban ✗ sube -7.4 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · PCT ✗ operaciones en 60 de 60 min > 37 · MEOWZILLA ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-28T21:34:04.943Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-28T21:32:05.323Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 46 descartados (36 por vol 1h < $40000, 19 por liq < $25000, 11 con menos de 120 min de vida, 5 sin precio). Mayores descartados: PQC (liq $23690 < $25000, edad 32 min < 120 min) · LONG (liq $3898 < $25000, edad 33 min < 120 min) · CHAD (liq $4893 < $25000, edad 13 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-28T21:32:05.323Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 117 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-28T21:32:05.323Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ operaciones en 59 de 60 min > 37 · GPROINU ✗ operaciones en 59 de 60 min > 37 · Ban ✗ sube -7.0 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · PCT ✗ operaciones en 60 de 60 min > 37 · MEOWZILLA ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-28T21:32:05.323Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-28T21:30:04.682Z",
       "agent": "FILTER",
@@ -916,7 +986,7 @@
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-28T21:28:41.797Z",
-    "runFinishedAt": "2026-12-28T21:30:04.682Z",
+    "runFinishedAt": "2026-12-28T21:34:04.943Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [],
@@ -929,13 +999,15 @@
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 117,
-    "graduatedCountThisRun": 46,
+    "scannedCountThisRun": 102,
+    "graduatedCountThisRun": 45,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
-    "fetchError": null
+    "fetchError": null,
+    "lastFastTickAt": "2026-12-28T21:34:51.168Z",
+    "fastTickRequests": 0
   },
   "live": null,
   "waitDesks": {
