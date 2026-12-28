@@ -1,0 +1,135 @@
+{
+  "_intro": "Mesa Scalping · SIMULACIÓN: patrones de velas confirmados con el libro de órdenes. No hay órdenes reales.",
+  "meta": {
+    "appName": "Mesa Scalping",
+    "version": "1.0.0-simulado",
+    "mode": "SIMULADO",
+    "exchange": "BloFin",
+    "currency": "USDT",
+    "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
+    "startedAt": "2026-12-28T21:08:19.531Z",
+    "updatedAt": "2026-12-28T21:09:44.869Z",
+    "config": {
+      "exchange": "BloFin",
+      "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
+      "initialCapital": 100,
+      "coins": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "patterns": [
+        "libelula+",
+        "cinturon+",
+        "envolvente+",
+        "envolvente-",
+        "penetrante+",
+        "pinzas+",
+        "estrella-",
+        "marubozu+"
+      ],
+      "candleMinutes": 5,
+      "takeAtr": 1.5,
+      "stopAtr": 1,
+      "minTakePct": 0.003,
+      "maxHoldMinutes": 60,
+      "minImbalance": 0.15,
+      "confirmSeconds": 60,
+      "orderSeconds": 60,
+      "latencyMs": 500,
+      "makerFeePct": 0.0002,
+      "takerFeePct": 0.0006,
+      "dailyLossPct": 0.02,
+      "floorPct": 0.1,
+      "staleSeconds": 15,
+      "tz": "Europe/Madrid"
+    },
+    "patternNames": [
+      "Doji libélula",
+      "Cinturón alcista",
+      "Envolvente alcista",
+      "Envolvente bajista",
+      "Línea penetrante",
+      "Pinzas de suelo",
+      "Estrella de la tarde",
+      "Marubozu alcista"
+    ],
+    "source": "API pública de BloFin (libro de órdenes, operaciones y velas)"
+  },
+  "capital": {
+    "initial": 100,
+    "current": 100,
+    "cash": 100,
+    "pnlUsd": 0,
+    "pnlPct": 0,
+    "todayPnlUsd": 0,
+    "dailyLossPct": 0.02,
+    "dayStop": false,
+    "floor": 90,
+    "floorPct": 0.1,
+    "floorHit": null,
+    "peak": 100,
+    "maxDrawdownPct": 0
+  },
+  "counters": {
+    "signals": 0,
+    "noRoom": 0,
+    "bookAgainst": 0,
+    "orders": 0,
+    "missed": 0,
+    "closedTrades": 0,
+    "wins": 0,
+    "fees": 0,
+    "gross": 0,
+    "winPct": null
+  },
+  "market": [
+    {
+      "coin": "BTC",
+      "live": true,
+      "price": 48680.75,
+      "spreadPct": 0.000205,
+      "imbalance": 0.42,
+      "flow": 0.54
+    },
+    {
+      "coin": "ETH",
+      "live": true,
+      "price": 1557.05,
+      "spreadPct": 0.007707,
+      "imbalance": 0.42,
+      "flow": -0.56
+    },
+    {
+      "coin": "SOL",
+      "live": true,
+      "price": 59.315,
+      "spreadPct": 0.016861,
+      "imbalance": 0.08,
+      "flow": -0.93
+    }
+  ],
+  "waiting": [],
+  "orders": [],
+  "positions": [],
+  "trades": [],
+  "events": [],
+  "lab": {
+    "minutes": 15,
+    "costPct": 0.04,
+    "n": 0,
+    "movePct": null,
+    "favN": 0,
+    "favPct": null,
+    "againstN": 0,
+    "againstPct": null,
+    "patterns": []
+  },
+  "equityCurve": [
+    {
+      "time": "2026-12-28T21:08:19.246Z",
+      "equity": 100
+    }
+  ],
+  "feed": "websocket"
+}
