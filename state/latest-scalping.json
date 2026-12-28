@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-28T21:08:19.531Z",
-    "updatedAt": "2026-12-28T22:36:18.140Z",
+    "updatedAt": "2026-12-28T22:52:56.874Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0
   },
   "counters": {
-    "signals": 2,
-    "noRoom": 0,
+    "signals": 4,
+    "noRoom": 2,
     "bookAgainst": 1,
     "orders": 1,
     "missed": 1,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48527.85,
-      "spreadPct": 0.003503,
-      "imbalance": 0.51,
-      "flow": -0.21
+      "price": 48699.05,
+      "spreadPct": 0.000205,
+      "imbalance": -0.75,
+      "flow": -0.29
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1554.8649999999998,
-      "spreadPct": 0.000643,
-      "imbalance": 0.08,
-      "flow": -0.36
+      "price": 1560.935,
+      "spreadPct": 0.000641,
+      "imbalance": -0.71,
+      "flow": -0.78
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.295,
-      "spreadPct": 0.016866,
-      "imbalance": 0.21,
-      "flow": -1
+      "price": 59.565,
+      "spreadPct": 0.01679,
+      "imbalance": 0.05,
+      "flow": -0.12
     }
   ],
   "waiting": [],
@@ -117,12 +117,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 10,
-    "movePct": 0.0729,
+    "n": 11,
+    "movePct": 0.0927,
     "favN": 4,
     "favPct": 0.0788,
-    "againstN": 1,
-    "againstPct": 0.103,
+    "againstN": 2,
+    "againstPct": 0.1971,
     "patterns": [
       {
         "id": "martillo-",
@@ -201,6 +201,19 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.2912,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.2912
       }
     ]
   },
@@ -275,6 +288,18 @@
     },
     {
       "time": "2026-12-28T22:33:49.307Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-28T22:38:50.189Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-28T22:43:51.125Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-28T22:48:52.113Z",
       "equity": 100
     }
   ],
