@@ -24,17 +24,24 @@ fun App(d: Desk, scroll: ScrollState = rememberScrollState()) {
     val so = d.socios
     val density = LocalDensity.current
     var headerH by remember { mutableIntStateOf(0) }
+    // Otra pantalla u otra cartera: se empieza por arriba.
+    LaunchedEffect(d.view, d.deskMode, d.strat) { scroll.scrollTo(0) }
     Box(Modifier.fillMaxSize().background(C.bg)) {
         // ---- contenido
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Spacer(Modifier.height(with(density) { headerH.toDp() }))
             val r = d.remote
             val v = d.lastView
-            if (d.view != "log" || d.ownMode()) DeskBar(d)
-            if (d.blofinMode()) {
+            val lista = d.view == "carteras" && d.mesas.list().size > 1
+            if (!lista && (d.view != "log" || d.ownMode())) DeskBar(d)
+            if (lista) {
+                CarterasScreen(d)
+            } else if (d.blofinMode()) {
                 BlofinScreen(d)
             } else if (d.invMode()) {
                 InversionesScreen(d)
+            } else if (d.scalpMode()) {
+                ScalpingScreen(d)
             } else if (r == null || v == null) {
                 Card { T("Conectando con el estado del worker…", ts(15f, C.muted)) }
                 if (d.view != "log") { FeedBar(d); EngineBar(d) }
@@ -84,8 +91,8 @@ fun Toast(msg: String, modifier: Modifier) {
 fun TabBar(d: Desk, modifier: Modifier) {
     val so = d.socios
     Row(modifier.fillMaxWidth().height(56.dp).background(C.rgba(16, 21, 30, .97f)).drawTopBorder()) {
-        for ((k, icon, label) in listOf(Triple("resumen", "◧", "Resumen"), Triple("log", "≡", "Log"), Triple("reglas", "☰", "Reglas"), Triple("ajustes", "⚙", "Ajustes"))) {
-            val on = so.tab == k
+        for ((k, icon, label) in listOf(Triple("carteras", "◧", if (d.mesas.list().size > 1) "Carteras" else "Resumen"), Triple("reglas", "☰", "Reglas"), Triple("ajustes", "⚙", "Ajustes"))) {
+            val on = if (k == "carteras") so.tab != "reglas" && so.tab != "ajustes" else so.tab == k
             Column(Modifier.weight(1f).fillMaxHeight().clickable {
                 so.tab = k
                 when (k) {

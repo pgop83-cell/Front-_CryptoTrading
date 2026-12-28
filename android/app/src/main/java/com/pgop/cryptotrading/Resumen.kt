@@ -98,7 +98,9 @@ fun TopBar(d: Desk, modifier: Modifier = Modifier) {
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val r = d.remote
-            if (r != null) {
+            // La guardia es de la cartera abierta: en la lista, donde se ven todas, no pinta nada.
+            if (d.view == "carteras" && d.mesas.list().size > 1) Spacer(Modifier.weight(1f))
+            else if (r != null) {
                 val v = d.lastView
                 val floor = r.o("capital").n("protectionFloor"); val aug = r.o("capital").n("augmentedCapital")
                 val storm = r.o("stormMode").b("active")
@@ -123,7 +125,6 @@ fun TopBar(d: Desk, modifier: Modifier = Modifier) {
                 }
             }
             Btn("⚙ Configuración", size = 12f, pad = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) { d.openRules() }
-            Btn("☰ Reglas", BtnKind.AMBER) { d.socios.tab = "reglas"; d.socios.openReglas() }
         }
     }
 }
@@ -515,6 +516,9 @@ fun LogCard(d: Desk, fullView: Boolean) {
     val screenH = LocalConfiguration.current.screenHeightDp
     Card {
         CardH(left = { T(titleWithLbl("Log de agentes", "AGENTS.LOG"), titleStyle) }, right = { T("${rows.size} LÍNEAS", lblStyle()) })
+        Btn(if (fullView) "‹ Volver a la cartera" else "Ver el log entero", BtnKind.PLAIN, Modifier.fillMaxWidth().padding(bottom = 8.dp), size = 13f, minHeight = 44.dp) {
+            d.view = if (fullView) "resumen" else "log"; d.bump()
+        }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             for (id in listOf("TODOS") + AGENTS + listOf("LIVE", "PC")) {
                 val on = d.logAgent == id
@@ -673,73 +677,39 @@ fun Foot(d: Desk) {
 object BuildInfo { var version = "1.0" }
 
 
-// =============================================================== con 100 / con 500
-/** Selector «Con 100 $ / Con 500 $ · simulación» y comparación de las dos desde que empezó la simulación. */
+// =============================================================== qué hace cada cartera
+/** Explicación de la cartera que se mira y su comparación; la cabecera (DeskBar) la enseña plegada. */
 @Composable
-fun DeskBar(d: Desk) {
-    @Suppress("UNUSED_VARIABLE") val rev = d.rev
-    val hasSim = d.shadowCap != null || d.simMode()
-    val hasBf = d.hasBlofin || d.deskMode == "blofin"
-    val hasBf8 = d.hasBlofin8 || d.deskMode == "blofin8"
-    val hasFer = d.hasFer || d.ferMode()
-    val hasInv = d.hasInv || d.invMode()
-    if (WAIT_DESKS.none { d.hasWait(it) } && !hasSim && !hasBf && !hasBf8 && !hasFer && !hasInv) return
+fun MesaNote(d: Desk) {
+    if (d.blofinMode()) { BlofinNote(d); return }
+    if (d.scalpMode()) { ScalpingNote(d); return }
+    if (d.invMode()) { InversionesNote(d); return }
+    if (d.waitMode()) { WaitNote(d); return }
+    if (d.ferMode()) { FerNote(d); return }
+    if (d.bigMode()) { BigNote(d); return }
     val sim = d.simMode()
-    val bf = d.blofinMode()
     val cap = d.simCapital()
-    val sh = RoundedCornerShape(12.dp)
-    Column(Modifier.fillMaxWidth().clip(sh).background(C.panel).border(1.dp, if (d.deskMode != "main") C.rgba(245, 176, 65, .55f) else C.border, sh).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val opts = ArrayList<Pair<String, String>>()
-        opts.add("main" to "CON ${Fmt.f0(d.mainCap)} $")
-        if (d.hasWait("espera2")) opts.add("espera2" to "ESPERA 2 MIN")
-        if (d.hasWait("rebote")) opts.add("rebote" to "CAÍDA Y REBOTE")
-        if (hasSim) opts.add("sim" to "CON ${Fmt.f0(cap)} $ · SIM")
-        if (hasBf) opts.add("blofin" to "BLOFIN · SIM")
-        if (hasBf8) opts.add("blofin8" to "BLOFIN 8 · SIM")
-        if (hasFer) opts.add("fer" to "FER · SIM")
-        if (hasInv) opts.add("inversiones" to "INVERSIONES")
-        // Con más de 3 mesas, en varias filas para que los nombres se lean y se puedan tocar.
-        Seg(opts, d.deskMode, Modifier.fillMaxWidth(), cols = if (opts.size <= 3) 0 else if (opts.size == 4) 2 else 3,
-            size = if (opts.size > 2) 12f else 13f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk(it) }
-        if (bf) { BlofinNote(d); return@Column }
-        if (d.invMode()) { InversionesNote(d); return@Column }
-        if (d.waitMode()) { WaitNote(d); return@Column }
-        if (d.ferMode()) { FerNote(d); return@Column }
-        if (sim && (d.big != null || d.bigMode())) {
-            Seg(listOf("same" to "MISMAS REGLAS", "big" to "MEMECOINS GRANDES"), d.strat, Modifier.fillMaxWidth(),
-                size = 12f, pad = PaddingValues(horizontal = 4.dp, vertical = 10.dp), fill = true) { d.setDesk("sim", it) }
+    T(buildAnnotatedString {
+        if (sim) {
+            withStyle(sp(C.amber, bold = true)) { append("Simulación con ${Fmt.f0(cap)} $") }
+            append(" · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${Fmt.f0(cap)} $. Copia lo que hagas en «Con ${Fmt.f0(d.mainCap)} $».")
+        } else {
+            withStyle(sp(C.text, bold = true)) { append("Bot de verdad") }
+            append(" (el que corre en el PC).")
         }
-        if (d.bigMode()) { BigNote(d); return@Column }
+    }, ts(13f, C.muted, lh = 1.45f))
+    val c = d.compare
+    val p = c.o("principal"); val s = c.o("sombra")
+    if (p != null && s != null) {
+        val since = c.t("since")?.let { java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(it)) } ?: ""
+        val pct: (JsonObject) -> String = { o -> if (o.has("pct")) "${Fmt.sgn(o.n("pct"))}${Fmt.f2(o.n("pct"))} %" else "–" }
+        val diff = s.n("pnl") - p.n("pnl")
         T(buildAnnotatedString {
-            if (sim) {
-                withStyle(sp(C.amber, bold = true)) { append("Simulación con ${Fmt.f0(cap)} $") }
-                append(" · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${Fmt.f0(cap)} $. Copia lo que hagas en «Con ${Fmt.f0(d.mainCap)} $».")
-            } else {
-                withStyle(sp(C.text, bold = true)) { append("Bot de verdad") }
-                append(" (el que corre en el PC)")
-                if (d.waitDesks != null) append(" · «Espera 2 min» y «Caída y rebote» usan las mismas reglas, pero no compran a la primera")
-                if (hasSim) append(" · pulsa «Con ${Fmt.f0(cap)} $» para ver qué pasaría con ${Fmt.f0(cap)} $")
-                if (hasBf || hasBf8) append(" · «BloFin» es la otra estrategia: cobrar la financiación de futuros")
-                if (hasBf8) append(" (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)")
-                if (hasFer) append(" · «Fer» son memecoins con lo mejor de Fernando y lo nuestro")
-                if (hasInv) append(" · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo")
-                append(".")
-            }
-        }, ts(13f, C.muted, lh = 1.45f))
-        val c = d.compare
-        val p = c.o("principal"); val s = c.o("sombra")
-        if (p != null && s != null) {
-            val since = c.t("since")?.let { java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(it)) } ?: ""
-            val pct: (JsonObject) -> String = { o -> if (o.has("pct")) "${Fmt.sgn(o.n("pct"))}${Fmt.f2(o.n("pct"))} %" else "–" }
-            val diff = s.n("pnl") - p.n("pnl")
-            T(buildAnnotatedString {
-                withStyle(sp(C.muted)) { append("DESDE $since\n") }
-                append("CON ${Fmt.f0(d.mainCap)}: "); withStyle(sp(C.pn(p.n("pnl") >= 0), bold = true)) { append("${Fmt.sgn(p.n("pnl"))}${Fmt.f2(p.n("pnl"))} $") }; append(" (${pct(p)})\n")
-                append("CON ${Fmt.f0(c.n("capital"))}: "); withStyle(sp(C.pn(s.n("pnl") >= 0), bold = true)) { append("${Fmt.sgn(s.n("pnl"))}${Fmt.f2(s.n("pnl"))} $") }; append(" (${pct(s)})\n")
-                append("DIFERENCIA: "); withStyle(sp(C.pn(diff >= 0), bold = true)) { append("${Fmt.sgn(diff)}${Fmt.f2(diff)} $") }
-            }, ts(12.5f, C.text, mono = true, lh = 1.6f))
-        }
+            withStyle(sp(C.muted)) { append("DESDE $since\n") }
+            append("CON ${Fmt.f0(d.mainCap)}: "); withStyle(sp(C.pn(p.n("pnl") >= 0), bold = true)) { append("${Fmt.sgn(p.n("pnl"))}${Fmt.f2(p.n("pnl"))} $") }; append(" (${pct(p)})\n")
+            append("CON ${Fmt.f0(c.n("capital"))}: "); withStyle(sp(C.pn(s.n("pnl") >= 0), bold = true)) { append("${Fmt.sgn(s.n("pnl"))}${Fmt.f2(s.n("pnl"))} $") }; append(" (${pct(s)})\n")
+            append("DIFERENCIA: "); withStyle(sp(C.pn(diff >= 0), bold = true)) { append("${Fmt.sgn(diff)}${Fmt.f2(diff)} $") }
+        }, ts(12.5f, C.text, mono = true, lh = 1.6f))
     }
 }
 

@@ -21,6 +21,7 @@ const val APP_VERSION = "4.5.0"
 const val POLL_MS = 15000L
 const val MAX_BACKOFF_MS = 120000L
 const val PC_POLL_MS = 3000L
+const val MESAS_POLL_MS = 60_000L
 const val PC_ENDPOINT_REFRESH_MS = 5 * 60_000L
 val AGENTS = listOf("SCOUT", "FILTER", "ANALYST", "EXECUTOR", "RISK", "LOGGER", "BOT7_STORM")
 
@@ -72,7 +73,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     // ui
     var rangeH by mutableIntStateOf(8)
     var chartMin by mutableIntStateOf(15)
-    var view by mutableStateOf("resumen")
+    /** «carteras» (la lista para compararlas), «resumen» (el detalle de una) o «log». */
+    var view by mutableStateOf("carteras")
     var logAgent by mutableStateOf("TODOS")
     var logQuery by mutableStateOf("")
     var opsFilter by mutableStateOf("all")
@@ -95,6 +97,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
 
     var lastView: View? = null
     val socios = Socios(this)
+    val mesas = Mesas(this)
 
     // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
     var deskMode by mutableStateOf(store.deskMode)
@@ -104,7 +107,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     fun simMode() = deskMode == "sim"
     fun simCapital() = shadowCap ?: 500.0
     /** Parámetro ?desk= del PC según la mesa elegida (null = la de verdad). */
-    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; "fer" -> "fer"; "inversiones" -> "inversiones"; "espera2", "rebote" -> deskMode; else -> null }
+    fun deskId(): String? = when (deskMode) { "sim" -> if (bigMode()) "grandes" else "sombra"; "blofin" -> "blofin"; "blofin8" -> "blofin8"; "fer" -> "fer"; "inversiones" -> "inversiones"; "scalping" -> "scalping"; "espera2", "rebote" -> deskMode; else -> null }
     private fun deskQuery(first: Boolean) = deskId()?.let { (if (first) "?" else "&") + "desk=" + it } ?: ""
 
     // ---- Memecoins grandes: otra estrategia dentro de la de 500, con su propio saldo
@@ -132,8 +135,11 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var hasInv by mutableStateOf(false)
     /** Lo que dice el PC cuando la mesa no puede dar datos (preparándose o parada). */
     var invError by mutableStateOf("")
+    // ---- Mesa Scalping (simulada): BTC, ETH y SOL con el libro de órdenes de BloFin; con pantalla propia
+    fun scalpMode() = deskMode == "scalping"
+    var hasScalp by mutableStateOf(false)
     /** Mesas con pantalla propia: no usan la de memecoins. */
-    fun ownMode() = blofinMode() || invMode()
+    fun ownMode() = blofinMode() || invMode() || scalpMode()
 
     // ---- Mesa BloFin (simulada): otra estrategia (cobrar la financiación de futuros); la pinta Blofin.kt
     fun blofinMode() = deskMode == "blofin" || deskMode == "blofin8"
@@ -143,8 +149,8 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var hasBlofin by mutableStateOf(false)
     /** Hay mesa BloFin de 8 monedas (state.blofin8 o state/latest-blofin8.json). */
     var hasBlofin8 by mutableStateOf(false)
-    private fun markBf(id: String) { when (id) { "blofin8" -> hasBlofin8 = true; "fer" -> hasFer = true; "inversiones" -> hasInv = true; in WAIT_DESKS -> waitFiles = waitFiles + id; else -> hasBlofin = true } }
-    private fun hasBf(id: String) = when (id) { "blofin8" -> hasBlofin8; "fer" -> hasFer; "inversiones" -> hasInv; else -> hasBlofin }
+    private fun markBf(id: String) { when (id) { "blofin8" -> hasBlofin8 = true; "fer" -> hasFer = true; "inversiones" -> hasInv = true; "scalping" -> hasScalp = true; in WAIT_DESKS -> waitFiles = waitFiles + id; else -> hasBlofin = true } }
+    private fun hasBf(id: String) = when (id) { "blofin8" -> hasBlofin8; "fer" -> hasFer; "inversiones" -> hasInv; "scalping" -> hasScalp; else -> hasBlofin }
     /** Estado de la mesa con pantalla propia que se está viendo (BloFin, BloFin 8 o Inversiones). */
     var blofin by mutableStateOf<JsonObject?>(null)
     var blofinSource by mutableStateOf("")
@@ -161,6 +167,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         if (j.o("blofin8") != null) hasBlofin8 = true
         j.o("fer")?.let { fer = it; hasFer = true }
         if (j.o("inversiones") != null) hasInv = true
+        if (j.o("scalping") != null) hasScalp = true
         j.o("waitDesks")?.let { waitDesks = it }
     }
 
@@ -312,7 +319,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
 
     /** ¿Hay foto de las otras mesas? Una consulta al arrancar para enseñar el botón. */
     suspend fun probeBlofin() {
-        for (id in WAIT_DESKS + listOf("blofin", "blofin8", "fer", "inversiones")) {
+        for (id in WAIT_DESKS + listOf("blofin", "blofin8", "fer", "inversiones", "scalping")) {
             try {
                 val r = Net.call("GET", "${PAGES}state/latest-$id.json?t=${now()}")
                 if (r.ok && r.body.o("capital") != null) { markBf(id); bump() }
@@ -389,7 +396,9 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         return backoff(netPrice.fails)
     }
 
+    private var startedAt = 0L
     fun start(scope: CoroutineScope) {
+        startedAt = now()
         this.scope = scope
         stateJob?.cancel(); priceJob?.cancel()
         stateJob = scope.launch {
@@ -408,6 +417,14 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
         scope.launch { while (isActive) { tick(); delay(1000 - (now() % 1000)) } }
         scope.launch { socios.boot() }
+        // Mientras se mira la lista de carteras, todas al día (la que está abierta ya va por su cuenta).
+        scope.launch {
+            while (isActive) {
+                val due = view == "carteras" && visible && !paused && now() - mesas.lastAt > MESAS_POLL_MS
+                if (due && (pcUrl().isNotEmpty() || now() - startedAt > 3000)) mesas.refresh()
+                delay(300)
+            }
+        }
         scope.launch { probeBlofin() }
     }
 
@@ -673,7 +690,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         if (base.isEmpty() || !pcLive()) { toast("El PC de casa no responde ahora mismo."); return }
         if (ownMode()) { toast("Esta mesa es una simulación automática: no tiene botones."); return }
         if (waitMode()) { toast("Esta mesa se enciende y se apaga con «Con ${Fmt.f0(mainCap)} $»."); return }
-        if (ferMode()) { toast("La mesa Fer se enciende y se apaga con su propio botón, arriba."); return }
+        if (ferMode()) { toast("La mesa Fer se enciende y se apaga con su propio botón: arriba, en «Qué hace»."); return }
         if (simMode()) { toast("La simulación con ${Fmt.f0(simCapital())} $ no tiene botones propios: copia la de ${Fmt.f0(mainCap)} $."); return }
         if (token.isEmpty()) { openRules(); pcFeedback = "Escribe la clave del PC para usar los botones del bot."; return }
         pc.busy = true; bump()

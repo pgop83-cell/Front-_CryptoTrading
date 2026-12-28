@@ -45,6 +45,7 @@ class ScreensTest {
         val st = Store.plain(ApplicationProvider.getApplicationContext())
         st.token = if (login) "t" else ""; st.user = if (login) "pablo" else ""
         val d = Desk(st, clock = { NOW })
+        d.view = "resumen"
         val s = parseObj(res("state.json"))!!
         d.pc.url = "https://fakepc.test"; d.pc.host = "Pablo-PC"
         if (login) {
@@ -124,16 +125,16 @@ class ScreensTest {
         return d
     }
     @Test fun s30_blofin_pantalla() { val d = bfDesk(); shot("30-blofin-pantalla") { App(d) } }
-    @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
+    @Config(qualifiers = TALL) @Test fun s31_blofin_capital() { val d = bfDesk(); sec("31-blofin-capital") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d, open = true); BlofinScreen(d) } } }
     private fun bf8Desk(): Desk { val d = desk(); d.deskMode = "blofin8"; d.hasBlofin = true; d.hasBlofin8 = true
         d.blofin = parseObj(res("blofin8.json")); d.blofinSource = "foto"; return d }
-    @Config(qualifiers = TALL) @Test fun s60_blofin8_pantalla() { val d = bf8Desk(); org.junit.Assert.assertEquals("blofin8", d.deskId()); sec("60-blofin8-pantalla") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); BlofinScreen(d) } } }
+    @Config(qualifiers = TALL) @Test fun s60_blofin8_pantalla() { val d = bf8Desk(); org.junit.Assert.assertEquals("blofin8", d.deskId()); sec("60-blofin8-pantalla") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d, open = true); BlofinScreen(d) } } }
     @Test fun s61_barra_cuatro_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; sec("61-barra-cuatro-mesas") { DeskBar(d) } }
     /** Mesa Inversiones con una foto generada por el motor del bot (precios inventados). */
     private fun invDesk(): Desk { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.deskMode = "inversiones"
         d.blofin = parseObj(res("inversiones.json")); d.blofinSource = "pc"; return d }
     @Test fun s70_inversiones_pantalla() { val d = invDesk(); shot("70-inversiones-pantalla") { App(d) } }
-    @Config(qualifiers = "w412dp-h5200dp-xhdpi") @Test fun s71_inversiones() { val d = invDesk(); org.junit.Assert.assertEquals("inversiones", d.deskId()); sec("71-inversiones") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d); InversionesScreen(d) } } }
+    @Config(qualifiers = "w412dp-h5200dp-xhdpi") @Test fun s71_inversiones() { val d = invDesk(); org.junit.Assert.assertEquals("inversiones", d.deskId()); sec("71-inversiones") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { DeskBar(d, open = true); InversionesScreen(d) } } }
     @Test fun s72_fer_pantalla() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasInv = true; d.deskMode = "fer"
         d.noteShadow(parseObj("""{"fer":{"id":"fer","capital":100,"since":"2026-12-24T17:00:00Z","paused":false,"reviewedAt":null,"reviewTrades":30,"open":1,"compare":{"principal":{"pnl":-0.89,"pct":-0.89,"closed":4,"meanPct":-1.2},"fer":{"pnl":0.52,"pct":0.52,"closed":1,"meanPct":5.2}}}}""")!!)
         org.junit.Assert.assertEquals("fer", d.deskId()); org.junit.Assert.assertFalse(d.canAct()); shot("72-fer-pantalla") { App(d) } }
@@ -144,7 +145,7 @@ class ScreensTest {
         val j = parseObj(res("mesa-espera.json"))!!; d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
     @Test fun s75_espera2_pantalla() { val d = waitDesk("espera2"); org.junit.Assert.assertEquals("espera2", d.deskId()); org.junit.Assert.assertFalse(d.canAct())
         org.junit.Assert.assertNotNull("las esperas llegan a la pantalla", d.remote.o("waits")); shot("75-espera2-pantalla") { App(d) } }
-    @Test fun s76_rebote_barra() { val d = waitDesk("rebote"); org.junit.Assert.assertEquals("rebote", d.deskId()); sec("76-rebote-barra") { DeskBar(d) } }
+    @Test fun s76_rebote_barra() { val d = waitDesk("rebote"); org.junit.Assert.assertEquals("rebote", d.deskId()); sec("76-rebote-barra") { DeskBar(d, open = true) } }
     @Test fun s77_sin_mesas_de_espera() { val d = desk(); org.junit.Assert.assertTrue("con un bot sin ellas no salen", WAIT_DESKS.none { d.hasWait(it) }) }
     @Test fun s32_barra_tres_mesas() { val d = desk(); d.hasBlofin = true; sec("32-barra-tres-mesas") { DeskBar(d) } }
 
@@ -216,7 +217,45 @@ class ScreensTest {
         d.big = parseObj("""{"id":"grandes","capital":500,"open":0,"closed":0,$extra}""")
         return d
     }
-    @Test fun s33_grandes_apagada() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); org.junit.Assert.assertEquals("grandes", d.deskId()); sec("33-grandes-apagada") { DeskBar(d) } }
-    @Test fun s34_grandes_en_marcha() { val d = bigDesk(""""paused":false,"since":"2026-12-16T10:00:00Z","total":512.5"""); sec("34-grandes-en-marcha") { DeskBar(d) } }
-    @Test fun s35_quinientos_mismas_reglas() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); d.strat = "same"; org.junit.Assert.assertEquals("sombra", d.deskId()); sec("35-500-mismas-reglas") { DeskBar(d) } }
+    @Test fun s33_grandes_apagada() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); org.junit.Assert.assertEquals("grandes", d.deskId()); sec("33-grandes-apagada") { DeskBar(d, open = true) } }
+    @Test fun s34_grandes_en_marcha() { val d = bigDesk(""""paused":false,"since":"2026-12-16T10:00:00Z","total":512.5"""); sec("34-grandes-en-marcha") { DeskBar(d, open = true) } }
+    @Test fun s35_quinientos_mismas_reglas() { val d = bigDesk(""""paused":true,"since":null,"total":500"""); d.strat = "same"; org.junit.Assert.assertEquals("sombra", d.deskId()); sec("35-500-mismas-reglas") { DeskBar(d, open = true) } }
+
+    /** Lista de carteras con las fotos publicadas el 28/12 (y las dos nuevas, recién empezadas). */
+    private fun carteras(): Desk {
+        val now = Instant.parse("2026-12-28T21:31:00Z").toEpochMilli()
+        desk()
+        val d = Desk(Store.plain(ApplicationProvider.getApplicationContext()), clock = { now })
+        val all = parseObj(res("carteras.json"))!!
+        d.nowTick = now; d.shadowCap = 500.0
+        d.noteShadow(parseObj("""{"waitDesks":{"capital":100},"fer":{"id":"fer"},"blofin":{},"blofin8":{},"inversiones":{},"shadow":{"capital":500,"big":{"id":"grandes"}}}""")!!)
+        for (m in MESAS) all.o(m.id)?.let { d.mesas.data[m.id] = it }
+        d.mesas.lastAt = now
+        return d
+    }
+    @Test fun s80_carteras() { val d = carteras(); shot("80-carteras") { App(d) } }
+    @Test fun s81_carteras_cuentas() {
+        val d = carteras(); val by = { id: String -> d.mesas.ranking().first { it.mesa.id == id } }
+        org.junit.Assert.assertEquals("scalping no sale hasta que exista", 9, d.mesas.list().size)
+        org.junit.Assert.assertEquals("con el baúl", 6.88, by("main").pct, 0.01)
+        org.junit.Assert.assertEquals("main", d.mesas.ranking()[0].mesa.id); org.junit.Assert.assertEquals("grandes", d.mesas.ranking().last().mesa.id)
+        d.mesas.period = "day"
+        org.junit.Assert.assertEquals("hoy: lo vendido hoy", 0.22, by("main").pnl, 0.01)
+        org.junit.Assert.assertEquals("la de blofin sale de su curva", 0.0, by("blofin").pnl, 0.05)
+        org.junit.Assert.assertEquals(0.0, by("espera2").pnl, 0.0)
+        d.mesas.period = "7d"
+        org.junit.Assert.assertEquals("empezó hace menos de 7 días: desde el inicio", -1.89, by("fer").pct, 0.01)
+    }
+    @Test fun s82_carteras_abrir_y_volver() {
+        val d = carteras(); rule.setContent { App(d) }; rule.waitForIdle()
+        rule.onNodeWithText("Memecoins grandes").performClick(); rule.waitForIdle()
+        org.junit.Assert.assertEquals("grandes", d.deskId()); org.junit.Assert.assertEquals("resumen", d.view)
+        rule.onNodeWithText("‹ Carteras").performClick(); rule.waitForIdle()
+        org.junit.Assert.assertEquals("carteras", d.view); rule.onNodeWithText("Caída y rebote").assertExists()
+    }
+    /** Mesa Scalping con datos inventados, generados por el motor del bot sobre un paseo aleatorio. */
+    private fun scDesk(): Desk { val d = desk(); d.hasScalp = true; d.deskMode = "scalping"; d.blofin = parseObj(res("scalping.json")); d.blofinSource = "pc"; return d }
+    @Test fun s84_scalping_pantalla() { val d = scDesk(); org.junit.Assert.assertEquals("scalping", d.deskId()); shot("84-scalping-pantalla") { App(d) } }
+    @Config(qualifiers = "w412dp-h5200dp-xhdpi") @Test fun s85_scalping() { val d = scDesk(); sec("85-scalping") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { ScalpingScreen(d) } } }
+    @Test fun s83_detalle() { val d = desk(); d.hasFer = true; d.hasBlofin = true; shot("83-detalle") { App(d) } }
 }
