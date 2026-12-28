@@ -253,5 +253,9 @@ class ScreensTest {
         rule.onNodeWithText("‹ Carteras").performClick(); rule.waitForIdle()
         org.junit.Assert.assertEquals("carteras", d.view); rule.onNodeWithText("Caída y rebote").assertExists()
     }
+    /** Mesa Scalping con datos inventados, generados por el motor del bot sobre un paseo aleatorio. */
+    private fun scDesk(): Desk { val d = desk(); d.hasScalp = true; d.deskMode = "scalping"; d.blofin = parseObj(res("scalping.json")); d.blofinSource = "pc"; return d }
+    @Test fun s84_scalping_pantalla() { val d = scDesk(); org.junit.Assert.assertEquals("scalping", d.deskId()); shot("84-scalping-pantalla") { App(d) } }
+    @Config(qualifiers = "w412dp-h5200dp-xhdpi") @Test fun s85_scalping() { val d = scDesk(); sec("85-scalping") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { ScalpingScreen(d) } } }
     @Test fun s83_detalle() { val d = desk(); d.hasFer = true; d.hasBlofin = true; shot("83-detalle") { App(d) } }
 }

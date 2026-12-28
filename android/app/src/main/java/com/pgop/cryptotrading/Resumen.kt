@@ -682,7 +682,7 @@ object BuildInfo { var version = "1.0" }
 @Composable
 fun MesaNote(d: Desk) {
     if (d.blofinMode()) { BlofinNote(d); return }
-    if (d.scalpMode()) return   // su pantalla ya lo explica
+    if (d.scalpMode()) { ScalpingNote(d); return }
     if (d.invMode()) { InversionesNote(d); return }
     if (d.waitMode()) { WaitNote(d); return }
     if (d.ferMode()) { FerNote(d); return }

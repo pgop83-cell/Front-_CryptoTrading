@@ -41,7 +41,7 @@ fun App(d: Desk, scroll: ScrollState = rememberScrollState()) {
             } else if (d.invMode()) {
                 InversionesScreen(d)
             } else if (d.scalpMode()) {
-                Card { T("Cargando la mesa Scalping…", ts(15f, C.muted)) }
+                ScalpingScreen(d)
             } else if (r == null || v == null) {
                 Card { T("Conectando con el estado del worker…", ts(15f, C.muted)) }
                 if (d.view != "log") { FeedBar(d); EngineBar(d) }
