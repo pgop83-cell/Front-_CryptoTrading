@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-28T21:34:51.168Z",
+    "updatedAt": "2026-12-28T21:36:17.674Z",
     "rangeStart": "2026-12-28T20:56:47.561Z",
-    "rangeEnd": "2026-12-28T21:34:51.168Z",
+    "rangeEnd": "2026-12-28T21:36:17.674Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -152,11 +152,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 102; graduados 45; filtrados 0."
+    "summary": "Pares leídos 116; graduados 44; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-28T21:34:51.168Z",
-    "headline": "Resumen v3.0.0 (simulado) · 21:34:51 UTC",
+    "generatedAt": "2026-12-28T21:36:17.674Z",
+    "headline": "Resumen v3.0.0 (simulado) · 21:36:17 UTC",
     "highlights": [
       "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -166,7 +166,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 2358,
+    "scannedPairs": 2474,
     "filteredPairs": 0,
     "closedTrades": 0,
     "openTrades": 0,
@@ -180,9 +180,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 2358,
+      "count": 2474,
       "status": "ACTIVE",
-      "summary": "Ciclo: 102 pares leídos, 45 graduados de pump.fun"
+      "summary": "Ciclo: 116 pares leídos, 44 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -215,7 +215,7 @@
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 85,
+      "count": 89,
       "status": "OK",
       "summary": "0 peticiones HTTP · 0 errores"
     },
@@ -461,6 +461,17 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-28T21:36:07.644Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [],
@@ -473,6 +484,30 @@
   },
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-28T21:36:07.644Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "44 graduados: 0 pasan, 44 descartados (34 por vol 1h < $40000, 18 por liq < $25000, 11 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PQC (edad 36 min < 120 min) · GPROINU (liq $22995 < $25000) · LONG (liq $3082 < $25000, edad 37 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-28T21:36:07.644Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 116 pares leídos → 44 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-28T21:36:07.644Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ operaciones en 60 de 60 min > 37 · Ban ✗ sube -5.7 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · PCT ✗ operaciones en 60 de 60 min > 37 · MEOWZILLA ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-28T21:36:07.644Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-28T21:34:04.947Z",
       "agent": "FILTER",
@@ -986,8 +1021,8 @@
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
-    "runStartedAt": "2026-12-28T21:28:41.797Z",
-    "runFinishedAt": "2026-12-28T21:34:04.947Z",
+    "runStartedAt": "2026-12-28T21:34:51.662Z",
+    "runFinishedAt": "2026-12-28T21:36:07.644Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [],
@@ -1000,14 +1035,14 @@
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 102,
-    "graduatedCountThisRun": 45,
+    "scannedCountThisRun": 116,
+    "graduatedCountThisRun": 44,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-28T21:34:51.168Z",
+    "lastFastTickAt": "2026-12-28T21:36:17.674Z",
     "fastTickRequests": 0
   },
   "live": null,
