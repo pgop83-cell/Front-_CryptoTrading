@@ -141,7 +141,7 @@ class ScreensTest {
     /** Prueba «¿Comprar ya o esperar?» con datos inventados que cubren todos los estados. */
     @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.remote = d.remote!!.with("espera" to parseObj(res("espera.json"))); sec("74-espera") { EsperaCard(d) } }
     private fun waitDesk(mode: String) = desk().also { d -> d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.setDesk(mode)
-        val j = parseObj(res("mesa-espera.json")); d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
+        val j = parseObj(res("mesa-espera.json"))!!; d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
     @Test fun s75_espera2_pantalla() { val d = waitDesk("espera2"); org.junit.Assert.assertEquals("espera2", d.deskId()); org.junit.Assert.assertFalse(d.canAct())
         org.junit.Assert.assertNotNull("las esperas llegan a la pantalla", d.remote.o("waits")); shot("75-espera2-pantalla") { App(d) } }
     @Test fun s76_rebote_barra() { val d = waitDesk("rebote"); org.junit.Assert.assertEquals("rebote", d.deskId()); sec("76-rebote-barra") { DeskBar(d) } }
