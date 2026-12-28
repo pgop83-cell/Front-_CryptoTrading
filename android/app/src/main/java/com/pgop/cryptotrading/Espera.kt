@@ -103,3 +103,36 @@ private fun EsperaCell(x: JsonObject?) {
         else -> T("–", ts(12f, C.muted, mono = true))
     }
 }
+
+/** Mesas que esperan antes de comprar: el `id` es el del PC (?desk=) y el de su foto (state/latest-<id>.json). */
+val WAIT_DESKS = listOf("espera2", "rebote")
+
+/** Qué hace la mesa que espera, cómo va frente a las otras dos y qué tiene en espera (mismos textos que la web). */
+@Composable
+fun WaitNote(d: Desk) {
+    val w = d.waitDesks
+    T(buildAnnotatedString {
+        withStyle(sp(C.amber, bold = true)) { append(if (d.deskMode == "espera2") "Espera 2 min · simulación" else "Caída y rebote · simulación") }
+        append(" · mismas reglas e importes que la principal, pero al dar la señal no compra: ")
+        append(if (d.deskMode == "espera2") "a los 2 minutos la vuelve a mirar y compra solo si sigue cumpliendo la regla y va más cara."
+            else "espera a que caiga un 10 % y rebote un 10 %, como mucho 30 minutos.")
+        append(" Tiene su propio saldo${if (w != null) " de ${Fmt.f0(w.n("capital"))} $" else ""} y se enciende y apaga con la principal.")
+    }, ts(13f, C.muted, lh = 1.45f))
+    if (w != null) T(buildAnnotatedString {
+        withStyle(sp(C.muted)) { append("DESDE ${whenTxt(w.t("since"))}") }
+        for (x in w.objs("sides")) {
+            append("\n")
+            val label = (x.s("label") ?: "").uppercase()
+            if (x.s("id") == d.deskMode) withStyle(sp(C.text, bold = true)) { append(label) } else append(label)
+            append(": "); withStyle(sp(C.pn(x.n("pnl") >= 0), bold = true)) { append(Fmt.sUsd(x.n("pnl"))) }
+            append(" (${if (x.has("pct")) Fmt.sPct(x.n("pct")) else "–"}) · ${plural(x.n("closed"), "venta", "ventas")}")
+        }
+    }, ts(12.5f, C.text, mono = true, lh = 1.6f))
+    val q = d.remote.o("waits") ?: return
+    T("${plural(q.n("signals"), "señal", "señales")} · ${plural(q.n("bought"), "comprada", "compradas")} · ${plural(q.n("skipped"), "descartada", "descartadas")}", ts(12.5f, C.text, mono = true))
+    val waiting = q.objs("waiting")
+    if (waiting.isNotEmpty()) T("EN ESPERA: " + waiting.joinToString(", ") { "${it.s("symbol")} (hasta las ${java.text.SimpleDateFormat("HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(it.t("dueMs") ?: 0L))})" },
+        ts(12.5f, C.amber, mono = true, lh = 1.5f))
+    val last = q.objs("last").take(3)
+    if (last.isNotEmpty()) T("Últimas descartadas: " + last.joinToString(" · ") { "${it.s("symbol")} (${it.s("why")})" }, ts(12f, C.muted, lh = 1.45f))
+}
