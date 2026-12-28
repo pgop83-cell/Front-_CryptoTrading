@@ -755,3 +755,10 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
 .esp-table td .muted { font-size: 11px; }
 .esp-table tr.best td { background: rgba(74, 222, 128, .06); }
 body.desk-blofin #esperaCard { display: none !important; }
+
+/* Mesa Scalping: usa las piezas de las mesas BloFin e Inversiones */
+.sc-tiles { grid-template-columns: minmax(0, 1.4fr) repeat(5, minmax(0, 1fr)); }
+.sc-lab > div { grid-template-columns: 1fr auto 90px; }
+.sc-lab > div .muted { text-align: right; }
+@media (max-width: 1100px) { .sc-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .sc-tiles { grid-template-columns: 1fr 1fr; } .sc-tiles .cap-total { grid-column: 1 / -1; } }

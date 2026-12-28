@@ -40,7 +40,7 @@
   // ---- «Con 100» / «Con 500»: la mesa de verdad o la simulación con más capital (mismo motor)
   const STORAGE_DESK_KEY = "cryptotrading_desk_v1";
   const savedDesk = localStorage.getItem(STORAGE_DESK_KEY);
-  const desk = { mode: ["espera2", "rebote", "sim", "fer", "inversiones", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null, fer: null, ferFile: false, inversiones: null, inversionesFile: false, inversionesError: "", waits: null, espera2File: false, reboteFile: false };
+  const desk = { mode: ["espera2", "rebote", "sim", "fer", "inversiones", "scalping", "blofin", "blofin8"].includes(savedDesk) ? savedDesk : "main", shadow: null, compare: null, fileOk: false, mainCap: 100, blofin: null, blofinFile: false, blofin8: null, blofin8File: false, blofinCompare: null, fer: null, ferFile: false, inversiones: null, inversionesFile: false, scalping: null, scalpingFile: false, inversionesError: "", waits: null, espera2File: false, reboteFile: false };
   if (PAGE) desk.mode = PAGE.mesa === "grandes" ? "sim" : PAGE.mesa;
   const simMode = () => desk.mode === "sim";
   /** Mesa Fer (simulada): memecoins con lo mejor de Fernando y lo nuestro. Se pinta como la principal, sin órdenes a mano. */
@@ -54,8 +54,10 @@
   const blofinMode = () => desk.mode === "blofin" || desk.mode === "blofin8";
   /** Mesa Inversiones (simulada): fondos, oro, bonos y bitcoin, la pinta inversiones.js. */
   const invMode = () => desk.mode === "inversiones";
+  /** Mesa Scalping (simulada): patrones de velas y libro de órdenes, la pinta scalping.js. */
+  const scalpMode = () => desk.mode === "scalping";
   /** Mesas con pantalla propia (no usan la de memecoins). */
-  const ownMode = () => blofinMode() || invMode();
+  const ownMode = () => blofinMode() || invMode() || scalpMode();
   /** Qué mesa con pantalla propia se mira: "blofin" (BTC, ETH y SOL), "blofin8" (las 8 que mejor pagan) o "inversiones". */
   const bfId = () => (ownMode() ? desk.mode : "blofin");
   const bfFileKey = (id = bfId()) => `${id}File`;
@@ -305,6 +307,7 @@
       net.state.syncs++;
       if (PAGE) { pm.bf = j; pm.bfPc = source === "pc"; renderPm(); }
       else if (invMode()) window.CTInversiones.render(j, { source });
+      else if (scalpMode()) window.CTScalping.render(j, { source });
       else if (window.CTBlofin) window.CTBlofin.render(j, { source, nowFn: () => Date.now() + (source === "pc" ? pc.skew : 0) });
     } else {
       net.state.fails++;
@@ -316,7 +319,7 @@
 
   /** ¿Hay más mesas publicadas (BloFin, Fer, Inversiones)? Una consulta al arrancar para enseñar los botones. */
   async function probeBlofin() {
-    for (const id of [...WAIT_DESKS, "blofin", "blofin8", "fer", "inversiones"]) {
+    for (const id of [...WAIT_DESKS, "blofin", "blofin8", "fer", "inversiones", "scalping"]) {
       try {
         const res = await fetchWithTimeout(`./state/latest-${id}.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) { desk[bfFileKey(id)] = true; renderDeskBar(); }
@@ -572,6 +575,7 @@
     if (j.fer) desk.fer = j.fer;
     if (j.waitDesks) desk.waits = j.waitDesks;
     if (j.inversiones) desk.inversiones = j.inversiones;
+    if (j.scalping) desk.scalping = j.scalping;
   }
 
   function setDesk(mode, strat = desk.strat) {
@@ -593,6 +597,7 @@
     document.body.classList.toggle("desk-blofin", ownMode());
     if (window.CTBlofin) window.CTBlofin.clear();
     if (window.CTInversiones) window.CTInversiones.clear();
+    if (window.CTScalping) window.CTScalping.clear();
     if (window.CTEspera) window.CTEspera.render(null);
     desk.blofinCompare = null;
     renderDeskBar();
@@ -619,12 +624,13 @@
     const hasBlofin8 = !!desk.blofin8 || desk.blofin8File;
     const hasFer = !!desk.fer || desk.ferFile;
     const hasInv = !!desk.inversiones || desk.inversionesFile;
+    const hasScalp = !!desk.scalping || desk.scalpingFile;
     const hasWait = (id) => !!desk.waits || desk[`${id}File`] || desk.mode === id;
-    bar.hidden = !WAIT_DESKS.some(hasWait) && !hasSim && !hasBlofin && !hasBlofin8 && !hasFer && !hasInv && desk.mode === "main";
+    bar.hidden = !WAIT_DESKS.some(hasWait) && !hasSim && !hasBlofin && !hasBlofin8 && !hasFer && !hasInv && !hasScalp && desk.mode === "main";
     if (bar.hidden) return;
     const cap = simCapital();
     const sw = $("deskSwitch");
-    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]'), bf8 = sw.querySelector('[data-desk="blofin8"]'), fer = sw.querySelector('[data-desk="fer"]'), inv = sw.querySelector('[data-desk="inversiones"]');
+    const main = sw.querySelector('[data-desk="main"]'), sim = sw.querySelector('[data-desk="sim"]'), bf = sw.querySelector('[data-desk="blofin"]'), bf8 = sw.querySelector('[data-desk="blofin8"]'), fer = sw.querySelector('[data-desk="fer"]'), inv = sw.querySelector('[data-desk="inversiones"]'), sc = sw.querySelector('[data-desk="scalping"]');
     main.textContent = `CON ${nf0.format(desk.mainCap)} $`;
     sim.textContent = `CON ${nf0.format(cap)} $ · SIMULACIÓN`;
     sim.hidden = !hasSim && !simMode();
@@ -639,7 +645,8 @@
     if (bf8) bf8.hidden = !hasBlofin8 && desk.mode !== "blofin8";
     if (fer) fer.hidden = !hasFer && !ferMode();
     if (inv) inv.hidden = !hasInv && !invMode();
-    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, desk.mode === "blofin"], [bf8, desk.mode === "blofin8"], [fer, ferMode()], [inv, invMode()]]) {
+    if (sc) sc.hidden = !hasScalp && !scalpMode();
+    for (const [b, on] of [[main, desk.mode === "main"], [sim, simMode()], [bf, desk.mode === "blofin"], [bf8, desk.mode === "blofin8"], [fer, ferMode()], [inv, invMode()], [sc, scalpMode()]]) {
       if (!b) continue;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
@@ -655,13 +662,14 @@
     renderBigButton();
     if (blofinMode()) { setHTML("deskNote", blofinNote()); return; }
     if (invMode()) { setHTML("deskNote", invNote()); return; }
+    if (scalpMode()) { setHTML("deskNote", SCALP_NOTE); return; }
     if (waitMode()) { setHTML("deskNote", waitNote(desk.waits, remote && remote.waits)); return; }
     if (ferMode()) { setHTML("deskNote", ferNote(desk.fer)); return; }
     if (bigMode()) { setHTML("deskNote", bigNote(big, cap)); return; }
     const c = desk.compare;
     let html = simMode()
       ? `<b class="amber">Simulación con ${nf0.format(cap)} $</b> · mismo motor, mismas reglas y mismos porcentajes que la de verdad, pero puede usar los ${nf0.format(cap)} $${simRealism()}. Copia lo que hagas en «Con ${nf0.format(desk.mainCap)} $».`
-      : `<b>Bot de verdad</b> (el que corre en el PC)${desk.waits ? " · «Espera 2 min» y «Caída y rebote» usan las mismas reglas, pero no compran a la primera" : ""}${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}${hasFer ? " · «Fer» son memecoins con lo mejor de Fernando y lo nuestro" : ""}${hasInv ? " · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo" : ""}.`;
+      : `<b>Bot de verdad</b> (el que corre en el PC)${desk.waits ? " · «Espera 2 min» y «Caída y rebote» usan las mismas reglas, pero no compran a la primera" : ""}${hasSim ? ` · pulsa «Con ${nf0.format(cap)} $» para ver qué pasaría con ${nf0.format(cap)} $` : ""}${hasBlofin || hasBlofin8 ? " · «BloFin» es la otra estrategia: cobrar la financiación de futuros" : ""}${hasBlofin8 ? " (con BTC, ETH y SOL, o con las 8 monedas que mejor pagan)" : ""}${hasFer ? " · «Fer» son memecoins con lo mejor de Fernando y lo nuestro" : ""}${hasInv ? " · «Inversiones» son fondos, oro, bonos y bitcoin a largo plazo" : ""}${hasScalp ? " · «Scalping» son operaciones cortas en BTC, ETH y SOL" : ""}.`;
     if (c && c.principal && c.sombra) {
       const pct = (x) => (x == null ? "–" : `${sgn(x)}${f2(x)} %`);
       const d = new Date(c.since);
@@ -728,6 +736,8 @@
     }
     return html;
   }
+
+  const SCALP_NOTE = `<b class="amber">Mesa Scalping · simulación</b> · operaciones cortas, de una hora como mucho, en BTC, ETH y SOL. Busca los patrones de velas de tus láminas y entra solo si el libro de órdenes de BloFin los confirma. Precios reales, sin dinero ni órdenes.`;
 
   function invNote() {
     const has = window.CTInversiones && window.CTInversiones.data;
