@@ -39,7 +39,7 @@ private fun scDm(ms: Long?): String =
     ms?.let { java.text.SimpleDateFormat("dd/MM HH:mm", Fmt.ES).apply { timeZone = java.util.TimeZone.getTimeZone(Fmt.zone) }.format(java.util.Date(it)) } ?: "–"
 private fun sgn(v: Double) = if (v > 0) "+" else if (v < 0) "−" else ""
 /** Los resultados son de céntimos: por debajo de 1 $ se enseñan con 3 decimales. */
-private fun scUsd(v: Double): String { val dec = if (abs(v) < 1) 3 else 2; return "${sgn(v)}${Fmt.num(abs(v), dec, dec)} $" }
+private fun scUsd(v: Double): String { val dec = if (abs(v) < 1) 3 else 2; return "${sgn(v)}${Fmt.num(abs(v), dec, dec)}\u00A0$" }
 private fun scPct(v: Double, dec: Int = 2) = "${sgn(v)}${Fmt.num(abs(v), dec, dec)} %"
 private fun JsonObject?.pctOr(k: String, dec: Int = 3) = if (has(k)) scPct(n(k), dec) else "–"
 private fun col(v: Double) = if (v > 0) C.green else if (v < 0) C.red else C.text
@@ -96,7 +96,7 @@ private fun ScCapital(d: Desk, s: JsonObject) {
     val (brake, why, bCol) = when {
         c.o("floorHit") != null -> Triple("PARADA", "tocó el suelo: ya no abre", C.red)
         c.b("dayStop") -> Triple("HASTA MAÑANA", "perdió el $day hoy", C.red)
-        else -> Triple("EN MARCHA", "para si pierde $day en un día o baja de ${Fmt.usd(c.n("floor"))}", C.green)
+        else -> Triple("EN MARCHA", "para si pierde $day en un día o baja de ${Fmt.usd(c.n("floor")).replace(' ', '\u00A0')}", C.green)
     }
     Card {
         CardH(bottom = 8.dp, left = {
