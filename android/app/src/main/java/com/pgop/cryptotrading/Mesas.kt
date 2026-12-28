@@ -36,6 +36,7 @@ val MESAS = listOf(
     Mesa("main", "main", name = { "Con ${Fmt.f0(it.mainCap)} $" }, file = { "latest" }) { true },
     Mesa("espera2", "espera2", name = { "Espera 2 min" }) { it.hasWait("espera2") },
     Mesa("rebote", "rebote", name = { "Caída y rebote" }) { it.hasWait("rebote") },
+    Mesa("tendencia", "tendencia", name = { "Tendencia 3 h" }) { it.hasWait("tendencia") },
     Mesa("scalping", "scalping", name = { "Scalping" }) { it.hasScalp || it.scalpMode() },
     Mesa("fer", "fer", name = { "Fer" }) { it.hasFer || it.ferMode() },
     Mesa("sombra", "sim", "same", { "Con ${Fmt.f0(it.simCapital())} $" }, { "latest-${it.simCapital().toLong()}" }) { it.shadowCap != null || it.simMode() },
