@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-29T21:21:33.140Z",
+    "updatedAt": "2026-12-29T21:51:31.163Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47991.8,
-      "spreadPct": 0.000417,
-      "imbalance": -0.45,
-      "flow": 0.57
+      "price": 48001.05,
+      "spreadPct": 0.000208,
+      "imbalance": 0.43,
+      "flow": 0.4
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1536.565,
-      "spreadPct": 0.000651,
-      "imbalance": 0.1,
-      "flow": -0.69
+      "price": 1537.3049999999998,
+      "spreadPct": 0.00065,
+      "imbalance": -0.17,
+      "flow": 0.33
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.055,
-      "spreadPct": 0.016935,
-      "imbalance": 0,
-      "flow": -1
+      "price": 59.114999999999995,
+      "spreadPct": 0.016918,
+      "imbalance": 0.01,
+      "flow": 0.88
     }
   ],
   "waiting": [],
@@ -283,12 +283,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 40,
-    "movePct": -0.0078,
-    "favN": 15,
-    "favPct": 0.0585,
-    "againstN": 3,
-    "againstPct": -0.0515,
+    "n": 45,
+    "movePct": -0.0091,
+    "favN": 16,
+    "favPct": 0.0587,
+    "againstN": 5,
+    "againstPct": -0.0269,
     "patterns": [
       {
         "id": "martillo+",
@@ -302,6 +302,19 @@
         "favPct": 0.0828,
         "againstN": 1,
         "againstPct": 0.0842
+      },
+      {
+        "id": "cinturon-",
+        "name": "Cinturón bajista",
+        "dir": -1,
+        "used": false,
+        "n": 6,
+        "upPct": 17,
+        "movePct": -0.1264,
+        "favN": 2,
+        "favPct": -0.0755,
+        "againstN": 1,
+        "againstPct": -0.0306
       },
       {
         "id": "cinturon+",
@@ -378,19 +391,6 @@
         "movePct": -0.1049,
         "favN": 2,
         "favPct": -0.1065,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "cinturon-",
-        "name": "Cinturón bajista",
-        "dir": -1,
-        "used": false,
-        "n": 3,
-        "upPct": 0,
-        "movePct": -0.1786,
-        "favN": 1,
-        "favPct": -0.2131,
         "againstN": 0,
         "againstPct": null
       },
@@ -482,6 +482,32 @@
         "movePct": -0.0338,
         "favN": 1,
         "favPct": -0.0338,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "harami-",
+        "name": "Harami bajista",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.0507,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.0507
+      },
+      {
+        "id": "dentro-",
+        "name": "Tres velas dentro, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.0762,
+        "favN": 0,
+        "favPct": null,
         "againstN": 0,
         "againstPct": null
       }
@@ -874,6 +900,30 @@
     },
     {
       "time": "2026-12-29T21:20:22.667Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:25:22.737Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:30:22.747Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:35:23.696Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:40:24.695Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:45:25.685Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T21:50:25.742Z",
       "equity": 99.8216
     }
   ],
