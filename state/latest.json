@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-29T23:20:08.159Z",
+    "updatedAt": "2026-12-29T23:54:39.253Z",
     "rangeStart": "2026-12-29T13:19:55.923Z",
-    "rangeEnd": "2026-12-29T23:20:08.159Z",
+    "rangeEnd": "2026-12-29T23:54:39.253Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -146,11 +146,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 116; graduados 49; filtrados 0."
+    "summary": "Pares leídos 120; graduados 46; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-29T23:20:08.159Z",
-    "headline": "Resumen v3.0.0 (simulado) · 23:20:08 UTC",
+    "generatedAt": "2026-12-29T23:54:39.253Z",
+    "headline": "Resumen v3.0.0 (simulado) · 23:54:39 UTC",
     "highlights": [
       "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -160,7 +160,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 24797,
+    "scannedPairs": 25558,
     "filteredPairs": 0,
     "closedTrades": 0,
     "openTrades": 0,
@@ -174,9 +174,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 24797,
+      "count": 25558,
       "status": "ACTIVE",
-      "summary": "Ciclo: 116 pares leídos, 49 graduados de pump.fun"
+      "summary": "Ciclo: 120 pares leídos, 46 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -211,7 +211,7 @@
       "name": "LOGGER",
       "count": 304,
       "status": "OK",
-      "summary": "39 peticiones HTTP · 0 errores"
+      "summary": "40 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
@@ -4052,11 +4052,256 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:25:29.625Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:29:55.723Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:34:58.098Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:40:01.350Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:45:40.717Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:50:13.364Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-29T23:54:39.253Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-29T23:54:39.253Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 46 descartados (36 por vol 1h < $40000, 19 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: Claudinator (edad 30 min < 120 min) · OBL (liq $20101 < $25000, edad 48 min < 120 min) · VRAM (vol 1h $28563 < $40000, liq $1371 < $25000, edad 38 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-29T23:54:39.253Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 120 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:54:39.253Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): Imagine ✗ operaciones en 57 de 60 min > 37 · 2027 ✗ sube -7.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · MEME2027 ✗ sube -0.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ operaciones en 60 de 60 min > 37 · Max ✗ operaciones en 60 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -76.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ sube -65.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:54:39.253Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:50:13.364Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 45 descartados (35 por vol 1h < $40000, 19 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (liq $18825 < $25000, edad 44 min < 120 min) · Claudinator (edad 25 min < 120 min) · VRAM (vol 1h $28563 < $40000, liq $1371 < $25000, edad 33 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-29T23:50:13.364Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "101 tokens de 7 fuentes → 100 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:50:13.364Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): Imagine ✗ operaciones en 55 de 60 min > 37 · MEME2027 ✗ sube 5.2 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ sube -10.9 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ operaciones en 59 de 60 min > 37 · Max ✗ operaciones en 60 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · ANSEM ✗ sube 0.0 % en 6 h < 12 % · HOGWARTS ✗ sube -79.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:50:13.364Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:45:40.717Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 45 descartados (35 por vol 1h < $40000, 19 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (liq $19212 < $25000, edad 39 min < 120 min) · Claudinator (edad 21 min < 120 min) · VRAM (vol 1h $28563 < $40000, liq $1371 < $25000, edad 29 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-29T23:45:40.717Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 115 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:45:40.717Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube 9.7 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · Imagine ✗ operaciones en 55 de 60 min > 37 · Max ✗ operaciones en 59 de 60 min > 37 · 2027 ✗ sube -15.4 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ operaciones en 59 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · ANSEM ✗ sube -0.9 % en 6 h < 12 % · HOGWARTS ✗ sube -76.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:45:40.717Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:40:01.350Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 45 descartados (35 por vol 1h < $40000, 17 por liq < $25000, 4 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (liq $19902 < $25000, edad 34 min < 120 min) · Claudinator (edad 15 min < 120 min) · BRIAN (vol 1h $29662 < $40000, liq $20271 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-29T23:40:01.350Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "111 tokens de 7 fuentes → 99 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:40:01.350Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube 9.3 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · 2027 ✗ sube -19.4 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · Imagine ✗ operaciones en 54 de 60 min > 37 · Max ✗ operaciones en 59 de 60 min > 37 · 2027 ✗ operaciones en 59 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -74.1 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ sube -66.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:40:01.350Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:34:58.098Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 45 descartados (36 por vol 1h < $40000, 18 por liq < $25000, 4 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (liq $20667 < $25000, edad 29 min < 120 min) · BRIAN (vol 1h $32279 < $40000, liq $22289 < $25000) · mihao (vol 1h $29936 < $40000)."
+    },
+    {
+      "timestamp": "2026-12-29T23:34:58.098Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 115 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:34:58.098Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube 3.0 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ sube -22.5 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · Max ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ operaciones en 60 de 60 min > 37 · Imagine ✗ operaciones en 53 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · 2028 ✗ sube -45.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -73.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:34:58.098Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:29:55.723Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "48 graduados: 0 pasan, 47 descartados (38 por vol 1h < $40000, 19 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (liq $24332 < $25000, edad 23 min < 120 min) · mihao (vol 1h $35572 < $40000) · BRIAN (vol 1h $35534 < $40000, liq $21899 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-29T23:29:55.723Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "113 tokens de 7 fuentes → 112 pares leídos → 48 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:29:55.723Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -0.4 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -16.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Max ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ operaciones en 60 de 60 min > 37 · Imagine ✗ operaciones en 50 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -76.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ sube -52.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:29:55.723Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-29T23:25:29.625Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "46 graduados: 0 pasan, 44 descartados (34 por vol 1h < $40000, 17 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (edad 19 min < 120 min) · BRIAN (liq $23983 < $25000, edad 117 min < 120 min) · PUMPATHON (vol 1h $35013 < $40000, liq $12355 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-29T23:25:29.625Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "102 tokens de 7 fuentes → 100 pares leídos → 46 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-29T23:25:29.625Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -1.9 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -9.5 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · Max ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ operaciones en 60 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · 2028 ✗ sube -61.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Imagine ✗ operaciones en 48 de 60 min > 37 · HOGWARTS ✗ sube -72.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-29T23:25:29.625Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-29T23:20:08.159Z",
       "agent": "FILTER",
@@ -5688,507 +5933,347 @@
       "agent": "BOT7_STORM",
       "level": "INFO",
       "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:24:03.762Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "45 graduados: 0 pasan, 45 descartados (38 por vol 1h < $40000, 18 por liq < $25000, 9 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $15305 < $25000, edad 52 min < 120 min) · MEME2027 (edad 72 min < 120 min) · Wifyear (edad 58 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:24:03.762Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 113 pares leídos → 45 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:24:03.762Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -18.1 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -44.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:24:03.762Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:22:52.392Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "44 graduados: 0 pasan, 44 descartados (37 por vol 1h < $40000, 19 por liq < $25000, 9 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $14262 < $25000, edad 50 min < 120 min) · MEME2027 (edad 71 min < 120 min) · Wifyear (edad 57 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:22:52.392Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 112 pares leídos → 44 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:22:52.392Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -16.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -45.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:22:52.392Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:21:05.774Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "47 graduados: 0 pasan, 47 descartados (39 por vol 1h < $40000, 22 por liq < $25000, 10 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $14816 < $25000, edad 49 min < 120 min) · MEME2027 (edad 69 min < 120 min) · GEN (liq $24551 < $25000, edad 104 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:21:05.774Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "107 tokens de 7 fuentes → 104 pares leídos → 47 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:21:05.774Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -12.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -40.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:21:05.774Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:19:55.391Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "48 graduados: 0 pasan, 48 descartados (38 por vol 1h < $40000, 23 por liq < $25000, 12 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $15131 < $25000, edad 48 min < 120 min) · GEN (liq $24214 < $25000, edad 103 min < 120 min) · MEME2027 (edad 68 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:19:55.391Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "111 tokens de 7 fuentes → 111 pares leídos → 48 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:19:55.391Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -10.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -41.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:19:55.391Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:18:07.745Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "48 graduados: 0 pasan, 48 descartados (39 por vol 1h < $40000, 21 por liq < $25000, 11 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $15375 < $25000, edad 46 min < 120 min) · GEN (edad 101 min < 120 min) · Wifyear (edad 52 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:18:07.745Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "108 tokens de 7 fuentes → 107 pares leídos → 48 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:18:07.745Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -4.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -39.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:18:07.745Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:16:57.442Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "48 graduados: 0 pasan, 48 descartados (38 por vol 1h < $40000, 20 por liq < $25000, 10 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $14331 < $25000, edad 45 min < 120 min) · GEN (edad 100 min < 120 min) · Wifyear (edad 51 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:16:57.442Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 116 pares leídos → 48 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:16:57.442Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube 6.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -38.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:16:57.442Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T21:15:09.844Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "47 graduados: 0 pasan, 47 descartados (37 por vol 1h < $40000, 21 por liq < $25000, 10 con menos de 120 min de vida, 3 sin precio). Mayores descartados: mimbo (liq $13779 < $25000, edad 43 min < 120 min) · GEN (liq $24325 < $25000, edad 98 min < 120 min) · Wifyear (edad 49 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T21:15:09.844Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "113 tokens de 7 fuentes → 110 pares leídos → 47 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T21:15:09.844Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube 1.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2028 ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -37.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T21:15:09.844Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-29T13:19:57.370Z",
-    "runFinishedAt": "2026-12-29T23:20:08.159Z",
+    "runFinishedAt": "2026-12-29T23:54:39.253Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
         "url": "https://api.dexscreener.com/token-profiles/latest/v1",
-        "startedAt": "2026-12-29T23:16:18.800Z",
+        "startedAt": "2026-12-29T23:50:13.919Z",
         "status": 200,
-        "durationMs": 46,
-        "bytes": 22611,
+        "durationMs": 54,
+        "bytes": 22837,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/latest/v1",
-        "startedAt": "2026-12-29T23:16:18.847Z",
+        "startedAt": "2026-12-29T23:50:13.973Z",
         "status": 200,
-        "durationMs": 17,
-        "bytes": 20442,
+        "durationMs": 22,
+        "bytes": 21114,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-boosts/top/v1",
-        "startedAt": "2026-12-29T23:16:18.864Z",
+        "startedAt": "2026-12-29T23:50:13.996Z",
         "status": 200,
         "durationMs": 17,
-        "bytes": 18886,
+        "bytes": 19545,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/latest/dex/search?q=pumpswap",
-        "startedAt": "2026-12-29T23:16:18.881Z",
+        "startedAt": "2026-12-29T23:50:14.013Z",
         "status": 200,
-        "durationMs": 24,
-        "bytes": 41929,
+        "durationMs": 17,
+        "bytes": 41993,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1",
-        "startedAt": "2026-12-29T23:16:18.906Z",
+        "startedAt": "2026-12-29T23:50:14.030Z",
         "status": 200,
-        "durationMs": 52,
-        "bytes": 32573,
+        "durationMs": 22,
+        "bytes": 32231,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-29T23:16:25.417Z",
+        "startedAt": "2026-12-29T23:50:20.536Z",
         "status": 429,
-        "durationMs": 15,
+        "durationMs": 19,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-29T23:17:01.947Z",
-        "status": 429,
-        "durationMs": 16,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 60 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=2",
-        "startedAt": "2026-12-29T23:18:08.481Z",
+        "startedAt": "2026-12-29T23:50:57.083Z",
         "status": 200,
-        "durationMs": 91,
-        "bytes": 32564,
+        "durationMs": 30,
+        "bytes": 32662,
         "error": null
       },
       {
         "url": "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
-        "startedAt": "2026-12-29T23:18:14.982Z",
-        "status": 200,
-        "durationMs": 61,
-        "bytes": 33426,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/6rjhs7CcePisUMsx15AjsytfPMdLrNz9F8NGN2HsLeep,8XpyXJt2gSvsunwWbQxRRfUbrj4RLFVsJwqAR57Qpump,BnkUuR8V3rqyDdvEfptLxRWfaipmUYGVym6URLWz4Tm9,8AsSsQVYMdGg3pkjLG1ibuYMmyjya5991bCabgjwordy,Hfx5frT7yYfnvkK66tPPenL7ngm5jv48jCdR1RJkpump,4q1GoqNx1L6JW4P36va252YvvJGgAq1EU6RP6RUZpets,73Gmk5Cwby9SGEL8KcMGiLZ1QFacsvGNYRsCHhn4pump,6k1CKD3xSFoWm2hGAEpXt1VFvmsDaMwSKZNWVVQEbskt,12TaWQQ3q7LqCPgEn8zcCwL8NGuuFS9FBuEgtjBkudos,Crf3xffxTUd47btqhvYfsLHxedFFpP4DPb6Y6gA6CvNW,HCeT45qzi4XTgH22jJQg7Xobg9QG1nAX2WL9kCQqiMga,4cx9EUydy1mzUs5UnGi7gj329dWBj3yJmk8ph6Akpump,6d8zdZWpYDwP1R6mBGJFqWx32DLi5KvQjHvcWH86FRWK,6o6HtCgw24haraF6sBj6e8MoFuYrMATNQkuM3o6Ppump,4z8Y6MbTiEkco6zZnwCyeMZKSCjwTYJt59Uz6jQKpump,ByLM3eZ8Kfbrwy9oCBQVTRic6NdDNXbKrVNizkSpump,8uJPBSaXhVc4dHwN2GCSv4s5guHfNTdg6x3WnPHfsFBk,GNTBQdEjoRZfxFeXJQJSw5rUXZtXqgfYzL1jZnhBpump,C1VDzq69QYzNvzbDipsA4ofCeFbenXarbnT6thgW7siP,DBnPnstQcwkPc4GHu3attE75SpTPq1wR87dvJhcTpump,7j2L3wnpFKQkMvAtzrkkx2hqDesw6kMJZE9AHpvPpump,7SzhLVgRiohmfYVAjJFPBB2btXDnti1Dd6NTmH1mpump,GUXxtLxzx4WDJjgJA2mtJayJdvADUudVrqHahTmkpump,6RkMyTetkeGkb4XQEYgVbKViq9x9C4MyW46gRngPpump,6pFHKEQdGizPEnA4dtjKUAcYDEazcFEYnRDD9tmMpump,5PsVcf2LoHSqjpmiU2cu6K1pA8UVPa1EoRhtfyjqpump,34Jz8bcs9CBsx4doEG1zHMBoAjNiRvCqeqThWnjVpump,9V8w3VDRwhXVQNdBYfWanrUcZ5oGYMZ1T1KfhJsgpump,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,HNNCGfwRFWKi8J5UjwZxdcEWr2GuW9ZWLZ1WAqe7pump",
-        "startedAt": "2026-12-29T23:18:15.043Z",
+        "startedAt": "2026-12-29T23:51:03.591Z",
         "status": 200,
         "durationMs": 53,
-        "bytes": 39447,
+        "bytes": 33471,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/7arUCAkCJEdfGRQBDHYt43cgxMa6w9Da2yJQHU2mpump,BkSTySGLm7QmaPPRWZoghdgAfrrSBjiWULrdb7zzDC2c,7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump,vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump,3DcrnFTuYgit8K5jut7Gc17N15i85hUeD8VBgMHcg1ZQ,EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX,4YQ4sjcFKdBDX6oJrfUkgDeeDuR4n8mCexSFfRyzpump,DocyqSva3rkvP77UzF9BPzK8YDyUR2UZH8RrGrtgzGyq,FeMbDoX7R1Psc4GEcvJdsbNbZA3bfztcyDCatJVJpump,29Lwyf8F3P6jaLPKVXxWAMkk2xWnuFUNNCa78QuJpump,CFdRm7hZ3acJfnn7goZ5mLx6hmafWgyzRur4hGJcpump,MPfRCfwSjnd7LsRncdezJMFWAFBbdCioPERF1TaxMBP,8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump,6n4ev4EuFt4E782kJm4kg4D1ENVJmPCzwSA9WiqaGrHh,BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,4DQuaTikwvKPQVm6rnsAz6WuccXS6tLgdhsyNguupump,DomJ37bn16GivmeJDdapg9CHFt3tfmfesCf61MhMpump,9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC,5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump,Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump,4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump,2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump,EqfSD47XKaURieEn2JNSD5Tpa9hvL9KhcMSaHv8pump,6xsghHvAe5a6NAcCriVsyeWbDYoHn9xNsx4sGfVwpump,EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump",
-        "startedAt": "2026-12-29T23:18:15.096Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/13UqMBNgqsXKCcMcevJ8wbsMrW6Jopr1zC2kFoHFgoat,3ctUi5784TQPkgncfFKYbvik8HbicYYCVYniztXX2djF,4xT2QV6d32DfY5KmJGAZokUGBtzNH2GgA4v4dTCRpump,8FSvuKjFjvh2jxEhYCjaJDZ7wk8DsfK6VkGL1DxSbuzz,CutEXvt7zGnQP3E5CJTzvPhHfopCHJKy9xjMAP1Vpump,8djL73pAGMmHP4oXauPBHSoVJardSEz42xACJY5jc3bm,4uraqLajEmREGJwtaA4QW4FuwzowR413wc5zJJB8crau,29YBtdQhUKMSQEJ6QDEcY4RtmE7UW3PLwxA3kznZpump,GGUBQzLJSHoKnWj8bTQFTG5cHKS8EM5DD8GjB1rzpump,8JEtEq7VFS5wugFPyZDeHTB9GVgDVWuCfdfcF716pump,8XpyXJt2gSvsunwWbQxRRfUbrj4RLFVsJwqAR57Qpump,BnkUuR8V3rqyDdvEfptLxRWfaipmUYGVym6URLWz4Tm9,8AsSsQVYMdGg3pkjLG1ibuYMmyjya5991bCabgjwordy,Hfx5frT7yYfnvkK66tPPenL7ngm5jv48jCdR1RJkpump,4q1GoqNx1L6JW4P36va252YvvJGgAq1EU6RP6RUZpets,73Gmk5Cwby9SGEL8KcMGiLZ1QFacsvGNYRsCHhn4pump,6k1CKD3xSFoWm2hGAEpXt1VFvmsDaMwSKZNWVVQEbskt,12TaWQQ3q7LqCPgEn8zcCwL8NGuuFS9FBuEgtjBkudos,Crf3xffxTUd47btqhvYfsLHxedFFpP4DPb6Y6gA6CvNW,HCeT45qzi4XTgH22jJQg7Xobg9QG1nAX2WL9kCQqiMga,4cx9EUydy1mzUs5UnGi7gj329dWBj3yJmk8ph6Akpump,6d8zdZWpYDwP1R6mBGJFqWx32DLi5KvQjHvcWH86FRWK,6o6HtCgw24haraF6sBj6e8MoFuYrMATNQkuM3o6Ppump,4z8Y6MbTiEkco6zZnwCyeMZKSCjwTYJt59Uz6jQKpump,ByLM3eZ8Kfbrwy9oCBQVTRic6NdDNXbKrVNizkSpump,GNTBQdEjoRZfxFeXJQJSw5rUXZtXqgfYzL1jZnhBpump,7SzhLVgRiohmfYVAjJFPBB2btXDnti1Dd6NTmH1mpump,DBnPnstQcwkPc4GHu3attE75SpTPq1wR87dvJhcTpump,GUXxtLxzx4WDJjgJA2mtJayJdvADUudVrqHahTmkpump,6RkMyTetkeGkb4XQEYgVbKViq9x9C4MyW46gRngPpump",
+        "startedAt": "2026-12-29T23:51:03.645Z",
         "status": 200,
-        "durationMs": 55,
-        "bytes": 41664,
+        "durationMs": 100,
+        "bytes": 39111,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/9tVxVhKDmWLsG29CcfsAhLfgcZEkvemjB8TUDb4Wpump,kwD1EmJwCxw7McLoQ3ayQh4zjBHZzXBqULGQGtJpump,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump,HuVPid2nseKhpTUxa2SZUxdDYGsqnsmpuzdjVKbapump,5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump,B3gi7MohDiSFwAqgvhbj6e3L6H9qmyAbrF8scY6DEuvQ,8hRSPf6fHTAtsP733YeLeFdUZQEBPK6V5DJWdSi1AcxC,BS7M2GuVn4NhuhR4uTwAEMeyNNh4uht2Yawcqurspump,6hmzCuwsLjGdATfSWwHMayMfYNgoqbkLtcrMro5Bpump,B4PtUiPXpt96ZvxZZEJARqNNJPqnD5ZBQ4WEsyUY7Hs8,5zeW2uuayjeS9inYSa7pQEmchhkbZjE6P7PiBiH58yez,G4Wg19KUuQYxSeaEZZ5gWw4LtWajz7DSdwnsCJcDpump,8ixQx57Cw1Wz3dyxBn1PWKNYFdSDVeTPnKaz9hHKpump,EF1PL3ni8Do6oQJdudkgw3RKbXBbJVH8ixg4iUzBpump,2oDv9zU1YM6Tgyffn1oTBKWN3S3YPSEtNzvA3nmfpump,5v8PgLBDhsPD4chiXGJBz9hchDgQTgjB94wnwzdCoqv5,AHhDtmw2oa9KQ1Yt6CQmVDkbKDCTAqWnWvkyzrHapump,3QGnHbs3xxAEgWHdJo6QGsGJYdhBtFVWQZzWRBzhpump,5wcajwZw4yRpiD6U1DUQcaYVijqHStucCQ4jkX1ipgSp,DW6BBcqH3Zhjpfzr99w8ooJ73PnhmmRz62dyQFZTpump,4XG367o2hEDBnvYfnQAfyRHrkHkyxxRgNeU2Q4HKpump,6wpyx5GNuhG5vDVDte61biDTdc97zUuiTHouecJAa2e6,3NoTBvd7gJahH2YNpm6mTABPETwRCU1psPk5Cxnqpump,B6FdrLKyDPYtSjR9qSdWKvwYQzxHt17HsqL5UiSypump,J3KNDKcBj91nn5Cd5d7uJ69EgoAtmtcgL5GUf9nZpump,5ArKLgizoYTwvyF1UJLSx3GXDYkLw39PdQsWYtAEUtuN,6JSX6yxkXUw136ZyhR5HBo7hnGDD9wjxJ62B1vVk4qVG,9m7f5972xaZ4fPbtY9QqxYQNeCbBdCqPMhu6QwEVpump",
-        "startedAt": "2026-12-29T23:18:15.152Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/6pFHKEQdGizPEnA4dtjKUAcYDEazcFEYnRDD9tmMpump,5PsVcf2LoHSqjpmiU2cu6K1pA8UVPa1EoRhtfyjqpump,34Jz8bcs9CBsx4doEG1zHMBoAjNiRvCqeqThWnjVpump,9V8w3VDRwhXVQNdBYfWanrUcZ5oGYMZ1T1KfhJsgpump,DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump,HNNCGfwRFWKi8J5UjwZxdcEWr2GuW9ZWLZ1WAqe7pump,7arUCAkCJEdfGRQBDHYt43cgxMa6w9Da2yJQHU2mpump,BkSTySGLm7QmaPPRWZoghdgAfrrSBjiWULrdb7zzDC2c,7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump,vBEW55jbAQo4oh25MeD6giM2KCFAik9Ks39dHUCpump,3DcrnFTuYgit8K5jut7Gc17N15i85hUeD8VBgMHcg1ZQ,EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX,4YQ4sjcFKdBDX6oJrfUkgDeeDuR4n8mCexSFfRyzpump,DocyqSva3rkvP77UzF9BPzK8YDyUR2UZH8RrGrtgzGyq,FeMbDoX7R1Psc4GEcvJdsbNbZA3bfztcyDCatJVJpump,29Lwyf8F3P6jaLPKVXxWAMkk2xWnuFUNNCa78QuJpump,CFdRm7hZ3acJfnn7goZ5mLx6hmafWgyzRur4hGJcpump,MPfRCfwSjnd7LsRncdezJMFWAFBbdCioPERF1TaxMBP,8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump,6n4ev4EuFt4E782kJm4kg4D1ENVJmPCzwSA9WiqaGrHh,BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump,4DQuaTikwvKPQVm6rnsAz6WuccXS6tLgdhsyNguupump,5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2,DomJ37bn16GivmeJDdapg9CHFt3tfmfesCf61MhMpump,9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC,5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump,Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump,4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump,NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump,4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+        "startedAt": "2026-12-29T23:51:03.745Z",
         "status": 200,
-        "durationMs": 189,
-        "bytes": 26820,
+        "durationMs": 63,
+        "bytes": 40378,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/tokens/v1/solana/A3G13qVfLtgb5o6WvvLSbeycZmFv6QSbmH1sAfi3pump,9Jz5PC1LsuMkamAzfjvqZ556ZhUxpGVPbgHz1QjFpump,GL8LH839g25r34XYtUxqRJFdvACcUo9MtMaL9qQXpump,Gg39s62CLwk9ESqmYdcBBLjjb4tGHeiX6YgogQVupump,CFvtafRxSi2VD5pP8gaGaQ2KQqVn8xwLgUXRinWe8LQb,8P1L637HxZv87vaVVBr5246qC1PntfsqaUEb9zwVpump,6rvAR2y4M9o4kSFctRQsMLBZ2oRYm4r7cosXqsHRzrF5,hCE5uFy4w2vrMvo5EBw5aweDdhaoFSSAadAEa95pump,7UsLCbXRGLp4Phet4nTjkMwEdnyVPo8CyyTYz6oxpump,97pcjSZFSY5v9jDCtUAx3EmoFFDjMzWnh1J7KGAspump,3k4Xj8j8y6k6n4CA2myxAP2L1fSfUr8fJJSAMbRGpump,GzpUQ5J1p4eHVV3JwV2RBWm8RaQ19fFRaUpQ3xVEpump,FyGjATc1t3znFVchxJyN8my7zDbpuWeD9y5rPedQpump,29MnnEW29Mf7XSW31aRbPFaJZdtuaUkUy6FEL4ztpump,CeUatYawCemn2QLsLyYnxt1rUXWgaD2iCiT1pF75jNyq,8FPoSFDLhSQbTqkM83symuhxDMcZcRyeh43QCtXyCMnJ,5hzbNpj9tyDz9W1WYYvTbhuv5N8zBXsrPWj6ufe1pump,GLcWAav7RkCSppapEqaAe2r9WReYb4k2ZuuWsS7Xpump,6cRne8Uz2BaSkks1af4U7FMZCB9VjHNRmbbeENxxpump,GHichsGq8aPnqJyz6Jp1ASTK4PNLpB5KrD6XrfDjpump,KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS,6jQc5gPrhEQwQFztyvhNMTdJABNmdzYVWu95cKaVpump,6YyT8uBipqEJihYKFUenSseLC7aaw9hrg65snyswpump,A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS,DVQMnYGWBA4VXFcf8Eswv5dmNvNPo39o4LF1akLLpump,Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
-        "startedAt": "2026-12-29T23:18:15.342Z",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM,Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump,9AvytnUKsLxPxFHFqS6VLxaxt5p6BhYNr53SD2Chpump,EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump,6xsghHvAe5a6NAcCriVsyeWbDYoHn9xNsx4sGfVwpump,9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump,kwD1EmJwCxw7McLoQ3ayQh4zjBHZzXBqULGQGtJpump,9tVxVhKDmWLsG29CcfsAhLfgcZEkvemjB8TUDb4Wpump,J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,HuVPid2nseKhpTUxa2SZUxdDYGsqnsmpuzdjVKbapump,9FsUpQhugZRY3CmTRPyZkDhVAQT7Zz6R2fJd15oxpump,GV3oxvgnGxmbgKdfWFZutF483xTcDwqgAWnzcAEapump,YzGzmGS9nBwcWhM4GnqArjCU7nHFgkBecewqptXpump,9E8CRE5CudikuhNHekxTLBbJsWMUkKrhDkBsLBJUpump,AoBZYZnZhWYqhy6iTiwSPVboeFzmgfugJj7LT1eupump,4Hu4n6o52ude4iHpVCRvCY26JjYdA2L9XHvooSe8pump,Dc2W3cAWKFx6qcS8NPga5qq2Uy8WQEgDMLDf2dbp4uRQ,J52h1xunSGgQNkAJsUwtL8h2kCwNa4YDrAuA85sgpump,7ES5SbRtfktzuMVSbBc16BJYSGkuNDTZdDq8igiDiNez,6V11q6mHgstDhBKNNQ1JfgphCbjsT3vs91W9PHW8pump,6pTfpAbycqTZvpNDyvntBV4fXNBRyU9Pj4psrkrCpump,98wZSsydLWepfP67y3GBh6fb26xsm89DvVZkeoJPZwdP,6zV3GvgF1PJQ9Hh8YQLoeqZvTnUG7dPfgEKgNH2Ppump,96MD3f6VAMDGiuHQAG7eBtGW9mxfQ2C94UVNLbsjpump,FJyCVWiU3gmVy7f7J8TDNsDCJZJpa4ts4Fi6qhhwp2Zy,E2wpYEe2Qq29wP2wogPUaTUBvW2gZqz4PXUgxmnwpump,fx25DmpMVbg68agVM8efKWvUBZ1N8F6woCndEsmpump,3u1pKqV5wDUoHjFKDSTGBRGJjmUU1deKAUKGLkrRpump,4GwNEkKTYHE91ibj65vybq1Lk8eKv2Z8cUaA4h8AZyHW",
+        "startedAt": "2026-12-29T23:51:03.809Z",
         "status": 200,
-        "durationMs": 365,
-        "bytes": 24748,
+        "durationMs": 204,
+        "bytes": 29501,
+        "error": null
+      },
+      {
+        "url": "https://api.dexscreener.com/tokens/v1/solana/2JcnGeVTe8sh8G9c6PrAQUJ9gwi1n9mwch35wsy5pump,C2znNpnGoLofdUHyaBjHrjdHnhMLjmziqqXyC218pump,HWAp1Ri2pBNp7M2P5BtaGK7UovfKYn87VoDUdq7Epump,ACwojUGQu7zUmgzDGU3jNC9ENX8Kii9Zxb9CZWuxpump,2fvwzwHxzKPCaw7w5WiXmSXW8yHgrfiCLoFsCZt4pump,4EVPigacJLhYb6x7HmRSviJSk8kv1gMbf9AUHvhhpump,DpdGXaebRsFxXPx3b15TdkXztcYqM8nBXAqm8ND4pump,6FTxUuhtmL5WBgmkQnrz3ZRjG67JMXXQa9c3p8h8pump,3n4bWMLord7Pe2Wue1aq5L58nW1EeziTdUp9tSgHpump,68WQ3dB9dyZ4LMJsown4LuB6qs1KpLtktjfAwfdApump,67HPXWKCLLe9jgWaupL6mFtvQPvwNkYkdKe932V7pump,4itdSXzJtqfCWuCgyUJdsL66hho1pvCocFprN88xpump,Hd5LL8pvQvrnW9aVGSibCCMnxjUNeMfHDXz2cMgRpump,GQd6dL7VH5JDqBzer33ktabGmPC2gZ4KwWsCHEEgpump,BtNWq7ZhDYp6CbdpFdGnJup91ecZ4Z54TrJqxqcwu2Nh,7CUXwjScNfysbugxhncsFz4ZWqmZifz6fgfTceSZpump,BpsWTTBvbqPe7UGkCQubGyqTvZeCWNEYyxwtQbJupump,DVkUpmPvDpNxVogSYqWpdgvnHgadYicMUTt6gyMcpump,5CNY6MPT7ojLCRYdCy4bBoZ4izmnpMB64mN2p1ce8Lgu,2grE8tEZ2DGfz1r4t8V9eYQXVQALFLurT71nmNKopump,DpRjHZNAJRHkLNXTsvwxsxcQ44j6cVRfdHUo3k1Spump,GLcWAav7RkCSppapEqaAe2r9WReYb4k2ZuuWsS7Xpump,6cRne8Uz2BaSkks1af4U7FMZCB9VjHNRmbbeENxxpump,GHichsGq8aPnqJyz6Jp1ASTK4PNLpB5KrD6XrfDjpump,KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS,6jQc5gPrhEQwQFztyvhNMTdJABNmdzYVWu95cKaVpump,6YyT8uBipqEJihYKFUenSseLC7aaw9hrg65snyswpump,A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS,DVQMnYGWBA4VXFcf8Eswv5dmNvNPo39o4LF1akLLpump,Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+        "startedAt": "2026-12-29T23:51:04.014Z",
+        "status": 200,
+        "durationMs": 185,
+        "bytes": 27431,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/tokens/v1/solana/So11111111111111111111111111111111111111112",
-        "startedAt": "2026-12-29T23:18:15.708Z",
+        "startedAt": "2026-12-29T23:51:04.200Z",
         "status": 200,
-        "durationMs": 73,
-        "bytes": 1398,
+        "durationMs": 34,
+        "bytes": 1385,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-pairs/v1/solana/2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
-        "startedAt": "2026-12-29T23:18:15.715Z",
+        "startedAt": "2026-12-29T23:51:04.205Z",
         "status": 200,
-        "durationMs": 67,
-        "bytes": 44087,
+        "durationMs": 59,
+        "bytes": 43870,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-pairs/v1/solana/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
-        "startedAt": "2026-12-29T23:18:15.711Z",
-        "status": 200,
-        "durationMs": 72,
-        "bytes": 42383,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
-        "startedAt": "2026-12-29T23:18:15.721Z",
-        "status": 200,
-        "durationMs": 64,
-        "bytes": 42217,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
-        "startedAt": "2026-12-29T23:18:15.727Z",
-        "status": 200,
-        "durationMs": 59,
-        "bytes": 25516,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-        "startedAt": "2026-12-29T23:18:15.717Z",
-        "status": 200,
-        "durationMs": 71,
-        "bytes": 43457,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump",
-        "startedAt": "2026-12-29T23:18:15.729Z",
+        "startedAt": "2026-12-29T23:51:04.203Z",
         "status": 200,
         "durationMs": 62,
-        "bytes": 41070,
+        "bytes": 42127,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-pairs/v1/solana/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-        "startedAt": "2026-12-29T23:18:15.708Z",
+        "startedAt": "2026-12-29T23:51:04.201Z",
         "status": 200,
-        "durationMs": 86,
-        "bytes": 45395,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
-        "startedAt": "2026-12-29T23:18:15.724Z",
-        "status": 200,
-        "durationMs": 71,
-        "bytes": 34914,
+        "durationMs": 65,
+        "bytes": 45356,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-pairs/v1/solana/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
-        "startedAt": "2026-12-29T23:18:15.719Z",
+        "startedAt": "2026-12-29T23:51:04.206Z",
         "status": 200,
-        "durationMs": 98,
-        "bytes": 42106,
+        "durationMs": 63,
+        "bytes": 41916,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
-        "startedAt": "2026-12-29T23:18:15.713Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "startedAt": "2026-12-29T23:51:04.205Z",
         "status": 200,
-        "durationMs": 105,
-        "bytes": 42505,
+        "durationMs": 65,
+        "bytes": 43365,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
-        "startedAt": "2026-12-29T23:18:15.726Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+        "startedAt": "2026-12-29T23:51:04.208Z",
         "status": 200,
-        "durationMs": 92,
-        "bytes": 32262,
+        "durationMs": 62,
+        "bytes": 34683,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump",
-        "startedAt": "2026-12-29T23:18:15.732Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+        "startedAt": "2026-12-29T23:51:04.209Z",
         "status": 200,
-        "durationMs": 96,
-        "bytes": 36830,
+        "durationMs": 84,
+        "bytes": 24879,
         "error": null
       },
       {
-        "url": "https://api.dexscreener.com/token-pairs/v1/solana/61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
-        "startedAt": "2026-12-29T23:18:15.730Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump",
+        "startedAt": "2026-12-29T23:51:04.210Z",
         "status": 200,
-        "durationMs": 99,
-        "bytes": 45002,
+        "durationMs": 85,
+        "bytes": 40932,
         "error": null
       },
       {
         "url": "https://api.dexscreener.com/token-pairs/v1/solana/HNg5PYJmtqcmzXrv6S9zP1CDKk5BgDuyFBxbvNApump",
-        "startedAt": "2026-12-29T23:18:15.731Z",
+        "startedAt": "2026-12-29T23:51:04.212Z",
         "status": 200,
-        "durationMs": 197,
-        "bytes": 14420,
+        "durationMs": 84,
+        "bytes": 14390,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3XtpDUb3b8biCJwPbQaYBW9y2iuqroMBJLTosy4hWeeH/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:18:21.494Z",
-        "status": 429,
-        "durationMs": 67,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 30 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3XtpDUb3b8biCJwPbQaYBW9y2iuqroMBJLTosy4hWeeH/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:18:58.076Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+        "startedAt": "2026-12-29T23:51:04.204Z",
         "status": 200,
-        "durationMs": 288,
-        "bytes": 22814,
+        "durationMs": 93,
+        "bytes": 42540,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Rd3cUubAvp1V43QhGGsqunFbpSDnBU8a7iykyVM5CDN/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:19:04.588Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
+        "startedAt": "2026-12-29T23:51:04.211Z",
         "status": 200,
-        "durationMs": 326,
-        "bytes": 47465,
+        "durationMs": 92,
+        "bytes": 44860,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:19:11.097Z",
-        "status": 429,
-        "durationMs": 69,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 30 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:19:47.675Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+        "startedAt": "2026-12-29T23:51:04.209Z",
         "status": 200,
-        "durationMs": 264,
-        "bytes": 15712,
+        "durationMs": 177,
+        "bytes": 31381,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/G9sHS1uvujR2vHWG16NHARpmv1hsXmCF9F2JN2ZDBGDE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:19:54.184Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump",
+        "startedAt": "2026-12-29T23:51:04.212Z",
         "status": 200,
-        "durationMs": 287,
-        "bytes": 16169,
+        "durationMs": 204,
+        "bytes": 36738,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Ef4HBgtDnGue39yoLJg1CBm2TzFJcJPs615CELRtrqKE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:20:00.686Z",
+        "url": "https://api.dexscreener.com/token-pairs/v1/solana/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+        "startedAt": "2026-12-29T23:51:04.207Z",
         "status": 200,
-        "durationMs": 305,
-        "bytes": 48780,
+        "durationMs": 217,
+        "bytes": 41903,
         "error": null
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/CfunZa8LNqcCNqjm3xJKqmQiQ9qBujwGV3JgWt4wmYLe/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:20:07.195Z",
-        "status": 200,
-        "durationMs": 290,
-        "bytes": 48377,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/7hGxjx98f8JfTsDXdEPxWgJBSHbYvwYmRmEjhCvaxmoT/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:20:08.150Z",
-        "status": 200,
-        "durationMs": 276,
-        "bytes": 15025,
-        "error": null
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:20:14.663Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4uUZpgTTnksnD8cwAD3wxsxPcPpxcKvoYwyKHLDfmon1/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:51:10.102Z",
         "status": 429,
         "durationMs": 16,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-29T23:20:51.201Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4uUZpgTTnksnD8cwAD3wxsxPcPpxcKvoYwyKHLDfmon1/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:51:46.638Z",
+        "status": 429,
+        "durationMs": 17,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 60 s"
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/4uUZpgTTnksnD8cwAD3wxsxPcPpxcKvoYwyKHLDfmon1/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:52:53.171Z",
         "status": 200,
-        "durationMs": 313,
-        "bytes": 46270,
+        "durationMs": 374,
+        "bytes": 47869,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Rd3cUubAvp1V43QhGGsqunFbpSDnBU8a7iykyVM5CDN/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:52:59.673Z",
+        "status": 429,
+        "durationMs": 50,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 30 s"
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Rd3cUubAvp1V43QhGGsqunFbpSDnBU8a7iykyVM5CDN/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:53:36.243Z",
+        "status": 200,
+        "durationMs": 428,
+        "bytes": 47447,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/3XtpDUb3b8biCJwPbQaYBW9y2iuqroMBJLTosy4hWeeH/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:53:42.745Z",
+        "status": 200,
+        "durationMs": 259,
+        "bytes": 27088,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/G9sHS1uvujR2vHWG16NHARpmv1hsXmCF9F2JN2ZDBGDE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:53:49.247Z",
+        "status": 200,
+        "durationMs": 312,
+        "bytes": 20238,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:53:55.759Z",
+        "status": 429,
+        "durationMs": 74,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 30 s"
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:54:32.346Z",
+        "status": 200,
+        "durationMs": 279,
+        "bytes": 19865,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/7hGxjx98f8JfTsDXdEPxWgJBSHbYvwYmRmEjhCvaxmoT/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:54:38.851Z",
+        "status": 200,
+        "durationMs": 287,
+        "bytes": 19176,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/CfunZa8LNqcCNqjm3xJKqmQiQ9qBujwGV3JgWt4wmYLe/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:54:39.264Z",
+        "status": 200,
+        "durationMs": 286,
+        "bytes": 48485,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Ef4HBgtDnGue39yoLJg1CBm2TzFJcJPs615CELRtrqKE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:54:45.777Z",
+        "status": 429,
+        "durationMs": 57,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 30 s"
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/Ef4HBgtDnGue39yoLJg1CBm2TzFJcJPs615CELRtrqKE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-29T23:55:22.356Z",
+        "status": 200,
+        "durationMs": 310,
+        "bytes": 48811,
         "error": null
       }
     ],
     "scoutSources": {
-      "/token-profiles/latest/v1": 23,
-      "/token-boosts/latest/v1": 24,
-      "/token-boosts/top/v1": 23,
+      "/token-profiles/latest/v1": 25,
+      "/token-boosts/latest/v1": 25,
+      "/token-boosts/top/v1": 24,
       "search:pumpswap": 30,
       "/networks/solana/new_pools?page=1": 20,
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 116,
-    "graduatedCountThisRun": 49,
+    "scannedCountThisRun": 120,
+    "graduatedCountThisRun": 46,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
