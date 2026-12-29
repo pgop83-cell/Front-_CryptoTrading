@@ -83,7 +83,67 @@ class ScreensTest {
     @Config(qualifiers = TALL) @Test fun s03_curva() { val d = desk(); sec("03-curva") { ChartCard(d, d.lastView!!) } }
     @Config(qualifiers = TALL) @Test fun s04_dex() { val d = desk(); sec("04-dex") { DexCard(d, d.lastView!!) } }
     @Config(qualifiers = TALL) @Test fun s05_operaciones() { val d = desk(); sec("05-operaciones") { OpsCard(d, d.lastView!!) } }
-    @Config(qualifiers = TALL) @Test fun s20_estricta() { val d = desk(); d.opsFilter = "star"; sec("20-estricta") { OpsCard(d, d.lastView!!) } }
+    /** 14 ventas inventadas (desordenadas) a partir de las de la foto: una de cada tres pierde. */
+    private fun salesDesk(): Desk {
+        val d = desk(); val s = d.remote!!; val base = s.objs("trades")[0]
+        val ts = (0 until 14).map { i -> base.with("id" to "v$i", "symbol" to "TOK$i", "fictional" to false, "pnlNet" to (if (i % 3 == 0) -1.5 else 2.0), "pnlPct" to (if (i % 3 == 0) -8.0 else 11.0),
+            "time" to Instant.ofEpochMilli(NOW - i * 7 * 3600_000L).toString(), "openedAt" to Instant.ofEpochMilli(NOW - i * 7 * 3600_000L - 1800_000L).toString()) }
+        d.applyRemote(s.with("trades" to ts, "meta" to s.o("meta")!!.with("updatedAt" to "2026-12-17T09:30:00Z")))
+        return d
+    }
+    @Config(qualifiers = TALL) @Test fun s20_ultimas_diez() {
+        val d = salesDesk(); d.rangeH = 1
+        val (rows, count) = d.lastOps(d.lastView!!)
+        org.junit.Assert.assertEquals("10 aunque el tramo elegido sea de 1 h", 10, rows.size)
+        org.junit.Assert.assertTrue(count, count.startsWith("ÚLTIMAS 10 DE"))
+        sec("20-ultimas-diez") { OpsCard(d, d.lastView!!) }
+    }
+    @Test fun s22_ventas() {
+        val d = salesDesk(); rule.setContent { App(d) }; rule.waitForIdle()
+        val all = d.sales()
+        org.junit.Assert.assertEquals(14, all.size)
+        org.junit.Assert.assertTrue("de la más reciente a la más antigua", all.zipWithNext().all { (a, b) -> a.time!! >= b.time!! })
+        d.salesOpen = true; rule.waitForIdle()
+        rule.onRoot().captureRoboImage("$out/22-ventas.png")
+        rule.onNodeWithText("PERDIDAS 5").performClick(); rule.waitForIdle()
+        org.junit.Assert.assertEquals("loss", d.salesFilter)
+        rule.onRoot().captureRoboImage("$out/22-ventas-perdidas.png")
+        rule.onNodeWithText("GANADAS 9").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("ventas", useUnmergedTree = true).performScrollToIndex(9)
+        rule.waitForIdle(); rule.onNodeWithText("TOK13", substring = true, useUnmergedTree = true).assertExists()
+        rule.onRoot().captureRoboImage("$out/22-ventas-ganadas.png")
+    }
+    @Test fun s23_ventas_vacia() {
+        val d = desk(); val s = d.remote!!
+        d.applyRemote(s.with("trades" to emptyList<Any>(), "positions" to emptyList<Any>(), "meta" to s.o("meta")!!.with("updatedAt" to "2026-12-17T09:30:00Z")))
+        d.salesOpen = true; shot("23-ventas-vacia") { App(d) }
+        rule.onNodeWithText("Todavía no hay ventas en esta cartera.").assertExists()
+    }
+    /** Ficha de una venta con el diario solo desde la compra: la hora anterior se completa con velas de mercado. */
+    @Config(qualifiers = TALL) @Test fun s24_venta_lineas() {
+        val d = salesDesk(); val t = d.remote!!.objs("trades")[3]; val end = t.t("time")!!; val pool = t.s("pairAddress") ?: "pool"
+        val e = d.velas.around(pool, end); e.state = "ok"
+        e.rows = Velas.parseRows(parseObj("""{"data":${fakeRows(end + 3600_000L, 60_000, 400, t.n("entryPrice"), true)}}""")!!, listOf("data"), 1)
+        d.openPos("v3", "trade")
+        d.pm.trade = parseObj("""{"error":"El PC no responde ahora mismo."}""")
+        shot("24-venta-lineas") { App(d) }
+        rule.onNodeWithText("1 HORA").assertExists(); rule.onNodeWithText("sin datos").assertDoesNotExist()
+    }
+    @Test fun s25_progresion() {
+        val end = NOW; val px = (0..60).map { Px(end - (60 - it) * 60_000L, if (it <= 30) 100.0 + it else 130.0 - (it - 30)) }
+        val p = Velas.progress(px, end)
+        org.junit.Assert.assertEquals(listOf(10, 30, 60), p.map { it.min })
+        org.junit.Assert.assertEquals("baja de 110 a 100", -9.0909, p[0].pct!!, 0.01)
+        org.junit.Assert.assertEquals("baja de 130 a 100", -23.0769, p[1].pct!!, 0.01)
+        org.junit.Assert.assertEquals("sube y baja lo mismo", 0.0, p[2].pct!!, 0.01)
+        // La pantalla solo tiene una vela suelta: el resto de la hora sale de las velas de mercado, sin pisarlas.
+        val end5 = end / 300_000 * 300_000; fun c(t: Long, p: Double) = Candle(t / 60000, t, p, p, p, p)
+        val pts = Velas.closes((1..13).map { c(end5 - it * 300_000L, 90.0) }, 5, listOf(c(end5 - 50 * 60_000L, 100.0)), end5, 90.0)
+        org.junit.Assert.assertTrue("no se queda en 100", Velas.progress(pts, end5)[1].let { it.p0 < 90.1 && it.p1 < 90.1 })
+        val short = Velas.progress(px.takeLast(16), end)
+        org.junit.Assert.assertNotNull(short[0].pct); org.junit.Assert.assertNull("solo hay 15 min de precios", short[1].pct)
+        org.junit.Assert.assertTrue(Velas.progress(emptyList(), end).all { it.pct == null })
+    }
     @Config(qualifiers = TALL) @Test fun s06_analitica() { val d = desk(); sec("06-analitica") { CountersCard(d, d.lastView!!) } }
     @Config(qualifiers = TALL) @Test fun s07_agentes() { val d = desk(); sec("07-agentes") { AgentsCard(d, d.lastView!!) } }
     @Config(qualifiers = TALL) @Test fun s08_log() { val d = desk(); sec("08-log") { LogCard(d, false) } }
@@ -139,8 +199,6 @@ class ScreensTest {
         d.noteShadow(parseObj("""{"fer":{"id":"fer","capital":100,"since":"2026-12-24T17:00:00Z","paused":false,"reviewedAt":null,"reviewTrades":30,"open":1,"compare":{"principal":{"pnl":-0.89,"pct":-0.89,"closed":4,"meanPct":-1.2},"fer":{"pnl":0.52,"pct":0.52,"closed":1,"meanPct":5.2}}}}""")!!)
         org.junit.Assert.assertEquals("fer", d.deskId()); org.junit.Assert.assertFalse(d.canAct()); shot("72-fer-pantalla") { App(d) } }
     @Test fun s73_barra_seis_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; sec("73-barra-seis-mesas") { DeskBar(d) } }
-    /** Prueba «¿Comprar ya o esperar?» con datos inventados que cubren todos los estados. */
-    @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.remote = d.remote!!.with("espera" to parseObj(res("espera.json"))); sec("74-espera") { EsperaCard(d) } }
     private fun waitDesk(mode: String) = desk().also { d -> d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.setDesk(mode)
         val j = parseObj(res("mesa-espera.json"))!!; d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
     @Test fun s75_espera2_pantalla() { val d = waitDesk("espera2"); org.junit.Assert.assertEquals("espera2", d.deskId()); org.junit.Assert.assertFalse(d.canAct())

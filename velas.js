@@ -97,6 +97,30 @@
   }
 
   /**
+   * Velas de 1 min alrededor de una venta: una sola llamada que acaba una hora después de vender y llega
+   * unas 16 h hacia atrás. Lo que ya pasó no cambia, así que se piden una vez por operación.
+   */
+  function around(pool, end, onChange) {
+    const until = end + 3600e3, key = `venta|${pool}|${Math.floor(end / 60e3)}`;
+    let e = store.get(key);
+    if (!e) store.set(key, e = { rows: [], at: 0, state: "cargando", fails: 0, busy: false, retryAt: 0 });
+    const stale = !e.at || (e.at < until && Date.now() - e.at > REFRESH_MS);
+    if (!e.busy && Date.now() >= e.retryAt && stale) {
+      e.busy = true;
+      gtPage(pool, 1, Math.ceil(until / 1000))
+        .then(rows => { e.rows = rows; e.at = Date.now(); e.fails = 0; e.state = "ok"; })
+        .catch(() => {
+          e.fails++;
+          e.retryAt = Date.now() + Math.min(120e3, 10e3 * Math.pow(2, e.fails - 1));
+          if (!e.rows.length) e.state = "error";
+          setTimeout(onChange, e.retryAt - Date.now() + 50);
+        })
+        .finally(() => { e.busy = false; onChange(); });
+    }
+    return { rows: e.rows, state: e.state };
+  }
+
+  /**
    * Junta las velas de mercado con las que se tienen en la pantalla (del bot y del precio en vivo),
    * agrupa en tf minutos, recorta desde `from` y rellena los minutos sin operaciones con velas planas.
    * local: velas de 1 min [{t, o, h, l, c}].
@@ -148,6 +172,44 @@
     return { a: (sy - b * sx) / N, b };
   }
 
+  /**
+   * Precio conocido en cada momento, para las líneas de progresión: el cierre de cada vela, en la hora
+   * en que cierra. Donde hay velas de la pantalla (1 min) mandan ellas; los huecos los llenan las de mercado.
+   */
+  function closes(rows, base, local, end, price) {
+    const step = base * 60e3, seen = new Set(local.map(k => Math.floor(k.t / step) * step));
+    const pts = rows.filter(k => !seen.has(k.t)).map(k => ({ t: k.t + step, p: k.c }))
+      .concat(local.map(k => ({ t: k.t + 60e3, p: k.c })))
+      .filter(x => x.p > 0 && x.t < end).sort((a, b) => a.t - b.t);
+    if (price > 0) pts.push({ t: end, p: price });
+    return pts;
+  }
+
+  /**
+   * Líneas de progresión: la recta que mejor sigue al precio en los últimos 10, 30 y 60 minutos hasta `end`.
+   * points: [{t, p}] en orden. El precio se lleva a una rejilla de 1 minuto: entre dos precios separados
+   * hasta 5 min se va en línea recta; si pasa más tiempo sin operaciones, se mantiene el último.
+   * Devuelve [{min, t0, t1, p0, p1, pct}]; pct es null si no hay precios desde el principio del tramo.
+   */
+  const PROGRESS = [10, 30, 60];
+  function progress(points, end) {
+    const at = (t) => {
+      let i = -1;
+      while (i + 1 < points.length && points[i + 1].t <= t) i++;
+      if (i < 0) return points[0].p;
+      const a = points[i], b = points[i + 1];
+      return b && b.t - a.t <= 5 * 60e3 ? a.p + (b.p - a.p) * (t - a.t) / (b.t - a.t) : a.p;
+    };
+    return PROGRESS.map(min => {
+      const t0 = end - min * 60e3;
+      if (points.length < 2 || points[0].t > t0 + min * 60e3 * 0.1) return { min, pct: null };
+      const line = fitLine(Array.from({ length: min + 1 }, (_, i) => ({ c: at(t0 + i * 60e3) })));
+      const p0 = line.a, p1 = line.a + line.b * min;
+      if (!(p0 > 0)) return { min, pct: null };
+      return { min, t0, t1: end, p0, p1, pct: (p1 / p0 - 1) * 100 };
+    });
+  }
+
   const dirOf = (pct, flat) => (pct > flat ? "sube" : pct < -flat ? "baja" : "lateral");
 
   /**
@@ -167,5 +229,5 @@
     });
   }
 
-  window.CTVelas = { get, build, ema, fitLine, trends, dirOf, parseRows, DAY };
+  window.CTVelas = { get, around, closes, progress, baseOf, build, ema, fitLine, trends, dirOf, parseRows, DAY };
 })();

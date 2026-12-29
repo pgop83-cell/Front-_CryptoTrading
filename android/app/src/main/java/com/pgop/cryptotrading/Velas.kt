@@ -11,6 +11,8 @@ import kotlin.math.min
 /** De dónde salen las velas de una posición: "gt" (pool de Solana) o "blofin" (contrato). */
 data class Src(val kind: String, val key: String)
 class Trend(val label: String, val pct: Double?)
+/** Línea de progresión de los últimos `min` minutos: de (t0, p0) a (t1, p1). pct es null si faltan precios. */
+class Prog(val min: Int, val pct: Double?, val t0: Long = 0, val t1: Long = 0, val p0: Double = 0.0, val p1: Double = 0.0)
 
 /**
  * Velas de mercado de las últimas 24 horas y tendencias (velas.js de la web).
@@ -37,6 +39,30 @@ class Velas(private val d: Desk) {
                     e.rows = e.rows.filter { it.t < first } + rows
                     e.at = d.now(); e.fails = 0; e.state = "ok"
                 } catch (x: kotlinx.coroutines.CancellationException) { throw x }
+                catch (_: Exception) {
+                    e.fails++
+                    e.retryAt = d.now() + min(120_000L, 10_000L shl min(4, e.fails - 1))
+                    if (e.rows.isEmpty()) e.state = "error"
+                } finally { e.busy = false; d.bump() }
+            }
+        }
+        return e
+    }
+
+    /**
+     * Velas de 1 min alrededor de una venta: una sola llamada que acaba una hora después de vender y llega
+     * unas 16 h hacia atrás. Lo que ya pasó no cambia, así que se piden una vez por operación.
+     */
+    fun around(pool: String, end: Long): Entry {
+        val until = end + 3600_000L
+        val e = store.getOrPut("venta|$pool|${end / 60000}") { Entry() }
+        val t = d.now(); val scope = d.scope
+        val stale = e.at == 0L || (e.at < until && t - e.at > REFRESH_MS)
+        if (scope != null && !e.busy && t >= e.retryAt && stale) {
+            e.busy = true
+            scope.launch {
+                try { e.rows = gtPage(pool, 1, until / 1000 + 1); e.at = d.now(); e.fails = 0; e.state = "ok" }
+                catch (x: kotlinx.coroutines.CancellationException) { throw x }
                 catch (_: Exception) {
                     e.fails++
                     e.retryAt = d.now() + min(120_000L, 10_000L shl min(4, e.fails - 1))
@@ -134,6 +160,39 @@ class Velas(private val d: Desk) {
             ks.forEachIndexed { i, c -> sx += i; sy += c.c; sxy += i * c.c; sxx += i.toDouble() * i }
             val b = (n * sxy - sx * sy) / (n * sxx - sx * sx)
             return (sy - b * sx) / n to b
+        }
+
+        /**
+         * Precio conocido en cada momento, para las líneas de progresión: el cierre de cada vela, en la hora en
+         * que cierra. Donde hay velas de la pantalla (1 min) mandan ellas; los huecos los llenan las de mercado.
+         */
+        fun closes(rows: List<Candle>, base: Int, local: List<Candle>, end: Long, price: Double): List<Px> {
+            val step = base * 60000L; val seen = local.map { it.t.floorDiv(step) * step }.toSet()
+            val pts = (rows.filter { it.t !in seen }.map { Px(it.t + step, it.c) } + local.map { Px(it.t + 60000L, it.c) })
+                .filter { it.p > 0 && it.t < end }.sortedBy { it.t }
+            return if (price > 0) pts + Px(end, price) else pts
+        }
+
+        val PROGRESS = listOf(10, 30, 60)
+        /**
+         * Líneas de progresión: la recta que mejor sigue al precio en los últimos 10, 30 y 60 minutos hasta `end`.
+         * El precio se lleva a una rejilla de 1 minuto: entre dos precios separados hasta 5 min se va en línea
+         * recta; si pasa más tiempo sin operaciones, se mantiene el último.
+         */
+        fun progress(pts: List<Px>, end: Long): List<Prog> {
+            fun at(t: Long): Double {
+                val i = pts.indexOfLast { it.t <= t }
+                if (i < 0) return pts[0].p
+                val a = pts[i]; val b = pts.getOrNull(i + 1)
+                return if (b != null && b.t - a.t <= 5 * 60000L) a.p + (b.p - a.p) * (t - a.t) / (b.t - a.t) else a.p
+            }
+            return PROGRESS.map { m ->
+                val t0 = end - m * 60000L
+                if (pts.size < 2 || pts[0].t > t0 + m * 6000L) return@map Prog(m, null)
+                val (a, b) = fitLine((0..m).map { i -> val p = at(t0 + i * 60000L); Candle(0, 0, p, p, p, p) }) ?: return@map Prog(m, null)
+                val p1 = a + b * m
+                if (a > 0) Prog(m, (p1 / a - 1) * 100, t0, end, a, p1) else Prog(m, null)
+            }
         }
 
         /** Cambio del precio en 1 h, 6 h y 24 h; null si no hay velas de tan atrás. */

@@ -28,7 +28,7 @@
   let remote = null;            // último latest.json bueno (normalizado)
   let remoteKey = null;         // updatedAt + runId, para detectar cambios
   let live = loadLive();        // { key, prices: {addr: {price, ts}}, highs: {addr}, points: [], logs: [] }
-  const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", opsFilter: "all", paused: false };
+  const ui = { rangeH: 8, chartMin: 15, eq: null, eqLevels: false, view: "resumen", logAgent: "TODOS", logQuery: "", paused: false };
 
   // ---- pestaña de una posición: ?pos=<id>&mesa=main|espera2|rebote|tendencia|sim|grandes|fer|blofin|blofin8 (la abre openPosTab)
   const PAGE = (() => {
@@ -600,7 +600,6 @@
     if (window.CTBlofin) window.CTBlofin.clear();
     if (window.CTInversiones) window.CTInversiones.clear();
     if (window.CTScalping) window.CTScalping.clear();
-    if (window.CTEspera) window.CTEspera.render(null);
     desk.blofinCompare = null;
     renderDeskBar();
     renderPcControls();
@@ -804,7 +803,6 @@
       return;
     }
     renderDeskBar();
-    if (window.CTEspera) window.CTEspera.render((desk.mode === "main" && remote && remote.espera) || null);
     if (!remote || ownMode()) return;
     const v = computeView();
     renderHeader(v);
@@ -1154,44 +1152,32 @@
     }).join("") : `<div class="muted small">Aún no hay operaciones que atribuir.</div>`);
   }
 
-  // ---- tabla de operaciones (abiertas en vivo + cerradas)
-  function renderOps(v) {
-    const dexOf = dexLookup();
-    const from = ui.rangeH ? Date.now() - ui.rangeH * 3600e3 : 0;
-    const closedAll = remote.trades;
-    const total = closedAll.length + v.pos.length + v.fpos.length;
-    const openRows = [...v.pos, ...v.fpos].map((p, i) => ({
-      id: closedAll.length + i + 1,
-      opened: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
-      invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
-      status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
-      why: p.status.includes("PEND")
-        ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
-        : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
-    }));
-    // ⭐ = compras de la regla estricta. Con el filtro ⭐ se ven todas, sin limitar al tramo.
-    const closedRows = closedAll.filter(t => !from || ui.opsFilter === "star" || Date.parse(t.time) >= from).map((t) => ({
-      id: closedAll.length - closedAll.indexOf(t),
-      opened: t.openedAt || t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
+  // ---- operaciones: las 10 últimas en el resumen y todas las ventas, con filtros, en su ventana
+  const LAST_OPS = 10;
+  const stCls = (st) => st === "ABIERTA" ? "st-open" : st === "TRAILING" ? "st-trail" : st === "STOP" ? "st-stop" : st.includes("PEND") ? "st-pend" : "st-grey";
+  const EXIT_NAMES = { STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MAX_HOLD: "TOPE", MANUAL: "MANUAL" };
+  /** Hora de una operación; si no es de hoy, con el día delante. */
+  function whenTxt(d) {
+    const x = toDate(d);
+    if (!d || isNaN(x)) return "–";
+    return x.getTime() >= startOfToday() ? hhmm(x) : `${x.toLocaleDateString("es-ES", { day: "numeric", month: "short" })} ${hhmm(x)}`;
+  }
+  function saleRow(t, id, dexOf) {
+    return {
+      id, when: t.time, sym: t.symbol || String(t.pair || "").split("/")[0], url: t.url, dex: dexOf(t), star: isStar(t),
       invested: n(t.entryAmount), net: n(t.pnlNet), pct: n(t.pnlPct), costs: n(t.fees) + n(t.slippage),
-      status: t.fictional ? "SOMBRA" : ({ STOP_LOSS: "STOP", TRAILING_STOP: "TRAILING", MAX_HOLD: "TOPE" }[t.exitReason] || "CERRADA"),
-      open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.time ? ` · cierre ${hhmm(t.time)}` : ""}`
-    }));
-    let rows = [...openRows, ...closedRows];
-    if (ui.opsFilter === "win") rows = rows.filter(r => !r.open && r.net > 0);
-    if (ui.opsFilter === "loss") rows = rows.filter(r => !r.open && r.net <= 0);
-    if (ui.opsFilter === "open") rows = rows.filter(r => r.open);
-    if (ui.opsFilter === "star") rows = rows.filter(r => r.star);
-    setText("opsCount", `${openRows.length + closedRows.length} EN EL TRAMO · ${total} EN TOTAL`);
-    const stCls = (st) => st === "ABIERTA" ? "st-open" : st === "TRAILING" ? "st-trail" : st === "STOP" ? "st-stop" : st.includes("PEND") ? "st-pend" : "st-grey";
-    setHTML("opsBody", rows.length ? rows.map(r => {
-      const u = safeUrl(r.url);
-      const symTxt = `${r.star ? "⭐ " : ""}${r.sym}`;
-      const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(symTxt)}</b></a>` : `<b>${esc(symTxt)}</b>`;
-      const cls = r.net >= 0 ? "pos" : "neg";
-      return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
+      status: t.fictional ? "SOMBRA" : (EXIT_NAMES[t.exitReason] || "CERRADA"),
+      open: false, key: t.id, why: `${t.ruleLabel ? `Regla ${t.ruleLabel} · ` : ""}${t.reason || ""}${t.openedAt ? ` · comprada ${whenTxt(t.openedAt)}` : ""}`
+    };
+  }
+  function opRowHtml(r) {
+    const u = safeUrl(r.url);
+    const symTxt = `${r.star ? "⭐ " : ""}${r.sym}`;
+    const tok = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(symTxt)}</b></a>` : `<b>${esc(symTxt)}</b>`;
+    const cls = r.net >= 0 ? "pos" : "neg";
+    return `<tr class="op-row" ${r.open ? "data-pos" : "data-trade"}="${esc(r.key)}" title="Ver la ficha de la operación">
         <td class="c-id"><b>OP${String(r.id).padStart(3, "0")}</b></td>
-        <td class="c-time">${r.opened ? esc(hhmm(r.opened)) : "–"}</td>
+        <td class="c-time">${esc(whenTxt(r.when))}</td>
         <td class="c-tok">${tok}</td>
         <td class="c-dex muted">${esc(r.dex)}</td>
         <td class="c-inv">${f2(r.invested)}</td>
@@ -1201,7 +1187,54 @@
         <td class="c-st"><span class="st ${stCls(r.status)}">${esc(r.status)}</span></td>
         <td class="why">${esc(r.why)}</td>
       </tr>`;
-    }).join("") : `<tr><td colspan="10" class="muted">No hay operaciones en este tramo.</td></tr>`);
+  }
+  /** Las últimas 10, sin filtros: primero lo que sigue abierto y después las ventas, de la más nueva a la más antigua. */
+  function renderOps(v) {
+    const dexOf = dexLookup();
+    const closedAll = remote.trades;
+    const open = [...v.pos, ...v.fpos].map((p, i) => ({
+      id: closedAll.length + i + 1,
+      when: p.openedAt, sym: p.symbol || String(p.pair || "").split("/")[0], url: p.url, dex: dexOf(p), star: isStar(p),
+      invested: n(p.cost), net: p.pnl, pct: p.pct, costs: n(p.feeIn) + n(p.slippageIn),
+      status: p.fictional ? "SOMBRA" : p.status, open: true, key: p.id,
+      why: p.status.includes("PEND")
+        ? `${p.status === "STOP PEND." ? `Precio ${fmtPrice(p.livePrice)} bajo el stop ${fmtPrice(p.stopLvl)}` : `Precio ${fmtPrice(p.livePrice)} bajo el trailing ${fmtPrice(p.trailLvl)}`} · cierre en el próximo ciclo del worker.`
+        : `${p.ruleLabel ? `Regla ${p.ruleLabel} · ` : ""}Entrada ${fmtPrice(p.entryPrice)} · ahora ${fmtPrice(p.livePrice)}${p.liveTs ? " (en vivo)" : ""} · máx ${fmtPrice(p.high)} · ${p.trailing ? `trailing ${fmtPrice(p.trailLvl)}` : `stop ${fmtPrice(p.stopLvl)}`}`
+    }));
+    const total = open.length + closedAll.length;
+    const rows = [...open, ...closedAll.slice(0, Math.max(0, LAST_OPS - open.length)).map((t, i) => saleRow(t, closedAll.length - i, dexOf))].slice(0, LAST_OPS);
+    setText("opsCount", total > rows.length ? `ÚLTIMAS ${rows.length} DE ${total}` : `${total} EN TOTAL`);
+    setHTML("opsBody", rows.length ? rows.map(opRowHtml).join("") : `<tr><td colspan="10" class="muted">Todavía no hay operaciones en esta cartera.</td></tr>`);
+    $("btnMoreOps").hidden = !closedAll.length;
+    renderSales();
+  }
+
+  // Ventana «Ventas»: todas las que guarda el bot, de la más reciente a la más antigua. Filtro: todas, ganadas o perdidas.
+  let salesRes = "all";
+  function renderSales() {
+    if ($("salesModal").hidden || !remote) return;
+    const all = remote.trades.filter(t => !t.fictional).sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    const won = all.filter(t => n(t.pnlNet) > 0), lost = all.filter(t => !(n(t.pnlNet) > 0));
+    const lists = { all, win: won, loss: lost }, list = lists[salesRes];
+    setHTML("salesFilter", [["all", "TODAS"], ["win", "GANADAS"], ["loss", "PERDIDAS"]]
+      .map(([k, label]) => `<button data-k="${k}" aria-pressed="${salesRes === k}"${salesRes === k ? ' class="on"' : ""}>${label} <i>${lists[k].length}</i></button>`).join(""));
+    const net = list.reduce((a, t) => a + n(t.pnlNet), 0);
+    setHTML("salesSum", list.length ? `<b class="${net >= 0 ? "pos" : "neg"}">${sUsd(net)}</b> <span class="muted">en ${list.length} venta${list.length === 1 ? "" : "s"}${salesRes === "all" ? ` · ${f1(won.length / all.length * 100)} % de acierto` : ""}</span>` : "");
+    const kept = n(remote.counters && remote.counters.closedTrades);
+    setText("salesNote", kept > all.length ? `Aquí salen las ${all.length} ventas más recientes, de ${kept}.` : "");
+    const dexOf = dexLookup(), idOf = new Map(remote.trades.map((t, i) => [t, remote.trades.length - i]));
+    setHTML("salesBody", list.length ? list.map(t => opRowHtml(saleRow(t, idOf.get(t), dexOf))).join("")
+      : `<tr><td colspan="10" class="muted">${!all.length ? "Todavía no hay ventas en esta cartera." : salesRes === "win" ? "Todavía no hay ventas ganadas." : "Todavía no hay ventas perdidas."}</td></tr>`);
+  }
+  function openSales() {
+    $("salesModal").hidden = false;
+    document.body.classList.add("sheet-open");
+    renderSales();
+    $("salesModal").querySelector(".modal-card").scrollTop = 0;
+  }
+  function closeSales() {
+    $("salesModal").hidden = true;
+    if ($("posModal").hidden && ![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
   }
 
   // ---- capital de un vistazo (capital de trabajo, margen antes de tormenta, total, líquido, invertido, hoy y fichas por posición)
@@ -1344,7 +1377,7 @@
 
   // ---- ficha de una operación abierta (al pinchar una tarjeta)
   const DEF_CANDLES = 90, MIN_CANDLES = 8;
-  const pm = { page: !!PAGE, bf: null, bfPc: false, trend: true, buyT: null, id: null, kind: "pos", tf: 1, view: null, cv: null, levels: false, actionsKey: null, armed: null, armTimer: null, busy: false, trade: null, explaining: false };
+  const pm = { page: !!PAGE, bf: null, bfPc: false, prog: true, trend: false, buyT: null, id: null, kind: "pos", tf: 1, view: null, cv: null, levels: false, actionsKey: null, armed: null, armTimer: null, busy: false, trade: null, explaining: false };
 
   function openPosModal(id, kind = "pos") {
     pm.id = id;
@@ -1388,7 +1421,7 @@
     if (pm.page) return closePosPage();
     pm.id = null;
     $("posModal").hidden = true;
-    if (![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
+    if ($("salesModal").hidden && ![...document.querySelectorAll(".sheet")].some(x => !x.hidden)) document.body.classList.remove("sheet-open");
   }
 
   /** Reglas con las que se compró la posición (si el motor las guardó) sobre las generales. */
@@ -1430,7 +1463,7 @@
    * Zoom: pm.view = {span, back, n} (velas visibles y cuántas quedan a la derecha). La altura se
    * ajusta a las velas que se ven; con «Niveles» también entran el stop, la entrada y el trailing.
    */
-  function candleSvg(candles, entry, { lines = [], vlines = [], dim = null, marks = [], tf = 1, defSpan = 0, trend = false, now = 0 } = {}) {
+  function candleSvg(candles, entry, { lines = [], vlines = [], dim = null, marks = [], tf = 1, defSpan = 0, trend = false, now = 0, prog = [] } = {}) {
     if (!candles.length || !(entry > 0)) { pm.cv = null; return `<div class="muted small pm-empty">Todavía no hay precios guardados para dibujar esta operación.</div>`; }
     const N = candles.length;
     let vw = pm.view;
@@ -1478,6 +1511,8 @@
     const fit = trend ? V.fitLine(cut) : null;
     const over = avgs.map(([cls, e]) => poly(cls, cut.map((k, i) => [k.t + step / 2, e[i]]).filter(x => x[1] != null))).join("")
       + (fit ? poly("cd-fit", [[cut[0].t + step / 2, fit.a], [cut[cut.length - 1].t + step / 2, fit.a + fit.b * (cut.length - 1)]]) : "");
+    // Líneas de progresión: cada una abarca solo sus últimos 10, 30 o 60 minutos.
+    const progs = pm.prog ? prog.filter(x => x.pct != null).reverse().map(x => poly(`cd-p${x.min}`, [[x.t0, x.p0], [x.t1, x.p1]])).join("") : "";
     let nowTag = "";
     if (now > 0 && pc(now) >= lo && pc(now) <= hi) {
       const y = Y(pc(now)), cls = now >= entry ? "pm-now-up" : "pm-now-down";
@@ -1493,7 +1528,7 @@
     const early = vlines.filter(v => v.t < t0 && pm.page).map(v => `<text x="${L + 4}" y="${T + 9}" class="pm-lbl ${v.cls}">◀ ${v.label}</text>`).join("");
     const xlab = `${early}<text x="${L}" y="${H - 6}" class="pm-axis">${hhmm(t0)}</text>${mids}<text x="${W - R}" y="${H - 6}" text-anchor="end" class="pm-axis">${hhmm(t1)} · ${span >= 60 ? `${Math.floor(span / 60)} h ${span % 60} min` : `${span} min`}</text>`;
     const mk = marks.map(m => m.t >= t0 && m.t <= t1 ? `<circle cx="${X(m.t).toFixed(1)}" cy="${Y(pc(m.p)).toFixed(1)}" r="4" class="pm-add"><title>${esc(m.title || "")}</title></circle>` : "").join("");
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg"><defs><clipPath id="pmClip"><rect x="${L}" y="0" width="${W - L - R}" height="${H}"/></clipPath></defs>${axis}${xlab}<g clip-path="url(#pmClip)">${vlines.map(vline).join("")}${body}${over}${mk}</g>${lines.map(hline).join("")}${nowTag}</svg>${pm.page ? miniMap(candles, iStart, iEnd, W, L, R) : ""}`
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pm-svg"><defs><clipPath id="pmClip"><rect x="${L}" y="0" width="${W - L - R}" height="${H}"/></clipPath></defs>${axis}${xlab}<g clip-path="url(#pmClip)">${vlines.map(vline).join("")}${body}${over}${progs}${mk}</g>${lines.map(hline).join("")}${nowTag}</svg>${pm.page ? miniMap(candles, iStart, iEnd, W, L, R) : ""}`
       + `<div class="muted small pm-note">${whole ? `Se ven las ${N} velas.` : `Velas ${iStart + 1}–${iEnd} de ${N}.`} Pellizca o usa la rueda para acercar y alejar; arrastra para moverte.</div>`;
   }
 
@@ -1526,16 +1561,19 @@
     const since = candles.filter(k => k.t >= t0).length;
     const defSpan = Math.round(clamp(since * 1.25, 60, Math.max(60, wide)));
     const e = entry > 0 ? entry : (candles.find(k => k.t + pm.tf * 60000 > t0) || candles[0] || {}).o;
-    renderTrends(V.trends(candles, price, now, flat), candles.length && e > 0 ? (price / e - 1) * 100 : null, flat);
-    return { svg: candleSvg(candles, e, Object.assign({ tf: pm.tf, defSpan, trend: pm.trend, now: price, vlines: [{ t: t0, cls: "pm-buy", label: `compra ${hhmm(t0)}` }] }, opts(e))), candles };
+    const prog = V.progress(V.closes(mk.rows, V.baseOf(pm.tf), local, now, price), now);
+    renderTrends(prog, V.trends(candles, price, now, flat).filter(x => x.h > 1), candles.length && e > 0 ? (price / e - 1) * 100 : null, flat);
+    return { svg: candleSvg(candles, e, Object.assign({ tf: pm.tf, defSpan, trend: pm.trend, now: price, prog, vlines: [{ t: t0, cls: "pm-buy", label: `compra ${hhmm(t0)}` }] }, opts(e))), candles };
   }
-  function renderTrends(list, sinceBuy, flat) {
+  /** Casillas de tendencia: las tres líneas de progresión (con su color) y, si está abierta, el cambio en 6 h, 24 h y desde la compra. */
+  function renderTrends(prog, list, sinceBuy, flat) {
     const T = { sube: ["▲", "SUBE", "pos"], baja: ["▼", "BAJA", "neg"], lateral: ["▶", "LATERAL", "muted"] };
-    const cell = (label, pct, dir) => {
-      const d = T[dir];
-      return `<div class="pm-tr"><div class="lbl">${label}</div>${d ? `<b class="${d[2]}">${d[0]} ${d[1]}</b><span class="${d[2]}">${sgn(pct)}${f1(pct)} %</span>` : `<b class="muted">–</b><span class="muted">sin datos</span>`}</div>`;
+    const cell = (label, pct, key = "") => {
+      const d = pct == null ? null : T[V.dirOf(pct, flat)];
+      return `<div class="pm-tr"><div class="lbl">${key}${label}</div>${d ? `<b class="${d[2]}">${d[0]} ${d[1]}</b><span class="${d[2]}">${sgn(pct)}${f1(pct)} %</span>` : `<b class="muted">–</b><span class="muted">sin datos</span>`}</div>`;
     };
-    setHTML("pmTrends", list.map(x => cell(`${x.h} H`, x.pct, x.dir)).join("") + cell("DESDE LA COMPRA", sinceBuy, sinceBuy == null ? null : V.dirOf(sinceBuy, flat)));
+    setHTML("pmTrends", prog.map(x => cell(x.min === 60 ? "1 HORA" : `${x.min} MIN`, x.pct, pm.prog ? `<i class="k-p${x.min}"></i>` : "")).join("")
+      + (list ? list.map(x => cell(`${x.h} H`, x.pct)).join("") + cell("DESDE LA COMPRA", sinceBuy) : ""));
   }
   function pageLegend(source) {
     return pm.market === "ok" ? `Velas de las últimas 24 horas: ${source}.`
@@ -1719,7 +1757,14 @@
       const at = (pm.buyT - c.first) / c.step;
       pm.view = { span: c.span, back: clamp(c.N - at - c.span / 2, 0, c.N - c.span), last: c.last };
       rerenderPm();
-    } else if (cmd === "trend") { pm.trend = !pm.trend; $("pmZoom").querySelector('[data-z="trend"]').classList.toggle("on", pm.trend); $("pmKey").hidden = !pm.trend; rerenderPm(); }
+    } else if (cmd === "prog" || cmd === "trend") {
+      // Las líneas de progresión y las medias comparten colores: al poner unas se quitan las otras.
+      const on = !pm[cmd];
+      pm.prog = cmd === "prog" && on; pm.trend = cmd === "trend" && on;
+      for (const z of ["prog", "trend"]) $("pmZoom").querySelector(`[data-z="${z}"]`).classList.toggle("on", pm[z]);
+      $("pmKey").hidden = !pm.trend;
+      rerenderPm();
+    }
     else if (cmd === "levels") { pm.levels = !pm.levels; $("pmZoom").querySelector('[data-z="levels"]').classList.toggle("on", pm.levels); rerenderPm(); }
   }
 
@@ -1872,6 +1917,43 @@
     } catch (_) { toast("No se pudo contactar con el PC."); }
   }
 
+  /** Gráfica de una venta: una hora antes de vender (o desde la compra), la hora de después en gris y las líneas de progresión hasta la venta. */
+  function tradeChart(ch, pool) {
+    const HOUR = 3600e3;
+    const entry = n(ch.entryPrice), exit = n(ch.exitPrice);
+    const t0 = Date.parse(ch.openedAt), tEnd = Date.parse(ch.closedAt);
+    if (!isFinite(t0) || !isFinite(tEnd)) return { svg: candleSvg([], 0), prog: V.progress([], 0), legend: "" };
+    const from = Math.min(t0 - 10 * 60e3, tEnd - HOUR);
+    const own = [...(ch.preEntry || []), ...(ch.samples || [])];
+    // Al diario le puede faltar parte de la hora anterior a la venta: se completa con velas de mercado.
+    const covered = own.some(k => n(k[0]) <= tEnd - HOUR + 6 * 60e3) && (ch.after || []).length > 0;
+    const mk = !covered && pool ? V.around(pool, tEnd, () => { if (pm.kind === "trade") renderPm(); }) : { rows: [], state: "ok" };
+    const market = mk.rows.map(k => [k.t, k.o, k.h, k.l, k.c]);
+    const all = [...market, ...own, ...(ch.after || []).filter(k => n(k[0]) > tEnd)].filter(k => n(k[0]) >= from && n(k[0]) <= tEnd + HOUR);
+    const series = (tf) => buildCandles({ samples: all, ticks: ch.ticks, t0, entry, extra: exit ? [{ t: tEnd, p: exit }] : [] }, tf);
+    const one = series(1);
+    const prog = V.progress(V.closes([], 1, one, tEnd, exit), tEnd);
+    const candles = series(pm.tf);
+    const after = candles.filter(k => k.t > tEnd).length;
+    const r = Object.assign({}, cfg(), ch.rules || {});
+    const stopPct = -r.stopLossPct * 100;
+    // Al abrir se ve la hora anterior a la venta y lo de después; la compra también, si no fue hace mucho.
+    const before = clamp((tEnd - t0) / 60000 + 10, 65, 120) / pm.tf;
+    return {
+      prog,
+      svg: candleSvg(candles, entry, {
+        lines: [{ pct: 0, cls: "pm-entry", label: `entrada ${fmtPrice(entry)}` }, { pct: stopPct, cls: "pm-stop", label: `stop ${sgn(stopPct)}${f1(stopPct)} %` }],
+        vlines: [{ t: t0, cls: "pm-buy", label: "compra" }, { t: tEnd, cls: "pm-sell", label: "venta" }],
+        dim: after ? tEnd + 1 : null, tf: pm.tf, defSpan: Math.round(after + before), prog
+      }),
+      legend: [
+        "Líneas: hacia dónde iba el precio en los 10, 30 y 60 minutos antes de vender.",
+        after ? "En gris: lo que hizo en la hora siguiente a la venta." : "",
+        mk.state === "cargando" ? "Pidiendo a GeckoTerminal las velas que faltan…" : mk.state === "error" ? "GeckoTerminal no responde ahora mismo: se reintenta solo." : ""
+      ].filter(Boolean).join(" ")
+    };
+  }
+
   function renderTradeModal() {
     if (!pm.id || pm.kind !== "trade" || !remote) return;
     const d = pm.trade && !pm.trade.error ? pm.trade : null;
@@ -1893,23 +1975,17 @@
     pnlEl.className = `pm-pnl mono ${up ? "pos" : "neg"}`;
 
     // Gráfica: del diario del PC (velas y precios guardados) y, en gris, lo que pasó después de vender.
-    const ch = d && d.chart;
-    if (ch) {
-      const entry = n(ch.entryPrice);
-      const t0 = Date.parse(ch.openedAt), tEnd = Date.parse(ch.closedAt);
-      const after = (ch.after || []).filter(k => n(k[0]) > tEnd);
-      const candles = buildCandles({ samples: [...(ch.samples || []), ...after], ticks: ch.ticks, t0, entry, extra: ch.exitPrice ? [{ t: tEnd, p: n(ch.exitPrice) }] : [] }, pm.tf);
-      const r = Object.assign({}, cfg(), ch.rules || {});
-      const stopPct = -r.stopLossPct * 100;
-      setHTML("pmChart", candleSvg(candles, entry, {
-        lines: [{ pct: 0, cls: "pm-entry", label: `entrada ${fmtPrice(entry)}` }, { pct: stopPct, cls: "pm-stop", label: `stop ${sgn(stopPct)}${f1(stopPct)} %` }],
-        vlines: [{ t: t0, cls: "pm-buy", label: "compra" }, { t: tEnd, cls: "pm-sell", label: "venta" }],
-        dim: after.length ? tEnd + 1 : null,
-        tf: pm.tf
-      }));
-      setText("pmLegend", after.length ? "En gris: lo que hizo el precio en la hora siguiente a la venta." : "");
+    // Sin el diario (sin conexión con el PC) se dibuja con las velas de mercado.
+    const noPc = !canTrade() || !!(pm.trade && pm.trade.error);
+    const ch = (d && d.chart) || (d || noPc ? { entryPrice: t.entryPrice, exitPrice: t.exitPrice, openedAt: t.openedAt, closedAt: t.time } : null);
+    const g = ch && tradeChart(ch, t.pairAddress);
+    if (g) {
+      setHTML("pmChart", g.svg);
+      setText("pmLegend", g.legend);
+      renderTrends(g.prog, null, null, 1);
     } else {
-      setHTML("pmChart", `<div class="muted small pm-empty">${pm.trade && pm.trade.error ? esc(pm.trade.error) : canTrade() ? "Cargando la gráfica del diario del PC…" : "La gráfica y la explicación salen del diario del PC: conéctalo con tu clave o tu sesión."}</div>`);
+      setHTML("pmTrends", "");
+      setHTML("pmChart", `<div class="muted small pm-empty">Cargando la gráfica del diario del PC…</div>`);
       setText("pmLegend", "");
     }
 
@@ -2444,13 +2520,14 @@
       openPosTab(chip.getAttribute("data-pos"));
     };
     $("posChips").addEventListener("click", chipOpen);
-    $("opsBody").addEventListener("click", (e) => {
+    const opsClick = (e) => {
       if (e.target.closest("a")) return;
       const row = e.target.closest("[data-pos],[data-trade]");
       if (!row) return;
       if (row.hasAttribute("data-trade")) openPosModal(row.getAttribute("data-trade"), "trade");
       else openPosTab(row.getAttribute("data-pos"));
-    });
+    };
+    $("opsBody").addEventListener("click", opsClick);
     $("posChips").addEventListener("keydown", chipOpen);
     $("btnClosePos").addEventListener("click", closePosModal);
     $("posModal").addEventListener("click", (e) => {
@@ -2476,7 +2553,7 @@
       const op = e.target.closest("[data-openpos]");
       if (op) { if (pm.page) location.href = `./?pos=${encodeURIComponent(op.getAttribute("data-openpos"))}&mesa=${PAGE.mesa}`; else openPosTab(op.getAttribute("data-openpos")); }
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pm.id && !pm.page) closePosModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || pm.page) return; if (pm.id) closePosModal(); else if (!$("salesModal").hidden) closeSales(); });
     $("btnCloseRules").addEventListener("click", () => { $("rulesModal").hidden = true; });
     $("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") $("rulesModal").hidden = true; });
     $("btnSaveGh").addEventListener("click", () => {
@@ -2496,12 +2573,15 @@
       document.body.classList.toggle("view-log", ui.view === "log");
       render();
     });
-    $("opsFilter").addEventListener("click", (e) => {
+    $("btnMoreOps").addEventListener("click", openSales);
+    $("btnCloseSales").addEventListener("click", closeSales);
+    $("salesModal").addEventListener("click", (e) => { if (e.target.id === "salesModal") closeSales(); });
+    $("salesFilter").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      ui.opsFilter = b.dataset.f;
-      $("opsFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-      render();
+      salesRes = b.dataset.k;
+      renderSales();
     });
+    $("salesBody").addEventListener("click", opsClick);
     $("logChips").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       ui.logAgent = b.dataset.agent;

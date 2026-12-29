@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonObject
 import kotlin.math.max
@@ -397,32 +398,68 @@ fun StBadge(st: String) {
 }
 
 @Composable
-fun OpsCard(d: Desk, v: View) {
-    val (rows, count) = d.opsRows(v)
+private fun OpItem(d: Desk, r: OpRow) {
     val uri = LocalUriHandler.current
-    Card {
-        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            T(titleWithLbl("Operaciones", count), titleStyle)
-            Seg(listOf("all" to "TODAS", "win" to "GANADORAS", "loss" to "PERDEDORAS", "open" to "ABIERTAS", "star" to "⭐ ESTRICTA"), d.opsFilter, Modifier.fillMaxWidth(),
-                size = 11f, pad = PaddingValues(horizontal = 4.dp, vertical = 9.dp), cols = 4) { d.opsFilter = it; d.bump() }
+    val cls = C.pn(r.net >= 0)
+    Column(Modifier.fillMaxWidth().clickable { if (r.open) d.openPos(r.key) else d.openPos(r.key, "trade") }
+        .drawBehind { drawRect(C.border, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+        .padding(horizontal = 2.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val u = r.url?.takeIf { it.startsWith("https://") }
+            Box(Modifier.weight(1f)) { T(if (r.star) "⭐ ${r.sym}" else r.sym, ts(16f, C.text, mono = true, weight = FontWeight.Bold), if (u != null) Modifier.clickable { uri.openUri(u) } else Modifier) }
+            T("${Fmt.sgn(r.net)}${Fmt.f2(r.net)} $", ts(16f, cls, mono = true, weight = FontWeight.Bold), align = TextAlign.End)
         }
-        if (rows.isEmpty()) T("No hay operaciones en este tramo.", ts(11.5f, C.muted, mono = true), Modifier.padding(horizontal = 0.dp, vertical = 7.dp))
-        for (r in rows) {
-            val cls = C.pn(r.net >= 0)
-            Column(Modifier.fillMaxWidth().clickable { if (r.open) d.openPos(r.key) else d.openPos(r.key, "trade") }
-                .drawBehind { drawRect(C.border, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-                .padding(horizontal = 2.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val u = r.url?.takeIf { it.startsWith("https://") }
-                    T(if (r.star) "⭐ ${r.sym}" else r.sym, ts(16f, C.text, mono = true, weight = FontWeight.Bold), (if (u != null) Modifier.clickable { uri.openUri(u) } else Modifier).weight(1f))
-                    T("${Fmt.sgn(r.net)}${Fmt.f2(r.net)} $", ts(16f, cls, mono = true, weight = FontWeight.Bold), align = TextAlign.End)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StBadge(r.status)
+            T(Fmt.whenTxt(r.time, d.now()), ts(13f, C.muted, mono = true), Modifier.weight(1f))
+            T("${Fmt.sgn(r.pct)}${Fmt.f1(r.pct)} %", ts(13f, cls, mono = true), align = TextAlign.End)
+        }
+        T(r.why, ts(12.5f, C.muted, mono = true))
+    }
+}
+
+/** Las últimas 10 operaciones, sin filtros, y el botón que abre todas las ventas. */
+@Composable
+fun OpsCard(d: Desk, v: View) {
+    val (rows, count) = d.lastOps(v)
+    Card {
+        T(titleWithLbl("Operaciones", count), titleStyle, Modifier.padding(bottom = 4.dp))
+        if (rows.isEmpty()) T("Todavía no hay operaciones en esta cartera.", ts(11.5f, C.muted, mono = true), Modifier.padding(vertical = 7.dp))
+        for (r in rows) OpItem(d, r)
+        if (d.remote.objs("trades").isNotEmpty()) Btn("Ver más: todas las ventas ›", BtnKind.PLAIN, Modifier.fillMaxWidth().padding(top = 12.dp), size = 13f, minHeight = 44.dp) { d.salesFilter = "all"; d.salesOpen = true }
+    }
+}
+
+/** Todas las ventas a pantalla completa, de la más reciente a la más antigua: todas, ganadas o perdidas. */
+@Composable
+fun SalesPage(d: Desk) {
+    if (!d.salesOpen || d.remote == null) return
+    @Suppress("UNUSED_VARIABLE") val rev = d.rev
+    val all = d.sales()
+    val (won, lost) = all.partition { it.net > 0 }
+    val list = when (d.salesFilter) { "win" -> won; "loss" -> lost; else -> all }
+    Column(Modifier.fillMaxSize().background(C.panel).noRipple { }.padding(start = 14.dp, end = 14.dp, top = 14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            T("Ventas", ts(18f, C.text, weight = FontWeight.SemiBold), Modifier.weight(1f))
+            Btn("✕", pad = PaddingValues(horizontal = 14.dp, vertical = 9.dp)) { d.salesOpen = false }
+        }
+        Seg(listOf("all" to "TODAS ${all.size}", "win" to "GANADAS ${won.size}", "loss" to "PERDIDAS ${lost.size}"), d.salesFilter, Modifier.fillMaxWidth(), size = 12f, pad = PaddingValues(horizontal = 4.dp, vertical = 11.dp), fill = true) { d.salesFilter = it }
+        key(d.salesFilter) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().testTag("ventas"), contentPadding = PaddingValues(top = 12.dp, bottom = 40.dp)) {
+                item {
+                    if (list.isEmpty()) T(when { all.isEmpty() -> "Todavía no hay ventas en esta cartera."; d.salesFilter == "win" -> "Todavía no hay ventas ganadas."; else -> "Todavía no hay ventas perdidas." }, ts(12.5f, C.muted, mono = true))
+                    else {
+                        val net = list.sumOf { it.net }
+                        T(buildAnnotatedString {
+                            withStyle(sp(C.pn(net >= 0)).copy(fontWeight = FontWeight.Bold)) { append(Fmt.sUsd(net)) }
+                            append(" en ${list.size} venta${if (list.size == 1) "" else "s"}")
+                            if (d.salesFilter == "all") append(" · ${Fmt.f1(won.size * 100.0 / all.size)} % de acierto")
+                        }, ts(13.5f, C.muted, mono = true))
+                    }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StBadge(r.status)
-                    T(r.opened?.let { Fmt.hhmm(it) } ?: "–", ts(13f, C.muted, mono = true), Modifier.weight(1f))
-                    T("${Fmt.sgn(r.pct)}${Fmt.f1(r.pct)} %", ts(13f, cls, mono = true), align = TextAlign.End)
-                }
-                T(r.why, ts(12.5f, C.muted, mono = true))
+                items(list.size) { OpItem(d, list[it]) }
+                val kept = d.remote.o("counters").n("closedTrades")
+                if (kept > all.size) item { T("Aquí salen las ${all.size} ventas más recientes, de ${Fmt.f0(kept)}.", ts(11.5f, C.muted), Modifier.padding(top = 10.dp)) }
             }
         }
     }

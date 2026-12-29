@@ -333,8 +333,6 @@ body.desk-sim .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ffb02
 
   /* Operaciones como tarjetas */
   body .ops .card-h { flex-direction: column; align-items: stretch; }
-  body #opsFilter { display: grid; grid-template-columns: repeat(4, 1fr); }
-  body #opsFilter button { padding: 7px 4px; font-size: 11px; }
   body .ops .table-wrap { max-height: none; overflow: visible; }
   body .ops table, body .ops tbody { display: block; }
   body .ops thead { display: none; }
@@ -702,7 +700,7 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
 .pos-page .pos-modal { width: 100%; max-width: 1400px; max-height: none; margin: 0 auto; border-radius: 8px; overflow: visible; }
 .pos-page #pmTf .pg-only { border-left: 1px solid var(--border-2); }
 .pm-trends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
-.pm-trends:empty, .pos-sold .pm-trends { display: none; }
+.pm-trends:empty { display: none; }
 .pm-tr { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; min-width: 0; }
 .pm-tr b { font-size: 13px; } .pm-tr span { font-size: 12px; }
 .pm-key i { display: inline-block; width: 14px; height: 2px; margin: 0 4px 3px 8px; vertical-align: middle; }
@@ -746,19 +744,29 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
 @media (max-width: 1100px) { .inv-parts { grid-template-columns: 1fr 1fr; } .inv-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .inv-parts { grid-template-columns: 1fr; } .inv-tiles { grid-template-columns: 1fr 1fr; } .inv-tiles .cap-total { grid-column: 1 / -1; } }
 
-/* ¿Comprar ya o esperar? (mesa de 100) */
-.esp-text { line-height: 1.45; margin: 6px 0; }
-.esp-count { font-size: 12px; margin: 8px 0 4px; }
-.esp-sub { margin-top: 12px; }
-.esp-table { width: 100%; }
-.esp-table td { white-space: normal; vertical-align: top; }
-.esp-table td .muted { font-size: 11px; }
-.esp-table tr.best td { background: rgba(74, 222, 128, .06); }
-body.desk-blofin #esperaCard { display: none !important; }
-
 /* Mesa Scalping: usa las piezas de las mesas BloFin e Inversiones */
 .sc-tiles { grid-template-columns: minmax(0, 1.4fr) repeat(5, minmax(0, 1fr)); }
 .sc-lab > div { grid-template-columns: 1fr auto 90px; }
 .sc-lab > div .muted { text-align: right; }
 @media (max-width: 1100px) { .sc-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .sc-tiles { grid-template-columns: 1fr 1fr; } .sc-tiles .cap-total { grid-column: 1 / -1; } }
+
+/* v4.15: últimas 10 operaciones, ventana de ventas y líneas de progresión */
+.ops-more { width: 100%; margin-top: 10px; min-height: 44px; font-size: 13px; color: var(--text); }
+.ops-more[hidden] { display: none; }
+.sales-card { width: min(1200px, 100%); padding-top: 0; }
+.sales-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 14px 0 10px; font-size: 17px; }
+.sales-filter { display: flex; max-width: 480px; }
+.sales-filter button { flex: 1; padding: 10px 6px; font-size: 12px; }
+.sales-filter i { font-style: normal; opacity: .6; }
+.sales-sum { margin: 12px 0 8px; font-size: 14px; }
+.sales-card .table-wrap { max-height: none; }
+@media (max-width: 760px) {
+  #salesModal { padding: 0; }
+  .sales-card { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+.pm-trends { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pm-tr .lbl i { display: inline-block; width: 12px; height: 3px; margin: 0 5px 2px 0; vertical-align: middle; border-radius: 2px; }
+.k-p10 { background: var(--cyan); } .k-p30 { background: var(--purple); } .k-p60 { background: var(--amber); }
+.pm-svg .cd-p10, .pm-svg .cd-p30, .pm-svg .cd-p60 { stroke-width: 2.4; stroke-linecap: round; }
+.pm-svg .cd-p10 { stroke: var(--cyan); } .pm-svg .cd-p30 { stroke: var(--purple); } .pm-svg .cd-p60 { stroke: var(--amber); }

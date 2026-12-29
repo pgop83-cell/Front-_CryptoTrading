@@ -67,6 +67,8 @@ object Fmt {
         val m = d.month.getDisplayName(TextStyle.SHORT, ES).lowercase(ES).trimEnd('.')
         return "${d.dayOfMonth} $m"
     }
+    /** Hora de una operación; si no es de hoy, con el día delante: "27 dic 10:39". */
+    fun whenTxt(ms: Long?, now: Long): String = if (ms == null) "–" else if (ms >= startOfToday(now)) hhmm(ms) else "${shortDay(ms)} ${hhmm(ms)}"
     fun startOfToday(now: Long): Long = zdt(now).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
 
     fun parseTime(v: Any?): Long? {
