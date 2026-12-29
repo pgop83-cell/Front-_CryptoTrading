@@ -58,17 +58,21 @@ private fun PosPage(d: Desk, id: String) {
     }
 }
 
-/** Tendencia de 1 h, 6 h, 24 h y desde la compra. flat: % por debajo del cual es lateral. */
+/** Casillas de tendencia: las líneas de progresión (con su color) y las demás. flat: % por debajo del cual es lateral. */
 @Composable
-private fun Trends(list: List<Trend>, flat: Double) {
+private fun Trends(prog: List<Prog>, list: List<Trend>, flat: Double, colors: Boolean) {
+    val cells = prog.map { Trend(if (it.min == 60) "1 HORA" else "${it.min} MIN", it.pct) to (if (colors) progColor(it.min) else null) } + list.map { it to null }
     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (row in list.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (t in row) {
+        for (row in cells.chunked(3)) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((t, color) in row) {
                 val sh = RoundedCornerShape(6.dp); val p = t.pct
                 val (txt, col) = when { p == null -> "–" to C.muted; p > flat -> "▲ SUBE" to C.green; p < -flat -> "▼ BAJA" to C.red; else -> "▶ LATERAL" to C.muted }
-                Column(Modifier.weight(1f).clip(sh).background(C.panel2).border(1.dp, C.border, sh).padding(horizontal = 10.dp, vertical = 6.dp)) {
-                    Lbl(t.label)
-                    T(txt, ts(13f, col, mono = true, weight = FontWeight.Bold))
+                Column(Modifier.weight(1f).fillMaxHeight().clip(sh).background(C.panel2).border(1.dp, C.border, sh).padding(horizontal = 8.dp, vertical = 6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (color != null) Box(Modifier.size(12.dp, 3.dp).background(color, RoundedCornerShape(2.dp)))
+                        Lbl(t.label)
+                    }
+                    T(txt, ts(13f, col, mono = true, weight = FontWeight.Bold), maxLines = 1)
                     T(if (p == null) "sin datos" else "${Fmt.sgn(p)}${Fmt.f1(p)} %", ts(12f, col, mono = true))
                 }
             }
@@ -89,9 +93,12 @@ private fun ZoomBar(d: Desk, buyT: Long?) {
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Btn("NIVELES", if (z.levels) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.levels = !z.levels }
-        if (buyT != null) {
-            Btn("TENDENCIA", if (z.trend) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.trend = !z.trend }
-            if (z.trend) for ((c, s) in listOf(C.cyan to "media 9", C.purple to "21", C.amber to "recta")) { Box(Modifier.size(12.dp, 2.dp).background(c)); T(s, ts(10.5f, C.muted), maxLines = 1) }
+        Btn("10·30·60 MIN", if (z.prog) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.prog = !z.prog; if (z.prog) z.trend = false }
+        if (buyT != null) Btn("MEDIAS", if (z.trend) BtnKind.GREEN else BtnKind.PLAIN, pad = pad) { z.trend = !z.trend; if (z.trend) z.prog = false }
+    }
+    if (buyT != null && z.trend) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            for ((c, s) in listOf(C.cyan to "media 9", C.purple to "21", C.amber to "recta")) { Box(Modifier.size(12.dp, 2.dp).background(c)); T(s, ts(10.5f, C.muted), maxLines = 1) }
         }
     }
 }
@@ -107,11 +114,12 @@ private fun PageChart(d: Desk, src: Src, entry0: Double, t0: Long, price: Double
     val mk = d.velas.get(src, d.pm.tf, from)
     val ks = Velas.build(mk.rows, local, d.pm.tf, from, now)
     val entry = if (entry0 > 0) entry0 else (ks.find { it.t + d.pm.tf * 60000L > t0 } ?: ks.firstOrNull())?.o ?: 0.0
-    Trends(Velas.trends(ks, price, now) + Trend("DESDE LA COMPRA", if (entry > 0 && price > 0) (price / entry - 1) * 100 else null), flat)
+    val prog = Velas.progress(Velas.closes(mk.rows, Velas.baseOf(d.pm.tf), local, now, price), now)
+    Trends(prog, Velas.trends(ks, price, now).drop(1) + Trend("DESDE LA COMPRA", if (entry > 0 && price > 0) (price / entry - 1) * 100 else null), flat, d.pm.zoom.prog)
     TfSeg(d, page = true)
     val def = (ks.count { it.t >= t0 } * 1.25).toInt().coerceIn(60, 75)
     ChartBox { Column { CandleChart(ks, entry, lines(entry), listOf(VLine(t0, "pm-buy", "compra ${Fmt.hhmm(t0)}")), marks = marks, tf = d.pm.tf, z = d.pm.zoom,
-        height = (LocalConfiguration.current.screenHeightDp * 0.4f).coerceIn(240f, 420f), def = def, trend = d.pm.zoom.trend, now = price, buyT = t0, mini = true) } }
+        height = (LocalConfiguration.current.screenHeightDp * 0.4f).coerceIn(240f, 420f), def = def, trend = d.pm.zoom.trend, now = price, buyT = t0, mini = true, prog = prog) } }
     ZoomBar(d, t0)
     T(when (mk.state) {
         "ok" -> "Velas de las últimas 24 horas: $source."
@@ -343,25 +351,42 @@ private fun TradeBody(d: Desk, id: String) {
         Column { Lbl("RESULTADO"); T(Fmt.sUsd(t.n("pnlNet")), ts(40f, C.pn(up), mono = true, weight = FontWeight.Bold, ls = -0.01f)) }
         T("${Fmt.sgn(t.n("pnlPct"))}${Fmt.f1(t.n("pnlPct"))} %", ts(17f, C.pn(up), mono = true, weight = FontWeight.Bold))
     }
-    TfSeg(d)
-    val ch = data.o("chart")
+    // Del diario del PC; sin él (sin conexión con el PC) se dibuja con las velas de mercado.
+    val noPc = !d.canTrade() || (tr != null && tr.has("error"))
+    val ch = data.o("chart") ?: if (data != null || noPc) t.with("closedAt" to t.s("time")) else null
+    val t0 = ch.t("openedAt"); val tEnd = ch.t("closedAt")
     var legend = ""
-    if (ch != null) {
-        val entry = ch.n("entryPrice")
-        val t0 = ch.t("openedAt") ?: 0; val tEnd = ch.t("closedAt") ?: 0
-        val after = ch.a("after").map { e -> e.a().map { it.n() } }.filter { it.getOrElse(0) { 0.0 } > tEnd }
-        val samples = ch.a("samples").map { e -> e.a().map { it.n() } } + after
-        val ticks = ch.a("ticks").map { e -> e.a().map { it.n() } }
-        val candles = buildCandles(samples, ticks, t0, entry, if (ch.n("exitPrice") != 0.0) listOf(Px(tEnd, ch.n("exitPrice"))) else emptyList(), d.pm.tf)
+    if (ch != null && t0 != null && tEnd != null) {
+        val entry = ch.n("entryPrice"); val exit = ch.n("exitPrice"); val hour = 3600_000L
+        val from = minOf(t0 - 600_000L, tEnd - hour)
+        fun rows(k: String) = ch.a(k).map { e -> e.a().map { it.n() } }
+        val own = rows("preEntry") + rows("samples")
+        val after0 = rows("after").filter { it.getOrElse(0) { 0.0 } > tEnd }
+        // Al diario le puede faltar parte de la hora anterior a la venta: se completa con velas de mercado.
+        val pool = t.s("pairAddress")
+        val covered = own.any { it.getOrElse(0) { 0.0 } <= tEnd - hour + 360_000 } && after0.isNotEmpty()
+        val mk = if (!covered && !pool.isNullOrEmpty()) d.velas.around(pool, tEnd) else null
+        val samples = (mk?.rows.orEmpty().map { listOf(it.t.toDouble(), it.o, it.h, it.l, it.c) } + own + after0).filter { it.getOrElse(0) { 0.0 } >= from && it.getOrElse(0) { 0.0 } <= tEnd + hour }
+        val ticks = rows("ticks")
+        val extra = if (exit != 0.0) listOf(Px(tEnd, exit)) else emptyList()
+        val prog = Velas.progress(Velas.closes(emptyList(), 1, buildCandles(samples, ticks, t0, entry, extra, 1), tEnd, exit), tEnd)
+        val candles = buildCandles(samples, ticks, t0, entry, extra, d.pm.tf)
+        val after = candles.count { it.t > tEnd }
         val r = merge(d.cfg(), ch.o("rules"))
         val stopPct = -r.n("stopLossPct") * 100
+        // Al abrir se ve la hora anterior a la venta y lo de después; la compra también, si no fue hace mucho.
+        val before = ((tEnd - t0) / 60000 + 10).coerceIn(65, 120).toInt() / d.pm.tf
+        Trends(prog, emptyList(), 1.0, d.pm.zoom.prog)
+        TfSeg(d)
         ChartBox { Column { CandleChart(candles, entry, listOf(HLine(0.0, "pm-entry", "entrada ${Fmt.price(entry)}"), HLine(stopPct, "pm-stop", "stop ${Fmt.sgn(stopPct)}${Fmt.f1(stopPct)} %")),
-            listOf(VLine(t0, "pm-buy", "compra"), VLine(tEnd, "pm-sell", "venta")), if (after.isNotEmpty()) tEnd + 1 else null, tf = d.pm.tf, z = d.pm.zoom) } }
+            listOf(VLine(t0, "pm-buy", "compra"), VLine(tEnd, "pm-sell", "venta")), if (after > 0) tEnd + 1 else null, tf = d.pm.tf, z = d.pm.zoom, def = after + before, prog = prog) } }
         ZoomBar(d, null)
-        if (after.isNotEmpty()) legend = "En gris: lo que hizo el precio en la hora siguiente a la venta."
+        legend = listOfNotNull("Líneas: hacia dónde iba el precio en los 10, 30 y 60 minutos antes de vender.",
+            if (after > 0) "En gris: lo que hizo en la hora siguiente a la venta." else null,
+            when (mk?.state) { "cargando" -> "Pidiendo a GeckoTerminal las velas que faltan…"; "error" -> "GeckoTerminal no responde ahora mismo: se reintenta solo."; else -> null }).joinToString(" ")
     } else {
         ChartBox {
-            T(tr?.s("error") ?: if (d.canTrade()) "Cargando la gráfica del diario del PC…" else "La gráfica y la explicación salen del diario del PC: conéctalo con tu clave o tu sesión.",
+            T(if (ch == null) "Cargando la gráfica del diario del PC…" else "Todavía no hay precios guardados para dibujar esta operación.",
                 ts(11f, C.muted), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 30.dp), align = TextAlign.Center)
         }
     }

@@ -36,7 +36,7 @@ class View(
 )
 
 class OpRow(
-    val id: Int, val opened: Long?, val sym: String, val url: String?, val dex: String, val invested: Double,
+    val id: Int, val time: Long?, val sym: String, val url: String?, val dex: String, val invested: Double,
     val net: Double, val pct: Double, val costs: Double, val status: String, val open: Boolean, val key: String, val why: String,
     val star: Boolean = false
 )

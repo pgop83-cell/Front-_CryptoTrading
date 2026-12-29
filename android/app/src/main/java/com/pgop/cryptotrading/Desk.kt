@@ -18,6 +18,8 @@ import kotlin.math.pow
 import kotlin.math.roundToLong
 
 const val APP_VERSION = "4.5.0"
+/** Operaciones que salen en el resumen; el resto, en la ventana «Ventas». */
+const val LAST_OPS = 10
 const val POLL_MS = 15000L
 const val MAX_BACKOFF_MS = 120000L
 const val PC_POLL_MS = 3000L
@@ -77,7 +79,9 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
     var view by mutableStateOf("carteras")
     var logAgent by mutableStateOf("TODOS")
     var logQuery by mutableStateOf("")
-    var opsFilter by mutableStateOf("all")
+    /** Ventana «Ventas» abierta y lo que enseña: "all", "win" o "loss". */
+    var salesOpen by mutableStateOf(false)
+    var salesFilter by mutableStateOf("all")
     var paused by mutableStateOf(false)
     var visible = true
     var online = true
@@ -181,7 +185,7 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         // Otra mesa: se olvida lo que se estaba viendo y se pide de nuevo.
         remote = null; remoteKey = null; lastView = null; liveKey = null; blofin = null
         livePrices.clear(); liveHighs.clear(); livePoints.clear(); secPoints.clear(); priceHist.clear()
-        pc.etag = null; pm.id = null
+        pc.etag = null; pm.id = null; salesOpen = false
         bump()
         refreshNow()
     }
@@ -628,32 +632,33 @@ class Desk(val store: Store, val clock: () -> Long = { System.currentTimeMillis(
         }
     }
 
-    fun opsRows(v: View): Pair<List<OpRow>, String> {
+    private fun saleRow(t: JsonObject, id: Int, dexOf: (JsonObject) -> String): OpRow {
+        val st = if (t.b("fictional")) "SOMBRA" else when (t.s("exitReason")) { "STOP_LOSS" -> "STOP"; "TRAILING_STOP" -> "TRAILING"; "MAX_HOLD" -> "TOPE"; "MANUAL" -> "MANUAL"; else -> "CERRADA" }
+        return OpRow(id, t.t("time"), t.s("symbol") ?: (t.s("pair") ?: "").split("/")[0], t.s("url"), dexOf(t),
+            t.n("entryAmount"), t.n("pnlNet"), t.n("pnlPct"), t.n("fees") + t.n("slippage"), st, false, t.s("id") ?: "",
+            "${t.s("ruleLabel")?.takeIf { it.isNotEmpty() }?.let { "Regla $it · " } ?: ""}${t.s("reason") ?: ""}${t.t("openedAt")?.let { " · comprada ${Fmt.whenTxt(it, now())}" } ?: ""}", isStar(t))
+    }
+
+    /** Las últimas 10, sin filtros: primero lo que sigue abierto y después las ventas, de la más nueva a la más antigua. */
+    fun lastOps(v: View): Pair<List<OpRow>, String> {
         val dexOf = dexLookup()
-        val from = if (rangeH != 0) now() - rangeH * 3600_000L else 0L
-        val closedAll = remote!!.objs("trades")
-        val total = closedAll.size + v.pos.size + v.fpos.size
-        val openRows = (v.pos + v.fpos).mapIndexed { i, p ->
-            OpRow(closedAll.size + i + 1, p.p.t("openedAt"), p.symbol, p.p.s("url"), dexOf(p.p), p.cost, p.pnl, p.pct,
+        val closed = remote!!.objs("trades")
+        val open = (v.pos + v.fpos).mapIndexed { i, p ->
+            OpRow(closed.size + i + 1, p.p.t("openedAt"), p.symbol, p.p.s("url"), dexOf(p.p), p.cost, p.pnl, p.pct,
                 p.p.n("feeIn") + p.p.n("slippageIn"), if (p.fictional) "SOMBRA" else p.status, true, p.id,
                 if (p.status.contains("PEND"))
                     "${if (p.status == "STOP PEND.") "Precio ${Fmt.price(p.livePrice)} bajo el stop ${Fmt.price(p.stopLvl)}" else "Precio ${Fmt.price(p.livePrice)} bajo el trailing ${Fmt.price(p.trailLvl)}"} · cierre en el próximo ciclo del worker."
                 else "${p.ruleLabel?.let { "Regla $it · " } ?: ""}Entrada ${Fmt.price(p.entry)} · ahora ${Fmt.price(p.livePrice)}${if (p.liveTs != null) " (en vivo)" else ""} · máx ${Fmt.price(p.high)} · ${if (p.trailing) "trailing ${Fmt.price(p.trailLvl)}" else "stop ${Fmt.price(p.stopLvl)}"}", p.star)
         }
-        val closedRows = closedAll.withIndex().filter { (_, t) -> from == 0L || opsFilter == "star" || (t.t("time") ?: Long.MIN_VALUE) >= from }.map { (idx, t) ->
-            val st = if (t.b("fictional")) "SOMBRA" else when (t.s("exitReason")) { "STOP_LOSS" -> "STOP"; "TRAILING_STOP" -> "TRAILING"; "MAX_HOLD" -> "TOPE"; else -> "CERRADA" }
-            OpRow(closedAll.size - idx, t.t("openedAt") ?: t.t("time"), t.s("symbol") ?: (t.s("pair") ?: "").split("/")[0], t.s("url"), dexOf(t),
-                t.n("entryAmount"), t.n("pnlNet"), t.n("pnlPct"), t.n("fees") + t.n("slippage"), st, false, t.s("id") ?: "",
-                "${t.s("ruleLabel")?.takeIf { it.isNotEmpty() }?.let { "Regla $it · " } ?: ""}${t.s("reason") ?: ""}${t.s("time")?.takeIf { it.isNotEmpty() }?.let { " · cierre ${Fmt.hhmm(it)}" } ?: ""}", isStar(t))
-        }
-        var rows = openRows + closedRows
-        when (opsFilter) {
-            "win" -> rows = rows.filter { !it.open && it.net > 0 }
-            "loss" -> rows = rows.filter { !it.open && it.net <= 0 }
-            "open" -> rows = rows.filter { it.open }
-            "star" -> rows = rows.filter { it.star }
-        }
-        return rows to "${openRows.size + closedRows.size} EN EL TRAMO · $total EN TOTAL"
+        val rows = (open + closed.take(LAST_OPS).mapIndexed { i, t -> saleRow(t, closed.size - i, dexOf) }).take(LAST_OPS)
+        val total = open.size + closed.size
+        return rows to if (total > rows.size) "ÚLTIMAS ${rows.size} DE $total" else "$total EN TOTAL"
+    }
+
+    /** Todas las ventas que guarda el bot, de la más reciente a la más antigua. */
+    fun sales(): List<OpRow> {
+        val all = remote.objs("trades"); val dexOf = dexLookup()
+        return all.mapIndexed { i, t -> t to all.size - i }.filter { !it.first.b("fictional") }.sortedByDescending { it.first.t("time") ?: 0L }.map { (t, id) -> saleRow(t, id, dexOf) }
     }
 
     fun tick() {

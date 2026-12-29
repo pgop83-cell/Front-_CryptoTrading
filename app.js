@@ -1209,55 +1209,22 @@
     renderSales();
   }
 
-  // Ventana «Ventas»: todas las que guarda el bot, con filtros que se combinan entre sí.
-  const NO_FILTERS = { days: "all", res: "all", why: "all", rule: "all", q: "", sort: "new" };
-  const sf = Object.assign({}, NO_FILTERS);
-  const saleRes = (t) => (n(t.pnlNet) > 0 ? "win" : "loss");
-  const saleWhy = (t) => EXIT_NAMES[t.exitReason] || "OTRO";
-  const saleRule = (t) => t.ruleLabel || "Sin regla";
-  /** Ventas que pasan los filtros. skip: filtro que no se aplica (para contar lo que saldría con cada opción). */
-  function salesList(skip) {
-    const from = { today: startOfToday(), 7: Date.now() - 7 * V.DAY, 30: Date.now() - 30 * V.DAY }[sf.days] || 0;
-    const q = sf.q.trim().toLowerCase();
-    return remote.trades.filter(t => !t.fictional
-      && (skip === "days" || !from || Date.parse(t.time) >= from)
-      && (skip === "res" || sf.res === "all" || saleRes(t) === sf.res)
-      && (skip === "why" || sf.why === "all" || saleWhy(t) === sf.why)
-      && (skip === "rule" || sf.rule === "all" || saleRule(t) === sf.rule)
-      && (!q || `${t.symbol || ""} ${t.pair || ""}`.toLowerCase().includes(q)));
-  }
+  // Ventana «Ventas»: todas las que guarda el bot, de la más reciente a la más antigua. Filtro: todas, ganadas o perdidas.
+  let salesRes = "all";
   function renderSales() {
     if ($("salesModal").hidden || !remote) return;
-    const all = remote.trades.filter(t => !t.fictional);
-    const seg = (key, opts) => {
-      const base = salesList(key), of = { res: saleRes, why: saleWhy, rule: saleRule }[key];
-      setHTML(`sf-${key}`, opts.map(([k, label]) => {
-        const c = !of ? "" : ` <i>${k === "all" ? base.length : base.filter(t => of(t) === k).length}</i>`;
-        return `<button data-k="${esc(k)}"${sf[key] === k ? ' class="on" aria-pressed="true"' : ""}>${esc(label)}${c}</button>`;
-      }).join(""));
-    };
-    const present = (of) => [...new Set(all.map(of))];
-    seg("days", [["all", "TODO"], ["today", "HOY"], ["7", "7 DÍAS"], ["30", "30 DÍAS"]]);
-    seg("res", [["all", "TODAS"], ["win", "GANADORAS"], ["loss", "PERDEDORAS"]]);
-    const whys = ["TRAILING", "STOP", "TOPE", "MANUAL", "OTRO"].filter(w => present(saleWhy).includes(w) || sf.why === w);
-    seg("why", [["all", "TODOS"], ...whys.map(w => [w, w])]);
-    const rules = present(saleRule).sort();
-    $("sfRuleRow").hidden = rules.length < 2 && sf.rule === "all";
-    seg("rule", [["all", "TODAS"], ...rules.map(r => [r, r.toUpperCase()])]);
-    seg("sort", [["new", "RECIENTES"], ["best", "MEJORES"], ["worst", "PEORES"]]);
-    const filtered = Object.keys(NO_FILTERS).some(k => k !== "sort" && sf[k] !== NO_FILTERS[k]);
-    $("sfClear").hidden = !filtered;
-    $("sfCsv").hidden = !all.length;
-
-    const list = salesList();
-    if (sf.sort !== "new") list.sort((a, b) => (sf.sort === "best" ? -1 : 1) * (n(a.pnlNet) - n(b.pnlNet)));
-    const net = list.reduce((a, t) => a + n(t.pnlNet), 0), wins = list.filter(t => n(t.pnlNet) > 0).length;
-    setHTML("salesSum", list.length ? `<b>${list.length}${list.length < all.length ? ` de ${all.length}` : ""} venta${all.length === 1 ? "" : "s"}</b><b class="${net >= 0 ? "pos" : "neg"}">${sUsd(net)}</b><span class="muted">${f1(wins / list.length * 100)} % de acierto (${wins} de ${list.length})</span>` : "");
+    const all = remote.trades.filter(t => !t.fictional).sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    const won = all.filter(t => n(t.pnlNet) > 0), lost = all.filter(t => !(n(t.pnlNet) > 0));
+    const lists = { all, win: won, loss: lost }, list = lists[salesRes];
+    setHTML("salesFilter", [["all", "TODAS"], ["win", "GANADAS"], ["loss", "PERDIDAS"]]
+      .map(([k, label]) => `<button data-k="${k}" aria-pressed="${salesRes === k}"${salesRes === k ? ' class="on"' : ""}>${label} <i>${lists[k].length}</i></button>`).join(""));
+    const net = list.reduce((a, t) => a + n(t.pnlNet), 0);
+    setHTML("salesSum", list.length ? `<b class="${net >= 0 ? "pos" : "neg"}">${sUsd(net)}</b> <span class="muted">en ${list.length} venta${list.length === 1 ? "" : "s"}${salesRes === "all" ? ` · ${f1(won.length / all.length * 100)} % de acierto` : ""}</span>` : "");
     const kept = n(remote.counters && remote.counters.closedTrades);
-    setText("salesNote", kept > all.length ? `Se guardan aquí las ${all.length} ventas más recientes, de ${kept}.` : "");
+    setText("salesNote", kept > all.length ? `Aquí salen las ${all.length} ventas más recientes, de ${kept}.` : "");
     const dexOf = dexLookup(), idOf = new Map(remote.trades.map((t, i) => [t, remote.trades.length - i]));
     setHTML("salesBody", list.length ? list.map(t => opRowHtml(saleRow(t, idOf.get(t), dexOf))).join("")
-      : `<tr><td colspan="10" class="muted">${all.length ? "Ninguna venta cumple estos filtros." : "Todavía no hay ventas en esta cartera."}</td></tr>`);
+      : `<tr><td colspan="10" class="muted">${!all.length ? "Todavía no hay ventas en esta cartera." : salesRes === "win" ? "Todavía no hay ventas ganadas." : "Todavía no hay ventas perdidas."}</td></tr>`);
   }
   function openSales() {
     $("salesModal").hidden = false;
@@ -2608,13 +2575,11 @@
     });
     $("btnMoreOps").addEventListener("click", openSales);
     $("btnCloseSales").addEventListener("click", closeSales);
-    $("sfCsv").addEventListener("click", exportCsv);
-    $("sfClear").addEventListener("click", () => { Object.assign(sf, NO_FILTERS, { sort: sf.sort }); $("sfQuery").value = ""; renderSales(); });
-    $("sfQuery").addEventListener("input", (e) => { sf.q = e.target.value; renderSales(); });
-    $("salesModal").addEventListener("click", (e) => {
-      if (e.target.id === "salesModal") { closeSales(); return; }
-      const b = e.target.closest("[data-sf] button");
-      if (b) { sf[b.closest("[data-sf]").getAttribute("data-sf")] = b.getAttribute("data-k"); renderSales(); }
+    $("salesModal").addEventListener("click", (e) => { if (e.target.id === "salesModal") closeSales(); });
+    $("salesFilter").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      salesRes = b.dataset.k;
+      renderSales();
     });
     $("salesBody").addEventListener("click", opsClick);
     $("logChips").addEventListener("click", (e) => {

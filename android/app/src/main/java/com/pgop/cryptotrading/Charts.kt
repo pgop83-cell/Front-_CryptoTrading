@@ -204,7 +204,9 @@ class ChartZoom {
     var touched by mutableStateOf(false)
     var all by mutableStateOf(false)
     var levels by mutableStateOf(false)
-    var trend by mutableStateOf(true)
+    /** Líneas de progresión (10, 30 y 60 min) o medias: comparten colores, así que se ven unas u otras. */
+    var prog by mutableStateOf(true)
+    var trend by mutableStateOf(false)
     // Lo que hay dibujado: lo apunta la propia gráfica para que los gestos sepan por dónde van.
     internal var n = 0; internal var last = 0L; internal var first = 0L; internal var step = 60000L
     private var minC = 8.0
@@ -273,13 +275,15 @@ private fun Modifier.chartGestures(z: ChartZoom, padL: Float, padR: Float): Modi
         }
     }
 
+fun progColor(min: Int): Color = when (min) { 10 -> C.cyan; 30 -> C.purple; else -> C.amber }
+
 private const val CH_L = 54f
 private const val CH_R = 10f
 
 /** Gráfica de velas en % sobre la entrada (candleSvg de la web), con zoom y desplazamiento. */
 @Composable
 fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines: List<VLine> = emptyList(), dim: Long? = null, marks: List<Mark> = emptyList(), tf: Int = 1,
-                z: ChartZoom = remember { ChartZoom() }, height: Float = 220f, def: Int = 90, trend: Boolean = false, now: Double = 0.0, buyT: Long? = null, mini: Boolean = false) {
+                z: ChartZoom = remember { ChartZoom() }, height: Float = 220f, def: Int = 90, trend: Boolean = false, now: Double = 0.0, buyT: Long? = null, mini: Boolean = false, prog: List<Prog> = emptyList()) {
     if (candles.isEmpty() || !(entry > 0)) {
         T("Todavía no hay precios guardados para dibujar esta operación.", ts(11f, C.muted), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 30.dp),
             align = androidx.compose.ui.text.style.TextAlign.Center)
@@ -292,6 +296,7 @@ fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines
     val fast = if (trend) Velas.ema(candles, 9).subList(iStart, iEnd) else emptyList()
     val slow = if (trend) Velas.ema(candles, 21).subList(iStart, iEnd) else emptyList()
     val fit = if (trend) Velas.fitLine(cut) else null
+    val progs = if (z.prog) prog.filter { it.pct != null }.reversed() else emptyList()
     val tm = rememberTextMeasurer()
     val dens = androidx.compose.ui.platform.LocalDensity.current.density
     Canvas(Modifier.fillMaxWidth().height(height.dp).testTag("candles").chartGestures(z, CH_L * dens, CH_R * dens)) {
@@ -337,6 +342,8 @@ fun CandleChart(candles: List<Candle>, entry: Double, lines: List<HLine>, vlines
             }
             if (fit != null) drawLine(C.amber, Offset(X(cut[0].t + step / 2), Y(pc(fit.first))), Offset(X(cut.last().t + step / 2), Y(pc(fit.first + fit.second * (cut.size - 1)))), 1.4f * k,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(7 * k, 5 * k)))
+            // Líneas de progresión: cada una abarca solo sus últimos 10, 30 o 60 minutos.
+            for (p in progs) drawLine(progColor(p.min), Offset(X(p.t0), Y(pc(p.p0))), Offset(X(p.t1), Y(pc(p.p1))), 2.4f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round)
             for (m in marks) {
                 if (m.t < t0 || m.t > t1) continue
                 val o = Offset(X(m.t), Y(pc(m.p)))

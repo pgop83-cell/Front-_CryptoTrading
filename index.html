@@ -417,19 +417,12 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     <a href="#logSection"><span class="mi">≡</span>Log</a>
   </nav>
 
-  <!-- TODAS LAS VENTAS, CON FILTROS -->
+  <!-- TODAS LAS VENTAS -->
   <div class="modal" id="salesModal" hidden>
     <div class="modal-card sales-card ops" role="dialog" aria-modal="true" aria-labelledby="salesTitle">
       <div class="sales-head"><b id="salesTitle">Ventas</b><button class="btn mono" id="btnCloseSales" aria-label="Cerrar">✕</button></div>
-      <div class="sales-filters mono">
-        <label class="sf-row"><span class="lbl">MONEDA</span><input id="sfQuery" class="search mono" type="search" placeholder="buscar por nombre" autocomplete="off" autocorrect="off" spellcheck="false" /></label>
-        <div class="sf-row"><span class="lbl">CUÁNDO</span><div class="seg" data-sf="days" id="sf-days" role="group" aria-label="Cuándo se vendió"></div></div>
-        <div class="sf-row"><span class="lbl">RESULTADO</span><div class="seg" data-sf="res" id="sf-res" role="group" aria-label="Resultado"></div></div>
-        <div class="sf-row"><span class="lbl">MOTIVO</span><div class="seg" data-sf="why" id="sf-why" role="group" aria-label="Motivo de la venta"></div></div>
-        <div class="sf-row" id="sfRuleRow" hidden><span class="lbl">REGLA</span><div class="seg" data-sf="rule" id="sf-rule" role="group" aria-label="Regla de compra"></div></div>
-        <div class="sf-row"><span class="lbl">ORDEN</span><div class="seg" data-sf="sort" id="sf-sort" role="group" aria-label="Orden"></div></div>
-      </div>
-      <div class="sales-bar mono"><span class="sales-sum" id="salesSum"></span><button class="btn mono" id="sfClear" hidden>Quitar filtros</button><button class="btn mono" id="sfCsv">Descargar CSV</button></div>
+      <div class="seg mono sales-filter" id="salesFilter" role="group" aria-label="Qué ventas se ven"></div>
+      <div class="sales-sum mono" id="salesSum"></div>
       <div class="table-wrap">
         <table class="mono">
           <thead><tr><th>ID</th><th>VENTA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO $</th><th>%</th><th>COSTES</th><th>MOTIVO</th><th>DETALLE</th></tr></thead>

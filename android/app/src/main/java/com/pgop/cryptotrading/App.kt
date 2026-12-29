@@ -70,6 +70,7 @@ fun App(d: Desk, scroll: ScrollState = rememberScrollState()) {
         ConfigModal(d)
         d.toastMsg?.let { Toast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp)) }
         TabBar(d, Modifier.align(Alignment.BottomCenter))
+        SalesPage(d)
         PosSheet(d)
         if (so.sheet == Sheet.AUTH) AuthSheet(d)
         if (so.sheet == Sheet.WIZARD) WizardSheet(d)
