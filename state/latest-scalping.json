@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-29T18:51:30.177Z",
+    "updatedAt": "2026-12-29T19:21:32.364Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,9 +72,9 @@
     "maxDrawdownPct": 0.34
   },
   "counters": {
-    "signals": 9,
+    "signals": 10,
     "noRoom": 3,
-    "bookAgainst": 2,
+    "bookAgainst": 3,
     "orders": 4,
     "missed": 0,
     "closedTrades": 4,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47889.649999999994,
+      "price": 47804.25,
       "spreadPct": 0.000209,
-      "imbalance": -0.46,
-      "flow": 0.56
+      "imbalance": -0.56,
+      "flow": -0.87
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1531.625,
-      "spreadPct": 0.000653,
-      "imbalance": -0.48,
-      "flow": 0.43
+      "price": 1527.0749999999998,
+      "spreadPct": 0.000655,
+      "imbalance": 0.41,
+      "flow": -0.94
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.004999999999995,
-      "spreadPct": 0.016949,
-      "imbalance": 0.03,
-      "flow": 1
+      "price": 58.754999999999995,
+      "spreadPct": 0.017021,
+      "imbalance": 0,
+      "flow": -0.63
     }
   ],
   "waiting": [],
@@ -283,12 +283,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 26,
-    "movePct": -0.0172,
+    "n": 28,
+    "movePct": -0.0114,
     "favN": 12,
     "favPct": 0.1036,
-    "againstN": 2,
-    "againstPct": 0.0283,
+    "againstN": 3,
+    "againstPct": -0.0515,
     "patterns": [
       {
         "id": "martillo+",
@@ -302,6 +302,19 @@
         "favPct": 0.0828,
         "againstN": 1,
         "againstPct": 0.0842
+      },
+      {
+        "id": "hikkake-",
+        "name": "Hikkake bajista",
+        "dir": -1,
+        "used": false,
+        "n": 3,
+        "upPct": 33,
+        "movePct": -0.2319,
+        "favN": 1,
+        "favPct": 0.3089,
+        "againstN": 1,
+        "againstPct": -0.2111
       },
       {
         "id": "pinzas+",
@@ -356,15 +369,15 @@
         "againstPct": null
       },
       {
-        "id": "hikkake-",
-        "name": "Hikkake bajista",
+        "id": "envolvente-",
+        "name": "Envolvente bajista",
         "dir": -1,
-        "used": false,
+        "used": true,
         "n": 2,
         "upPct": 50,
-        "movePct": -0.2423,
+        "movePct": 0.116,
         "favN": 1,
-        "favPct": 0.3089,
+        "favPct": -0.1067,
         "againstN": 0,
         "againstPct": null
       },
@@ -417,19 +430,6 @@
         "movePct": -0.4838,
         "favN": 0,
         "favPct": null,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "envolvente-",
-        "name": "Envolvente bajista",
-        "dir": -1,
-        "used": true,
-        "n": 1,
-        "upPct": 0,
-        "movePct": -0.1067,
-        "favN": 1,
-        "favPct": -0.1067,
         "againstN": 0,
         "againstPct": null
       },
@@ -728,6 +728,30 @@
     },
     {
       "time": "2026-12-29T18:50:14.757Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T18:55:15.644Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T19:00:16.607Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T19:05:16.683Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T19:10:16.740Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T19:15:17.738Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T19:20:17.810Z",
       "equity": 99.8216
     }
   ],
