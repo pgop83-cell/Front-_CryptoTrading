@@ -10,7 +10,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <title>CryptoTrading · Autonomous Desk v3.2</title>
   <link rel="manifest" href="./manifest.json?v=4.0.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=4.14.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.15.0" />
 </head>
 <body>
   <div class="shell">
@@ -385,21 +385,15 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <!-- OPERACIONES -->
         <section class="card ops" id="opsSection">
           <div class="card-h">
-            <span><b>Operaciones</b> <span class="lbl" id="opsCount">0 EN EL TRAMO</span></span>
-            <div class="seg mono" id="opsFilter">
-              <button data-f="all" class="on">TODAS</button>
-              <button data-f="win">GANADORAS</button>
-              <button data-f="loss">PERDEDORAS</button>
-              <button data-f="open">ABIERTAS</button>
-              <button data-f="star" title="Compras de la regla estricta, todas (sin limitar al tramo)">⭐ ESTRICTA</button>
-            </div>
+            <span><b>Operaciones</b> <span class="lbl" id="opsCount">–</span></span>
           </div>
           <div class="table-wrap">
             <table class="mono">
-              <thead><tr><th>ID</th><th>ENTRADA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO $</th><th>%</th><th>COSTES</th><th>ESTADO</th><th>MOTIVO</th></tr></thead>
+              <thead><tr><th>ID</th><th>HORA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO $</th><th>%</th><th>COSTES</th><th>ESTADO</th><th>MOTIVO</th></tr></thead>
               <tbody id="opsBody"></tbody>
             </table>
           </div>
+          <button class="btn mono ops-more" id="btnMoreOps" hidden>Ver más: todas las ventas ›</button>
         </section>
       </div>
 
@@ -429,6 +423,29 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
     <a href="#logSection"><span class="mi">≡</span>Log</a>
   </nav>
 
+  <!-- TODAS LAS VENTAS, CON FILTROS -->
+  <div class="modal" id="salesModal" hidden>
+    <div class="modal-card sales-card ops" role="dialog" aria-modal="true" aria-labelledby="salesTitle">
+      <div class="sales-head"><b id="salesTitle">Ventas</b><button class="btn mono" id="btnCloseSales" aria-label="Cerrar">✕</button></div>
+      <div class="sales-filters mono">
+        <label class="sf-row"><span class="lbl">MONEDA</span><input id="sfQuery" class="search mono" type="search" placeholder="buscar por nombre" autocomplete="off" autocorrect="off" spellcheck="false" /></label>
+        <div class="sf-row"><span class="lbl">CUÁNDO</span><div class="seg" data-sf="days" id="sf-days" role="group" aria-label="Cuándo se vendió"></div></div>
+        <div class="sf-row"><span class="lbl">RESULTADO</span><div class="seg" data-sf="res" id="sf-res" role="group" aria-label="Resultado"></div></div>
+        <div class="sf-row"><span class="lbl">MOTIVO</span><div class="seg" data-sf="why" id="sf-why" role="group" aria-label="Motivo de la venta"></div></div>
+        <div class="sf-row" id="sfRuleRow" hidden><span class="lbl">REGLA</span><div class="seg" data-sf="rule" id="sf-rule" role="group" aria-label="Regla de compra"></div></div>
+        <div class="sf-row"><span class="lbl">ORDEN</span><div class="seg" data-sf="sort" id="sf-sort" role="group" aria-label="Orden"></div></div>
+      </div>
+      <div class="sales-bar mono"><span class="sales-sum" id="salesSum"></span><button class="btn mono" id="sfClear" hidden>Quitar filtros</button><button class="btn mono" id="sfCsv">Descargar CSV</button></div>
+      <div class="table-wrap">
+        <table class="mono">
+          <thead><tr><th>ID</th><th>VENTA</th><th>TOKEN</th><th>DEX</th><th>INVERTIDO</th><th>NETO $</th><th>%</th><th>COSTES</th><th>MOTIVO</th><th>DETALLE</th></tr></thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+      </div>
+      <div class="muted small" id="salesNote"></div>
+    </div>
+  </div>
+
   <!-- FICHA DE UNA OPERACIÓN ABIERTA -->
   <div class="modal" id="posModal" hidden>
     <div class="modal-card pos-modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
@@ -444,7 +461,7 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
         <div class="seg mono" id="pmTf" role="group" aria-label="Velas de"><button class="on" data-tf="1">1 MIN</button><button data-tf="5">5 MIN</button><button data-tf="10">10 MIN</button><button data-tf="15" class="pg-only">15 MIN</button></div>
       </div>
       <div class="pm-chart" id="pmChart"></div>
-      <div class="chart-tools mono" id="pmZoom"><span class="seg"><button data-z="in" aria-label="Acercar">＋</button><button data-z="out" aria-label="Alejar">−</button><button data-z="all">TODO</button><button data-z="buy" class="pg-only">COMPRA</button><button data-z="reset" aria-label="Volver a la vista normal">⟲</button></span><button class="btn-lv" data-z="levels" title="Meter el stop, la entrada y el trailing en la altura">NIVELES</button><button class="btn-lv on pg-only" data-z="trend" title="Medias de 9 y 21 velas y recta de tendencia de lo que se ve">TENDENCIA</button><span class="pm-key small muted pg-only" id="pmKey"><i class="k-fast"></i>media 9 <i class="k-slow"></i>media 21 <i class="k-fit"></i>tendencia</span></div>
+      <div class="chart-tools mono" id="pmZoom"><span class="seg"><button data-z="in" aria-label="Acercar">＋</button><button data-z="out" aria-label="Alejar">−</button><button data-z="all">TODO</button><button data-z="buy" class="pg-only">COMPRA</button><button data-z="reset" aria-label="Volver a la vista normal">⟲</button></span><button class="btn-lv" data-z="levels" title="Meter el stop, la entrada y el trailing en la altura">NIVELES</button><button class="btn-lv on" data-z="prog" title="Hacia dónde va el precio en los últimos 10, 30 y 60 minutos">10 · 30 · 60 MIN</button><button class="btn-lv pg-only" data-z="trend" title="Medias de 9 y 21 velas y recta de tendencia de lo que se ve">MEDIAS</button><span class="pm-key small muted pg-only" id="pmKey" hidden><i class="k-fast"></i>media 9 <i class="k-slow"></i>media 21 <i class="k-fit"></i>tendencia</span></div>
       <div class="pm-legend mono muted small" id="pmLegend"></div>
       </div>
       <div class="pm-side">
@@ -504,9 +521,9 @@ CryptoTrading Autonomous Desk v3.3 - Rediseño "terminal" + auto-refresco contin
   <script src="./blofin.js?v=1.2.0"></script>
   <script src="./inversiones.js?v=1.0.0"></script>
   <script src="./scalping.js?v=1.0.0"></script>
-  <script src="./velas.js?v=1.0.0"></script>
+  <script src="./velas.js?v=1.1.0"></script>
   <script src="./espera.js?v=1.0.0"></script>
-  <script src="./app.js?v=4.15.0"></script>
+  <script src="./app.js?v=4.16.0"></script>
   <script src="./socios.js?v=4.1.3"></script>
 </body>
 </html>
