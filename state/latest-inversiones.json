@@ -5,7 +5,7 @@
     "version": "1.0.0-simulado",
     "mode": "SIMULADO",
     "currency": "USD",
-    "updatedAt": "2026-12-29T14:20:09.415Z",
+    "updatedAt": "2026-12-29T14:35:15.241Z",
     "startedAt": "2026-12-29T13:19:57.393Z",
     "config": {
       "initialCapital": 1000,
@@ -22,9 +22,9 @@
   "capital": {
     "initial": 1000,
     "current": 1000,
-    "cash": 1000,
-    "refuge": 0,
-    "invested": 0,
+    "cash": 0,
+    "refuge": 850,
+    "invested": 150,
     "pnlUsd": 0,
     "pnlPct": 0,
     "todayPnlUsd": null,
@@ -36,18 +36,18 @@
   },
   "benchmark": {
     "name": "S&P 500 (SPY)",
-    "value": 1000,
-    "pnlPct": 0
+    "value": 999.61,
+    "pnlPct": -0.04
   },
   "market": {
-    "open": false,
-    "lastSession": null,
-    "choiceMonth": null,
-    "choiceAt": null,
-    "lastClose": null
+    "open": true,
+    "lastSession": "2026-12-29",
+    "choiceMonth": "2026-12",
+    "choiceAt": "2026-12-29T14:35:15.241Z",
+    "lastClose": "2026-12-28"
   },
   "counters": {
-    "trades": 0,
+    "trades": 2,
     "fees": 0,
     "dividends": 0
   },
@@ -56,17 +56,111 @@
       "id": "A",
       "name": "Los 2 mejores de 5",
       "weightPct": 30,
-      "holds": [],
-      "ranking": []
+      "holds": [
+        {
+          "sym": "SPY",
+          "pct": 15
+        },
+        {
+          "sym": "BIL",
+          "pct": 15
+        }
+      ],
+      "ranking": [
+        {
+          "sym": "SPY",
+          "scorePct": 1.73,
+          "chosen": true,
+          "used": true
+        },
+        {
+          "sym": "EFA",
+          "scorePct": -0.1,
+          "chosen": true,
+          "used": false
+        },
+        {
+          "sym": "QQQ",
+          "scorePct": -1.46,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "TLT",
+          "scorePct": -2.84,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "GLD",
+          "scorePct": -14.6,
+          "chosen": false,
+          "used": false
+        }
+      ]
     },
     {
       "id": "B",
       "name": "Los 8 fondos",
       "weightPct": 30,
-      "holds": [],
-      "tipPct": null,
-      "refuge": null,
-      "ranking": []
+      "holds": [
+        {
+          "sym": "BIL",
+          "pct": 30
+        }
+      ],
+      "tipPct": -0.97,
+      "refuge": "BIL",
+      "ranking": [
+        {
+          "sym": "VNQ",
+          "scorePct": 7.2,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "DBC",
+          "scorePct": 3.01,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "SPY",
+          "scorePct": 2.15,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "EFA",
+          "scorePct": 0.34,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "IEF",
+          "scorePct": -0.56,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "IWM",
+          "scorePct": -1.89,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "TLT",
+          "scorePct": -2.71,
+          "chosen": false,
+          "used": false
+        },
+        {
+          "sym": "EEM",
+          "scorePct": -5.14,
+          "chosen": false,
+          "used": false
+        }
+      ]
     },
     {
       "id": "C",
@@ -111,14 +205,66 @@
       ]
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "sym": "BIL",
+      "label": "BIL",
+      "name": "Letras del Tesoro (refugio)",
+      "qty": 9.30589,
+      "price": 91.34,
+      "value": 850,
+      "cost": 850,
+      "weightPct": 85,
+      "targetPct": 85,
+      "pnl": 0,
+      "pnlPct": 0,
+      "since": "2026-12-29T14:35:15.241Z"
+    },
+    {
+      "sym": "SPY",
+      "label": "SPY",
+      "name": "S&P 500 (bolsa de EE. UU.)",
+      "qty": 0.203172,
+      "price": 738.29,
+      "value": 150,
+      "cost": 150,
+      "weightPct": 15,
+      "targetPct": 15,
+      "pnl": 0,
+      "pnlPct": 0,
+      "since": "2026-12-29T14:35:15.241Z"
+    }
+  ],
   "errors": [],
   "fernando": {
     "from": "2027-01-04T21:00:00.000Z",
     "rows": [],
     "now": null
   },
-  "events": [],
+  "events": [
+    {
+      "id": "inv-2",
+      "time": "2026-12-29T14:35:15.241Z",
+      "timeMs": 1798554915241,
+      "type": "compra",
+      "sym": "BIL",
+      "amount": 850,
+      "fee": 0,
+      "price": 91.34,
+      "detail": "Efectivo sin usar al refugio: compra 850,00 $ de BIL (Letras del Tesoro (refugio))."
+    },
+    {
+      "id": "inv-1",
+      "time": "2026-12-29T14:35:15.241Z",
+      "timeMs": 1798554915241,
+      "type": "compra",
+      "sym": "SPY",
+      "amount": 150,
+      "fee": 0,
+      "price": 738.29,
+      "detail": "Revisión del mes: compra 150,00 $ de SPY (S&P 500 (bolsa de EE. UU.))."
+    }
+  ],
   "equityCurve": [
     {
       "time": "2026-12-29T13:20:03.880Z",
