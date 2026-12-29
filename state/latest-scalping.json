@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-28T21:08:19.531Z",
-    "updatedAt": "2026-12-29T04:23:06.223Z",
+    "updatedAt": "2026-12-29T04:53:02.943Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.12
   },
   "counters": {
-    "signals": 11,
-    "noRoom": 2,
+    "signals": 12,
+    "noRoom": 3,
     "bookAgainst": 3,
     "orders": 6,
     "missed": 4,
@@ -87,25 +87,25 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49180.95,
-      "spreadPct": 0.007117,
-      "imbalance": -0.7,
-      "flow": -0.1
+      "price": 49239.850000000006,
+      "spreadPct": 0.000203,
+      "imbalance": 0.03,
+      "flow": 0.04
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1580.755,
-      "spreadPct": 0.000633,
-      "imbalance": -0.61,
-      "flow": -0.79
+      "price": 1583.0549999999998,
+      "spreadPct": 0.000632,
+      "imbalance": 0.23,
+      "flow": -0.57
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.125,
-      "spreadPct": 0.016633,
-      "imbalance": -0.1,
+      "price": 60.265,
+      "spreadPct": 0.016595,
+      "imbalance": -0.12,
       "flow": -1
     }
   ],
@@ -201,23 +201,23 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 60,
-    "movePct": 0.1044,
-    "favN": 18,
-    "favPct": 0.0456,
-    "againstN": 12,
-    "againstPct": 0.1925,
+    "n": 67,
+    "movePct": 0.0936,
+    "favN": 20,
+    "favPct": 0.043,
+    "againstN": 14,
+    "againstPct": 0.1659,
     "patterns": [
       {
         "id": "cinturon-",
         "name": "Cinturón bajista",
         "dir": -1,
         "used": false,
-        "n": 10,
-        "upPct": 70,
-        "movePct": 0.159,
-        "favN": 2,
-        "favPct": -0.0204,
+        "n": 11,
+        "upPct": 73,
+        "movePct": 0.1463,
+        "favN": 3,
+        "favPct": -0.0071,
         "againstN": 2,
         "againstPct": 0.1945
       },
@@ -226,13 +226,13 @@
         "name": "Hombre colgado",
         "dir": -1,
         "used": false,
-        "n": 7,
-        "upPct": 100,
-        "movePct": 0.2035,
+        "n": 9,
+        "upPct": 89,
+        "movePct": 0.1598,
         "favN": 3,
         "favPct": 0.198,
-        "againstN": 2,
-        "againstPct": 0.1976
+        "againstN": 4,
+        "againstPct": 0.1022
       },
       {
         "id": "penetrante-",
@@ -265,9 +265,9 @@
         "name": "Harami bajista",
         "dir": -1,
         "used": false,
-        "n": 4,
-        "upPct": 0,
-        "movePct": -0.3431,
+        "n": 5,
+        "upPct": 20,
+        "movePct": -0.2732,
         "favN": 2,
         "favPct": -0.1783,
         "againstN": 0,
@@ -298,6 +298,32 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "hikkake-",
+        "name": "Hikkake bajista",
+        "dir": -1,
+        "used": false,
+        "n": 3,
+        "upPct": 67,
+        "movePct": -0.0718,
+        "favN": 2,
+        "favPct": -0.1244,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "pinzas-",
+        "name": "Pinzas de techo",
+        "dir": -1,
+        "used": false,
+        "n": 3,
+        "upPct": 100,
+        "movePct": 0.2016,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.2822
       },
       {
         "id": "cinturon+",
@@ -350,32 +376,6 @@
         "favPct": 0.1095,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "hikkake-",
-        "name": "Hikkake bajista",
-        "dir": -1,
-        "used": false,
-        "n": 2,
-        "upPct": 50,
-        "movePct": -0.1175,
-        "favN": 1,
-        "favPct": -0.2684,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "pinzas-",
-        "name": "Pinzas de techo",
-        "dir": -1,
-        "used": false,
-        "n": 2,
-        "upPct": 100,
-        "movePct": 0.2992,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.2822
       },
       {
         "id": "soldados-",
@@ -476,6 +476,19 @@
         "n": 1,
         "upPct": 100,
         "movePct": 0.611,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "gancho+",
+        "name": "Gancho J alcista",
+        "dir": 1,
+        "used": false,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.0607,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -830,6 +843,30 @@
     },
     {
       "time": "2026-12-29T04:19:28.857Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:24:29.837Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:29:30.734Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:34:30.778Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:39:31.741Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:44:32.641Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T04:49:33.478Z",
       "equity": 99.9972
     }
   ],
