@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-29T14:51:28.339Z",
+    "updatedAt": "2026-12-29T15:21:26.946Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,18 +58,18 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.98,
-    "cash": 99.99,
-    "pnlUsd": -0.02,
-    "pnlPct": -0.02,
-    "todayPnlUsd": -0.0249,
+    "current": 100.13,
+    "cash": 100.13,
+    "pnlUsd": 0.13,
+    "pnlPct": 0.13,
+    "todayPnlUsd": 0.1335,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
-    "peak": 100.08,
-    "maxDrawdownPct": 0.11
+    "peak": 100.14,
+    "maxDrawdownPct": 0.18
   },
   "counters": {
     "signals": 4,
@@ -77,60 +77,77 @@
     "bookAgainst": 0,
     "orders": 1,
     "missed": 0,
-    "closedTrades": 0,
-    "wins": 0,
-    "fees": 0.0065,
-    "gross": 0,
-    "winPct": null
+    "closedTrades": 1,
+    "wins": 1,
+    "fees": 0.013,
+    "gross": 0.1465,
+    "winPct": 100
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 48344.850000000006,
-      "spreadPct": 0.000207,
-      "imbalance": -0.2,
-      "flow": 0.58
+      "price": 48189.05,
+      "spreadPct": 0.000208,
+      "imbalance": -0.36,
+      "flow": -0.21
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1551.2150000000001,
-      "spreadPct": 0.000645,
-      "imbalance": 0.06,
-      "flow": -0.67
+      "price": 1544.085,
+      "spreadPct": 0.000648,
+      "imbalance": -0.2,
+      "flow": -0.48
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.795,
-      "spreadPct": 0.016725,
-      "imbalance": 0.06,
-      "flow": -0.81
+      "price": 59.485,
+      "spreadPct": 0.016812,
+      "imbalance": -0.24,
+      "flow": 0.78
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [
+  "positions": [],
+  "trades": [
     {
       "id": "scp-1",
       "coin": "ETH",
+      "pair": "ETH/USDT",
       "dir": -1,
+      "side": "baja",
       "patterns": [
         "Envolvente bajista"
       ],
+      "openTime": "2026-12-29T14:40:13.373Z",
+      "time": "2026-12-29T15:11:02.056Z",
+      "timeMs": 1798557062056,
+      "holdMinutes": 30.8,
       "entry": 1550.34,
-      "price": 1551.2150000000001,
-      "take": 1543.365,
-      "stop": 1554.99,
+      "exit": 1543.3649999999998,
       "notional": 32.56,
-      "openedAt": "2026-12-29T14:40:13.373Z",
-      "until": "2026-12-29T15:40:13.373Z",
-      "pnl": -0.0249
+      "imbalance": -0.3472,
+      "flow": -0.3807,
+      "pnlGross": 0.146475,
+      "fees": 0.012994,
+      "pnlNet": 0.133481,
+      "pnlPct": 0.41,
+      "reason": "objetivo"
     }
   ],
-  "trades": [],
   "events": [
+    {
+      "id": "sc-3",
+      "time": "2026-12-29T15:11:02.056Z",
+      "timeMs": 1798557062056,
+      "type": "cerrar",
+      "coin": "ETH",
+      "pnl": 0.133481,
+      "detail": "ETH a la baja: sale por objetivo a 1543,36 tras 30,8 min (+0,1335 $ con comisiones)."
+    },
     {
       "id": "sc-2",
       "time": "2026-12-29T14:40:13.373Z",
@@ -143,10 +160,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 8,
-    "movePct": 0.0102,
-    "favN": 3,
-    "favPct": 0.0583,
+    "n": 9,
+    "movePct": -0.0028,
+    "favN": 4,
+    "favPct": 0.0171,
     "againstN": 2,
     "againstPct": 0.0283,
     "patterns": [
@@ -227,6 +244,19 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "envolvente-",
+        "name": "Envolvente bajista",
+        "dir": -1,
+        "used": true,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.1067,
+        "favN": 1,
+        "favPct": -0.1067,
+        "againstN": 0,
+        "againstPct": null
       }
     ]
   },
@@ -305,7 +335,31 @@
     },
     {
       "time": "2026-12-29T14:50:02.685Z",
-      "equity": 99.9751
+      "equity": 99.9468
+    },
+    {
+      "time": "2026-12-29T14:55:02.963Z",
+      "equity": 99.986
+    },
+    {
+      "time": "2026-12-29T15:00:03.950Z",
+      "equity": 100.0257
+    },
+    {
+      "time": "2026-12-29T15:05:04.124Z",
+      "equity": 100.1227
+    },
+    {
+      "time": "2026-12-29T15:10:05.106Z",
+      "equity": 100.1335
+    },
+    {
+      "time": "2026-12-29T15:15:05.153Z",
+      "equity": 100.1335
+    },
+    {
+      "time": "2026-12-29T15:20:05.425Z",
+      "equity": 100.1335
     }
   ],
   "feed": "websocket"
