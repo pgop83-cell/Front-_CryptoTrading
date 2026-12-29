@@ -109,7 +109,8 @@ class ScreensTest {
         org.junit.Assert.assertEquals("loss", d.salesFilter)
         rule.onRoot().captureRoboImage("$out/22-ventas-perdidas.png")
         rule.onNodeWithText("GANADAS 9").performClick(); rule.waitForIdle()
-        rule.onNodeWithTag("ventas").performScrollToNode(hasText("TOK13", substring = true)).assertExists()
+        rule.onNodeWithTag("ventas", useUnmergedTree = true).performScrollToIndex(9)
+        rule.waitForIdle(); rule.onNodeWithText("TOK13", substring = true, useUnmergedTree = true).assertExists()
         rule.onRoot().captureRoboImage("$out/22-ventas-ganadas.png")
     }
     @Test fun s23_ventas_vacia() {
@@ -135,6 +136,10 @@ class ScreensTest {
         org.junit.Assert.assertEquals("baja de 110 a 100", -9.0909, p[0].pct!!, 0.01)
         org.junit.Assert.assertEquals("baja de 130 a 100", -23.0769, p[1].pct!!, 0.01)
         org.junit.Assert.assertEquals("sube y baja lo mismo", 0.0, p[2].pct!!, 0.01)
+        // La pantalla solo tiene una vela suelta: el resto de la hora sale de las velas de mercado, sin pisarlas.
+        val end5 = end / 300_000 * 300_000; fun c(t: Long, p: Double) = Candle(t / 60000, t, p, p, p, p)
+        val pts = Velas.closes((1..13).map { c(end5 - it * 300_000L, 90.0) }, 5, listOf(c(end5 - 50 * 60_000L, 100.0)), end5, 90.0)
+        org.junit.Assert.assertTrue("no se queda en 100", Velas.progress(pts, end5)[1].let { it.p0 < 90.1 && it.p1 < 90.1 })
         val short = Velas.progress(px.takeLast(16), end)
         org.junit.Assert.assertNotNull(short[0].pct); org.junit.Assert.assertNull("solo hay 15 min de precios", short[1].pct)
         org.junit.Assert.assertTrue(Velas.progress(emptyList(), end).all { it.pct == null })

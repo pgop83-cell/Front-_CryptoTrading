@@ -174,11 +174,11 @@
 
   /**
    * Precio conocido en cada momento, para las líneas de progresión: el cierre de cada vela, en la hora
-   * en que cierra. Desde que hay velas de la pantalla (1 min) mandan ellas sobre las de mercado.
+   * en que cierra. Donde hay velas de la pantalla (1 min) mandan ellas; los huecos los llenan las de mercado.
    */
   function closes(rows, base, local, end, price) {
-    const first = local.length ? local[0].t : Infinity;
-    const pts = rows.filter(k => k.t + base * 60e3 <= first).map(k => ({ t: k.t + base * 60e3, p: k.c }))
+    const step = base * 60e3, seen = new Set(local.map(k => Math.floor(k.t / step) * step));
+    const pts = rows.filter(k => !seen.has(k.t)).map(k => ({ t: k.t + step, p: k.c }))
       .concat(local.map(k => ({ t: k.t + 60e3, p: k.c })))
       .filter(x => x.p > 0 && x.t < end).sort((a, b) => a.t - b.t);
     if (price > 0) pts.push({ t: end, p: price });

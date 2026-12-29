@@ -164,11 +164,11 @@ class Velas(private val d: Desk) {
 
         /**
          * Precio conocido en cada momento, para las líneas de progresión: el cierre de cada vela, en la hora en
-         * que cierra. Desde que hay velas de la pantalla (1 min) mandan ellas sobre las de mercado.
+         * que cierra. Donde hay velas de la pantalla (1 min) mandan ellas; los huecos los llenan las de mercado.
          */
         fun closes(rows: List<Candle>, base: Int, local: List<Candle>, end: Long, price: Double): List<Px> {
-            val first = local.firstOrNull()?.t ?: Long.MAX_VALUE
-            val pts = (rows.filter { it.t + base * 60000L <= first }.map { Px(it.t + base * 60000L, it.c) } + local.map { Px(it.t + 60000L, it.c) })
+            val step = base * 60000L; val seen = local.map { it.t.floorDiv(step) * step }.toSet()
+            val pts = (rows.filter { it.t !in seen }.map { Px(it.t + step, it.c) } + local.map { Px(it.t + 60000L, it.c) })
                 .filter { it.p > 0 && it.t < end }.sortedBy { it.t }
             return if (price > 0) pts + Px(end, price) else pts
         }
