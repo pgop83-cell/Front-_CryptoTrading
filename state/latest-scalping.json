@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-29T20:21:33.215Z",
+    "updatedAt": "2026-12-29T20:51:31.022Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.34
   },
   "counters": {
-    "signals": 13,
-    "noRoom": 5,
+    "signals": 15,
+    "noRoom": 7,
     "bookAgainst": 3,
     "orders": 5,
     "missed": 1,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47939.1,
-      "spreadPct": 0.000417,
-      "imbalance": -0.7,
-      "flow": 0.53
+      "price": 47932.75,
+      "spreadPct": 0.000209,
+      "imbalance": 0.65,
+      "flow": 0.02
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1532.4850000000001,
-      "spreadPct": 0.000653,
-      "imbalance": -0.04,
-      "flow": -0.41
+      "price": 1534.355,
+      "spreadPct": 0.000652,
+      "imbalance": 0.24,
+      "flow": -0.06
     },
     {
       "coin": "SOL",
       "live": true,
       "price": 58.985,
       "spreadPct": 0.016955,
-      "imbalance": -0.1,
-      "flow": 1
+      "imbalance": -0.02,
+      "flow": 0.26
     }
   ],
   "waiting": [],
@@ -283,8 +283,8 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 34,
-    "movePct": 0.0171,
+    "n": 36,
+    "movePct": 0.0133,
     "favN": 13,
     "favPct": 0.0865,
     "againstN": 3,
@@ -326,6 +326,19 @@
         "movePct": 0.0019,
         "favN": 1,
         "favPct": -0.1529,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "envolvente-",
+        "name": "Envolvente bajista",
+        "dir": -1,
+        "used": true,
+        "n": 3,
+        "upPct": 33,
+        "movePct": 0.0604,
+        "favN": 1,
+        "favPct": -0.1067,
         "againstN": 0,
         "againstPct": null
       },
@@ -395,19 +408,6 @@
         "againstPct": -0.0275
       },
       {
-        "id": "envolvente-",
-        "name": "Envolvente bajista",
-        "dir": -1,
-        "used": true,
-        "n": 2,
-        "upPct": 50,
-        "movePct": 0.116,
-        "favN": 1,
-        "favPct": -0.1067,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
         "id": "sandwich+",
         "name": "Sándwich alcista",
         "dir": 1,
@@ -456,6 +456,19 @@
         "movePct": 0.0478,
         "favN": 1,
         "favPct": 0.0478,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "cinturon-",
+        "name": "Cinturón bajista",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.0509,
+        "favN": 0,
+        "favPct": null,
         "againstN": 0,
         "againstPct": null
       }
@@ -800,6 +813,30 @@
     },
     {
       "time": "2026-12-29T20:20:19.665Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:25:19.768Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:30:19.946Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:35:20.116Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:40:20.256Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:45:20.279Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-29T20:50:20.573Z",
       "equity": 99.8216
     }
   ],
