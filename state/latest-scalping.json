@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-28T21:08:19.531Z",
-    "updatedAt": "2026-12-29T06:23:04.501Z",
+    "updatedAt": "2026-12-29T06:53:07.381Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.12
   },
   "counters": {
-    "signals": 15,
-    "noRoom": 6,
+    "signals": 16,
+    "noRoom": 7,
     "bookAgainst": 3,
     "orders": 6,
     "missed": 4,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49022.350000000006,
+      "price": 48965.149999999994,
       "spreadPct": 0.000204,
-      "imbalance": -0.08,
-      "flow": -0.87
+      "imbalance": 0.92,
+      "flow": -0.94
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1575.625,
-      "spreadPct": 0.000635,
-      "imbalance": 0.37,
-      "flow": -0.09
+      "price": 1573.125,
+      "spreadPct": 0.000636,
+      "imbalance": 0.26,
+      "flow": -0.13
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.224999999999994,
-      "spreadPct": 0.016606,
-      "imbalance": 0.04,
-      "flow": 1
+      "price": 60.114999999999995,
+      "spreadPct": 0.016636,
+      "imbalance": 0.07,
+      "flow": 0.85
     }
   ],
   "waiting": [],
@@ -201,8 +201,8 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 74,
-    "movePct": 0.0782,
+    "n": 76,
+    "movePct": 0.0738,
     "favN": 23,
     "favPct": 0.0272,
     "againstN": 14,
@@ -300,26 +300,13 @@
         "againstPct": null
       },
       {
-        "id": "envolvente-",
-        "name": "Envolvente bajista",
-        "dir": -1,
-        "used": true,
-        "n": 4,
-        "upPct": 50,
-        "movePct": 0.0953,
-        "favN": 1,
-        "favPct": -0.1109,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 3,
-        "upPct": 67,
-        "movePct": 0.03,
+        "n": 4,
+        "upPct": 50,
+        "movePct": 0.0049,
         "favN": 0,
         "favPct": null,
         "againstN": 1,
@@ -330,11 +317,24 @@
         "name": "Tres velas fuera, al alza",
         "dir": 1,
         "used": false,
-        "n": 3,
-        "upPct": 33,
-        "movePct": -0.0227,
+        "n": 4,
+        "upPct": 25,
+        "movePct": -0.0437,
         "favN": 1,
         "favPct": 0.1095,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "envolvente-",
+        "name": "Envolvente bajista",
+        "dir": -1,
+        "used": true,
+        "n": 4,
+        "upPct": 50,
+        "movePct": 0.0953,
+        "favN": 1,
+        "favPct": -0.1109,
         "againstN": 0,
         "againstPct": null
       },
@@ -939,6 +939,30 @@
     },
     {
       "time": "2026-12-29T06:19:44.155Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:24:44.157Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:29:45.102Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:34:45.993Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:39:46.070Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:44:46.986Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T06:49:47.102Z",
       "equity": 99.9972
     }
   ],
