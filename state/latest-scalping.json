@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-29T13:21:24.024Z",
+    "updatedAt": "2026-12-29T13:51:27.631Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0
   },
   "counters": {
-    "signals": 0,
-    "noRoom": 0,
+    "signals": 2,
+    "noRoom": 2,
     "bookAgainst": 0,
     "orders": 0,
     "missed": 0,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48228.05,
-      "spreadPct": 0.000207,
-      "imbalance": -0.26,
-      "flow": -0.29
+      "price": 48263.2,
+      "spreadPct": 0.013262,
+      "imbalance": 0.19,
+      "flow": 0.99
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1547.775,
+      "price": 1546.8850000000002,
       "spreadPct": 0.000646,
-      "imbalance": 0.18,
-      "flow": 0.53
+      "imbalance": 0.23,
+      "flow": 0.28
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.485,
-      "spreadPct": 0.016812,
+      "price": 59.495000000000005,
+      "spreadPct": 0.01681,
       "imbalance": 0.12,
-      "flow": -0.79
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -117,17 +117,68 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 0,
-    "movePct": null,
-    "favN": 0,
-    "favPct": null,
+    "n": 2,
+    "movePct": -0.0299,
+    "favN": 2,
+    "favPct": -0.0299,
     "againstN": 0,
     "againstPct": null,
-    "patterns": []
+    "patterns": [
+      {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.0299,
+        "favN": 1,
+        "favPct": -0.0299,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "penetrante+",
+        "name": "Línea penetrante",
+        "dir": 1,
+        "used": true,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.0299,
+        "favN": 1,
+        "favPct": -0.0299,
+        "againstN": 0,
+        "againstPct": null
+      }
+    ]
   },
   "equityCurve": [
     {
       "time": "2026-12-29T13:19:58.346Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:24:58.577Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:29:59.558Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:34:59.745Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:39:59.877Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:45:00.064Z",
+      "equity": 100
+    },
+    {
+      "time": "2026-12-29T13:50:00.133Z",
       "equity": 100
     }
   ],
