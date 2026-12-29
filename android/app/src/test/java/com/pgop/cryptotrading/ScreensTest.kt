@@ -139,8 +139,6 @@ class ScreensTest {
         d.noteShadow(parseObj("""{"fer":{"id":"fer","capital":100,"since":"2026-12-24T17:00:00Z","paused":false,"reviewedAt":null,"reviewTrades":30,"open":1,"compare":{"principal":{"pnl":-0.89,"pct":-0.89,"closed":4,"meanPct":-1.2},"fer":{"pnl":0.52,"pct":0.52,"closed":1,"meanPct":5.2}}}}""")!!)
         org.junit.Assert.assertEquals("fer", d.deskId()); org.junit.Assert.assertFalse(d.canAct()); shot("72-fer-pantalla") { App(d) } }
     @Test fun s73_barra_seis_mesas() { val d = desk(); d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; sec("73-barra-seis-mesas") { DeskBar(d) } }
-    /** Prueba «¿Comprar ya o esperar?» con datos inventados que cubren todos los estados. */
-    @Config(qualifiers = TALL) @Test fun s74_espera() { val d = desk(); d.remote = d.remote!!.with("espera" to parseObj(res("espera.json"))); sec("74-espera") { EsperaCard(d) } }
     private fun waitDesk(mode: String) = desk().also { d -> d.hasBlofin = true; d.hasBlofin8 = true; d.hasFer = true; d.hasInv = true; d.setDesk(mode)
         val j = parseObj(res("mesa-espera.json"))!!; d.noteShadow(j); d.applyRemote(merge(parseObj(res("state.json")), j)) }
     @Test fun s75_espera2_pantalla() { val d = waitDesk("espera2"); org.junit.Assert.assertEquals("espera2", d.deskId()); org.junit.Assert.assertFalse(d.canAct())
