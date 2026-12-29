@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-28T21:08:19.531Z",
-    "updatedAt": "2026-12-29T07:23:08.979Z",
+    "updatedAt": "2026-12-29T07:53:05.981Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.12
   },
   "counters": {
-    "signals": 18,
-    "noRoom": 9,
+    "signals": 19,
+    "noRoom": 10,
     "bookAgainst": 3,
     "orders": 6,
     "missed": 4,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48859.350000000006,
-      "spreadPct": 0.000205,
-      "imbalance": -0.3,
-      "flow": 0.52
+      "price": 48650.05,
+      "spreadPct": 0.000206,
+      "imbalance": -0.78,
+      "flow": -0.4
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1568.975,
-      "spreadPct": 0.000637,
-      "imbalance": 0.11,
-      "flow": -0.6
+      "price": 1559.9450000000002,
+      "spreadPct": 0.000641,
+      "imbalance": -0.21,
+      "flow": -0.82
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.974999999999994,
-      "spreadPct": 0.016675,
-      "imbalance": 0.03,
-      "flow": 0.08
+      "price": 59.785,
+      "spreadPct": 0.016728,
+      "imbalance": -0.11,
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -201,12 +201,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 77,
-    "movePct": 0.0761,
-    "favN": 23,
-    "favPct": 0.0272,
-    "againstN": 14,
-    "againstPct": 0.1659,
+    "n": 84,
+    "movePct": 0.0575,
+    "favN": 24,
+    "favPct": 0.0126,
+    "againstN": 15,
+    "againstPct": 0.1471,
     "patterns": [
       {
         "id": "cinturon-",
@@ -261,6 +261,19 @@
         "againstPct": null
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 5,
+        "upPct": 40,
+        "movePct": -0.0607,
+        "favN": 1,
+        "favPct": -0.3232,
+        "againstN": 1,
+        "againstPct": 0.1278
+      },
+      {
         "id": "hikkake+",
         "name": "Hikkake alcista",
         "dir": 1,
@@ -300,17 +313,17 @@
         "againstPct": null
       },
       {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
+        "id": "martillo+",
+        "name": "Martillo",
         "dir": 1,
-        "used": true,
+        "used": false,
         "n": 4,
-        "upPct": 50,
-        "movePct": 0.0049,
+        "upPct": 25,
+        "movePct": -0.063,
         "favN": 0,
         "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.1278
+        "againstN": 2,
+        "againstPct": 0.0872
       },
       {
         "id": "fuera+",
@@ -391,6 +404,19 @@
         "againstPct": 0.1847
       },
       {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 2,
+        "upPct": 100,
+        "movePct": 0.0949,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "libelula+",
         "name": "Doji libélula",
         "dir": 1,
@@ -402,19 +428,6 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.2912,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.2912
       },
       {
         "id": "invertido-",
@@ -489,6 +502,19 @@
         "n": 1,
         "upPct": 0,
         "movePct": -0.0607,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "penetrante+",
+        "name": "Línea penetrante",
+        "dir": 1,
+        "used": true,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.3479,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -987,6 +1013,30 @@
     },
     {
       "time": "2026-12-29T07:19:51.746Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:24:52.652Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:29:53.595Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:34:53.758Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:39:54.746Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:44:54.852Z",
+      "equity": 99.9972
+    },
+    {
+      "time": "2026-12-29T07:49:55.834Z",
       "equity": 99.9972
     }
   ],
