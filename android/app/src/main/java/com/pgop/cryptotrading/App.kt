@@ -49,7 +49,6 @@ fun App(d: Desk, scroll: ScrollState = rememberScrollState()) {
                 LogCard(d, fullView = true)
             } else {
                 CapitalCard(d, v)
-                EsperaCard(d)
                 ChartCard(d, v)
                 DexCard(d, v)
                 OpsCard(d, v)

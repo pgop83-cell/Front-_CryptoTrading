@@ -12,7 +12,6 @@ const STATIC_ASSETS = [
   "./inversiones.js?v=1.0.0",
   "./scalping.js?v=1.0.0",
   "./velas.js?v=1.1.0",
-  "./espera.js?v=1.0.0",
   "./app.js?v=4.16.0",
   "./socios.js?v=4.0.0",
   "./manifest.json?v=4.0.0",

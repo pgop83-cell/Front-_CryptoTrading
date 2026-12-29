@@ -744,16 +744,6 @@ body.desk-blofin .deskbar { border-color: #6b5419; box-shadow: inset 3px 0 0 #ff
 @media (max-width: 1100px) { .inv-parts { grid-template-columns: 1fr 1fr; } .inv-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .inv-parts { grid-template-columns: 1fr; } .inv-tiles { grid-template-columns: 1fr 1fr; } .inv-tiles .cap-total { grid-column: 1 / -1; } }
 
-/* ¿Comprar ya o esperar? (mesa de 100) */
-.esp-text { line-height: 1.45; margin: 6px 0; }
-.esp-count { font-size: 12px; margin: 8px 0 4px; }
-.esp-sub { margin-top: 12px; }
-.esp-table { width: 100%; }
-.esp-table td { white-space: normal; vertical-align: top; }
-.esp-table td .muted { font-size: 11px; }
-.esp-table tr.best td { background: rgba(74, 222, 128, .06); }
-body.desk-blofin #esperaCard { display: none !important; }
-
 /* Mesa Scalping: usa las piezas de las mesas BloFin e Inversiones */
 .sc-tiles { grid-template-columns: minmax(0, 1.4fr) repeat(5, minmax(0, 1fr)); }
 .sc-lab > div { grid-template-columns: 1fr auto 90px; }
