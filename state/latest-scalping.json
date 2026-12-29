@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-28T21:08:19.531Z",
-    "updatedAt": "2026-12-29T10:23:23.997Z",
+    "updatedAt": "2026-12-29T10:53:21.350Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.12
   },
   "counters": {
-    "signals": 27,
-    "noRoom": 12,
+    "signals": 28,
+    "noRoom": 13,
     "bookAgainst": 6,
     "orders": 9,
     "missed": 6,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48589.05,
-      "spreadPct": 0.000206,
-      "imbalance": 0.66,
-      "flow": -0.34
+      "price": 48271.6,
+      "spreadPct": 0.000414,
+      "imbalance": -0.86,
+      "flow": 0.47
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1557.68,
-      "spreadPct": 0.001284,
-      "imbalance": 0.49,
-      "flow": 0.25
+      "price": 1547.9650000000001,
+      "spreadPct": 0.000646,
+      "imbalance": 0.31,
+      "flow": 0.62
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.745000000000005,
-      "spreadPct": 0.016739,
-      "imbalance": -0.03,
-      "flow": -1
+      "price": 59.385000000000005,
+      "spreadPct": 0.016841,
+      "imbalance": -0.07,
+      "flow": 1
     }
   ],
   "waiting": [],
@@ -242,12 +242,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 106,
-    "movePct": 0.0652,
+    "n": 109,
+    "movePct": 0.0651,
     "favN": 29,
     "favPct": 0.0027,
-    "againstN": 21,
-    "againstPct": 0.1036,
+    "againstN": 22,
+    "againstPct": 0.1224,
     "patterns": [
       {
         "id": "cinturon-",
@@ -276,6 +276,19 @@
         "againstPct": 0.0726
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 10,
+        "upPct": 50,
+        "movePct": 0.0168,
+        "favN": 1,
+        "favPct": -0.3232,
+        "againstN": 3,
+        "againstPct": 0.091
+      },
+      {
         "id": "martillo-",
         "name": "Hombre colgado",
         "dir": -1,
@@ -289,19 +302,6 @@
         "againstPct": 0.1022
       },
       {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 9,
-        "upPct": 56,
-        "movePct": 0.0552,
-        "favN": 1,
-        "favPct": -0.3232,
-        "againstN": 3,
-        "againstPct": 0.091
-      },
-      {
         "id": "fuera+",
         "name": "Tres velas fuera, al alza",
         "dir": 1,
@@ -313,6 +313,19 @@
         "favPct": 0.0875,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "hikkake-",
+        "name": "Hikkake bajista",
+        "dir": -1,
+        "used": false,
+        "n": 6,
+        "upPct": 83,
+        "movePct": 0.1087,
+        "favN": 2,
+        "favPct": -0.1244,
+        "againstN": 1,
+        "againstPct": 0.518
       },
       {
         "id": "penetrante-",
@@ -339,19 +352,6 @@
         "favPct": -0.184,
         "againstN": 1,
         "againstPct": -0.0027
-      },
-      {
-        "id": "hikkake-",
-        "name": "Hikkake bajista",
-        "dir": -1,
-        "used": false,
-        "n": 5,
-        "upPct": 80,
-        "movePct": 0.0269,
-        "favN": 2,
-        "favPct": -0.1244,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "hikkake+",
@@ -484,6 +484,19 @@
         "againstPct": null
       },
       {
+        "id": "marubozu-",
+        "name": "Marubozu bajista",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 50,
+        "movePct": 0.0885,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "invertido-",
         "name": "Estrella fugaz",
         "dir": -1,
@@ -556,19 +569,6 @@
         "n": 1,
         "upPct": 0,
         "movePct": -0.3479,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "marubozu-",
-        "name": "Marubozu bajista",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.1771,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -1211,6 +1211,30 @@
     },
     {
       "time": "2026-12-29T10:20:06.727Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:25:07.734Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:30:08.658Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:35:08.855Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:40:08.963Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:45:09.008Z",
+      "equity": 100.1393
+    },
+    {
+      "time": "2026-12-29T10:50:09.020Z",
       "equity": 100.1393
     }
   ],
