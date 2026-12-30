@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-30T03:33:39.251Z",
+    "updatedAt": "2026-12-30T04:01:16.472Z",
     "rangeStart": "2026-12-29T13:19:57.386Z",
-    "rangeEnd": "2026-12-30T03:33:39.251Z",
+    "rangeEnd": "2026-12-30T04:01:16.472Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -152,11 +152,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 107; graduados 51; filtrados 0."
+    "summary": "Pares leídos 121; graduados 57; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-30T03:33:39.251Z",
-    "headline": "Resumen v3.0.0 (simulado) · 03:33:39 UTC",
+    "generatedAt": "2026-12-30T04:01:16.472Z",
+    "headline": "Resumen v3.0.0 (simulado) · 04:01:16 UTC",
     "highlights": [
       "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -166,7 +166,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 32475,
+    "scannedPairs": 33269,
     "filteredPairs": 0,
     "closedTrades": 0,
     "openTrades": 0,
@@ -180,9 +180,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 32475,
+      "count": 33269,
       "status": "ACTIVE",
-      "summary": "Ciclo: 107 pares leídos, 51 graduados de pump.fun"
+      "summary": "Ciclo: 121 pares leídos, 57 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -217,7 +217,7 @@
       "name": "LOGGER",
       "count": 304,
       "status": "OK",
-      "summary": "3 peticiones HTTP · 0 errores"
+      "summary": "4 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
@@ -4817,6 +4817,83 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:37:42.184Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:39:08.823Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:43:29.096Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:47:24.702Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:50:37.941Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T03:55:17.442Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T04:01:16.472Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [],
@@ -4829,6 +4906,174 @@
   },
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-30T04:01:16.472Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "57 graduados: 0 pasan, 57 descartados (44 por vol 1h < $40000, 28 por liq < $25000, 11 con menos de 120 min de vida, 1 sin velas que lo confirmen, 7 sin precio). Mayores descartados: SLR (liq $6330 < $25000, edad 101 min < 120 min) · Skunk (liq $1255 < $25000, edad 39 min < 120 min) · bottomcoin (liq $2645 < $25000, edad 54 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T04:01:16.472Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "123 tokens de 7 fuentes → 121 pares leídos → 57 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T04:01:16.472Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -22.4 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · Claudinator ✗ operaciones en 56 de 60 min > 37 · Max ✗ operaciones en 56 de 60 min > 37 · QZEC ✗ operaciones en 56 de 60 min > 37 · HOGWARTS ✗ sube -60.2 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · ANSEM ✗ sube 0.5 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · 2027 ✗ sube -71.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · GLORP ✗ sin velas de 1 minuto."
+    },
+    {
+      "timestamp": "2026-12-30T04:01:16.472Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:55:17.442Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "56 graduados: 0 pasan, 56 descartados (42 por vol 1h < $40000, 28 por liq < $25000, 10 con menos de 120 min de vida, 1 sin velas que lo confirmen, 7 sin precio). Mayores descartados: SLR (liq $6366 < $25000, edad 95 min < 120 min) · Skunk (liq $1233 < $25000, edad 33 min < 120 min) · 1 (liq $2798 < $25000, edad 69 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:55:17.442Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "121 tokens de 7 fuentes → 119 pares leídos → 56 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:55:17.442Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -35.1 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · Claudinator ✗ operaciones en 57 de 60 min > 37 · Max ✗ operaciones en 58 de 60 min > 37 · QZEC ✗ operaciones en 58 de 60 min > 37 · HOGWARTS ✗ sube -65.0 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · GLORP ✗ sin velas de 1 minuto · 2027 ✗ sube -59.7 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · ANSEM ✗ sube 1.5 % en 6 h < 12 % y operaciones en 48 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:55:17.442Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:50:37.941Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (41 por vol 1h < $40000, 28 por liq < $25000, 9 con menos de 120 min de vida, 7 sin precio). Mayores descartados: SLR (liq $7158 < $25000, edad 90 min < 120 min) · Skunk (liq $16302 < $25000, edad 29 min < 120 min) · GLORP (liq $22148 < $25000, edad 117 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:50:37.941Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "122 tokens de 7 fuentes → 100 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:50:37.941Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -28.8 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · Claudinator ✗ operaciones en 59 de 60 min > 37 · Max ✗ operaciones en 59 de 60 min > 37 · QZEC ✗ operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -62.0 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ sube -54.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube 1.4 % en 6 h < 12 % y operaciones en 45 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:50:37.941Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:47:24.702Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (41 por vol 1h < $40000, 28 por liq < $25000, 9 con menos de 120 min de vida, 7 sin precio). Mayores descartados: SLR (liq $7570 < $25000, edad 87 min < 120 min) · BALL (liq $8535 < $25000) · 1 (liq $2982 < $25000, edad 61 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:47:24.702Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "121 tokens de 7 fuentes → 116 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:47:24.702Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -22.9 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · Claudinator ✗ operaciones en 58 de 60 min > 37 · QZEC ✗ operaciones en 58 de 60 min > 37 · Max ✗ operaciones en 59 de 60 min > 37 · HOGWARTS ✗ sube -66.2 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -55.6 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · ANSEM ✗ sube 1.6 % en 6 h < 12 % y operaciones en 45 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:47:24.702Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:43:29.096Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "54 graduados: 0 pasan, 54 descartados (40 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 7 sin precio). Mayores descartados: BALL (liq $9117 < $25000) · SLR (liq $7595 < $25000, edad 83 min < 120 min) · 1 (liq $3135 < $25000, edad 57 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:43:29.096Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 116 pares leídos → 54 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:43:29.096Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -12.8 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · Claudinator ✗ operaciones en 58 de 60 min > 37 · Max ✗ operaciones en 59 de 60 min > 37 · QZEC ✗ sube 9.2 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · HOGWARTS ✗ sube -62.1 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -49.1 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · ANSEM ✗ sube 2.1 % en 6 h < 12 % y operaciones en 44 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:43:29.096Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:39:08.823Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "54 graduados: 0 pasan, 54 descartados (41 por vol 1h < $40000, 27 por liq < $25000, 7 con menos de 120 min de vida, 7 sin precio). Mayores descartados: BALL (liq $7965 < $25000) · SLR (liq $8058 < $25000, edad 79 min < 120 min) · 1 (liq $3332 < $25000, edad 53 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:39:08.823Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "121 tokens de 7 fuentes → 119 pares leídos → 54 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:39:08.823Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -14.7 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · Claudinator ✗ operaciones en 57 de 60 min > 37 · QZEC ✗ operaciones en 57 de 60 min > 37 · Max ✗ operaciones en 58 de 60 min > 37 · HOGWARTS ✗ sube -57.3 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ sube -45.9 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · ANSEM ✗ sube -0.1 % en 6 h < 12 % y operaciones en 43 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:39:08.823Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T03:37:42.184Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (38 por vol 1h < $40000, 25 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: BALL (liq $7083 < $25000) · SLR (liq $9410 < $25000, edad 77 min < 120 min) · 1 (liq $3456 < $25000, edad 52 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T03:37:42.184Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "105 tokens de 7 fuentes → 103 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T03:37:42.184Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): 2027 ✗ sube -22.8 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · Claudinator ✗ operaciones en 55 de 60 min > 37 · UGR ✗ sube 7.9 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · QZEC ✗ operaciones en 56 de 60 min > 37 · Max ✗ operaciones en 57 de 60 min > 37 · HOGWARTS ✗ sube -57.8 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ sube -46.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube -0.1 % en 6 h < 12 % y operaciones en 45 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T03:37:42.184Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-30T03:32:02.478Z",
       "agent": "FILTER",
@@ -6460,226 +6705,64 @@
       "agent": "BOT7_STORM",
       "level": "INFO",
       "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:27:52.377Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "46 graduados: 0 pasan, 44 descartados (34 por vol 1h < $40000, 17 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (edad 21 min < 120 min) · BRIAN (liq $23983 < $25000, edad 119 min < 120 min) · PUMPATHON (vol 1h $35013 < $40000, liq $12355 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-29T23:27:52.377Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "102 tokens de 7 fuentes → 100 pares leídos → 46 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:27:52.377Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -1.9 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · 2027 ✗ sube -13.3 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · Max ✗ operaciones en 58 de 60 min > 37 · 2027 ✗ operaciones en 58 de 60 min > 37 · QZEC ✗ operaciones en 59 de 60 min > 37 · 2028 ✗ sube -58.8 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · Imagine ✗ operaciones en 48 de 60 min > 37 · HOGWARTS ✗ sube -74.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:27:52.377Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:23:07.261Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "49 graduados: 0 pasan, 47 descartados (38 por vol 1h < $40000, 17 por liq < $25000, 5 con menos de 120 min de vida, 8 sin precio). Mayores descartados: OBL (edad 17 min < 120 min) · BRIAN (vol 1h $38990 < $40000, liq $24190 < $25000, edad 114 min < 120 min) · MOLLOP (vol 1h $34202 < $40000, liq $15983 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-29T23:23:07.261Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "116 tokens de 7 fuentes → 116 pares leídos → 49 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:23:07.261Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -8.6 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · 2027 ✗ sube -7.0 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · Max ✗ sube 9.8 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · 2027 ✗ operaciones en 57 de 60 min > 37 · QZEC ✗ operaciones en 57 de 60 min > 37 · 2028 ✗ sube -59.6 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · HOGWARTS ✗ sube -68.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube -0.5 % en 6 h < 12 % y operaciones en 39 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:23:07.261Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:17:01.755Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "44 graduados: 0 pasan, 44 descartados (32 por vol 1h < $40000, 18 por liq < $25000, 5 con menos de 120 min de vida, 7 sin precio). Mayores descartados: OBL (edad 11 min < 120 min) · Max (liq $23964 < $25000) · QZEC (edad 120 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T23:17:01.755Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "106 tokens de 7 fuentes → 106 pares leídos → 44 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:17:01.755Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -30.4 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · 2027 ✗ sube -19.6 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ operaciones en 59 de 60 min > 37 · 2028 ✗ sube -36.0 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · HOGWARTS ✗ sube -66.2 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · ANSEM ✗ sube 0.8 % en 6 h < 12 % y operaciones en 44 de 60 min > 37 · mihao ✗ sube -8.3 % en 6 h < 12 % y operaciones en 46 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:17:01.755Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:13:41.389Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "47 graduados: 0 pasan, 47 descartados (35 por vol 1h < $40000, 19 por liq < $25000, 5 con menos de 120 min de vida, 7 sin precio). Mayores descartados: OBL (liq $24262 < $25000, edad 7 min < 120 min) · Max (liq $24407 < $25000) · QZEC (edad 117 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T23:13:41.389Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "110 tokens de 7 fuentes → 109 pares leídos → 47 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:13:41.389Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube -6.6 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -18.8 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ operaciones en 59 de 60 min > 37 · 2028 ✗ sube -36.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -66.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube 0.2 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · mihao ✗ sube -8.2 % en 6 h < 12 % y operaciones en 45 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:13:41.389Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:10:47.080Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "47 graduados: 0 pasan, 47 descartados (34 por vol 1h < $40000, 18 por liq < $25000, 7 con menos de 120 min de vida, 7 sin precio). Mayores descartados: Max (liq $23349 < $25000, edad 118 min < 120 min) · QZEC (edad 114 min < 120 min) · OBL (liq $21708 < $25000, edad 4 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T23:10:47.080Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "115 tokens de 7 fuentes → 113 pares leídos → 47 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:10:47.080Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ sube 3.4 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -4.9 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ operaciones en 60 de 60 min > 37 · 2028 ✗ sube -22.0 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · HOGWARTS ✗ sube -67.2 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · ANSEM ✗ sube 0.3 % en 6 h < 12 % y operaciones en 45 de 60 min > 37 · mihao ✗ sube -8.8 % en 6 h < 12 % y operaciones en 44 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:10:47.080Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:07:20.017Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "49 graduados: 0 pasan, 49 descartados (37 por vol 1h < $40000, 20 por liq < $25000, 9 con menos de 120 min de vida, 5 sin precio). Mayores descartados: Max (liq $23797 < $25000, edad 115 min < 120 min) · 2027 (edad 117 min < 120 min) · QZEC (edad 110 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T23:07:20.017Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "111 tokens de 7 fuentes → 109 pares leídos → 49 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:07:20.017Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ sube -0.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -67.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube -0.3 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · mihao ✗ sube -9.3 % en 6 h < 12 % y operaciones en 42 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:07:20.017Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-29T23:05:20.363Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "46 graduados: 0 pasan, 46 descartados (34 por vol 1h < $40000, 18 por liq < $25000, 7 con menos de 120 min de vida, 5 sin precio). Mayores descartados: Max (liq $24184 < $25000, edad 113 min < 120 min) · 2027 (edad 115 min < 120 min) · QZEC (edad 108 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-29T23:05:20.363Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "103 tokens de 7 fuentes → 95 pares leídos → 46 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-29T23:05:20.363Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MEME2027 ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ sube 0.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · HOGWARTS ✗ sube -65.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · ANSEM ✗ sube -0.3 % en 6 h < 12 % y operaciones en 44 de 60 min > 37 · mihao ✗ sube -9.0 % en 6 h < 12 % y operaciones en 43 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-29T23:05:20.363Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-29T13:19:57.370Z",
-    "runFinishedAt": "2026-12-30T03:32:02.478Z",
+    "runFinishedAt": "2026-12-30T04:01:16.472Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/AiFMhg7V2VBpWm5GgSv5PKgEYjHzqnydw9PnRuBiaAvC/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-30T03:32:02.623Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/G9sHS1uvujR2vHWG16NHARpmv1hsXmCF9F2JN2ZDBGDE/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-30T04:01:16.622Z",
+        "status": 200,
+        "durationMs": 22,
+        "bytes": 48779,
+        "error": null
+      },
+      {
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/8d6wJCodsRUdc5xVB1kUUE7BMxkh94VRUFKgowxom4S4/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-30T04:01:23.125Z",
         "status": 429,
-        "durationMs": 16,
+        "durationMs": 17,
         "bytes": 272,
         "error": "HTTP 429 · reintento en 30 s"
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/AiFMhg7V2VBpWm5GgSv5PKgEYjHzqnydw9PnRuBiaAvC/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-30T03:32:39.152Z",
-        "status": 200,
-        "durationMs": 87,
-        "bytes": 24974,
-        "error": null
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/8d6wJCodsRUdc5xVB1kUUE7BMxkh94VRUFKgowxom4S4/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-30T04:01:59.648Z",
+        "status": 429,
+        "durationMs": 15,
+        "bytes": 272,
+        "error": "HTTP 429 · reintento en 60 s"
       },
       {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
-        "startedAt": "2026-12-30T03:32:45.666Z",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/8d6wJCodsRUdc5xVB1kUUE7BMxkh94VRUFKgowxom4S4/ohlcv/minute?aggregate=1&limit=400&currency=usd&token=base",
+        "startedAt": "2026-12-30T04:03:06.180Z",
         "status": 200,
-        "durationMs": 349,
-        "bytes": 46384,
+        "durationMs": 449,
+        "bytes": 418,
         "error": null
       }
     ],
     "scoutSources": {
       "/token-profiles/latest/v1": 27,
       "/token-boosts/latest/v1": 28,
-      "/token-boosts/top/v1": 25,
+      "/token-boosts/top/v1": 26,
       "search:pumpswap": 30,
       "/networks/solana/new_pools?page=1": 20,
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 107,
-    "graduatedCountThisRun": 51,
+    "scannedCountThisRun": 121,
+    "graduatedCountThisRun": 57,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
-    "fetchError": null,
-    "lastFastTickAt": "2026-12-30T03:33:39.251Z",
-    "fastTickRequests": 0
+    "fetchError": null
   },
   "live": null,
   "waitDesks": {
