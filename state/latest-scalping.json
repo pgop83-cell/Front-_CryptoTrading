@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T15:27:38.664Z",
+    "updatedAt": "2026-12-30T15:57:38.752Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,28 +58,28 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.47,
-    "cash": 99.47,
-    "pnlUsd": -0.53,
-    "pnlPct": -0.53,
-    "todayPnlUsd": -0.3516,
+    "current": 99.43,
+    "cash": 99.46,
+    "pnlUsd": -0.57,
+    "pnlPct": -0.57,
+    "todayPnlUsd": -0.3906,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
     "peak": 100.17,
-    "maxDrawdownPct": 0.7
+    "maxDrawdownPct": 0.77
   },
   "counters": {
-    "signals": 36,
+    "signals": 38,
     "noRoom": 17,
-    "bookAgainst": 10,
-    "orders": 9,
+    "bookAgainst": 11,
+    "orders": 10,
     "missed": 2,
     "closedTrades": 7,
     "wins": 1,
-    "fees": 0.1608,
+    "fees": 0.1675,
     "gross": -0.3691,
     "winPct": 14
   },
@@ -87,31 +87,48 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48938.25,
-      "spreadPct": 0.000204,
-      "imbalance": -0.13,
-      "flow": -0.42
+      "price": 48880.45,
+      "spreadPct": 0.000205,
+      "imbalance": -0.1,
+      "flow": -0.65
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1583.7849999999999,
-      "spreadPct": 0.000631,
-      "imbalance": -0.21,
-      "flow": -0.33
+      "price": 1577.185,
+      "spreadPct": 0.000634,
+      "imbalance": 0.02,
+      "flow": -0.65
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.195,
-      "spreadPct": 0.016614,
-      "imbalance": 0.01,
-      "flow": 0.4
+      "price": 59.965,
+      "spreadPct": 0.016678,
+      "imbalance": -0.08,
+      "flow": -0.99
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-24",
+      "coin": "ETH",
+      "dir": 1,
+      "patterns": [
+        "Cinturón alcista"
+      ],
+      "entry": 1578.73,
+      "price": 1577.185,
+      "take": 1589.1871,
+      "stop": 1571.7586,
+      "notional": 33.15,
+      "openedAt": "2026-12-30T15:50:25.690Z",
+      "until": "2026-12-30T16:50:25.690Z",
+      "pnl": -0.0391
+    }
+  ],
   "trades": [
     {
       "id": "scp-21",
@@ -285,6 +302,14 @@
   ],
   "events": [
     {
+      "id": "sc-25",
+      "time": "2026-12-30T15:50:25.690Z",
+      "timeMs": 1798645825690,
+      "type": "abrir",
+      "coin": "ETH",
+      "detail": "ETH a la alza a 1578,73 con 33,15 $: Cinturón alcista. Objetivo 1589,19, stop 1571,76."
+    },
+    {
       "id": "sc-23",
       "time": "2026-12-30T07:29:58.547Z",
       "timeMs": 1798615798547,
@@ -407,10 +432,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 157,
-    "movePct": 0.0013,
-    "favN": 45,
-    "favPct": 0.0538,
+    "n": 158,
+    "movePct": 0.0009,
+    "favN": 46,
+    "favPct": 0.0512,
     "againstN": 28,
     "againstPct": 0.0196,
     "patterns": [
@@ -480,6 +505,19 @@
         "againstPct": -0.3077
       },
       {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 8,
+        "upPct": 50,
+        "movePct": 0.0457,
+        "favN": 4,
+        "favPct": 0.0454,
+        "againstN": 1,
+        "againstPct": 0.0842
+      },
+      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -504,19 +542,6 @@
         "favPct": -0.1284,
         "againstN": 2,
         "againstPct": 0.1389
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 7,
-        "upPct": 57,
-        "movePct": 0.0617,
-        "favN": 3,
-        "favPct": 0.0828,
-        "againstN": 1,
-        "againstPct": 0.0842
       },
       {
         "id": "envolvente+",
@@ -2127,6 +2152,30 @@
     {
       "time": "2026-12-30T15:26:43.313Z",
       "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T15:31:44.301Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T15:36:45.267Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T15:41:46.198Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T15:46:47.154Z",
+      "equity": 99.4812
+    },
+    {
+      "time": "2026-12-30T15:51:47.320Z",
+      "equity": 99.4221
+    },
+    {
+      "time": "2026-12-30T15:56:47.390Z",
+      "equity": 99.431
     }
   ],
   "feed": "websocket"
