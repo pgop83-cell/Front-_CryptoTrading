@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T17:27:38.791Z",
+    "updatedAt": "2026-12-30T17:57:41.317Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,9 +72,9 @@
     "maxDrawdownPct": 0.87
   },
   "counters": {
-    "signals": 39,
-    "noRoom": 17,
-    "bookAgainst": 12,
+    "signals": 43,
+    "noRoom": 18,
+    "bookAgainst": 15,
     "orders": 10,
     "missed": 2,
     "closedTrades": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48650.25,
-      "spreadPct": 0.000206,
-      "imbalance": -0.06,
-      "flow": -0.66
+      "price": 48399.899999999994,
+      "spreadPct": 0.000826,
+      "imbalance": -0.17,
+      "flow": 0.22
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1567.665,
-      "spreadPct": 0.000638,
-      "imbalance": 0.41,
-      "flow": 0.42
+      "price": 1557.3449999999998,
+      "spreadPct": 0.001926,
+      "imbalance": -0.32,
+      "flow": 0.12
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.435,
-      "spreadPct": 0.016827,
-      "imbalance": -0.05,
-      "flow": 0.2
+      "price": 58.864999999999995,
+      "spreadPct": 0.016989,
+      "imbalance": 0.03,
+      "flow": 0.99
     }
   ],
   "waiting": [],
@@ -448,10 +448,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 167,
-    "movePct": -0.0052,
-    "favN": 47,
-    "favPct": 0.0458,
+    "n": 172,
+    "movePct": -0.0158,
+    "favN": 49,
+    "favPct": 0.0349,
     "againstN": 30,
     "againstPct": 0.0154,
     "patterns": [
@@ -460,11 +460,11 @@
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 18,
-        "upPct": 33,
-        "movePct": -0.0313,
-        "favN": 1,
-        "favPct": -0.1187,
+        "n": 20,
+        "upPct": 30,
+        "movePct": -0.0545,
+        "favN": 2,
+        "favPct": -0.1703,
         "againstN": 3,
         "againstPct": -0.034
       },
@@ -508,6 +508,19 @@
         "againstPct": -0.2111
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 10,
+        "upPct": 20,
+        "movePct": -0.0873,
+        "favN": 2,
+        "favPct": -0.1874,
+        "againstN": 1,
+        "againstPct": -0.2082
+      },
+      {
         "id": "fuera-",
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
@@ -532,19 +545,6 @@
         "favPct": 0.0454,
         "againstN": 1,
         "againstPct": 0.0842
-      },
-      {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 8,
-        "upPct": 25,
-        "movePct": -0.0078,
-        "favN": 1,
-        "favPct": -0.1529,
-        "againstN": 1,
-        "againstPct": -0.2082
       },
       {
         "id": "soldados+",
@@ -677,6 +677,19 @@
         "againstPct": 0.0247
       },
       {
+        "id": "sandwich+",
+        "name": "Sándwich alcista",
+        "dir": 1,
+        "used": false,
+        "n": 3,
+        "upPct": 0,
+        "movePct": -0.2893,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "gancho+",
         "name": "Gancho J alcista",
         "dir": 1,
@@ -725,19 +738,6 @@
         "movePct": -0.0658,
         "favN": 1,
         "favPct": -0.0299,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "sandwich+",
-        "name": "Sándwich alcista",
-        "dir": 1,
-        "used": false,
-        "n": 2,
-        "upPct": 0,
-        "movePct": -0.1813,
-        "favN": 0,
-        "favPct": null,
         "againstN": 0,
         "againstPct": null
       },
@@ -2263,6 +2263,30 @@
     },
     {
       "time": "2026-12-30T17:26:52.499Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:31:52.579Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:36:52.619Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:41:52.695Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:46:52.712Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:51:52.846Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T17:56:52.987Z",
       "equity": 99.2931
     }
   ],
