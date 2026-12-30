@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 3 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-30T09:11:39.252Z",
+    "updatedAt": "2026-12-30T09:13:08.824Z",
     "rangeStart": "2026-12-29T13:19:57.381Z",
-    "rangeEnd": "2026-12-30T09:11:39.252Z",
+    "rangeEnd": "2026-12-30T09:13:08.824Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -124,11 +124,11 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 90; graduados 56; filtrados 0."
+    "summary": "Pares leídos 85; graduados 55; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-30T09:11:39.252Z",
-    "headline": "Resumen v3.0.0 (simulado) · 09:11:39 UTC",
+    "generatedAt": "2026-12-30T09:13:08.824Z",
+    "headline": "Resumen v3.0.0 (simulado) · 09:13:08 UTC",
     "highlights": [
       "Saldo: 100.00 (liquidez 100.00 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
@@ -138,7 +138,7 @@
     ]
   },
   "counters": {
-    "scannedPairs": 50322,
+    "scannedPairs": 50407,
     "filteredPairs": 0,
     "closedTrades": 0,
     "openTrades": 0,
@@ -152,9 +152,9 @@
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 50322,
+      "count": 50407,
       "status": "ACTIVE",
-      "summary": "Ciclo: 90 pares leídos, 56 graduados de pump.fun"
+      "summary": "Ciclo: 85 pares leídos, 55 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -203,17 +203,6 @@
   "fictionalPositions": [],
   "afterExit": [],
   "equityCurve": [
-    {
-      "time": "2026-12-29T15:25:01.271Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
     {
       "time": "2026-12-29T15:26:48.839Z",
       "equity": 100,
@@ -5702,11 +5691,46 @@
       "stormActive": false,
       "openPositions": 0,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T09:13:08.824Z",
+      "equity": 100,
+      "cash": 100,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
   "trades": [],
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-30T09:13:08.824Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (46 por vol 1h < $40000, 29 por liq < $25000, 8 con menos de 120 min de vida, 6 sin precio). Mayores descartados: USEDGTR (liq $19729 < $25000, edad 90 min < 120 min) · RUSH (liq $7317 < $25000, edad 78 min < 120 min) · WORTHLESS (liq $15088 < $25000, edad 21 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T09:13:08.824Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "107 tokens de 7 fuentes → 85 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T09:13:08.824Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): MAX ✗ operaciones en 51 de 60 min > 37 · AINN ✗ sube 1824 % en 6 h > 1000 % y operaciones en 60 de 60 min > 37 · AgenC ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ sube -6.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Claudinator ✗ sube -18.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · MOLLOP ✗ operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T09:13:08.824Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
     {
       "timestamp": "2026-12-30T09:11:09.129Z",
       "agent": "FILTER",
@@ -7482,36 +7506,12 @@
       "agent": "BOT7_STORM",
       "level": "INFO",
       "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T07:05:21.850Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "57 graduados: 0 pasan, 57 descartados (46 por vol 1h < $40000, 31 por liq < $25000, 8 con menos de 120 min de vida, 5 sin precio). Mayores descartados: 22M (liq $1838 < $25000, edad 55 min < 120 min) · Max (liq $1691 < $25000) · DRIPNODE (liq $1405 < $25000)."
-    },
-    {
-      "timestamp": "2026-12-30T07:05:21.850Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "111 tokens de 7 fuentes → 111 pares leídos → 57 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T07:05:21.850Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Fer: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min, y ≤ 1000 %, ≥ 20 vendedores distintos en 1 h): AINN ✗ sube 2369 % en 6 h > 1000 % y operaciones en 60 de 60 min > 37 · MOLLOP ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ sube -41.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Claudinator ✗ sube 7.2 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · AgenC ✗ operaciones en 51 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T07:05:21.850Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
-    "runStartedAt": "2026-12-29T13:19:57.370Z",
-    "runFinishedAt": "2026-12-30T09:11:09.129Z",
+    "runStartedAt": "2026-12-30T09:11:38.049Z",
+    "runFinishedAt": "2026-12-30T09:13:08.824Z",
     "githubRunId": null,
     "githubRunNumber": null,
     "httpRequests": [],
@@ -7524,15 +7524,13 @@
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 90,
-    "graduatedCountThisRun": 56,
+    "scannedCountThisRun": 85,
+    "graduatedCountThisRun": 55,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
-    "fetchError": null,
-    "lastFastTickAt": "2026-12-30T09:11:39.252Z",
-    "fastTickRequests": 0
+    "fetchError": null
   },
   "live": null,
   "fer": {
