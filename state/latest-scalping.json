@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T17:57:41.317Z",
+    "updatedAt": "2026-12-30T18:27:40.478Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,28 +58,28 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.29,
+    "current": 99.35,
     "cash": 99.29,
-    "pnlUsd": -0.71,
-    "pnlPct": -0.71,
-    "todayPnlUsd": -0.5286,
+    "pnlUsd": -0.65,
+    "pnlPct": -0.65,
+    "todayPnlUsd": -0.4763,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
     "peak": 100.17,
-    "maxDrawdownPct": 0.87
+    "maxDrawdownPct": 0.89
   },
   "counters": {
-    "signals": 43,
+    "signals": 48,
     "noRoom": 18,
     "bookAgainst": 15,
-    "orders": 10,
-    "missed": 2,
+    "orders": 14,
+    "missed": 5,
     "closedTrades": 8,
     "wins": 1,
-    "fees": 0.1873,
+    "fees": 0.1938,
     "gross": -0.5197,
     "winPct": 13
   },
@@ -87,31 +87,48 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48399.899999999994,
-      "spreadPct": 0.000826,
-      "imbalance": -0.17,
-      "flow": 0.22
+      "price": 48418.75,
+      "spreadPct": 0.000207,
+      "imbalance": -0.05,
+      "flow": 0.52
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1557.3449999999998,
-      "spreadPct": 0.001926,
-      "imbalance": -0.32,
-      "flow": 0.12
+      "price": 1560.125,
+      "spreadPct": 0.000641,
+      "imbalance": 0.42,
+      "flow": 0.77
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 58.864999999999995,
-      "spreadPct": 0.016989,
-      "imbalance": 0.03,
-      "flow": 0.99
+      "price": 58.805,
+      "spreadPct": 0.017007,
+      "imbalance": -0.04,
+      "flow": 0.97
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-28",
+      "coin": "SOL",
+      "dir": 1,
+      "patterns": [
+        "Línea penetrante"
+      ],
+      "entry": 58.7,
+      "price": 58.805,
+      "take": 58.9229,
+      "stop": 58.5514,
+      "notional": 32.87,
+      "openedAt": "2026-12-30T18:20:07.145Z",
+      "until": "2026-12-30T19:20:07.145Z",
+      "pnl": 0.0522
+    }
+  ],
   "trades": [
     {
       "id": "scp-24",
@@ -309,6 +326,14 @@
   ],
   "events": [
     {
+      "id": "sc-29",
+      "time": "2026-12-30T18:20:07.145Z",
+      "timeMs": 1798654807145,
+      "type": "abrir",
+      "coin": "SOL",
+      "detail": "SOL a la alza a 58,70 con 32,87 $: Línea penetrante. Objetivo 58,92, stop 58,55."
+    },
+    {
       "id": "sc-26",
       "time": "2026-12-30T16:11:12.343Z",
       "timeMs": 1798647072343,
@@ -448,10 +473,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 172,
-    "movePct": -0.0158,
-    "favN": 49,
-    "favPct": 0.0349,
+    "n": 176,
+    "movePct": -0.0148,
+    "favN": 50,
+    "favPct": 0.0422,
     "againstN": 30,
     "againstPct": 0.0154,
     "patterns": [
@@ -586,6 +611,32 @@
         "againstPct": null
       },
       {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 6,
+        "upPct": 33,
+        "movePct": 0.0748,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": -0.0433
+      },
+      {
+        "id": "harami+",
+        "name": "Harami alcista",
+        "dir": 1,
+        "used": false,
+        "n": 6,
+        "upPct": 83,
+        "movePct": 0.2704,
+        "favN": 1,
+        "favPct": 0.4821,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "fuera+",
         "name": "Tres velas fuera, al alza",
         "dir": 1,
@@ -599,30 +650,17 @@
         "againstPct": 0.0115
       },
       {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
+        "id": "gancho-",
+        "name": "Gancho J bajista",
+        "dir": -1,
         "used": false,
         "n": 5,
-        "upPct": 20,
-        "movePct": 0.0656,
-        "favN": 0,
-        "favPct": null,
+        "upPct": 40,
+        "movePct": -0.1174,
+        "favN": 3,
+        "favPct": 0.0768,
         "againstN": 1,
-        "againstPct": -0.0433
-      },
-      {
-        "id": "harami+",
-        "name": "Harami alcista",
-        "dir": 1,
-        "used": false,
-        "n": 5,
-        "upPct": 80,
-        "movePct": 0.2824,
-        "favN": 1,
-        "favPct": 0.4821,
-        "againstN": 0,
-        "againstPct": null
+        "againstPct": -0.3325
       },
       {
         "id": "harami-",
@@ -649,19 +687,6 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "gancho-",
-        "name": "Gancho J bajista",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 25,
-        "movePct": -0.2471,
-        "favN": 2,
-        "favPct": -0.0856,
-        "againstN": 1,
-        "againstPct": -0.3325
       },
       {
         "id": "martillo-",
@@ -905,6 +930,19 @@
         "n": 1,
         "upPct": 100,
         "movePct": 0.0175,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "libelula+",
+        "name": "Doji libélula",
+        "dir": 1,
+        "used": true,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.6261,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -2288,6 +2326,30 @@
     {
       "time": "2026-12-30T17:56:52.987Z",
       "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T18:01:52.988Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T18:06:53.916Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T18:11:54.103Z",
+      "equity": 99.2931
+    },
+    {
+      "time": "2026-12-30T18:16:54.177Z",
+      "equity": 99.3453
+    },
+    {
+      "time": "2026-12-30T18:21:54.340Z",
+      "equity": 99.3509
+    },
+    {
+      "time": "2026-12-30T18:26:55.219Z",
+      "equity": 99.3453
     }
   ],
   "feed": "websocket"
