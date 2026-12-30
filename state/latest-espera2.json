@@ -7,9 +7,9 @@
     "sessionLabel": "SIMULADO · pump.fun graduados · máx 6 pos. · stop -20% · trailing +30%/-5%",
     "currency": "USD",
     "currencyNote": "Precios e importes en USD tal como los dan DexScreener y GeckoTerminal; no hay conversión a EUR.",
-    "updatedAt": "2026-12-30T21:30:02.232Z",
+    "updatedAt": "2026-12-30T21:59:57.046Z",
     "rangeStart": "2026-12-29T13:19:57.384Z",
-    "rangeEnd": "2026-12-30T21:30:02.232Z",
+    "rangeEnd": "2026-12-30T21:59:57.046Z",
     "resetFrom": null,
     "config": {
       "initialCapital": 100,
@@ -119,20 +119,20 @@
     }
   },
   "capital": {
-    "cash": 80,
+    "cash": 80.88,
     "initial": 100,
     "vault": 0,
     "vaultCap": 100,
-    "current": 99.57,
+    "current": 80.88,
     "augmentedCapital": 100,
     "drawdownLimitPct": 0.3,
     "protectionFloor": 70,
-    "investedMtm": 19.57,
-    "totalWithVault": 99.57,
-    "totalPnlUsd": -0.43,
-    "totalPnlPct": -0.43,
-    "periodPnlUsd": -0.43,
-    "periodPnlPct": -0.43
+    "investedMtm": 0,
+    "totalWithVault": 80.88,
+    "totalPnlUsd": -19.12,
+    "totalPnlPct": -19.12,
+    "periodPnlUsd": -19.12,
+    "periodPnlPct": -19.12
   },
   "stormMode": {
     "fictionalTrades": [],
@@ -151,37 +151,37 @@
     "source": "DexScreener + GeckoTerminal (APIs públicas, en vivo)",
     "query": "Tokens pump.fun graduados en Solana",
     "status": "ACTIVO",
-    "summary": "Pares leídos 117; graduados 57; filtrados 0."
+    "summary": "Pares leídos 111; graduados 51; filtrados 0."
   },
   "morningRecap": {
-    "generatedAt": "2026-12-30T21:30:02.232Z",
-    "headline": "Resumen v3.0.0 (simulado) · 21:30:02 UTC",
+    "generatedAt": "2026-12-30T21:59:57.046Z",
+    "headline": "Resumen v3.0.0 (simulado) · 21:59:57 UTC",
     "highlights": [
-      "Saldo: 99.57 (liquidez 80.00 + posiciones 19.57)",
+      "Saldo: 80.88 (liquidez 80.88 + posiciones 0.00)",
       "Cap. aumentado: 100.00 | Suelo: 70.00",
       "Baúl (beneficio apartado, no se juega): 0.00 · tope en juego 100",
-      "Operaciones: 0 cerradas (0G/0P, 0%) · 1 abiertas",
+      "Operaciones: 1 cerradas (0G/1P, 0%) · 0 abiertas",
       "Bot 7 Tormenta: EN ESPERA (últimas 0/10 ficticias, balance 0 $)"
     ]
   },
   "counters": {
-    "scannedPairs": 94113,
+    "scannedPairs": 96944,
     "filteredPairs": 1,
-    "closedTrades": 0,
-    "openTrades": 1,
+    "closedTrades": 1,
+    "openTrades": 0,
     "wins": 0,
-    "losses": 0,
+    "losses": 1,
     "winRate": 0,
-    "feesUsd": 0,
-    "slippageUsd": 0
+    "feesUsd": 0.07,
+    "slippageUsd": 0.08
   },
   "agents": [
     {
       "id": "SCOUT",
       "name": "SCOUT",
-      "count": 94113,
+      "count": 96944,
       "status": "ACTIVE",
-      "summary": "Ciclo: 117 pares leídos, 57 graduados de pump.fun"
+      "summary": "Ciclo: 111 pares leídos, 51 graduados de pump.fun"
     },
     {
       "id": "FILTER",
@@ -200,23 +200,23 @@
     {
       "id": "EXECUTOR",
       "name": "EXECUTOR",
-      "count": 0,
+      "count": 1,
       "status": "READY",
-      "summary": "13% por entrada · 1/6 abiertas · aperturas ciclo: 0"
+      "summary": "13% por entrada · 0/6 abiertas · aperturas ciclo: 0"
     },
     {
       "id": "RISK",
       "name": "RISK",
-      "count": 0,
+      "count": 1,
       "status": "GUARD",
       "summary": "Stop -20% · trailing desde +30% cierra a -5% del máx"
     },
     {
       "id": "LOGGER",
       "name": "LOGGER",
-      "count": 305,
+      "count": 304,
       "status": "OK",
-      "summary": "3 peticiones HTTP · 0 errores"
+      "summary": "0 peticiones HTTP · 0 errores"
     },
     {
       "id": "BOT7_STORM",
@@ -226,1226 +226,21 @@
       "summary": "Operativa simulada habilitada"
     }
   ],
-  "positions": [
+  "positions": [],
+  "fictionalPositions": [],
+  "afterExit": [
     {
       "id": "GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU-1798665907594",
-      "fictional": false,
       "pair": "P27/SOL",
-      "symbol": "P27",
-      "tokenAddress": "5LcDtJQZWLkBpxeUhvSyFK6Siiygr85gT46P9U5Xpump",
       "pairAddress": "GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU",
-      "dexId": "pumpswap",
-      "url": "https://dexscreener.com/solana/gwvpcsmqnvzqw8rqsfwucdkg1evf5skimpm9a7ycx7bu",
-      "openedAt": "2026-12-30T21:25:07.594Z",
-      "openedAtMs": 1798665907594,
+      "exitMs": 1798667025708,
+      "exitPrice": 0.006635,
       "entryPrice": 0.1484,
-      "entryFill": 0.1489936,
-      "qty": 133.76413483532178,
-      "cost": 20,
-      "feeIn": 0.07,
-      "slippageIn": 0.08,
-      "highPrice": 0.14914386695267826,
-      "trailingActive": false,
-      "lastPrice": 0.1474,
-      "lastCandleTs": 1798666020000,
-      "volumeH1AtEntry": 89701.88,
-      "liquidityAtEntry": 784339.51,
-      "entrySnapshot": {
-        "priceUsd": 0.1484,
-        "priceNative": 0.002519,
-        "priceChange": {
-          "m5": -32.1,
-          "h1": -31.24,
-          "h6": 604231,
-          "h24": 604231
-        },
-        "volume": {
-          "m5": 86071.9,
-          "h1": 89701.88,
-          "h6": 562247.63,
-          "h24": 562247.63
-        },
-        "txns": {
-          "m5": {
-            "buys": 21,
-            "sells": 9,
-            "buyRatio": 0.7
-          },
-          "h1": {
-            "buys": 44,
-            "sells": 47,
-            "buyRatio": 0.48
-          },
-          "h6": {
-            "buys": 54,
-            "sells": 49,
-            "buyRatio": 0.52
-          },
-          "h24": {
-            "buys": 54,
-            "sells": 49,
-            "buyRatio": 0.52
-          }
-        },
-        "liquidityUsd": 784339.51,
-        "fdv": 148445098,
-        "marketCap": 148445098,
-        "pairCreatedAt": "2026-12-30T19:18:32.000Z",
-        "ageMinutes": 127,
-        "quote": "SOL",
-        "hasWebsite": null,
-        "hasSocials": null,
-        "boostsActive": null,
-        "hourUtc": 21,
-        "weekdayUtc": 3
-      },
-      "path": {
-        "low": 0.1474,
-        "lowAt": 1798665967948,
-        "high": 0.14914386695267826,
-        "highAt": 1798666020000,
-        "trailingAt": null,
-        "samples": [
-          [
-            1798665960000,
-            0.14754727617748895,
-            0.14837605305093537,
-            0.14754727617748895,
-            0.14837605305093537
-          ],
-          [
-            1798666020000,
-            0.14837605305093537,
-            0.14914386695267826,
-            0.1477921905604436,
-            0.1477921905604436
-          ]
-        ]
-      },
-      "rules": {
-        "stopLossPct": 0.2,
-        "trailActivatePct": 0.16,
-        "trailRetracePct": 0.08,
-        "maxHoldMin": 50,
-        "maxHoldBelowPct": 0.1
-      },
-      "ruleId": "estricta",
-      "ruleLabel": "Estricta",
-      "decision": {
-        "scout": {
-          "ok": true,
-          "dexId": "pumpswap",
-          "graduated": true
-        },
-        "filter": {
-          "ok": true,
-          "volumeH1": 89701.88,
-          "minVolumeH1": 40000,
-          "liquidityUsd": 784339.51,
-          "minLiquidityUsd": 25000
-        },
-        "analyst": {
-          "ok": true,
-          "rank": 1,
-          "of": 1
-        },
-        "rule": {
-          "id": "estricta",
-          "label": "Estricta"
-        },
-        "entryRule": {
-          "ok": true,
-          "rise6h": 7358.9729,
-          "rise5m": -0.1796,
-          "rise1h": -0.17,
-          "young": true,
-          "ageMin": 124,
-          "density60": 0.217,
-          "reason": ""
-        },
-        "waited": {
-          "signalAt": 1798665786292,
-          "signalPrice": 0.1472,
-          "afterMin": 2.02,
-          "movePct": 0.82
-        },
-        "bot7": {
-          "ok": true,
-          "equity": 100,
-          "floor": 70
-        },
-        "executor": {
-          "allocation": 20,
-          "allocPct": 0.2,
-          "price": 0.1484,
-          "priceSource": "dexscreener",
-          "scanPrice": 0.1472,
-          "driftPct": 0.82
-        }
-      },
-      "buyContext": {
-        "engine": {
-          "worker": "3.0.0",
-          "trailingFix": 2
-        },
-        "equity": 100,
-        "cash": 80,
-        "floor": 70,
-        "storm": false,
-        "rule": "estricta",
-        "openBefore": 0,
-        "candidates": 0,
-        "graduated": 0,
-        "scanned": 0,
-        "runnersUp": []
-      },
-      "ticks": [
-        [
-          1001,
-          0
-        ],
-        [
-          3016,
-          0
-        ],
-        [
-          5026,
-          0
-        ],
-        [
-          7039,
-          0
-        ],
-        [
-          9054,
-          0
-        ],
-        [
-          11076,
-          0
-        ],
-        [
-          13080,
-          0
-        ],
-        [
-          15083,
-          0
-        ],
-        [
-          17097,
-          0
-        ],
-        [
-          19110,
-          0
-        ],
-        [
-          21112,
-          0
-        ],
-        [
-          23126,
-          0
-        ],
-        [
-          25152,
-          0
-        ],
-        [
-          27163,
-          0
-        ],
-        [
-          29176,
-          0
-        ],
-        [
-          30177,
-          -0.07
-        ],
-        [
-          32185,
-          -0.07
-        ],
-        [
-          34195,
-          -0.07
-        ],
-        [
-          36212,
-          -0.07
-        ],
-        [
-          38217,
-          -0.07
-        ],
-        [
-          40219,
-          -0.07
-        ],
-        [
-          42236,
-          -0.07
-        ],
-        [
-          44264,
-          -0.07
-        ],
-        [
-          46279,
-          -0.07
-        ],
-        [
-          48294,
-          -0.07
-        ],
-        [
-          50307,
-          -0.07
-        ],
-        [
-          52310,
-          -0.07
-        ],
-        [
-          54311,
-          -0.07
-        ],
-        [
-          56319,
-          -0.07
-        ],
-        [
-          58339,
-          -0.07
-        ],
-        [
-          60354,
-          -0.67
-        ],
-        [
-          62369,
-          -0.67
-        ],
-        [
-          64384,
-          -0.67
-        ],
-        [
-          66405,
-          -0.67
-        ],
-        [
-          68407,
-          -0.67
-        ],
-        [
-          70408,
-          -0.67
-        ],
-        [
-          72411,
-          -0.67
-        ],
-        [
-          74414,
-          -0.67
-        ],
-        [
-          76439,
-          -0.67
-        ],
-        [
-          78445,
-          -0.67
-        ],
-        [
-          80467,
-          -0.67
-        ],
-        [
-          82470,
-          -0.67
-        ],
-        [
-          84476,
-          -0.67
-        ],
-        [
-          86491,
-          -0.67
-        ],
-        [
-          88508,
-          -0.67
-        ],
-        [
-          90514,
-          -0.13
-        ],
-        [
-          92532,
-          -0.13
-        ],
-        [
-          95546,
-          -0.13
-        ],
-        [
-          97560,
-          -0.13
-        ],
-        [
-          99566,
-          -0.13
-        ],
-        [
-          101575,
-          -0.13
-        ],
-        [
-          103602,
-          -0.13
-        ],
-        [
-          105602,
-          -0.13
-        ],
-        [
-          107608,
-          -0.13
-        ],
-        [
-          109611,
-          -0.13
-        ],
-        [
-          111621,
-          -0.13
-        ],
-        [
-          113635,
-          -0.13
-        ],
-        [
-          115647,
-          -0.13
-        ],
-        [
-          117652,
-          -0.13
-        ],
-        [
-          119672,
-          -0.13
-        ],
-        [
-          120678,
-          0
-        ],
-        [
-          122682,
-          0
-        ],
-        [
-          124705,
-          0
-        ],
-        [
-          126705,
-          0
-        ],
-        [
-          128709,
-          0
-        ],
-        [
-          130717,
-          0
-        ],
-        [
-          132744,
-          0
-        ],
-        [
-          134751,
-          0
-        ],
-        [
-          136767,
-          0
-        ],
-        [
-          138790,
-          0
-        ],
-        [
-          140796,
-          0
-        ],
-        [
-          142807,
-          0
-        ],
-        [
-          144815,
-          0
-        ],
-        [
-          146828,
-          0
-        ],
-        [
-          148843,
-          0
-        ],
-        [
-          150848,
-          0
-        ],
-        [
-          152864,
-          0
-        ],
-        [
-          154879,
-          0
-        ],
-        [
-          156879,
-          0
-        ],
-        [
-          158883,
-          0
-        ],
-        [
-          160889,
-          0
-        ],
-        [
-          162899,
-          0
-        ],
-        [
-          164901,
-          0
-        ],
-        [
-          166902,
-          0
-        ],
-        [
-          168907,
-          0
-        ],
-        [
-          170914,
-          0
-        ],
-        [
-          172921,
-          0
-        ],
-        [
-          174927,
-          0
-        ],
-        [
-          176946,
-          0
-        ],
-        [
-          178961,
-          0
-        ],
-        [
-          180976,
-          -0.67
-        ],
-        [
-          183004,
-          -0.67
-        ],
-        [
-          185022,
-          -0.67
-        ],
-        [
-          187034,
-          -0.67
-        ],
-        [
-          189047,
-          -0.67
-        ],
-        [
-          191054,
-          -0.67
-        ],
-        [
-          193081,
-          -0.67
-        ],
-        [
-          195101,
-          -0.67
-        ],
-        [
-          197106,
-          -0.67
-        ],
-        [
-          199106,
-          -0.67
-        ],
-        [
-          201111,
-          -0.67
-        ],
-        [
-          203112,
-          -0.67
-        ],
-        [
-          205117,
-          -0.67
-        ],
-        [
-          207129,
-          -0.67
-        ],
-        [
-          209144,
-          -0.67
-        ],
-        [
-          211147,
-          -0.67
-        ],
-        [
-          213155,
-          -0.67
-        ],
-        [
-          215156,
-          -0.67
-        ],
-        [
-          217170,
-          -0.67
-        ],
-        [
-          219185,
-          -0.67
-        ],
-        [
-          221195,
-          -0.67
-        ],
-        [
-          223205,
-          -0.67
-        ],
-        [
-          225224,
-          -0.67
-        ],
-        [
-          227250,
-          -0.67
-        ],
-        [
-          229264,
-          -0.67
-        ],
-        [
-          231288,
-          -0.67
-        ],
-        [
-          233291,
-          -0.67
-        ],
-        [
-          235306,
-          -0.67
-        ],
-        [
-          237310,
-          -0.67
-        ],
-        [
-          240312,
-          -0.67
-        ],
-        [
-          242316,
-          -0.67
-        ],
-        [
-          244333,
-          -0.67
-        ],
-        [
-          246350,
-          -0.67
-        ],
-        [
-          248362,
-          -0.67
-        ],
-        [
-          250369,
-          -0.67
-        ],
-        [
-          252387,
-          -0.67
-        ],
-        [
-          254396,
-          -0.67
-        ],
-        [
-          256424,
-          -0.67
-        ],
-        [
-          258436,
-          -0.67
-        ],
-        [
-          260452,
-          -0.67
-        ],
-        [
-          262463,
-          -0.67
-        ],
-        [
-          264464,
-          -0.67
-        ],
-        [
-          266466,
-          -0.67
-        ],
-        [
-          268475,
-          -0.67
-        ],
-        [
-          270491,
-          -0.67
-        ],
-        [
-          272508,
-          -0.67
-        ],
-        [
-          274513,
-          -0.67
-        ],
-        [
-          276521,
-          -0.67
-        ],
-        [
-          278534,
-          -0.67
-        ],
-        [
-          280542,
-          -0.67
-        ],
-        [
-          282569,
-          -0.67
-        ],
-        [
-          284576,
-          -0.67
-        ],
-        [
-          286589,
-          -0.67
-        ],
-        [
-          288603,
-          -0.67
-        ],
-        [
-          290608,
-          -0.67
-        ],
-        [
-          292622,
-          -0.67
-        ],
-        [
-          294638,
-          -0.67
-        ]
-      ],
-      "liveSource": "dexscreener",
-      "lastCheckedAt": "2026-12-30T21:30:02.232Z",
-      "priceSource": "dexscreener",
-      "preEntry": {
-        "candles": 19,
-        "changePct": {
-          "m5": -32.18,
-          "m15": -31.62,
-          "m60": -31.32
-        },
-        "rangePct60": {
-          "high": 48.06,
-          "low": -99.98
-        },
-        "volatility1mPct": 5.9,
-        "volumeUsd": {
-          "m5": 85703,
-          "m15": 88456,
-          "m60": 89770
-        },
-        "greenCandles15": 7,
-        "samples": [
-          [
-            1798658280000,
-            0.000024365831666190743,
-            0.21428646844022425,
-            0.000024365831666190743,
-            0.21420739091893204,
-            464872.5687774065
-          ],
-          [
-            1798658580000,
-            0.21420739091893204,
-            0.21420739091893204,
-            0.2139392931487131,
-            0.2139392931487131,
-            2.921946710084581
-          ],
-          [
-            1798658820000,
-            0.2139392931487131,
-            0.21641161000713327,
-            0.2139392931487131,
-            0.21641161000713327,
-            2927.9115739446333
-          ],
-          [
-            1798658880000,
-            0.21641161000713327,
-            0.21819745179608308,
-            0.21605953490250376,
-            0.21605953490250376,
-            0.00010255520011835461
-          ],
-          [
-            1798662540000,
-            0.21605953490250376,
-            0.2190238057075414,
-            0.21605953490250376,
-            0.2190238057075414,
-            45.936638334338674
-          ],
-          [
-            1798662600000,
-            0.2190238057075414,
-            0.2190238057075414,
-            0.21781657501446758,
-            0.21781657501446758,
-            45.683441566276414
-          ],
-          [
-            1798663680000,
-            0.21781657501446758,
-            0.21781657501446758,
-            0.21689639554017584,
-            0.21689639554017584,
-            0.05931270522081202
-          ],
-          [
-            1798664940000,
-            0.21689639554017584,
-            0.2184250489113406,
-            0.21689639554017584,
-            0.2184250489113406,
-            41.758840938671256
-          ],
-          [
-            1798665000000,
-            0.2184250489113406,
-            0.21888554605541174,
-            0.21701754041104446,
-            0.21701754041104446,
-            1180.1260990649953
-          ],
-          [
-            1798665060000,
-            0.21701754041104446,
-            0.2183349018132981,
-            0.21701754041104446,
-            0.2183349018132981,
-            450.25424934218483
-          ],
-          [
-            1798665120000,
-            0.2183349018132981,
-            0.2183349018132981,
-            0.2170118165091119,
-            0.21702232823779377,
-            475.26032196143143
-          ],
-          [
-            1798665180000,
-            0.21702232823779377,
-            0.21887333489179175,
-            0.21702232823779377,
-            0.21887333489179175,
-            497.14613946121864
-          ],
-          [
-            1798665240000,
-            0.21887333489179175,
-            0.21887333489179175,
-            0.2172773868560172,
-            0.2172773868560172,
-            446.8346223460067
-          ],
-          [
-            1798665360000,
-            0.2172773868560172,
-            0.21844445081254182,
-            0.21724048874294763,
-            0.21735569925734324,
-            449.02634395690586
-          ],
-          [
-            1798665420000,
-            0.21735569925734324,
-            0.21858248624144933,
-            0.2173261487602449,
-            0.21858248624144933,
-            0.9624848106702347
-          ],
-          [
-            1798665600000,
-            0.21858248624144933,
-            0.21972029387356995,
-            0.21746965860805245,
-            0.2188299325486049,
-            433.97908780459164
-          ],
-          [
-            1798665660000,
-            0.2188299325486049,
-            0.21894997376782746,
-            0.17933186196075201,
-            0.17933186196075201,
-            84103.12755456309
-          ],
-          [
-            1798665780000,
-            0.17933186196075201,
-            0.17933186196075201,
-            0.14856438542941292,
-            0.14856438542941292,
-            463.6189638556424
-          ],
-          [
-            1798665840000,
-            0.14856438542941292,
-            0.14897523590798625,
-            0.14748453006799286,
-            0.14756621583487098,
-            1135.9485862488689
-          ]
-        ]
-      },
-      "preEntryTries": 1
+      "reason": "STOP_LOSS",
+      "pnlPct": -95.6
     }
   ],
-  "fictionalPositions": [],
-  "afterExit": [],
   "equityCurve": [
-    {
-      "time": "2026-12-30T12:23:51.163Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:24:50.397Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:25:50.746Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:26:56.233Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:27:50.539Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:28:50.965Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:29:51.316Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:30:50.699Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:31:50.969Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:32:50.477Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:34:02.821Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:34:51.018Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:35:50.606Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:36:56.868Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:37:51.292Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:38:56.787Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:39:51.194Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:40:56.661Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:41:50.955Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:42:51.337Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:43:50.690Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:44:51.115Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:45:51.467Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:46:50.834Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
-    {
-      "time": "2026-12-30T12:48:03.193Z",
-      "equity": 100,
-      "cash": 100,
-      "vault": 0,
-      "augmentedCapital": 100,
-      "protectionFloor": 70,
-      "stormActive": false,
-      "openPositions": 0,
-      "eventType": "WORKER_RUN"
-    },
     {
       "time": "2026-12-30T12:48:50.427Z",
       "equity": 100,
@@ -6670,9 +5465,324 @@
       "stormActive": false,
       "openPositions": 1,
       "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:30:09.729Z",
+      "equity": 99.57,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:31:06.583Z",
+      "equity": 99.57,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:32:19.995Z",
+      "equity": 99.74,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:34:05.520Z",
+      "equity": 99.61,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:36:14.168Z",
+      "equity": 99.52,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:38:00.828Z",
+      "equity": 99.76,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:39:13.285Z",
+      "equity": 99.76,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:41:11.993Z",
+      "equity": 99.45,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:43:04.592Z",
+      "equity": 99.56,
+      "cash": 80,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 1,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:44:07.888Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:45:01.133Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:46:07.451Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:47:01.718Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:48:14.126Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:49:54.740Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:50:09.717Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:51:09.045Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:52:09.503Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:53:09.731Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:54:09.082Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:55:09.388Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:56:09.822Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:57:16.166Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:58:09.409Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
+    },
+    {
+      "time": "2026-12-30T21:59:15.904Z",
+      "equity": 80.88,
+      "cash": 80.88,
+      "vault": 0,
+      "augmentedCapital": 100,
+      "protectionFloor": 70,
+      "stormActive": false,
+      "openPositions": 0,
+      "eventType": "WORKER_RUN"
     }
   ],
-  "trades": [],
+  "trades": [
+    {
+      "id": "GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU-1798665907594",
+      "time": "2026-12-30T21:43:45.708Z",
+      "timeMs": 1798667025708,
+      "detectedAt": "2026-12-30T21:43:45.708Z",
+      "exitSource": "precio-actual",
+      "livePriceSource": "dexscreener",
+      "exitCandle": {
+        "o": 0.006635,
+        "h": 0.006635,
+        "l": 0.006635,
+        "c": 0.006635
+      },
+      "exitLevel": 0.11872,
+      "gap": true,
+      "holdMinutes": 19,
+      "openedAt": "2026-12-30T21:25:07.594Z",
+      "pair": "P27/SOL",
+      "symbol": "P27",
+      "tokenAddress": "5LcDtJQZWLkBpxeUhvSyFK6Siiygr85gT46P9U5Xpump",
+      "pairAddress": "GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU",
+      "dexId": "pumpswap",
+      "url": "https://dexscreener.com/solana/gwvpcsmqnvzqw8rqsfwucdkg1evf5skimpm9a7ycx7bu",
+      "mode": "SIMULADA",
+      "fictional": false,
+      "entryPrice": 0.1484,
+      "exitPrice": 0.006635,
+      "highPrice": 0.1498427225832862,
+      "entryAmount": 20,
+      "exitAmount": 0.88,
+      "pnlNet": -19.12,
+      "pnlPct": -95.6,
+      "fees": 0.07,
+      "slippage": 0.08,
+      "ruleId": "estricta",
+      "ruleLabel": "Estricta",
+      "reason": "Stop -20 % · hueco: abrió a -95.53 % de la entrada · máx 0.97 %",
+      "exitReason": "STOP_LOSS"
+    }
+  ],
   "waits": {
     "waiting": [],
     "signals": 1,
@@ -6682,6 +5792,666 @@
   },
   "fictionalTradesLog": [],
   "logs": [
+    {
+      "timestamp": "2026-12-30T21:59:15.904Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (43 por vol 1h < $40000, 26 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 25 min < 120 min) · PNN (liq $23927 < $25000) · WIFYEAR (liq $22468 < $25000, edad 64 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:59:15.904Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "112 tokens de 7 fuentes → 111 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:59:15.904Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 51 de 60 min > 37 · ANSEM ✗ operaciones en 53 de 60 min > 37 · AINN ✗ sube -56.9 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · MM ✗ sube -21.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ sube -19.1 % en 6 h < 12 % y operaciones en 51 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:59:15.904Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:58:09.409Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 26 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 24 min < 120 min) · PNN (liq $24062 < $25000) · WIFYEAR (liq $20752 < $25000, edad 63 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:58:09.409Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 113 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:58:09.409Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 52 de 60 min > 37 · ANSEM ✗ operaciones en 54 de 60 min > 37 · AINN ✗ sube -55.4 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · MM ✗ sube -13.2 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · 2027 ✗ sube -20.0 % en 6 h < 12 % y operaciones en 52 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:58:09.409Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:57:16.166Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "51 graduados: 0 pasan, 51 descartados (43 por vol 1h < $40000, 26 por liq < $25000, 10 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 23 min < 120 min) · PNN (liq $23620 < $25000) · WIFYEAR (liq $20611 < $25000, edad 62 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:57:16.166Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "118 tokens de 7 fuentes → 116 pares leídos → 51 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:57:16.166Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 53 de 60 min > 37 · ANSEM ✗ operaciones en 55 de 60 min > 37 · AINN ✗ sube -53.8 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · MM ✗ sube -10.3 % en 6 h < 12 % y operaciones en 49 de 60 min > 37 · 2027 ✗ sube -19.5 % en 6 h < 12 % y operaciones en 53 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:57:16.166Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:56:09.822Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 27 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 22 min < 120 min) · PNN (liq $23569 < $25000) · WIFYEAR (liq $20786 < $25000, edad 61 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:56:09.822Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "105 tokens de 7 fuentes → 103 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:56:09.822Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 54 de 60 min > 37 · ANSEM ✗ operaciones en 47 de 60 min > 37 · AINN ✗ sube -53.7 % en 6 h < 12 % y operaciones en 53 de 60 min > 37 · MM ✗ sube -8.3 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · 2027 ✗ sube -19.5 % en 6 h < 12 % y operaciones en 54 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:56:09.822Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:55:09.388Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 27 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 21 min < 120 min) · PNN (liq $21607 < $25000) · WIFYEAR (liq $19919 < $25000, edad 60 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:55:09.388Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 114 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:55:09.388Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 55 de 60 min > 37 · AINN ✗ sube -52.5 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · ANSEM ✗ operaciones en 48 de 60 min > 37 · MM ✗ sube -12.8 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · 2027 ✗ sube -19.0 % en 6 h < 12 % y operaciones en 55 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:55:09.388Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:54:09.082Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 27 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 20 min < 120 min) · PNN (liq $19032 < $25000) · WIFYEAR (liq $19897 < $25000, edad 59 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:54:09.082Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "115 tokens de 7 fuentes → 114 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:54:09.082Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 56 de 60 min > 37 · AINN ✗ sube -53.5 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · ANSEM ✗ operaciones en 49 de 60 min > 37 · MM ✗ sube -19.5 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · 2027 ✗ sube -18.5 % en 6 h < 12 % y operaciones en 56 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:54:09.082Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:53:09.731Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 27 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 19 min < 120 min) · PNN (liq $19099 < $25000) · WIFYEAR (liq $22377 < $25000, edad 58 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:53:09.731Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "114 tokens de 7 fuentes → 113 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:53:09.731Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 57 de 60 min > 37 · AINN ✗ sube -53.2 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · ANSEM ✗ operaciones en 50 de 60 min > 37 · MM ✗ sube -3.5 % en 6 h < 12 % y operaciones en 53 de 60 min > 37 · 2027 ✗ sube -17.7 % en 6 h < 12 % y operaciones en 57 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:53:09.731Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:52:09.503Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "54 graduados: 0 pasan, 54 descartados (45 por vol 1h < $40000, 28 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: P27 (edad 2 min < 120 min) · Max (edad 18 min < 120 min) · PNN (liq $18580 < $25000)."
+    },
+    {
+      "timestamp": "2026-12-30T21:52:09.503Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 114 pares leídos → 54 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:52:09.503Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 58 de 60 min > 37 · ANSEM ✗ operaciones en 51 de 60 min > 37 · AINN ✗ sube -55.0 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · MM ✗ sube 4.1 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · 2027 ✗ sube -17.5 % en 6 h < 12 % y operaciones en 58 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:52:09.503Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:51:09.045Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "53 graduados: 0 pasan, 53 descartados (45 por vol 1h < $40000, 27 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 17 min < 120 min) · PNN (liq $19024 < $25000) · WIFYEAR (liq $21639 < $25000, edad 56 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:51:09.045Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "115 tokens de 7 fuentes → 114 pares leídos → 53 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:51:09.045Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 59 de 60 min > 37 · ANSEM ✗ operaciones en 52 de 60 min > 37 · AINN ✗ sube -55.5 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · MM ✗ sube 7.5 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · 2027 ✗ sube -18.7 % en 6 h < 12 % y operaciones en 59 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:51:09.045Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:50:09.717Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "52 graduados: 0 pasan, 52 descartados (44 por vol 1h < $40000, 26 por liq < $25000, 12 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 16 min < 120 min) · PNN (liq $19046 < $25000) · WIFYEAR (liq $21451 < $25000, edad 55 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:50:09.717Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 115 pares leídos → 52 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:50:09.717Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 60 de 60 min > 37 · ANSEM ✗ operaciones en 53 de 60 min > 37 · AINN ✗ sube -57.0 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · MM ✗ operaciones en 56 de 60 min > 37 · 2027 ✗ sube -15.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:50:09.717Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:49:54.740Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "54 graduados: 0 pasan, 54 descartados (45 por vol 1h < $40000, 28 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 15 min < 120 min) · PNN (liq $18222 < $25000) · WIFYEAR (liq $21668 < $25000, edad 55 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:49:54.740Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 115 pares leídos → 54 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:49:54.740Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 60 de 60 min > 37 · ANSEM ✗ operaciones en 54 de 60 min > 37 · AINN ✗ sube -57.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · MM ✗ operaciones en 57 de 60 min > 37 · 2027 ✗ sube -13.9 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:49:54.740Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:48:14.126Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (46 por vol 1h < $40000, 28 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: Max (edad 14 min < 120 min) · PNN (liq $18308 < $25000) · WIFYEAR (liq $21427 < $25000, edad 53 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:48:14.126Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 115 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:48:14.126Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 48 de 60 min > 37 · ANSEM ✗ operaciones en 55 de 60 min > 37 · AINN ✗ sube -51.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · MM ✗ operaciones en 58 de 60 min > 37 · 2027 ✗ sube -9.1 % en 6 h < 12 % y operaciones en 48 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:48:14.126Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:47:01.718Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (47 por vol 1h < $40000, 30 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $18507 < $25000) · WIFYEAR (liq $21246 < $25000, edad 52 min < 120 min) · MMM (liq $1610 < $25000, edad 63 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:47:01.718Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "112 tokens de 7 fuentes → 109 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:47:01.718Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 49 de 60 min > 37 · ANSEM ✗ sube 9.2 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · AINN ✗ sube -60.2 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · MM ✗ operaciones en 59 de 60 min > 37 · 2027 ✗ sube -11.0 % en 6 h < 12 % y operaciones en 49 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:47:01.718Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:46:07.451Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (47 por vol 1h < $40000, 29 por liq < $25000, 12 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $18964 < $25000) · WIFYEAR (liq $21311 < $25000, edad 51 min < 120 min) · MMM (liq $1610 < $25000, edad 63 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:46:07.451Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "108 tokens de 7 fuentes → 106 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:46:07.451Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 50 de 60 min > 37 · ANSEM ✗ sube 9.2 % en 6 h < 12 % y operaciones en 49 de 60 min > 37 · AINN ✗ sube -58.8 % en 6 h < 12 % y operaciones en 49 de 60 min > 37 · MM ✗ operaciones en 60 de 60 min > 37 · 2027 ✗ sube -9.3 % en 6 h < 12 % y operaciones en 50 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:46:07.451Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:45:01.133Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "54 graduados: 0 pasan, 54 descartados (45 por vol 1h < $40000, 29 por liq < $25000, 11 con menos de 120 min de vida, 1 en pausa de recompra, 6 sin precio). Mayores descartados: P27 (liq $1645 < $25000, pausa de recompra 60 min) · PNN (liq $18087 < $25000) · WIFYEAR (liq $20722 < $25000, edad 50 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:45:01.133Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "118 tokens de 7 fuentes → 116 pares leídos → 54 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:45:01.133Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 51 de 60 min > 37 · ANSEM ✗ sube 8.6 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · AINN ✗ sube -57.7 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · MM ✗ sube 8.2 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · 2027 ✗ sube -10.1 % en 6 h < 12 % y operaciones en 51 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:45:01.133Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:44:07.888Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (46 por vol 1h < $40000, 31 por liq < $25000, 11 con menos de 120 min de vida, 1 en pausa de recompra, 6 sin precio). Mayores descartados: P27 (liq $2670 < $25000, pausa de recompra 60 min) · PNN (liq $18850 < $25000) · WIFYEAR (liq $20621 < $25000, edad 49 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:44:07.888Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "119 tokens de 7 fuentes → 118 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:44:07.888Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 52 de 60 min > 37 · ANSEM ✗ sube 9.1 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · AINN ✗ sube -57.9 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · MM ✗ operaciones en 49 de 60 min > 37 · 2027 ✗ sube -12.1 % en 6 h < 12 % y operaciones en 52 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:44:07.888Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 80.88 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:43:45.708Z",
+      "agent": "RISK",
+      "level": "WARN",
+      "message": "Venta P27/SOL (vela 21:43 UTC, 19 min): compra 0.1484 → venta 0.006635 · máx +1.0 % · -19.12 $ (-95.6 %) · motivo: Stop -20 % · hueco: abrió a -95.53 % de la entrada · máx 0.97 % (hueco) · fuente precio-actual"
+    },
+    {
+      "timestamp": "2026-12-30T21:43:04.592Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "57 graduados: 0 pasan, 57 descartados (48 por vol 1h < $40000, 30 por liq < $25000, 12 con menos de 120 min de vida, 1 ya abiertas, 6 sin precio). Mayores descartados: PNN (liq $19000 < $25000) · WIFYEAR (liq $19674 < $25000, edad 48 min < 120 min) · MMM (liq $1569 < $25000, edad 60 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:43:04.592Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 119 pares leídos → 57 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:43:04.592Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 53 de 60 min > 37 · ANSEM ✗ sube 9.2 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · AINN ✗ sube -58.8 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · MM ✗ operaciones en 50 de 60 min > 37 · 2027 ✗ sube -12.3 % en 6 h < 12 % y operaciones en 53 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:43:04.592Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.56 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:43:04.592Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:41:11.993Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "56 graduados: 0 pasan, 56 descartados (46 por vol 1h < $40000, 28 por liq < $25000, 11 con menos de 120 min de vida, 1 ya abiertas, 6 sin precio). Mayores descartados: PNN (liq $18946 < $25000) · WIFYEAR (liq $19951 < $25000, edad 46 min < 120 min) · MMM (liq $1589 < $25000, edad 58 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:41:11.993Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 110 pares leídos → 56 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:41:11.993Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 55 de 60 min > 37 · ANSEM ✗ sube 8.8 % en 6 h < 12 % y operaciones en 53 de 60 min > 37 · AINN ✗ sube -58.5 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · MM ✗ operaciones en 52 de 60 min > 37 · 2027 ✗ sube -14.1 % en 6 h < 12 % y operaciones en 55 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:41:11.993Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.45 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:41:11.993Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:39:13.285Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "56 graduados: 0 pasan, 56 descartados (46 por vol 1h < $40000, 29 por liq < $25000, 11 con menos de 120 min de vida, 1 ya abiertas, 6 sin precio). Mayores descartados: PNN (liq $18334 < $25000) · WIFYEAR (liq $21563 < $25000, edad 44 min < 120 min) · MMM (liq $1589 < $25000, edad 56 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:39:13.285Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 103 pares leídos → 56 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:39:13.285Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 57 de 60 min > 37 · ANSEM ✗ sube 11.8 % en 6 h < 12 % y operaciones en 45 de 60 min > 37 · AINN ✗ sube -58.9 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · MM ✗ sube 0.6 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · 2027 ✗ sube -13.4 % en 6 h < 12 % y operaciones en 57 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:39:13.285Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.76 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:39:13.285Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:38:00.828Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "57 graduados: 0 pasan, 57 descartados (48 por vol 1h < $40000, 31 por liq < $25000, 13 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $16884 < $25000) · WIFYEAR (liq $21405 < $25000, edad 43 min < 120 min) · MMM (liq $1589 < $25000, edad 54 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:38:00.828Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 117 pares leídos → 57 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:38:00.828Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 58 de 60 min > 37 · ANSEM ✗ operaciones en 46 de 60 min > 37 · AINN ✗ sube -59.3 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · MM ✗ sube -6.1 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · 2027 ✗ sube -13.0 % en 6 h < 12 % y operaciones en 58 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:38:00.828Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.76 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:38:00.828Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:36:14.168Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "56 graduados: 0 pasan, 56 descartados (46 por vol 1h < $40000, 29 por liq < $25000, 11 con menos de 120 min de vida, 1 ya abiertas, 6 sin precio). Mayores descartados: PNN (liq $18534 < $25000) · WIFYEAR (liq $19815 < $25000, edad 41 min < 120 min) · MMM (liq $1622 < $25000, edad 53 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:36:14.168Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "120 tokens de 7 fuentes → 119 pares leídos → 56 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:36:14.168Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 60 de 60 min > 37 · ANSEM ✗ sube 11.3 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · AINN ✗ sube -59.3 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · MM ✗ sube -9.0 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · 2027 ✗ sube -12.5 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:36:14.168Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.52 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:36:14.168Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:34:05.520Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (46 por vol 1h < $40000, 29 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $18472 < $25000) · WIFYEAR (liq $20998 < $25000, edad 39 min < 120 min) · MMM (liq $1765 < $25000, edad 51 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:34:05.520Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "116 tokens de 7 fuentes → 115 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:34:05.520Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 48 de 60 min > 37 · ANSEM ✗ sube 11.2 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · AINN ✗ sube -58.5 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · MM ✗ sube -13.9 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -11.6 % en 6 h < 12 % y operaciones en 48 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:34:05.520Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.61 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:34:05.520Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:32:19.995Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "55 graduados: 0 pasan, 55 descartados (46 por vol 1h < $40000, 30 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $21314 < $25000) · WIFYEAR (liq $18562 < $25000, edad 37 min < 120 min) · MMM (liq $1792 < $25000, edad 49 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:32:19.995Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "112 tokens de 7 fuentes → 111 pares leídos → 55 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:32:19.995Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 50 de 60 min > 37 · ANSEM ✗ sube 11.2 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · AINN ✗ sube -57.1 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · MM ✗ sube -6.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ sube -11.3 % en 6 h < 12 % y operaciones en 50 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:32:19.995Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.74 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:32:19.995Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:31:06.583Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "57 graduados: 0 pasan, 57 descartados (48 por vol 1h < $40000, 32 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $22124 < $25000) · WIFYEAR (liq $18613 < $25000, edad 36 min < 120 min) · MMM (liq $1792 < $25000, edad 48 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:31:06.583Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "117 tokens de 7 fuentes → 114 pares leídos → 57 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:31:06.583Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 51 de 60 min > 37 · ANSEM ✗ sube 11.2 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · AINN ✗ sube -58.2 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · MM ✗ operaciones en 48 de 60 min > 37 · 2027 ✗ sube -11.0 % en 6 h < 12 % y operaciones en 51 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:31:06.583Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.57 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:31:06.583Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
+    {
+      "timestamp": "2026-12-30T21:30:09.729Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "57 graduados: 0 pasan, 57 descartados (48 por vol 1h < $40000, 32 por liq < $25000, 11 con menos de 120 min de vida, 6 sin precio). Mayores descartados: PNN (liq $22296 < $25000) · WIFYEAR (liq $17510 < $25000, edad 35 min < 120 min) · MMM (liq $1792 < $25000, edad 47 min < 120 min)."
+    },
+    {
+      "timestamp": "2026-12-30T21:30:09.729Z",
+      "agent": "SCOUT",
+      "level": "INFO",
+      "message": "119 tokens de 7 fuentes → 117 pares leídos → 57 graduados de pump.fun pasan a FILTER."
+    },
+    {
+      "timestamp": "2026-12-30T21:30:09.729Z",
+      "agent": "FILTER",
+      "level": "INFO",
+      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 52 de 60 min > 37 · ANSEM ✗ sube 11.1 % en 6 h < 12 % y operaciones en 46 de 60 min > 37 · AINN ✗ sube -56.4 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · MM ✗ operaciones en 49 de 60 min > 37 · 2027 ✗ sube -9.7 % en 6 h < 12 % y operaciones en 52 de 60 min > 37."
+    },
+    {
+      "timestamp": "2026-12-30T21:30:09.729Z",
+      "agent": "BOT7_STORM",
+      "level": "INFO",
+      "message": "Guardia: saldo 99.57 $ ≥ suelo 70.00 $ → compras permitidas."
+    },
+    {
+      "timestamp": "2026-12-30T21:30:09.729Z",
+      "agent": "RISK",
+      "level": "INFO",
+      "message": "Revisadas 1 posiciones minuto a minuto: 0 cierres, 1 siguen abiertas (stop -20 %, trailing desde +30 %)."
+    },
     {
       "timestamp": "2026-12-30T21:28:52.882Z",
       "agent": "FILTER",
@@ -7821,717 +7591,32 @@
       "agent": "FILTER",
       "level": "INFO",
       "message": "55 graduados: 0 pasan, 55 descartados (47 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 92 min < 120 min) · y=0.6×eˣ (liq $1549 < $25000, edad 20 min < 120 min) · TREMP (liq $8748 < $25000, edad 84 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:28:07.303Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "118 tokens de 7 fuentes → 116 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:28:07.303Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 53 de 60 min > 37 · AINN ✗ sube -46.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Imagine ✗ operaciones en 56 de 60 min > 37 · 2027 ✗ sube -11.0 % en 6 h < 12 % y operaciones en 50 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:28:07.303Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:27:13.073Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (47 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 92 min < 120 min) · y=0.6×eˣ (liq $1555 < $25000, edad 20 min < 120 min) · TREMP (liq $8800 < $25000, edad 83 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:27:13.073Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 107 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:27:13.073Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 54 de 60 min > 37 · AINN ✗ sube -47.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · Imagine ✗ operaciones en 57 de 60 min > 37 · 2027 ✗ sube -11.4 % en 6 h < 12 % y operaciones en 51 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:27:13.073Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:26:07.685Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "59 graduados: 0 pasan, 59 descartados (50 por vol 1h < $40000, 32 por liq < $25000, 13 con menos de 120 min de vida, 5 sin precio). Mayores descartados: PNN (edad 90 min < 120 min) · y=0.6×eˣ (liq $1555 < $25000, edad 18 min < 120 min) · TREMP (liq $8820 < $25000, edad 82 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:26:07.685Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 103 pares leídos → 59 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:26:07.685Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 59 de 60 min > 37 · MM ✗ operaciones en 55 de 60 min > 37 · AINN ✗ sube -42.0 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · Imagine ✗ operaciones en 58 de 60 min > 37 · 2027 ✗ sube -13.2 % en 6 h < 12 % y operaciones en 52 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:26:07.685Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:25:20.472Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "54 graduados: 0 pasan, 54 descartados (45 por vol 1h < $40000, 27 por liq < $25000, 9 con menos de 120 min de vida, 5 sin precio). Mayores descartados: PNN (edad 90 min < 120 min) · TREMP (liq $8775 < $25000, edad 82 min < 120 min) · y=0.6×eˣ (liq $1603 < $25000, edad 18 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:25:20.472Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "121 tokens de 7 fuentes → 101 pares leídos → 54 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:25:20.472Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): SOCK ✗ operaciones en 60 de 60 min > 37 · AINN ✗ sube -42.3 % en 6 h < 12 % y operaciones en 49 de 60 min > 37 · MM ✗ operaciones en 56 de 60 min > 37 · Imagine ✗ operaciones en 58 de 60 min > 37 · 2027 ✗ sube -11.3 % en 6 h < 12 % y operaciones en 53 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:25:20.472Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:24:07.993Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (48 por vol 1h < $40000, 28 por liq < $25000, 9 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 88 min < 120 min) · TREMP (liq $8599 < $25000, edad 80 min < 120 min) · y=0.6×eˣ (liq $1607 < $25000, edad 16 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:24:07.993Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 99 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:24:07.993Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): AINN ✗ sube -40.0 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · MM ✗ operaciones en 57 de 60 min > 37 · Imagine ✗ operaciones en 48 de 60 min > 37 · 2027 ✗ sube -12.6 % en 6 h < 12 % y operaciones en 54 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:24:07.993Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:23:07.725Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 87 min < 120 min) · TREMP (liq $8423 < $25000, edad 79 min < 120 min) · y=0.6×eˣ (liq $1607 < $25000, edad 15 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:23:07.725Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 105 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:23:07.725Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): AINN ✗ sube -39.8 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · MM ✗ operaciones en 58 de 60 min > 37 · Imagine ✗ operaciones en 49 de 60 min > 37 · 2027 ✗ sube -8.8 % en 6 h < 12 % y operaciones en 55 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:23:07.725Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:22:07.399Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 86 min < 120 min) · TREMP (liq $8189 < $25000, edad 78 min < 120 min) · y=0.6×eˣ (liq $1609 < $25000, edad 14 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:22:07.399Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 107 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:22:07.399Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): AINN ✗ sube -40.5 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · MM ✗ operaciones en 59 de 60 min > 37 · Imagine ✗ operaciones en 50 de 60 min > 37 · 2027 ✗ sube -8.9 % en 6 h < 12 % y operaciones en 56 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:22:07.399Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:21:08.104Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $24519 < $25000, edad 85 min < 120 min) · TREMP (liq $8308 < $25000, edad 77 min < 120 min) · y=0.6×eˣ (liq $1636 < $25000, edad 13 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:21:08.104Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 100 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:21:08.104Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 60 de 60 min > 37 · AINN ✗ sube -42.3 % en 6 h < 12 % y operaciones en 53 de 60 min > 37 · Imagine ✗ operaciones en 51 de 60 min > 37 · 2027 ✗ sube -6.3 % en 6 h < 12 % y operaciones en 57 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:21:08.104Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:20:13.780Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (48 por vol 1h < $40000, 29 por liq < $25000, 9 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $22581 < $25000, edad 85 min < 120 min) · TREMP (liq $8413 < $25000, edad 76 min < 120 min) · y=0.6×eˣ (liq $1640 < $25000, edad 13 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:20:13.780Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 121 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:20:13.780Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 60 de 60 min > 37 · AINN ✗ sube -42.7 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · Imagine ✗ operaciones en 52 de 60 min > 37 · 2027 ✗ sube -8.7 % en 6 h < 12 % y operaciones en 58 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:20:13.780Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:19:07.411Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (48 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $22602 < $25000, edad 83 min < 120 min) · TREMP (liq $8312 < $25000, edad 75 min < 120 min) · y=0.6×eˣ (liq $1663 < $25000, edad 11 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:19:07.411Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 102 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:19:07.411Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 48 de 60 min > 37 · AINN ✗ sube -42.1 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · Imagine ✗ operaciones en 53 de 60 min > 37 · 2027 ✗ sube -11.2 % en 6 h < 12 % y operaciones en 59 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:19:07.411Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:18:13.172Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "58 graduados: 0 pasan, 58 descartados (51 por vol 1h < $40000, 32 por liq < $25000, 13 con menos de 120 min de vida, 5 sin precio). Mayores descartados: PNN (liq $23698 < $25000, edad 83 min < 120 min) · TREMP (liq $8462 < $25000, edad 74 min < 120 min) · y=0.6×eˣ (liq $1889 < $25000, edad 11 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:18:13.172Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 119 pares leídos → 58 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:18:13.172Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 49 de 60 min > 37 · AINN ✗ sube -40.7 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · Imagine ✗ operaciones en 54 de 60 min > 37 · 2027 ✗ sube -11.6 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:18:13.172Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:17:07.795Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 30 por liq < $25000, 11 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $24346 < $25000, edad 81 min < 120 min) · TREMP (liq $8175 < $25000, edad 73 min < 120 min) · y=0.6×eˣ (liq $1906 < $25000, edad 9 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:17:07.795Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "119 tokens de 7 fuentes → 118 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:17:07.795Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 50 de 60 min > 37 · AINN ✗ sube -40.7 % en 6 h < 12 % y operaciones en 57 de 60 min > 37 · Imagine ✗ operaciones en 55 de 60 min > 37 · 2027 ✗ sube -10.2 % en 6 h < 12 % y operaciones en 48 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:17:07.795Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:16:07.482Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 30 por liq < $25000, 11 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $24916 < $25000, edad 80 min < 120 min) · TREMP (liq $7457 < $25000, edad 72 min < 120 min) · y=0.6×eˣ (liq $1945 < $25000, edad 8 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:16:07.482Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "117 tokens de 7 fuentes → 116 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:16:07.482Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 51 de 60 min > 37 · AINN ✗ sube -38.0 % en 6 h < 12 % y operaciones en 58 de 60 min > 37 · Imagine ✗ operaciones en 56 de 60 min > 37 · 2027 ✗ sube -8.5 % en 6 h < 12 % y operaciones en 49 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:16:07.482Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:15:08.162Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (48 por vol 1h < $40000, 28 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (edad 79 min < 120 min) · TREMP (liq $7882 < $25000, edad 71 min < 120 min) · y=0.6×eˣ (liq $2120 < $25000, edad 7 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:15:08.162Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 119 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:15:08.162Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 52 de 60 min > 37 · AINN ✗ sube -36.1 % en 6 h < 12 % y operaciones en 59 de 60 min > 37 · 2027 ✗ sube -12.2 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · Imagine ✗ operaciones en 57 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:15:08.162Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:14:07.731Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (47 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $24827 < $25000, edad 78 min < 120 min) · TREMP (liq $7977 < $25000, edad 70 min < 120 min) · y=0.6×eˣ (liq $3785 < $25000, edad 6 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:14:07.731Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 118 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:14:07.731Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 53 de 60 min > 37 · AINN ✗ sube -41.4 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ sube -12.4 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · Imagine ✗ operaciones en 58 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:14:07.731Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:13:19.489Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "55 graduados: 0 pasan, 55 descartados (48 por vol 1h < $40000, 29 por liq < $25000, 10 con menos de 120 min de vida, 4 sin precio). Mayores descartados: PNN (liq $24597 < $25000, edad 78 min < 120 min) · TREMP (liq $7941 < $25000, edad 70 min < 120 min) · y=0.6×eˣ (liq $5150 < $25000, edad 6 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:13:19.489Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 119 pares leídos → 55 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:13:19.489Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 54 de 60 min > 37 · AINN ✗ sube -42.7 % en 6 h < 12 % y operaciones en 60 de 60 min > 37 · 2027 ✗ sube -11.8 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · Imagine ✗ operaciones en 58 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:13:19.489Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:12:07.094Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "56 graduados: 0 pasan, 56 descartados (49 por vol 1h < $40000, 31 por liq < $25000, 11 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (liq $21594 < $25000, edad 76 min < 120 min) · TREMP (liq $7063 < $25000, edad 68 min < 120 min) · y=0.6×eˣ (liq $7213 < $25000, edad 4 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:12:07.094Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "119 tokens de 7 fuentes → 117 pares leídos → 56 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:12:07.094Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 55 de 60 min > 37 · AINN ✗ sube -48.6 % en 6 h < 12 % y operaciones en 48 de 60 min > 37 · 2027 ✗ sube -12.6 % en 6 h < 12 % y operaciones en 53 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:12:07.094Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:11:07.783Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (48 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 75 min < 120 min) · TREMP (liq $7127 < $25000, edad 67 min < 120 min) · SATP (vol 1h $39486 < $40000, liq $9982 < $25000, edad 75 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:11:07.783Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 106 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:11:07.783Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 56 de 60 min > 37 · AINN ✗ sube -49.3 % en 6 h < 12 % y operaciones en 49 de 60 min > 37 · 2027 ✗ sube -8.6 % en 6 h < 12 % y operaciones en 54 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:11:07.783Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:10:07.437Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "54 graduados: 0 pasan, 54 descartados (49 por vol 1h < $40000, 27 por liq < $25000, 9 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 74 min < 120 min) · TREMP (liq $7006 < $25000, edad 66 min < 120 min) · SATP (vol 1h $39943 < $40000, liq $9833 < $25000, edad 74 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:10:07.437Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 118 pares leídos → 54 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:10:07.437Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 57 de 60 min > 37 · AINN ✗ sube -51.4 % en 6 h < 12 % y operaciones en 50 de 60 min > 37 · 2027 ✗ sube -10.2 % en 6 h < 12 % y operaciones en 55 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:10:07.437Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:09:08.030Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "54 graduados: 0 pasan, 54 descartados (48 por vol 1h < $40000, 28 por liq < $25000, 9 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 73 min < 120 min) · TREMP (liq $7241 < $25000, edad 65 min < 120 min) · SATP (liq $9935 < $25000, edad 73 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:09:08.030Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 104 pares leídos → 54 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:09:08.030Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 58 de 60 min > 37 · AINN ✗ sube -50.5 % en 6 h < 12 % y operaciones en 51 de 60 min > 37 · 2027 ✗ sube -10.4 % en 6 h < 12 % y operaciones en 56 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:09:08.030Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:08:07.737Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (47 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 72 min < 120 min) · TREMP (liq $7217 < $25000, edad 64 min < 120 min) · SATP (liq $10083 < $25000, edad 72 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:08:07.737Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 101 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:08:07.737Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 59 de 60 min > 37 · AINN ✗ sube -52.4 % en 6 h < 12 % y operaciones en 52 de 60 min > 37 · 2027 ✗ sube -7.7 % en 6 h < 12 % y operaciones en 57 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:08:07.737Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:07:07.407Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (47 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 71 min < 120 min) · TREMP (liq $7115 < $25000, edad 63 min < 120 min) · SATP (liq $10693 < $25000, edad 71 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:07:07.407Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "121 tokens de 7 fuentes → 111 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:07:07.407Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 60 de 60 min > 37 · AINN ✗ sube -51.6 % en 6 h < 12 % y operaciones en 53 de 60 min > 37 · 2027 ✗ sube -4.6 % en 6 h < 12 % y operaciones en 58 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:07:07.407Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:06:13.170Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (47 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 3 sin precio). Mayores descartados: PNN (edad 71 min < 120 min) · TREMP (liq $7538 < $25000, edad 62 min < 120 min) · SATP (liq $11097 < $25000, edad 70 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:06:13.170Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "119 tokens de 7 fuentes → 105 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:06:13.170Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 60 de 60 min > 37 · AINN ✗ sube -51.7 % en 6 h < 12 % y operaciones en 54 de 60 min > 37 · 2027 ✗ sube -1.1 % en 6 h < 12 % y operaciones en 59 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:06:13.170Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:05:07.875Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (47 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 3 sin precio). Mayores descartados: TREMP (liq $7800 < $25000, edad 61 min < 120 min) · PNN (edad 69 min < 120 min) · SATP (liq $10819 < $25000, edad 69 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:05:07.875Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 117 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:05:07.875Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 48 de 60 min > 37 · AINN ✗ sube -52.7 % en 6 h < 12 % y operaciones en 55 de 60 min > 37 · 2027 ✗ sube 0.3 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:05:07.875Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:04:13.488Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "54 graduados: 0 pasan, 54 descartados (48 por vol 1h < $40000, 27 por liq < $25000, 9 con menos de 120 min de vida, 3 sin precio). Mayores descartados: TREMP (liq $7807 < $25000, edad 60 min < 120 min) · PNN (edad 69 min < 120 min) · SATP (liq $12085 < $25000, edad 68 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:04:13.488Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 101 pares leídos → 54 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:04:13.488Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 49 de 60 min > 37 · AINN ✗ sube -50.8 % en 6 h < 12 % y operaciones en 56 de 60 min > 37 · 2027 ✗ sube -9.8 % en 6 h < 12 % y operaciones en 60 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:04:13.488Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:03:07.078Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (48 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 2 sin precio). Mayores descartados: TREMP (liq $8094 < $25000, edad 59 min < 120 min) · PNN (edad 67 min < 120 min) · SATP (liq $11807 < $25000, edad 67 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:03:07.078Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 106 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:03:07.078Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 50 de 60 min > 37 · AINN ✗ sube -49.8 % en 6 h < 12 % y operaciones en 57 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:03:07.078Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:02:07.693Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (48 por vol 1h < $40000, 28 por liq < $25000, 8 con menos de 120 min de vida, 2 sin precio). Mayores descartados: TREMP (liq $7885 < $25000, edad 58 min < 120 min) · PNN (liq $24631 < $25000, edad 66 min < 120 min) · SATP (liq $11698 < $25000, edad 66 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:02:07.693Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "120 tokens de 7 fuentes → 108 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:02:07.693Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 51 de 60 min > 37 · AINN ✗ sube -49.1 % en 6 h < 12 % y operaciones en 58 de 60 min > 37."
-    },
-    {
-      "timestamp": "2026-12-30T20:02:07.693Z",
-      "agent": "BOT7_STORM",
-      "level": "INFO",
-      "message": "Guardia: saldo 100.00 $ ≥ suelo 70.00 $ → compras permitidas."
-    },
-    {
-      "timestamp": "2026-12-30T20:01:07.390Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "53 graduados: 0 pasan, 53 descartados (48 por vol 1h < $40000, 27 por liq < $25000, 8 con menos de 120 min de vida, 2 sin precio). Mayores descartados: TREMP (liq $8083 < $25000, edad 57 min < 120 min) · PNN (edad 65 min < 120 min) · SATP (liq $13002 < $25000, edad 65 min < 120 min)."
-    },
-    {
-      "timestamp": "2026-12-30T20:01:07.390Z",
-      "agent": "SCOUT",
-      "level": "INFO",
-      "message": "122 tokens de 7 fuentes → 108 pares leídos → 53 graduados de pump.fun pasan a FILTER."
-    },
-    {
-      "timestamp": "2026-12-30T20:01:07.390Z",
-      "agent": "FILTER",
-      "level": "INFO",
-      "message": "Regla Estricta: Regla de velas (sube ≥ 12 % en 6 h, operaciones en ≤ 37 de 60 min): MM ✗ operaciones en 52 de 60 min > 37 · AINN ✗ sube -49.5 % en 6 h < 12 % y operaciones en 59 de 60 min > 37."
     }
   ],
   "workerTelemetry": {
     "workerVersion": "3.0.0",
     "runStartedAt": "2026-12-30T10:26:06.222Z",
-    "runFinishedAt": "2026-12-30T21:28:52.882Z",
+    "runFinishedAt": "2026-12-30T21:59:15.904Z",
     "githubRunId": null,
     "githubRunNumber": null,
-    "httpRequests": [
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-30T21:28:15.415Z",
-        "status": 429,
-        "durationMs": 48,
-        "bytes": 272,
-        "error": "HTTP 429 · reintento en 30 s"
-      },
-      {
-        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU/ohlcv/minute?aggregate=1&limit=7&currency=usd&token=base",
-        "startedAt": "2026-12-30T21:28:51.967Z",
-        "status": 200,
-        "durationMs": 319,
-        "bytes": 1167,
-        "error": null
-      },
-      {
-        "url": "https://api.dexscreener.com/latest/dex/pairs/solana/GWVPcSmqNvzQw8RqsfWUcDkg1Evf5skiMPm9a7YcX7BU",
-        "startedAt": "2026-12-30T21:28:52.845Z",
-        "status": 200,
-        "durationMs": 18,
-        "bytes": 1700,
-        "error": null
-      }
-    ],
+    "httpRequests": [],
     "scoutSources": {
-      "/token-profiles/latest/v1": 28,
-      "/token-boosts/latest/v1": 26,
-      "/token-boosts/top/v1": 25,
+      "/token-profiles/latest/v1": 26,
+      "/token-boosts/latest/v1": 23,
+      "/token-boosts/top/v1": 22,
       "search:pumpswap": 30,
       "/networks/solana/new_pools?page=1": 20,
       "/networks/solana/new_pools?page=2": 20,
       "/networks/solana/trending_pools?page=1": 20
     },
-    "scannedCountThisRun": 117,
-    "graduatedCountThisRun": 57,
+    "scannedCountThisRun": 111,
+    "graduatedCountThisRun": 51,
     "filteredCountThisRun": 0,
     "openedThisRun": 0,
     "closedThisRun": 0,
     "candidateSample": [],
     "fetchError": null,
-    "lastFastTickAt": "2026-12-30T21:30:02.232Z",
+    "lastFastTickAt": "2026-12-30T21:59:57.046Z",
     "fastTickRequests": 1
   },
   "live": null,
@@ -8544,23 +7629,23 @@
         "id": "main",
         "label": "Comprar ya",
         "start": 100,
-        "now": 99.73,
-        "pnl": -0.27,
-        "pct": -0.27,
-        "closed": 0,
+        "now": 80.89,
+        "pnl": -19.11,
+        "pct": -19.11,
+        "closed": 1,
         "wins": 0,
-        "open": 1
+        "open": 0
       },
       {
         "id": "espera2",
         "label": "Espera 2 min",
         "start": 100,
-        "now": 99.57,
-        "pnl": -0.43,
-        "pct": -0.43,
-        "closed": 0,
+        "now": 80.88,
+        "pnl": -19.12,
+        "pct": -19.12,
+        "closed": 1,
         "wins": 0,
-        "open": 1
+        "open": 0
       },
       {
         "id": "rebote",
