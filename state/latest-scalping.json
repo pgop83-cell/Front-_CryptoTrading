@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T06:04:27.451Z",
+    "updatedAt": "2026-12-30T06:34:24.830Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48723.45,
-      "spreadPct": 0.000205,
-      "imbalance": -0.32,
-      "flow": 0.75
+      "price": 48658.95,
+      "spreadPct": 0.000206,
+      "imbalance": -0.17,
+      "flow": -0.69
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1576.645,
-      "spreadPct": 0.000634,
-      "imbalance": 0.13,
-      "flow": 0.54
+      "price": 1575.0349999999999,
+      "spreadPct": 0.000635,
+      "imbalance": -0.14,
+      "flow": -0.95
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.254999999999995,
-      "spreadPct": 0.016598,
-      "imbalance": 0.2,
-      "flow": 0.96
+      "price": 60.125,
+      "spreadPct": 0.016633,
+      "imbalance": -0.06,
+      "flow": -0.93
     }
   ],
   "waiting": [],
@@ -365,21 +365,21 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 89,
-    "movePct": 0.0191,
+    "n": 96,
+    "movePct": 0.0133,
     "favN": 28,
     "favPct": 0.0089,
-    "againstN": 13,
-    "againstPct": 0.0417,
+    "againstN": 15,
+    "againstPct": 0.0428,
     "patterns": [
       {
         "id": "cinturon-",
         "name": "Cinturón bajista",
         "dir": -1,
         "used": false,
-        "n": 12,
-        "upPct": 42,
-        "movePct": -0.044,
+        "n": 13,
+        "upPct": 38,
+        "movePct": -0.0586,
         "favN": 2,
         "favPct": -0.0755,
         "againstN": 3,
@@ -403,9 +403,9 @@
         "name": "Envolvente bajista",
         "dir": -1,
         "used": true,
-        "n": 8,
-        "upPct": 25,
-        "movePct": -0.0271,
+        "n": 9,
+        "upPct": 22,
+        "movePct": -0.0499,
         "favN": 3,
         "favPct": -0.1112,
         "againstN": 0,
@@ -490,6 +490,19 @@
         "againstPct": 0.0115
       },
       {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 4,
+        "upPct": 25,
+        "movePct": -0.0653,
+        "favN": 2,
+        "favPct": -0.1198,
+        "againstN": 1,
+        "againstPct": 0.0505
+      },
+      {
         "id": "pinzas+",
         "name": "Pinzas de suelo",
         "dir": 1,
@@ -503,17 +516,17 @@
         "againstPct": null
       },
       {
-        "id": "hikkake+",
-        "name": "Hikkake alcista",
+        "id": "gancho+",
+        "name": "Gancho J alcista",
         "dir": 1,
         "used": false,
         "n": 3,
         "upPct": 33,
-        "movePct": -0.063,
-        "favN": 2,
-        "favPct": -0.1198,
-        "againstN": 1,
-        "againstPct": 0.0505
+        "movePct": -0.0076,
+        "favN": 1,
+        "favPct": -0.0338,
+        "againstN": 0,
+        "againstPct": null
       },
       {
         "id": "penetrante+",
@@ -620,19 +633,6 @@
         "againstPct": null
       },
       {
-        "id": "gancho+",
-        "name": "Gancho J alcista",
-        "dir": 1,
-        "used": false,
-        "n": 1,
-        "upPct": 0,
-        "movePct": -0.0338,
-        "favN": 1,
-        "favPct": -0.0338,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
         "id": "harami-",
         "name": "Harami bajista",
         "dir": -1,
@@ -709,6 +709,32 @@
         "favPct": 0.1622,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "penetrante-",
+        "name": "Nube oscura",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.0498,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.0498
+      },
+      {
+        "id": "pinzas-",
+        "name": "Pinzas de techo",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.0498,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.0498
       }
     ]
   },
@@ -1515,6 +1541,30 @@
     },
     {
       "time": "2026-12-30T06:01:03.006Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:06:03.237Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:11:04.220Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:16:04.262Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:21:04.392Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:26:04.423Z",
+      "equity": 99.5672
+    },
+    {
+      "time": "2026-12-30T06:31:04.500Z",
       "equity": 99.5672
     }
   ],
