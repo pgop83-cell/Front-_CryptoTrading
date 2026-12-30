@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T03:03:37.024Z",
+    "updatedAt": "2026-12-30T03:33:39.154Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48216.649999999994,
-      "spreadPct": 0.000207,
-      "imbalance": 0.55,
-      "flow": -0.74
+      "price": 48119.9,
+      "spreadPct": 0.007897,
+      "imbalance": -0.11,
+      "flow": -0.93
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1545.495,
-      "spreadPct": 0.000647,
-      "imbalance": 0.4,
-      "flow": 0.63
+      "price": 1543.9050000000002,
+      "spreadPct": 0.001943,
+      "imbalance": 0.19,
+      "flow": -1
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.435,
-      "spreadPct": 0.016827,
-      "imbalance": -0.02,
-      "flow": -1
+      "price": 59.254999999999995,
+      "spreadPct": 0.016878,
+      "imbalance": -0.31,
+      "flow": -0.6
     }
   ],
   "waiting": [],
@@ -283,12 +283,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 68,
-    "movePct": -0.0122,
+    "n": 72,
+    "movePct": -0.0017,
     "favN": 23,
     "favPct": 0.0241,
-    "againstN": 10,
-    "againstPct": 0.056,
+    "againstN": 12,
+    "againstPct": 0.055,
     "patterns": [
       {
         "id": "cinturon-",
@@ -317,6 +317,19 @@
         "againstPct": -0.2111
       },
       {
+        "id": "cinturon+",
+        "name": "Cinturón alcista",
+        "dir": 1,
+        "used": true,
+        "n": 7,
+        "upPct": 71,
+        "movePct": 0.0385,
+        "favN": 1,
+        "favPct": -0.1187,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "martillo+",
         "name": "Martillo",
         "dir": 1,
@@ -328,19 +341,6 @@
         "favPct": 0.0828,
         "againstN": 1,
         "againstPct": 0.0842
-      },
-      {
-        "id": "cinturon+",
-        "name": "Cinturón alcista",
-        "dir": 1,
-        "used": true,
-        "n": 6,
-        "upPct": 67,
-        "movePct": -0.0056,
-        "favN": 1,
-        "favPct": -0.1187,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "envolvente-",
@@ -356,6 +356,32 @@
         "againstPct": null
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 4,
+        "upPct": 50,
+        "movePct": 0.0773,
+        "favN": 1,
+        "favPct": -0.1529,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "fuera+",
+        "name": "Tres velas fuera, al alza",
+        "dir": 1,
+        "used": false,
+        "n": 4,
+        "upPct": 50,
+        "movePct": 0.0137,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 2,
+        "againstPct": 0.0115
+      },
+      {
         "id": "fuera-",
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
@@ -367,32 +393,6 @@
         "favPct": 0.5704,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 3,
-        "upPct": 33,
-        "movePct": 0.0019,
-        "favN": 1,
-        "favPct": -0.1529,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "fuera+",
-        "name": "Tres velas fuera, al alza",
-        "dir": 1,
-        "used": false,
-        "n": 3,
-        "upPct": 33,
-        "movePct": 0.0014,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": -0.0275
       },
       {
         "id": "pinzas+",
@@ -575,6 +575,19 @@
         "favPct": null,
         "againstN": 1,
         "againstPct": 0.567
+      },
+      {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.0505,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.0505
       }
     ]
   },
@@ -1237,6 +1250,30 @@
     },
     {
       "time": "2026-12-30T03:00:50.000Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:05:50.992Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:10:51.031Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:15:51.104Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:20:52.028Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:25:52.043Z",
+      "equity": 99.8216
+    },
+    {
+      "time": "2026-12-30T03:30:52.074Z",
       "equity": 99.8216
     }
   ],
