@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T09:13:04.993Z",
+    "updatedAt": "2026-12-30T09:43:08.787Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48739.05,
-      "spreadPct": 0.000205,
-      "imbalance": 0.19,
-      "flow": -0.26
+      "price": 48648.05,
+      "spreadPct": 0.000206,
+      "imbalance": -0.58,
+      "flow": -0.06
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1573.8850000000002,
+      "price": 1573.9250000000002,
       "spreadPct": 0.000635,
-      "imbalance": 0.07,
-      "flow": 0.03
+      "imbalance": -0.69,
+      "flow": 0.07
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.635000000000005,
-      "spreadPct": 0.016493,
-      "imbalance": 0.04,
-      "flow": 1
+      "price": 60.425,
+      "spreadPct": 0.016551,
+      "imbalance": 0.03,
+      "flow": 0.88
     }
   ],
   "waiting": [],
@@ -407,25 +407,25 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 114,
-    "movePct": -0.0141,
-    "favN": 33,
-    "favPct": 0.0055,
-    "againstN": 18,
-    "againstPct": -0.0006,
+    "n": 122,
+    "movePct": -0.0068,
+    "favN": 35,
+    "favPct": 0.0105,
+    "againstN": 21,
+    "againstPct": 0.0311,
     "patterns": [
       {
         "id": "cinturon-",
         "name": "Cinturón bajista",
         "dir": -1,
         "used": false,
-        "n": 13,
-        "upPct": 38,
-        "movePct": -0.0586,
+        "n": 15,
+        "upPct": 47,
+        "movePct": -0.0132,
         "favN": 2,
         "favPct": -0.0755,
-        "againstN": 3,
-        "againstPct": -0.0278
+        "againstN": 4,
+        "againstPct": 0.0543
       },
       {
         "id": "cinturon+",
@@ -506,6 +506,19 @@
         "againstPct": -0.1185
       },
       {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 6,
+        "upPct": 33,
+        "movePct": -0.0892,
+        "favN": 4,
+        "favPct": -0.1284,
+        "againstN": 1,
+        "againstPct": 0.0505
+      },
+      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
@@ -517,19 +530,6 @@
         "favPct": -0.1529,
         "againstN": 1,
         "againstPct": -0.2082
-      },
-      {
-        "id": "hikkake+",
-        "name": "Hikkake alcista",
-        "dir": 1,
-        "used": false,
-        "n": 5,
-        "upPct": 40,
-        "movePct": -0.0444,
-        "favN": 3,
-        "favPct": -0.0668,
-        "againstN": 1,
-        "againstPct": 0.0505
       },
       {
         "id": "fuera+",
@@ -582,6 +582,19 @@
         "favPct": -0.0267,
         "againstN": 1,
         "againstPct": 0.0498
+      },
+      {
+        "id": "soldados-",
+        "name": "Tres cuervos negros",
+        "dir": -1,
+        "used": false,
+        "n": 3,
+        "upPct": 0,
+        "movePct": -0.1848,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
       },
       {
         "id": "penetrante+",
@@ -688,6 +701,32 @@
         "againstPct": null
       },
       {
+        "id": "libelula-",
+        "name": "Doji lápida",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 50,
+        "movePct": -0.0674,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.3132
+      },
+      {
+        "id": "martillo-",
+        "name": "Hombre colgado",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 100,
+        "movePct": 0.2741,
+        "favN": 1,
+        "favPct": 0.4987,
+        "againstN": 1,
+        "againstPct": 0.0495
+      },
+      {
         "id": "minimos+",
         "name": "Cierres iguales abajo",
         "dir": 1,
@@ -779,19 +818,6 @@
         "againstPct": 0.0498
       },
       {
-        "id": "soldados-",
-        "name": "Tres cuervos negros",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 0,
-        "movePct": -0.2168,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
         "id": "gancho-",
         "name": "Gancho J bajista",
         "dir": -1,
@@ -812,19 +838,6 @@
         "n": 1,
         "upPct": 100,
         "movePct": 0.0247,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "libelula-",
-        "name": "Doji lápida",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 0,
-        "movePct": -0.448,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -1787,6 +1800,30 @@
     },
     {
       "time": "2026-12-30T09:11:18.978Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:16:19.353Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:21:19.366Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:26:19.594Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:31:19.771Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:36:19.813Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:41:20.001Z",
       "equity": 99.4701
     }
   ],
