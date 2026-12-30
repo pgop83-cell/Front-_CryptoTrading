@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-30T08:34:30.718Z",
+    "updatedAt": "2026-12-30T09:04:28.947Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 0.7
   },
   "counters": {
-    "signals": 28,
-    "noRoom": 10,
+    "signals": 29,
+    "noRoom": 11,
     "bookAgainst": 9,
     "orders": 9,
     "missed": 2,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 48629.75,
-      "spreadPct": 0.000206,
-      "imbalance": 0.15,
-      "flow": -0.01
+      "price": 48882.65,
+      "spreadPct": 0.011661,
+      "imbalance": -0.03,
+      "flow": 0.39
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1573.775,
-      "spreadPct": 0.000635,
-      "imbalance": 0.03,
-      "flow": -0.16
+      "price": 1579.7649999999999,
+      "spreadPct": 0.003165,
+      "imbalance": -0.24,
+      "flow": 0.01
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.315,
-      "spreadPct": 0.016581,
-      "imbalance": 0.22,
-      "flow": -0.44
+      "price": 60.745000000000005,
+      "spreadPct": 0.016464,
+      "imbalance": 0.12,
+      "flow": -0.99
     }
   ],
   "waiting": [],
@@ -407,12 +407,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 107,
-    "movePct": 0.0021,
-    "favN": 30,
-    "favPct": 0.0146,
-    "againstN": 17,
-    "againstPct": 0.0132,
+    "n": 114,
+    "movePct": -0.0141,
+    "favN": 33,
+    "favPct": 0.0055,
+    "againstN": 18,
+    "againstPct": -0.0006,
     "patterns": [
       {
         "id": "cinturon-",
@@ -445,13 +445,13 @@
         "name": "Envolvente bajista",
         "dir": -1,
         "used": true,
-        "n": 9,
-        "upPct": 22,
-        "movePct": -0.0499,
-        "favN": 3,
-        "favPct": -0.1112,
-        "againstN": 0,
-        "againstPct": null
+        "n": 11,
+        "upPct": 18,
+        "movePct": -0.0647,
+        "favN": 4,
+        "favPct": -0.0901,
+        "againstN": 1,
+        "againstPct": -0.2352
       },
       {
         "id": "hikkake-",
@@ -480,6 +480,19 @@
         "againstPct": 0.0842
       },
       {
+        "id": "fuera-",
+        "name": "Tres velas fuera, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 7,
+        "upPct": 57,
+        "movePct": 0.2084,
+        "favN": 3,
+        "favPct": 0.3134,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -491,19 +504,6 @@
         "favPct": 0.0292,
         "againstN": 1,
         "againstPct": -0.1185
-      },
-      {
-        "id": "fuera-",
-        "name": "Tres velas fuera, a la baja",
-        "dir": -1,
-        "used": false,
-        "n": 6,
-        "upPct": 67,
-        "movePct": 0.2766,
-        "favN": 2,
-        "favPct": 0.5704,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "envolvente+",
@@ -571,6 +571,19 @@
         "againstPct": null
       },
       {
+        "id": "pinzas-",
+        "name": "Pinzas de techo",
+        "dir": -1,
+        "used": false,
+        "n": 3,
+        "upPct": 33,
+        "movePct": -0.1416,
+        "favN": 1,
+        "favPct": -0.0267,
+        "againstN": 1,
+        "againstPct": 0.0498
+      },
+      {
         "id": "penetrante+",
         "name": "Línea penetrante",
         "dir": 1,
@@ -608,6 +621,19 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "harami-",
+        "name": "Harami bajista",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 50,
+        "movePct": -0.1987,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": 0.0507
       },
       {
         "id": "dentro-",
@@ -673,19 +699,6 @@
         "favPct": 0.0478,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "harami-",
-        "name": "Harami bajista",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.0507,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.0507
       },
       {
         "id": "minimos-",
@@ -766,19 +779,6 @@
         "againstPct": 0.0498
       },
       {
-        "id": "pinzas-",
-        "name": "Pinzas de techo",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.0498,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.0498
-      },
-      {
         "id": "soldados-",
         "name": "Tres cuervos negros",
         "dir": -1,
@@ -812,6 +812,19 @@
         "n": 1,
         "upPct": 100,
         "movePct": 0.0247,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "libelula-",
+        "name": "Doji lápida",
+        "dir": -1,
+        "used": false,
+        "n": 1,
+        "upPct": 0,
+        "movePct": -0.448,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -1742,6 +1755,30 @@
     },
     {
       "time": "2026-12-30T08:31:16.275Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T08:36:16.563Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T08:41:17.535Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T08:46:17.935Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T08:51:18.095Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T08:56:18.409Z",
+      "equity": 99.4701
+    },
+    {
+      "time": "2026-12-30T09:01:18.470Z",
       "equity": 99.4701
     }
   ],
