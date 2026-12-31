@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T13:32:18.000Z",
+    "updatedAt": "2026-12-31T14:02:20.781Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 88,
-    "noRoom": 33,
+    "signals": 89,
+    "noRoom": 34,
     "bookAgainst": 24,
     "orders": 29,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 50867.75,
-      "spreadPct": 0.000197,
-      "imbalance": -0.09,
-      "flow": -0.84
+      "price": 51004.95,
+      "spreadPct": 0.004117,
+      "imbalance": -0.06,
+      "flow": 0.62
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1635.995,
-      "spreadPct": 0.000611,
-      "imbalance": 0.12,
-      "flow": -0.46
+      "price": 1643.0949999999998,
+      "spreadPct": 0.000609,
+      "imbalance": -0.39,
+      "flow": 0.8
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 62.585,
-      "spreadPct": 0.01598,
-      "imbalance": 0.06,
-      "flow": -1
+      "price": 62.765,
+      "spreadPct": 0.015934,
+      "imbalance": -0.08,
+      "flow": 0.61
     }
   ],
   "waiting": [],
@@ -981,12 +981,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 341,
-    "movePct": -0.018,
-    "favN": 96,
-    "favPct": 0.0288,
-    "againstN": 71,
-    "againstPct": 0.0062,
+    "n": 344,
+    "movePct": -0.02,
+    "favN": 98,
+    "favPct": 0.0253,
+    "againstN": 72,
+    "againstPct": -0.0001,
     "patterns": [
       {
         "id": "cinturon+",
@@ -1028,6 +1028,19 @@
         "againstPct": 0.05
       },
       {
+        "id": "envolvente-",
+        "name": "Envolvente bajista",
+        "dir": -1,
+        "used": true,
+        "n": 20,
+        "upPct": 25,
+        "movePct": -0.1652,
+        "favN": 7,
+        "favPct": -0.2614,
+        "againstN": 4,
+        "againstPct": -0.1443
+      },
+      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
@@ -1041,28 +1054,15 @@
         "againstPct": 0.0184
       },
       {
-        "id": "envolvente-",
-        "name": "Envolvente bajista",
-        "dir": -1,
-        "used": true,
-        "n": 19,
-        "upPct": 26,
-        "movePct": -0.1503,
-        "favN": 7,
-        "favPct": -0.2614,
-        "againstN": 3,
-        "againstPct": -0.0428
-      },
-      {
         "id": "fuera-",
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
         "used": false,
-        "n": 18,
-        "upPct": 67,
-        "movePct": 0.2117,
-        "favN": 4,
-        "favPct": 0.2033,
+        "n": 19,
+        "upPct": 63,
+        "movePct": 0.1752,
+        "favN": 5,
+        "favPct": 0.0663,
         "againstN": 1,
         "againstPct": -0.3077
       },
@@ -1171,6 +1171,19 @@
         "againstPct": -0.1055
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 9,
+        "upPct": 44,
+        "movePct": 0.0584,
+        "favN": 5,
+        "favPct": 0.0528,
+        "againstN": 1,
+        "againstPct": 0.5013
+      },
+      {
         "id": "pinzas-",
         "name": "Pinzas de techo",
         "dir": -1,
@@ -1182,19 +1195,6 @@
         "favPct": 0.1474,
         "againstN": 2,
         "againstPct": 0.0783
-      },
-      {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 8,
-        "upPct": 38,
-        "movePct": 0.0411,
-        "favN": 4,
-        "favPct": 0.0166,
-        "againstN": 1,
-        "againstPct": 0.5013
       },
       {
         "id": "invertido+",
@@ -3782,6 +3782,30 @@
     },
     {
       "time": "2026-12-31T13:27:52.064Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:32:52.229Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:37:52.293Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:42:52.344Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:47:52.449Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:52:52.559Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T13:57:52.799Z",
       "equity": 99.5244
     }
   ],
