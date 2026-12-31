@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T00:01:21.816Z",
+    "updatedAt": "2026-12-31T00:31:21.079Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.01,
-    "cash": 99,
-    "pnlUsd": -0.99,
-    "pnlPct": -0.99,
-    "todayPnlUsd": 0.0097,
+    "current": 99.12,
+    "cash": 99.12,
+    "pnlUsd": -0.88,
+    "pnlPct": -0.88,
+    "todayPnlUsd": 0.1171,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -77,59 +77,66 @@
     "bookAgainst": 19,
     "orders": 23,
     "missed": 6,
-    "closedTrades": 16,
-    "wins": 4,
-    "fees": 0.3536,
-    "gross": -0.6485,
-    "winPct": 25
+    "closedTrades": 17,
+    "wins": 5,
+    "fees": 0.3602,
+    "gross": -0.5183,
+    "winPct": 29
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 49962.3,
-      "spreadPct": 0.005604,
-      "imbalance": 0.16,
+      "price": 50708.35,
+      "spreadPct": 0.040041,
+      "imbalance": -0.24,
       "flow": 0.06
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1595.58,
-      "spreadPct": 0.001253,
-      "imbalance": -0.08,
-      "flow": 0.51
+      "price": 1617.46,
+      "spreadPct": 0.007419,
+      "imbalance": -0.12,
+      "flow": 0.22
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.42,
-      "spreadPct": 0.033107,
-      "imbalance": 0.13,
-      "flow": 0.6
+      "price": 60.974999999999994,
+      "spreadPct": 0.016402,
+      "imbalance": 0.14,
+      "flow": -0.92
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [
+  "positions": [],
+  "trades": [
     {
       "id": "scp-55",
       "coin": "SOL",
+      "pair": "SOL/USDT",
       "dir": 1,
+      "side": "alza",
       "patterns": [
         "Marubozu alcista"
       ],
+      "openTime": "2026-12-30T23:51:06.536Z",
+      "time": "2026-12-31T00:22:31.536Z",
+      "timeMs": 1798676551536,
+      "holdMinutes": 31.4,
       "entry": 60.39,
-      "price": 60.42,
-      "take": 60.6311,
-      "stop": 60.2293,
+      "exit": 60.63107142857143,
       "notional": 32.61,
-      "openedAt": "2026-12-30T23:51:06.536Z",
-      "until": "2026-12-31T00:51:06.536Z",
-      "pnl": 0.0097
-    }
-  ],
-  "trades": [
+      "imbalance": 0.4792,
+      "flow": 0.2775,
+      "pnlGross": 0.130179,
+      "fees": 0.01307,
+      "pnlNet": 0.117108,
+      "pnlPct": 0.3591,
+      "reason": "objetivo"
+    },
     {
       "id": "scp-52",
       "coin": "BTC",
@@ -518,6 +525,15 @@
   ],
   "events": [
     {
+      "id": "sc-57",
+      "time": "2026-12-31T00:22:31.536Z",
+      "timeMs": 1798676551536,
+      "type": "cerrar",
+      "coin": "SOL",
+      "pnl": 0.117108,
+      "detail": "SOL a la alza: sale por objetivo a 60,63 tras 31,4 min (+0,1171 $ con comisiones)."
+    },
+    {
       "id": "sc-56",
       "time": "2026-12-30T23:51:06.536Z",
       "timeMs": 1798674666536,
@@ -801,12 +817,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 235,
-    "movePct": -0.0289,
-    "favN": 68,
-    "favPct": 0.0426,
-    "againstN": 40,
-    "againstPct": 0.0262,
+    "n": 240,
+    "movePct": -0.0299,
+    "favN": 69,
+    "favPct": 0.0429,
+    "againstN": 43,
+    "againstPct": 0.0202,
     "patterns": [
       {
         "id": "cinturon+",
@@ -978,6 +994,19 @@
         "againstPct": -0.1459
       },
       {
+        "id": "marubozu+",
+        "name": "Marubozu alcista",
+        "dir": 1,
+        "used": true,
+        "n": 7,
+        "upPct": 86,
+        "movePct": 0.1595,
+        "favN": 4,
+        "favPct": 0.3702,
+        "againstN": 1,
+        "againstPct": 0.0715
+      },
+      {
         "id": "penetrante+",
         "name": "Línea penetrante",
         "dir": 1,
@@ -1030,17 +1059,30 @@
         "againstPct": 0.0507
       },
       {
-        "id": "marubozu+",
-        "name": "Marubozu alcista",
-        "dir": 1,
-        "used": true,
+        "id": "libelula-",
+        "name": "Doji lápida",
+        "dir": -1,
+        "used": false,
         "n": 5,
-        "upPct": 80,
-        "movePct": 0.1958,
-        "favN": 3,
-        "favPct": 0.4715,
-        "againstN": 0,
-        "againstPct": null
+        "upPct": 60,
+        "movePct": 0.0041,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 3,
+        "againstPct": 0.252
+      },
+      {
+        "id": "martillo-",
+        "name": "Hombre colgado",
+        "dir": -1,
+        "used": false,
+        "n": 5,
+        "upPct": 40,
+        "movePct": 0.0743,
+        "favN": 1,
+        "favPct": 0.4987,
+        "againstN": 3,
+        "againstPct": -0.0277
       },
       {
         "id": "gancho+",
@@ -1067,32 +1109,6 @@
         "favPct": null,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "libelula-",
-        "name": "Doji lápida",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 75,
-        "movePct": 0.077,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 3,
-        "againstPct": 0.252
-      },
-      {
-        "id": "martillo-",
-        "name": "Hombre colgado",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 50,
-        "movePct": 0.1259,
-        "favN": 1,
-        "favPct": 0.4987,
-        "againstN": 2,
-        "againstPct": 0.0247
       },
       {
         "id": "sandwich+",
@@ -1186,6 +1202,19 @@
         "againstPct": null
       },
       {
+        "id": "penetrante-",
+        "name": "Nube oscura",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 50,
+        "movePct": -0.0332,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 2,
+        "againstPct": -0.0332
+      },
+      {
         "id": "marubozu-",
         "name": "Marubozu bajista",
         "dir": -1,
@@ -1249,19 +1278,6 @@
         "favPct": null,
         "againstN": 1,
         "againstPct": 0.567
-      },
-      {
-        "id": "penetrante-",
-        "name": "Nube oscura",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.0498,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.0498
       },
       {
         "id": "tresLineas-",
@@ -2954,7 +2970,31 @@
     },
     {
       "time": "2026-12-30T23:57:12.054Z",
-      "equity": 99.0141
+      "equity": 99.033
+    },
+    {
+      "time": "2026-12-31T00:02:12.108Z",
+      "equity": 99.0006
+    },
+    {
+      "time": "2026-12-31T00:07:12.167Z",
+      "equity": 98.9736
+    },
+    {
+      "time": "2026-12-31T00:12:13.154Z",
+      "equity": 99.033
+    },
+    {
+      "time": "2026-12-31T00:17:13.185Z",
+      "equity": 99.0924
+    },
+    {
+      "time": "2026-12-31T00:22:13.286Z",
+      "equity": 99.1215
+    },
+    {
+      "time": "2026-12-31T00:27:13.436Z",
+      "equity": 99.1215
     }
   ],
   "feed": "websocket"
