@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T08:32:16.453Z",
+    "updatedAt": "2026-12-31T09:02:14.126Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 80,
-    "noRoom": 27,
+    "signals": 81,
+    "noRoom": 28,
     "bookAgainst": 23,
     "orders": 28,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 51124.05,
+      "price": 50985.05,
       "spreadPct": 0.000196,
-      "imbalance": -0.36,
-      "flow": -0.28
+      "imbalance": 0.18,
+      "flow": -0.25
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1640.6550000000002,
-      "spreadPct": 0.00061,
-      "imbalance": -0.37,
-      "flow": -0.74
+      "price": 1635.34,
+      "spreadPct": 0.001223,
+      "imbalance": -0.01,
+      "flow": -0.36
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.955,
-      "spreadPct": 0.016407,
-      "imbalance": 0.02,
-      "flow": -0.77
+      "price": 60.745000000000005,
+      "spreadPct": 0.016464,
+      "imbalance": 0.14,
+      "flow": -0.44
     }
   ],
   "waiting": [],
@@ -940,25 +940,25 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 306,
-    "movePct": -0.0104,
+    "n": 311,
+    "movePct": -0.0115,
     "favN": 81,
     "favPct": 0.0582,
-    "againstN": 62,
-    "againstPct": 0.0066,
+    "againstN": 64,
+    "againstPct": 0.0075,
     "patterns": [
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 30,
+        "n": 32,
         "upPct": 53,
-        "movePct": 0.0502,
+        "movePct": 0.0425,
         "favN": 4,
         "favPct": -0.0306,
-        "againstN": 5,
-        "againstPct": 0.067
+        "againstN": 6,
+        "againstPct": 0.0613
       },
       {
         "id": "cinturon-",
@@ -1017,13 +1017,13 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 16,
-        "upPct": 44,
-        "movePct": -0.0276,
+        "n": 17,
+        "upPct": 47,
+        "movePct": -0.024,
         "favN": 4,
         "favPct": -0.1289,
-        "againstN": 3,
-        "againstPct": 0.0137
+        "againstN": 4,
+        "againstPct": 0.0184
       },
       {
         "id": "fuera+",
@@ -1063,6 +1063,19 @@
         "favPct": -0.0766,
         "againstN": 4,
         "againstPct": 0.1193
+      },
+      {
+        "id": "soldados-",
+        "name": "Tres cuervos negros",
+        "dir": -1,
+        "used": false,
+        "n": 10,
+        "upPct": 40,
+        "movePct": -0.0934,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": -0.177
       },
       {
         "id": "martillo+",
@@ -1117,19 +1130,6 @@
         "againstPct": 0.0783
       },
       {
-        "id": "soldados-",
-        "name": "Tres cuervos negros",
-        "dir": -1,
-        "used": false,
-        "n": 9,
-        "upPct": 44,
-        "movePct": -0.0866,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": -0.177
-      },
-      {
         "id": "marubozu+",
         "name": "Marubozu alcista",
         "dir": 1,
@@ -1143,6 +1143,19 @@
         "againstPct": 0.0715
       },
       {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 8,
+        "upPct": 38,
+        "movePct": 0.0625,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": -0.0433
+      },
+      {
         "id": "pinzas+",
         "name": "Pinzas de suelo",
         "dir": 1,
@@ -1154,19 +1167,6 @@
         "favPct": -0.0021,
         "againstN": 1,
         "againstPct": 0.5013
-      },
-      {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
-        "used": false,
-        "n": 7,
-        "upPct": 43,
-        "movePct": 0.0923,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": -0.0433
       },
       {
         "id": "harami+",
@@ -3501,6 +3501,30 @@
     },
     {
       "time": "2026-12-31T08:27:39.450Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:32:39.638Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:37:39.745Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:42:40.746Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:47:40.945Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:52:41.096Z",
+      "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T08:57:41.253Z",
       "equity": 99.6249
     }
   ],
