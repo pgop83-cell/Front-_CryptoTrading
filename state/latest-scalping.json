@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T22:06:43.295Z",
+    "updatedAt": "2026-12-31T22:36:43.120Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.3,
-    "cash": 99.3,
-    "pnlUsd": -0.7,
-    "pnlPct": -0.7,
-    "todayPnlUsd": 0.2944,
+    "current": 99.06,
+    "cash": 99.09,
+    "pnlUsd": -0.94,
+    "pnlPct": -0.94,
+    "todayPnlUsd": 0.0557,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -72,47 +72,128 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 98,
-    "noRoom": 36,
+    "signals": 103,
+    "noRoom": 37,
     "bookAgainst": 29,
-    "orders": 31,
+    "orders": 35,
     "missed": 8,
-    "closedTrades": 23,
+    "closedTrades": 25,
     "wins": 8,
-    "fees": 0.4702,
-    "gross": -0.231,
-    "winPct": 35
+    "fees": 0.5349,
+    "gross": -0.377,
+    "winPct": 32
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 49493.05,
-      "spreadPct": 0.00788,
-      "imbalance": -0.16,
-      "flow": 0.95
+      "price": 49546.05,
+      "spreadPct": 0.000605,
+      "imbalance": 0.59,
+      "flow": 0.75
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1601.0549999999998,
-      "spreadPct": 0.000625,
-      "imbalance": 0.24,
-      "flow": 0.85
+      "price": 1605.245,
+      "spreadPct": 0.000623,
+      "imbalance": -0.05,
+      "flow": -0.76
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.015,
-      "spreadPct": 0.016664,
-      "imbalance": -0.04,
-      "flow": 0.56
+      "price": 60.295,
+      "spreadPct": 0.016586,
+      "imbalance": 0.04,
+      "flow": 0.86
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-84",
+      "coin": "ETH",
+      "dir": -1,
+      "patterns": [
+        "Estrella de la tarde"
+      ],
+      "entry": 1604.25,
+      "price": 1605.245,
+      "take": 1599.0718,
+      "stop": 1607.7021,
+      "notional": 32.09,
+      "openedAt": "2026-12-31T22:30:08.272Z",
+      "until": "2026-12-31T23:30:08.272Z",
+      "pnl": -0.0263
+    },
+    {
+      "id": "scp-86",
+      "coin": "SOL",
+      "dir": -1,
+      "patterns": [
+        "Envolvente bajista"
+      ],
+      "entry": 60.28,
+      "price": 60.295,
+      "take": 60.0507,
+      "stop": 60.4329,
+      "notional": 32.55,
+      "openedAt": "2026-12-31T22:31:10.054Z",
+      "until": "2026-12-31T23:31:10.054Z",
+      "pnl": -0.0146
+    }
+  ],
   "trades": [
+    {
+      "id": "scp-78",
+      "coin": "SOL",
+      "pair": "SOL/USDT",
+      "dir": 1,
+      "side": "alza",
+      "patterns": [
+        "Marubozu alcista"
+      ],
+      "openTime": "2026-12-31T22:20:33.059Z",
+      "time": "2026-12-31T22:22:21.775Z",
+      "timeMs": 1798755741775,
+      "holdMinutes": 1.8,
+      "entry": 60.43,
+      "exit": 60.28,
+      "notional": 32.63,
+      "imbalance": 0.1908,
+      "flow": 1,
+      "pnlGross": -0.081,
+      "fees": 0.026057,
+      "pnlNet": -0.107057,
+      "pnlPct": -0.3281,
+      "reason": "stop"
+    },
+    {
+      "id": "scp-79",
+      "coin": "ETH",
+      "pair": "ETH/USDT",
+      "dir": 1,
+      "side": "alza",
+      "patterns": [
+        "Marubozu alcista"
+      ],
+      "openTime": "2026-12-31T22:20:15.591Z",
+      "time": "2026-12-31T22:22:08.612Z",
+      "timeMs": 1798755728612,
+      "holdMinutes": 1.9,
+      "entry": 1610,
+      "exit": 1606.7499999999998,
+      "notional": 32.2,
+      "imbalance": 0.1971,
+      "flow": 0.8872,
+      "pnlGross": -0.065,
+      "fees": 0.025721,
+      "pnlNet": -0.090721,
+      "pnlPct": -0.2817,
+      "reason": "stop"
+    },
     {
       "id": "scp-75",
       "coin": "BTC",
@@ -669,6 +750,56 @@
   ],
   "events": [
     {
+      "id": "sc-87",
+      "time": "2026-12-31T22:31:10.054Z",
+      "timeMs": 1798756270054,
+      "type": "abrir",
+      "coin": "SOL",
+      "detail": "SOL a la baja a 60,28 con 32,55 $: Envolvente bajista. Objetivo 60,05, stop 60,43."
+    },
+    {
+      "id": "sc-85",
+      "time": "2026-12-31T22:30:08.272Z",
+      "timeMs": 1798756208272,
+      "type": "abrir",
+      "coin": "ETH",
+      "detail": "ETH a la baja a 1604,25 con 32,09 $: Estrella de la tarde. Objetivo 1599,07, stop 1607,70."
+    },
+    {
+      "id": "sc-83",
+      "time": "2026-12-31T22:22:21.775Z",
+      "timeMs": 1798755741775,
+      "type": "cerrar",
+      "coin": "SOL",
+      "pnl": -0.107057,
+      "detail": "SOL a la alza: sale por stop a 60,28 tras 1,8 min (−0,1071 $ con comisiones)."
+    },
+    {
+      "id": "sc-82",
+      "time": "2026-12-31T22:22:08.612Z",
+      "timeMs": 1798755728612,
+      "type": "cerrar",
+      "coin": "ETH",
+      "pnl": -0.090721,
+      "detail": "ETH a la alza: sale por stop a 1606,75 tras 1,9 min (−0,0907 $ con comisiones)."
+    },
+    {
+      "id": "sc-81",
+      "time": "2026-12-31T22:20:33.059Z",
+      "timeMs": 1798755633059,
+      "type": "abrir",
+      "coin": "SOL",
+      "detail": "SOL a la alza a 60,43 con 32,63 $: Marubozu alcista. Objetivo 60,64, stop 60,29."
+    },
+    {
+      "id": "sc-80",
+      "time": "2026-12-31T22:20:15.591Z",
+      "timeMs": 1798755615591,
+      "type": "abrir",
+      "coin": "ETH",
+      "detail": "ETH a la alza a 1610,00 con 32,20 $: Marubozu alcista. Objetivo 1614,87, stop 1606,76."
+    },
+    {
       "id": "sc-77",
       "time": "2026-12-31T18:00:06.870Z",
       "timeMs": 1798740006870,
@@ -1063,10 +1194,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 388,
-    "movePct": -0.0425,
-    "favN": 115,
-    "favPct": -0.0229,
+    "n": 398,
+    "movePct": -0.0348,
+    "favN": 121,
+    "favPct": -0.0076,
     "againstN": 79,
     "againstPct": 0.0062,
     "patterns": [
@@ -1136,6 +1267,19 @@
         "againstPct": -0.3077
       },
       {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 21,
+        "upPct": 62,
+        "movePct": 0.0179,
+        "favN": 10,
+        "favPct": -0.002,
+        "againstN": 4,
+        "againstPct": 0.1193
+      },
+      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
@@ -1147,19 +1291,6 @@
         "favPct": -0.08,
         "againstN": 4,
         "againstPct": 0.0184
-      },
-      {
-        "id": "hikkake+",
-        "name": "Hikkake alcista",
-        "dir": 1,
-        "used": false,
-        "n": 19,
-        "upPct": 58,
-        "movePct": -0.0212,
-        "favN": 8,
-        "favPct": -0.0999,
-        "againstN": 4,
-        "againstPct": 0.1193
       },
       {
         "id": "fuera+",
@@ -1175,6 +1306,19 @@
         "againstPct": -0.1003
       },
       {
+        "id": "marubozu+",
+        "name": "Marubozu alcista",
+        "dir": 1,
+        "used": true,
+        "n": 16,
+        "upPct": 69,
+        "movePct": 0.1596,
+        "favN": 9,
+        "favPct": 0.2637,
+        "againstN": 3,
+        "againstPct": -0.0706
+      },
+      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -1188,6 +1332,19 @@
         "againstPct": -0.1427
       },
       {
+        "id": "gancho+",
+        "name": "Gancho J alcista",
+        "dir": 1,
+        "used": false,
+        "n": 15,
+        "upPct": 60,
+        "movePct": 0.1227,
+        "favN": 5,
+        "favPct": 0.0998,
+        "againstN": 1,
+        "againstPct": -0.2825
+      },
+      {
         "id": "martillo+",
         "name": "Martillo",
         "dir": 1,
@@ -1199,19 +1356,6 @@
         "favPct": -0.0267,
         "againstN": 2,
         "againstPct": -0.1055
-      },
-      {
-        "id": "marubozu+",
-        "name": "Marubozu alcista",
-        "dir": 1,
-        "used": true,
-        "n": 13,
-        "upPct": 77,
-        "movePct": 0.1982,
-        "favN": 7,
-        "favPct": 0.3163,
-        "againstN": 3,
-        "againstPct": -0.0706
       },
       {
         "id": "harami-",
@@ -1251,19 +1395,6 @@
         "favPct": -0.0609,
         "againstN": 1,
         "againstPct": 0.5013
-      },
-      {
-        "id": "gancho+",
-        "name": "Gancho J alcista",
-        "dir": 1,
-        "used": false,
-        "n": 11,
-        "upPct": 45,
-        "movePct": 0.0412,
-        "favN": 3,
-        "favPct": -0.0934,
-        "againstN": 1,
-        "againstPct": -0.2825
       },
       {
         "id": "invertido+",
@@ -1546,6 +1677,19 @@
         "n": 1,
         "upPct": 100,
         "movePct": 0.0247,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "metodos+",
+        "name": "Tres métodos alcistas",
+        "dir": 1,
+        "used": false,
+        "n": 1,
+        "upPct": 100,
+        "movePct": 0.4965,
         "favN": 0,
         "favPct": null,
         "againstN": 0,
@@ -4277,6 +4421,30 @@
     {
       "time": "2026-12-31T22:03:19.040Z",
       "equity": 99.2988
+    },
+    {
+      "time": "2026-12-31T22:08:19.951Z",
+      "equity": 99.2988
+    },
+    {
+      "time": "2026-12-31T22:13:20.054Z",
+      "equity": 99.2988
+    },
+    {
+      "time": "2026-12-31T22:18:20.932Z",
+      "equity": 99.101
+    },
+    {
+      "time": "2026-12-31T22:23:21.771Z",
+      "equity": 99.101
+    },
+    {
+      "time": "2026-12-31T22:28:22.675Z",
+      "equity": 99.0059
+    },
+    {
+      "time": "2026-12-31T22:33:22.772Z",
+      "equity": 99.0601
     }
   ],
   "feed": "websocket"
