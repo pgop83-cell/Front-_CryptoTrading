@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T17:02:23.078Z",
+    "updatedAt": "2026-12-31T17:33:46.147Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.29,
+    "current": 99.34,
     "cash": 99.33,
-    "pnlUsd": -0.71,
-    "pnlPct": -0.71,
-    "todayPnlUsd": 0.2868,
+    "pnlUsd": -0.66,
+    "pnlPct": -0.66,
+    "todayPnlUsd": 0.3368,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49081.55,
-      "spreadPct": 0.012022,
-      "imbalance": -0.39,
-      "flow": -0.75
+      "price": 49164.95,
+      "spreadPct": 0.000203,
+      "imbalance": 0.05,
+      "flow": 0.76
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1584.205,
-      "spreadPct": 0.000631,
-      "imbalance": 0.16,
-      "flow": 0.27
+      "price": 1582.625,
+      "spreadPct": 0.000632,
+      "imbalance": 0.04,
+      "flow": 0.82
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.285,
-      "spreadPct": 0.016869,
-      "imbalance": -0.1,
-      "flow": -1
+      "price": 59.364999999999995,
+      "spreadPct": 0.016846,
+      "imbalance": 0.02,
+      "flow": 1
     }
   ],
   "waiting": [],
@@ -120,13 +120,13 @@
         "Envolvente alcista"
       ],
       "entry": 49149.4,
-      "price": 49081.55,
+      "price": 49164.95,
       "take": 49523.425,
       "stop": 48900.05,
       "notional": 29.49,
       "openedAt": "2026-12-31T17:00:06.289Z",
       "until": "2026-12-31T18:00:06.289Z",
-      "pnl": -0.0466
+      "pnl": 0.0034
     }
   ],
   "trades": [
@@ -1047,8 +1047,8 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 366,
-    "movePct": -0.0429,
+    "n": 368,
+    "movePct": -0.0435,
     "favN": 107,
     "favPct": -0.0228,
     "againstN": 75,
@@ -1107,6 +1107,19 @@
         "againstPct": -0.0364
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 20,
+        "upPct": 45,
+        "movePct": -0.0245,
+        "favN": 6,
+        "favPct": -0.08,
+        "againstN": 4,
+        "againstPct": 0.0184
+      },
+      {
         "id": "fuera-",
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
@@ -1118,19 +1131,6 @@
         "favPct": 0.0663,
         "againstN": 1,
         "againstPct": -0.3077
-      },
-      {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 19,
-        "upPct": 47,
-        "movePct": -0.0196,
-        "favN": 6,
-        "favPct": -0.08,
-        "againstN": 4,
-        "againstPct": 0.0184
       },
       {
         "id": "fuera+",
@@ -1185,6 +1185,19 @@
         "againstPct": -0.177
       },
       {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 11,
+        "upPct": 36,
+        "movePct": -0.0686,
+        "favN": 5,
+        "favPct": -0.0895,
+        "againstN": 2,
+        "againstPct": -0.1055
+      },
+      {
         "id": "pinzas+",
         "name": "Pinzas de suelo",
         "dir": 1,
@@ -1222,19 +1235,6 @@
         "favPct": 0.3163,
         "againstN": 1,
         "againstPct": 0.0715
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 10,
-        "upPct": 40,
-        "movePct": -0.0559,
-        "favN": 5,
-        "favPct": -0.0895,
-        "againstN": 2,
-        "againstPct": -0.1055
       },
       {
         "id": "invertido+",
@@ -4016,7 +4016,35 @@
     },
     {
       "time": "2026-12-31T16:57:59.267Z",
-      "equity": 99.2912
+      "equity": 99.2744
+    },
+    {
+      "time": "2026-12-31T17:02:59.361Z",
+      "equity": 99.276
+    },
+    {
+      "time": "2026-12-31T17:07:59.491Z",
+      "equity": 99.2607
+    },
+    {
+      "time": "2026-12-31T17:12:59.553Z",
+      "equity": 99.3303
+    },
+    {
+      "time": "2026-12-31T17:17:59.610Z",
+      "equity": 99.3713
+    },
+    {
+      "time": "2026-12-31T17:22:59.748Z",
+      "equity": 99.3959
+    },
+    {
+      "time": "2026-12-31T17:27:59.803Z",
+      "equity": 99.325
+    },
+    {
+      "time": "2026-12-31T17:32:59.810Z",
+      "equity": 99.3413
     }
   ],
   "feed": "websocket"
