@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T11:32:18.555Z",
+    "updatedAt": "2026-12-31T12:02:17.290Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 83,
-    "noRoom": 29,
+    "signals": 85,
+    "noRoom": 31,
     "bookAgainst": 23,
     "orders": 29,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 51062.25,
+      "price": 50980.350000000006,
       "spreadPct": 0.000196,
-      "imbalance": 0.55,
-      "flow": 0.84
+      "imbalance": -0.2,
+      "flow": 0.27
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1639.3249999999998,
+      "price": 1638.455,
       "spreadPct": 0.00061,
-      "imbalance": -0.21,
-      "flow": -0.01
+      "imbalance": -0.32,
+      "flow": -0.17
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 61.125,
-      "spreadPct": 0.049092,
-      "imbalance": 0.61,
-      "flow": 0.96
+      "price": 61.385000000000005,
+      "spreadPct": 0.016292,
+      "imbalance": 0.35,
+      "flow": -0.99
     }
   ],
   "waiting": [],
@@ -981,12 +981,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 325,
-    "movePct": -0.012,
-    "favN": 89,
-    "favPct": 0.0507,
-    "againstN": 65,
-    "againstPct": 0.0099,
+    "n": 332,
+    "movePct": -0.0118,
+    "favN": 92,
+    "favPct": 0.051,
+    "againstN": 68,
+    "againstPct": 0.0015,
     "patterns": [
       {
         "id": "cinturon+",
@@ -1097,13 +1097,26 @@
         "name": "Tres soldados blancos",
         "dir": 1,
         "used": false,
-        "n": 12,
-        "upPct": 50,
-        "movePct": -0.0289,
+        "n": 13,
+        "upPct": 54,
+        "movePct": -0.0002,
         "favN": 4,
         "favPct": 0.0015,
         "againstN": 1,
         "againstPct": -0.1185
+      },
+      {
+        "id": "marubozu+",
+        "name": "Marubozu alcista",
+        "dir": 1,
+        "used": true,
+        "n": 11,
+        "upPct": 91,
+        "movePct": 0.2601,
+        "favN": 7,
+        "favPct": 0.3163,
+        "againstN": 1,
+        "againstPct": 0.0715
       },
       {
         "id": "gancho+",
@@ -1117,6 +1130,19 @@
         "favPct": 0.0086,
         "againstN": 1,
         "againstPct": -0.2825
+      },
+      {
+        "id": "harami-",
+        "name": "Harami bajista",
+        "dir": -1,
+        "used": false,
+        "n": 10,
+        "upPct": 60,
+        "movePct": -0.0983,
+        "favN": 3,
+        "favPct": 0.4108,
+        "againstN": 2,
+        "againstPct": 0.0016
       },
       {
         "id": "soldados-",
@@ -1145,19 +1171,6 @@
         "againstPct": -0.1055
       },
       {
-        "id": "harami-",
-        "name": "Harami bajista",
-        "dir": -1,
-        "used": false,
-        "n": 9,
-        "upPct": 67,
-        "movePct": -0.104,
-        "favN": 3,
-        "favPct": 0.4108,
-        "againstN": 1,
-        "againstPct": 0.0507
-      },
-      {
         "id": "pinzas-",
         "name": "Pinzas de techo",
         "dir": -1,
@@ -1169,19 +1182,6 @@
         "favPct": 0.1474,
         "againstN": 2,
         "againstPct": 0.0783
-      },
-      {
-        "id": "marubozu+",
-        "name": "Marubozu alcista",
-        "dir": 1,
-        "used": true,
-        "n": 9,
-        "upPct": 89,
-        "movePct": 0.2924,
-        "favN": 5,
-        "favPct": 0.3971,
-        "againstN": 1,
-        "againstPct": 0.0715
       },
       {
         "id": "pinzas+",
@@ -1275,6 +1275,32 @@
         "againstPct": null
       },
       {
+        "id": "penetrante-",
+        "name": "Nube oscura",
+        "dir": -1,
+        "used": false,
+        "n": 5,
+        "upPct": 20,
+        "movePct": -0.3859,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 4,
+        "againstPct": -0.4256
+      },
+      {
+        "id": "invertido-",
+        "name": "Estrella fugaz",
+        "dir": -1,
+        "used": false,
+        "n": 4,
+        "upPct": 25,
+        "movePct": -0.528,
+        "favN": 1,
+        "favPct": -0.0462,
+        "againstN": 1,
+        "againstPct": 0.2351
+      },
+      {
         "id": "dentro+",
         "name": "Tres velas dentro, al alza",
         "dir": 1,
@@ -1286,19 +1312,6 @@
         "favPct": 0.4728,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "penetrante-",
-        "name": "Nube oscura",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 25,
-        "movePct": -0.3799,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 3,
-        "againstPct": -0.4309
       },
       {
         "id": "libelula+",
@@ -1338,19 +1351,6 @@
         "favPct": -0.2613,
         "againstN": 1,
         "againstPct": -0.0904
-      },
-      {
-        "id": "invertido-",
-        "name": "Estrella fugaz",
-        "dir": -1,
-        "used": false,
-        "n": 3,
-        "upPct": 33,
-        "movePct": -0.6887,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": 0.2351
       },
       {
         "id": "estrella+",
@@ -1405,6 +1405,19 @@
         "againstPct": null
       },
       {
+        "id": "estrellaDoji-",
+        "name": "Estrella doji de la tarde",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 0,
+        "movePct": -0.2383,
+        "favN": 1,
+        "favPct": -0.3908,
+        "againstN": 1,
+        "againstPct": -0.0857
+      },
+      {
         "id": "minimos+",
         "name": "Cierres iguales abajo",
         "dir": 1,
@@ -1453,19 +1466,6 @@
         "movePct": 0.0247,
         "favN": 0,
         "favPct": null,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
-        "id": "estrellaDoji-",
-        "name": "Estrella doji de la tarde",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 0,
-        "movePct": -0.3908,
-        "favN": 1,
-        "favPct": -0.3908,
         "againstN": 0,
         "againstPct": null
       }
@@ -3686,6 +3686,30 @@
     },
     {
       "time": "2026-12-31T11:27:47.234Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:32:47.828Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:37:48.506Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:42:48.624Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:47:48.874Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:52:49.006Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T11:57:49.255Z",
       "equity": 99.5244
     }
   ],
