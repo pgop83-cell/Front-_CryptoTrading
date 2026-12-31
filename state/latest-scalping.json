@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T09:32:14.051Z",
+    "updatedAt": "2026-12-31T10:02:18.098Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.62,
+    "current": 99.61,
     "cash": 99.62,
-    "pnlUsd": -0.38,
-    "pnlPct": -0.38,
-    "todayPnlUsd": 0.6205,
+    "pnlUsd": -0.39,
+    "pnlPct": -0.39,
+    "todayPnlUsd": 0.6017,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -72,14 +72,14 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 81,
-    "noRoom": 28,
+    "signals": 83,
+    "noRoom": 29,
     "bookAgainst": 23,
-    "orders": 28,
+    "orders": 29,
     "missed": 8,
     "closedTrades": 20,
     "wins": 8,
-    "fees": 0.3986,
+    "fees": 0.4047,
     "gross": 0.0235,
     "winPct": 40
   },
@@ -87,31 +87,48 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 50807.45,
+      "price": 50850.05,
       "spreadPct": 0.000197,
-      "imbalance": 0.03,
-      "flow": 0.73
+      "imbalance": -0.46,
+      "flow": 0.17
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1630.525,
+      "price": 1632.5949999999998,
       "spreadPct": 0.000613,
-      "imbalance": -0.23,
-      "flow": 0.1
+      "imbalance": -0.44,
+      "flow": -0.12
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.405,
-      "spreadPct": 0.016556,
-      "imbalance": -0.21,
-      "flow": -0.32
+      "price": 60.675,
+      "spreadPct": 0.016483,
+      "imbalance": 0.23,
+      "flow": 0.73
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-69",
+      "coin": "BTC",
+      "dir": 1,
+      "patterns": [
+        "Envolvente alcista"
+      ],
+      "entry": 50871.2,
+      "price": 50850.05,
+      "take": 51033.6929,
+      "stop": 50762.8714,
+      "notional": 30.52,
+      "openedAt": "2026-12-31T09:35:09.334Z",
+      "until": "2026-12-31T10:35:09.334Z",
+      "pnl": -0.0188
+    }
+  ],
   "trades": [
     {
       "id": "scp-65",
@@ -597,6 +614,14 @@
   ],
   "events": [
     {
+      "id": "sc-70",
+      "time": "2026-12-31T09:35:09.334Z",
+      "timeMs": 1798709709334,
+      "type": "abrir",
+      "coin": "BTC",
+      "detail": "BTC a la alza a 50871,20 con 30,52 $: Envolvente alcista. Objetivo 51033,69, stop 50762,87."
+    },
+    {
       "id": "sc-67",
       "time": "2026-12-31T07:29:29.164Z",
       "timeMs": 1798702169164,
@@ -940,10 +965,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 313,
-    "movePct": -0.0136,
-    "favN": 83,
-    "favPct": 0.0489,
+    "n": 320,
+    "movePct": -0.0123,
+    "favN": 88,
+    "favPct": 0.0487,
     "againstN": 64,
     "againstPct": 0.0075,
     "patterns": [
@@ -987,6 +1012,19 @@
         "againstPct": 0.0385
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 19,
+        "upPct": 47,
+        "movePct": -0.0196,
+        "favN": 6,
+        "favPct": -0.08,
+        "againstN": 4,
+        "againstPct": 0.0184
+      },
+      {
         "id": "envolvente-",
         "name": "Envolvente bajista",
         "dir": -1,
@@ -1013,28 +1051,15 @@
         "againstPct": -0.3077
       },
       {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 17,
-        "upPct": 47,
-        "movePct": -0.024,
-        "favN": 4,
-        "favPct": -0.1289,
-        "againstN": 4,
-        "againstPct": 0.0184
-      },
-      {
         "id": "fuera+",
         "name": "Tres velas fuera, al alza",
         "dir": 1,
         "used": false,
-        "n": 13,
-        "upPct": 46,
-        "movePct": -0.0354,
-        "favN": 1,
-        "favPct": -0.1859,
+        "n": 15,
+        "upPct": 53,
+        "movePct": -0.0229,
+        "favN": 3,
+        "favPct": -0.023,
         "againstN": 3,
         "againstPct": -0.1003
       },
@@ -1143,6 +1168,19 @@
         "againstPct": 0.0715
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 8,
+        "upPct": 38,
+        "movePct": 0.0411,
+        "favN": 4,
+        "favPct": 0.0166,
+        "againstN": 1,
+        "againstPct": 0.5013
+      },
+      {
         "id": "invertido+",
         "name": "Martillo invertido",
         "dir": 1,
@@ -1156,17 +1194,17 @@
         "againstPct": -0.0433
       },
       {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 7,
-        "upPct": 29,
-        "movePct": 0.0365,
-        "favN": 3,
-        "favPct": -0.0021,
-        "againstN": 1,
-        "againstPct": 0.5013
+        "id": "gancho-",
+        "name": "Gancho J bajista",
+        "dir": -1,
+        "used": false,
+        "n": 8,
+        "upPct": 38,
+        "movePct": -0.098,
+        "favN": 4,
+        "favPct": 0.0107,
+        "againstN": 2,
+        "againstPct": -0.1459
       },
       {
         "id": "harami+",
@@ -1180,19 +1218,6 @@
         "favPct": 0.4821,
         "againstN": 1,
         "againstPct": 0.4372
-      },
-      {
-        "id": "gancho-",
-        "name": "Gancho J bajista",
-        "dir": -1,
-        "used": false,
-        "n": 7,
-        "upPct": 43,
-        "movePct": -0.1048,
-        "favN": 4,
-        "favPct": 0.0107,
-        "againstN": 2,
-        "againstPct": -0.1459
       },
       {
         "id": "libelula-",
@@ -1230,6 +1255,19 @@
         "movePct": 0.2116,
         "favN": 3,
         "favPct": 0.2042,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
+        "id": "dentro+",
+        "name": "Tres velas dentro, al alza",
+        "dir": 1,
+        "used": false,
+        "n": 4,
+        "upPct": 75,
+        "movePct": 0.1772,
+        "favN": 1,
+        "favPct": 0.4728,
         "againstN": 0,
         "againstPct": null
       },
@@ -1297,19 +1335,6 @@
         "favPct": null,
         "againstN": 1,
         "againstPct": 0.2351
-      },
-      {
-        "id": "dentro+",
-        "name": "Tres velas dentro, al alza",
-        "dir": 1,
-        "used": false,
-        "n": 3,
-        "upPct": 67,
-        "movePct": 0.1922,
-        "favN": 1,
-        "favPct": 0.4728,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "estrella+",
@@ -3550,6 +3575,30 @@
     {
       "time": "2026-12-31T09:27:41.965Z",
       "equity": 99.6249
+    },
+    {
+      "time": "2026-12-31T09:32:42.265Z",
+      "equity": 99.6348
+    },
+    {
+      "time": "2026-12-31T09:37:42.409Z",
+      "equity": 99.5941
+    },
+    {
+      "time": "2026-12-31T09:42:42.564Z",
+      "equity": 99.597
+    },
+    {
+      "time": "2026-12-31T09:47:42.744Z",
+      "equity": 99.6415
+    },
+    {
+      "time": "2026-12-31T09:52:42.799Z",
+      "equity": 99.6361
+    },
+    {
+      "time": "2026-12-31T09:57:43.049Z",
+      "equity": 99.6061
     }
   ],
   "feed": "websocket"
