@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T15:32:24.188Z",
+    "updatedAt": "2026-12-31T16:02:22.255Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 50333.4,
-      "spreadPct": 0.011921,
-      "imbalance": 0.3,
-      "flow": -0.45
+      "price": 49642.5,
+      "spreadPct": 0.013296,
+      "imbalance": 0.05,
+      "flow": 0.34
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1628.205,
-      "spreadPct": 0.000614,
-      "imbalance": 0.25,
-      "flow": 0.64
+      "price": 1608.55,
+      "spreadPct": 0.001243,
+      "imbalance": -0.06,
+      "flow": -0.43
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.730000000000004,
-      "spreadPct": 0.032938,
-      "imbalance": -0.23,
-      "flow": -0.83
+      "price": 59.78,
+      "spreadPct": 0.033462,
+      "imbalance": -0.02,
+      "flow": -0.09
     }
   ],
   "waiting": [],
@@ -981,21 +981,21 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 350,
-    "movePct": -0.0216,
-    "favN": 99,
-    "favPct": 0.0261,
-    "againstN": 74,
-    "againstPct": 0.0106,
+    "n": 357,
+    "movePct": -0.0329,
+    "favN": 102,
+    "favPct": 0.0078,
+    "againstN": 75,
+    "againstPct": 0.0131,
     "patterns": [
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 33,
-        "upPct": 55,
-        "movePct": 0.0485,
+        "n": 34,
+        "upPct": 53,
+        "movePct": 0.0217,
         "favN": 5,
         "favPct": 0.0236,
         "againstN": 6,
@@ -1071,11 +1071,11 @@
         "name": "Tres velas fuera, al alza",
         "dir": 1,
         "used": false,
-        "n": 16,
-        "upPct": 56,
-        "movePct": -0.0112,
-        "favN": 3,
-        "favPct": -0.023,
+        "n": 17,
+        "upPct": 53,
+        "movePct": -0.0423,
+        "favN": 4,
+        "favPct": -0.1522,
         "againstN": 3,
         "againstPct": -0.1003
       },
@@ -1145,6 +1145,32 @@
         "againstPct": 0.0715
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 10,
+        "upPct": 40,
+        "movePct": -0.0338,
+        "favN": 5,
+        "favPct": 0.0528,
+        "againstN": 1,
+        "againstPct": 0.5013
+      },
+      {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 10,
+        "upPct": 40,
+        "movePct": 0.0267,
+        "favN": 1,
+        "favPct": -0.4318,
+        "againstN": 2,
+        "againstPct": 0.0779
+      },
+      {
         "id": "gancho+",
         "name": "Gancho J alcista",
         "dir": 1,
@@ -1171,19 +1197,6 @@
         "againstPct": -0.1055
       },
       {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 9,
-        "upPct": 44,
-        "movePct": 0.0584,
-        "favN": 5,
-        "favPct": 0.0528,
-        "againstN": 1,
-        "againstPct": 0.5013
-      },
-      {
         "id": "pinzas-",
         "name": "Pinzas de techo",
         "dir": -1,
@@ -1195,19 +1208,6 @@
         "favPct": 0.1474,
         "againstN": 2,
         "againstPct": 0.0783
-      },
-      {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
-        "used": false,
-        "n": 8,
-        "upPct": 38,
-        "movePct": 0.0625,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": -0.0433
       },
       {
         "id": "gancho-",
@@ -1236,6 +1236,19 @@
         "againstPct": 0.0203
       },
       {
+        "id": "penetrante+",
+        "name": "Línea penetrante",
+        "dir": 1,
+        "used": true,
+        "n": 7,
+        "upPct": 57,
+        "movePct": 0.0579,
+        "favN": 3,
+        "favPct": 0.2042,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "harami+",
         "name": "Harami alcista",
         "dir": 1,
@@ -1260,19 +1273,6 @@
         "favPct": null,
         "againstN": 3,
         "againstPct": 0.252
-      },
-      {
-        "id": "penetrante+",
-        "name": "Línea penetrante",
-        "dir": 1,
-        "used": true,
-        "n": 6,
-        "upPct": 67,
-        "movePct": 0.2116,
-        "favN": 3,
-        "favPct": 0.2042,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "invertido-",
@@ -1340,6 +1340,19 @@
         "againstPct": null
       },
       {
+        "id": "minimos+",
+        "name": "Cierres iguales abajo",
+        "dir": 1,
+        "used": false,
+        "n": 3,
+        "upPct": 67,
+        "movePct": -0.2211,
+        "favN": 3,
+        "favPct": -0.2211,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "minimos-",
         "name": "Cierres iguales arriba",
         "dir": -1,
@@ -1377,19 +1390,6 @@
         "favPct": 0.3175,
         "againstN": 1,
         "againstPct": 0.1989
-      },
-      {
-        "id": "minimos+",
-        "name": "Cierres iguales abajo",
-        "dir": 1,
-        "used": false,
-        "n": 2,
-        "upPct": 100,
-        "movePct": 0.0745,
-        "favN": 2,
-        "favPct": 0.0745,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "dentro-",
@@ -3878,6 +3878,30 @@
     },
     {
       "time": "2026-12-31T15:27:55.249Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:32:55.428Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:37:55.579Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:42:55.770Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:47:55.974Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:52:56.937Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:57:57.105Z",
       "equity": 99.5244
     }
   ],
