@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T16:32:24.058Z",
+    "updatedAt": "2026-12-31T17:02:23.078Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.34,
-    "cash": 99.34,
-    "pnlUsd": -0.66,
-    "pnlPct": -0.66,
-    "todayPnlUsd": 0.3334,
+    "current": 99.29,
+    "cash": 99.33,
+    "pnlUsd": -0.71,
+    "pnlPct": -0.71,
+    "todayPnlUsd": 0.2868,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -72,14 +72,14 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 93,
+    "signals": 96,
     "noRoom": 34,
-    "bookAgainst": 27,
-    "orders": 30,
+    "bookAgainst": 29,
+    "orders": 31,
     "missed": 8,
     "closedTrades": 22,
     "wins": 8,
-    "fees": 0.4466,
+    "fees": 0.4525,
     "gross": -0.2155,
     "winPct": 36
   },
@@ -87,31 +87,48 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49359.5,
-      "spreadPct": 0.025936,
-      "imbalance": 0.3,
-      "flow": 0.6
+      "price": 49081.55,
+      "spreadPct": 0.012022,
+      "imbalance": -0.39,
+      "flow": -0.75
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1590.465,
-      "spreadPct": 0.018235,
-      "imbalance": -0.01,
-      "flow": 0.93
+      "price": 1584.205,
+      "spreadPct": 0.000631,
+      "imbalance": 0.16,
+      "flow": 0.27
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.325,
-      "spreadPct": 0.016858,
-      "imbalance": -0.06,
-      "flow": 0.56
+      "price": 59.285,
+      "spreadPct": 0.016869,
+      "imbalance": -0.1,
+      "flow": -1
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-75",
+      "coin": "BTC",
+      "dir": 1,
+      "patterns": [
+        "Envolvente alcista"
+      ],
+      "entry": 49149.4,
+      "price": 49081.55,
+      "take": 49523.425,
+      "stop": 48900.05,
+      "notional": 29.49,
+      "openedAt": "2026-12-31T17:00:06.289Z",
+      "until": "2026-12-31T18:00:06.289Z",
+      "pnl": -0.0466
+    }
+  ],
   "trades": [
     {
       "id": "scp-72",
@@ -645,6 +662,14 @@
   ],
   "events": [
     {
+      "id": "sc-76",
+      "time": "2026-12-31T17:00:06.289Z",
+      "timeMs": 1798736406289,
+      "type": "abrir",
+      "coin": "BTC",
+      "detail": "BTC a la alza a 49149,40 con 29,49 $: Envolvente alcista. Objetivo 49523,43, stop 48900,05."
+    },
+    {
       "id": "sc-74",
       "time": "2026-12-31T16:28:46.760Z",
       "timeMs": 1798734526760,
@@ -1022,8 +1047,8 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 364,
-    "movePct": -0.0418,
+    "n": 366,
+    "movePct": -0.0429,
     "favN": 107,
     "favPct": -0.0228,
     "againstN": 75,
@@ -1264,6 +1289,19 @@
         "againstPct": 0.0783
       },
       {
+        "id": "penetrante+",
+        "name": "Línea penetrante",
+        "dir": 1,
+        "used": true,
+        "n": 8,
+        "upPct": 50,
+        "movePct": -0.0075,
+        "favN": 3,
+        "favPct": 0.2042,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "gancho-",
         "name": "Gancho J bajista",
         "dir": -1,
@@ -1290,19 +1328,6 @@
         "againstPct": 0.0203
       },
       {
-        "id": "penetrante+",
-        "name": "Línea penetrante",
-        "dir": 1,
-        "used": true,
-        "n": 7,
-        "upPct": 57,
-        "movePct": 0.0579,
-        "favN": 3,
-        "favPct": 0.2042,
-        "againstN": 0,
-        "againstPct": null
-      },
-      {
         "id": "libelula-",
         "name": "Doji lápida",
         "dir": -1,
@@ -1314,6 +1339,19 @@
         "favPct": null,
         "againstN": 3,
         "againstPct": 0.252
+      },
+      {
+        "id": "libelula+",
+        "name": "Doji libélula",
+        "dir": 1,
+        "used": true,
+        "n": 6,
+        "upPct": 50,
+        "movePct": -0.2427,
+        "favN": 1,
+        "favPct": 0.0018,
+        "againstN": 2,
+        "againstPct": 0.1974
       },
       {
         "id": "invertido-",
@@ -1340,19 +1378,6 @@
         "favPct": null,
         "againstN": 4,
         "againstPct": -0.4256
-      },
-      {
-        "id": "libelula+",
-        "name": "Doji libélula",
-        "dir": 1,
-        "used": true,
-        "n": 5,
-        "upPct": 60,
-        "movePct": -0.2896,
-        "favN": 1,
-        "favPct": 0.0018,
-        "againstN": 2,
-        "againstPct": 0.1974
       },
       {
         "id": "minimos+",
@@ -3968,6 +3993,30 @@
     {
       "time": "2026-12-31T16:27:58.173Z",
       "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:32:58.360Z",
+      "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:37:58.373Z",
+      "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:42:58.553Z",
+      "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:47:58.828Z",
+      "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:52:59.068Z",
+      "equity": 99.3378
+    },
+    {
+      "time": "2026-12-31T16:57:59.267Z",
+      "equity": 99.2912
     }
   ],
   "feed": "websocket"
