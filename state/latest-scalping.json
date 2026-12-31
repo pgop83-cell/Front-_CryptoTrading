@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T02:02:08.932Z",
+    "updatedAt": "2026-12-31T02:32:07.570Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,11 +72,11 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 68,
+    "signals": 69,
     "noRoom": 21,
     "bookAgainst": 20,
-    "orders": 25,
-    "missed": 6,
+    "orders": 26,
+    "missed": 7,
     "closedTrades": 19,
     "wins": 7,
     "fees": 0.3863,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 50757.25,
-      "spreadPct": 0.002167,
-      "imbalance": -0.32,
-      "flow": -0.8
+      "price": 51005.75,
+      "spreadPct": 0.000196,
+      "imbalance": -0.35,
+      "flow": -0.86
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1639.395,
-      "spreadPct": 0.00061,
-      "imbalance": -0.05,
-      "flow": -0.93
+      "price": 1646.5549999999998,
+      "spreadPct": 0.007896,
+      "imbalance": 0.09,
+      "flow": 0.89
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.974999999999994,
-      "spreadPct": 0.016402,
-      "imbalance": -0.02,
-      "flow": 0.98
+      "price": 61.325,
+      "spreadPct": 0.016308,
+      "imbalance": -0.08,
+      "flow": -0.12
     }
   ],
   "waiting": [],
@@ -899,23 +899,23 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 263,
-    "movePct": -0.0359,
-    "favN": 70,
-    "favPct": 0.0495,
-    "againstN": 48,
-    "againstPct": -0.0308,
+    "n": 268,
+    "movePct": -0.0326,
+    "favN": 73,
+    "favPct": 0.0528,
+    "againstN": 49,
+    "againstPct": -0.0272,
     "patterns": [
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 26,
-        "upPct": 46,
-        "movePct": 0.0209,
-        "favN": 3,
-        "favPct": -0.0844,
+        "n": 27,
+        "upPct": 48,
+        "movePct": 0.025,
+        "favN": 4,
+        "favPct": -0.0306,
         "againstN": 4,
         "againstPct": 0.0341
       },
@@ -963,11 +963,11 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 13,
-        "upPct": 31,
-        "movePct": -0.0632,
-        "favN": 3,
-        "favPct": -0.2155,
+        "n": 14,
+        "upPct": 36,
+        "movePct": -0.0493,
+        "favN": 4,
+        "favPct": -0.1289,
         "againstN": 1,
         "againstPct": -0.2082
       },
@@ -998,6 +998,32 @@
         "againstPct": -0.1185
       },
       {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 11,
+        "upPct": 55,
+        "movePct": 0.0007,
+        "favN": 5,
+        "favPct": -0.0766,
+        "againstN": 3,
+        "againstPct": 0.1423
+      },
+      {
+        "id": "fuera+",
+        "name": "Tres velas fuera, al alza",
+        "dir": 1,
+        "used": false,
+        "n": 9,
+        "upPct": 44,
+        "movePct": -0.0398,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 3,
+        "againstPct": -0.1003
+      },
+      {
         "id": "harami-",
         "name": "Harami bajista",
         "dir": -1,
@@ -1009,19 +1035,6 @@
         "favPct": 0.4108,
         "againstN": 1,
         "againstPct": 0.0507
-      },
-      {
-        "id": "hikkake+",
-        "name": "Hikkake alcista",
-        "dir": 1,
-        "used": false,
-        "n": 9,
-        "upPct": 44,
-        "movePct": -0.0303,
-        "favN": 4,
-        "favPct": -0.1284,
-        "againstN": 2,
-        "againstPct": 0.1389
       },
       {
         "id": "marubozu+",
@@ -1048,19 +1061,6 @@
         "favPct": 0.0454,
         "againstN": 1,
         "againstPct": 0.0842
-      },
-      {
-        "id": "fuera+",
-        "name": "Tres velas fuera, al alza",
-        "dir": 1,
-        "used": false,
-        "n": 8,
-        "upPct": 38,
-        "movePct": -0.0652,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 3,
-        "againstPct": -0.1003
       },
       {
         "id": "gancho+",
@@ -3148,6 +3148,30 @@
     },
     {
       "time": "2026-12-31T01:57:21.087Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:02:21.984Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:07:22.198Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:12:22.407Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:17:22.438Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:22:22.583Z",
+      "equity": 99.5444
+    },
+    {
+      "time": "2026-12-31T02:27:22.727Z",
       "equity": 99.5444
     }
   ],
