@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2026-12-31T15:02:21.469Z",
+    "updatedAt": "2026-12-31T15:32:24.188Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,9 +72,9 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 91,
+    "signals": 92,
     "noRoom": 34,
-    "bookAgainst": 26,
+    "bookAgainst": 27,
     "orders": 29,
     "missed": 8,
     "closedTrades": 21,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 50712.65,
-      "spreadPct": 0.000592,
-      "imbalance": -0.14,
-      "flow": 0.15
+      "price": 50333.4,
+      "spreadPct": 0.011921,
+      "imbalance": 0.3,
+      "flow": -0.45
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1634.065,
-      "spreadPct": 0.000612,
-      "imbalance": -0.12,
-      "flow": -0.7
+      "price": 1628.205,
+      "spreadPct": 0.000614,
+      "imbalance": 0.25,
+      "flow": 0.64
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 61.445,
-      "spreadPct": 0.016276,
-      "imbalance": -0.03,
-      "flow": 0.46
+      "price": 60.730000000000004,
+      "spreadPct": 0.032938,
+      "imbalance": -0.23,
+      "flow": -0.83
     }
   ],
   "waiting": [],
@@ -981,10 +981,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 347,
-    "movePct": -0.0192,
-    "favN": 98,
-    "favPct": 0.0253,
+    "n": 350,
+    "movePct": -0.0216,
+    "favN": 99,
+    "favPct": 0.0261,
     "againstN": 74,
     "againstPct": 0.0106,
     "patterns": [
@@ -1041,6 +1041,19 @@
         "againstPct": -0.0364
       },
       {
+        "id": "fuera-",
+        "name": "Tres velas fuera, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 20,
+        "upPct": 65,
+        "movePct": 0.1761,
+        "favN": 5,
+        "favPct": 0.0663,
+        "againstN": 1,
+        "againstPct": -0.3077
+      },
+      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
@@ -1052,19 +1065,6 @@
         "favPct": -0.08,
         "againstN": 4,
         "againstPct": 0.0184
-      },
-      {
-        "id": "fuera-",
-        "name": "Tres velas fuera, a la baja",
-        "dir": -1,
-        "used": false,
-        "n": 19,
-        "upPct": 63,
-        "movePct": 0.1752,
-        "favN": 5,
-        "favPct": 0.0663,
-        "againstN": 1,
-        "againstPct": -0.3077
       },
       {
         "id": "fuera+",
@@ -1301,6 +1301,19 @@
         "againstPct": -0.4256
       },
       {
+        "id": "libelula+",
+        "name": "Doji libélula",
+        "dir": 1,
+        "used": true,
+        "n": 5,
+        "upPct": 60,
+        "movePct": -0.2896,
+        "favN": 1,
+        "favPct": 0.0018,
+        "againstN": 2,
+        "againstPct": 0.1974
+      },
+      {
         "id": "dentro+",
         "name": "Tres velas dentro, al alza",
         "dir": 1,
@@ -1312,19 +1325,6 @@
         "favPct": 0.4728,
         "againstN": 0,
         "againstPct": null
-      },
-      {
-        "id": "libelula+",
-        "name": "Doji libélula",
-        "dir": 1,
-        "used": true,
-        "n": 4,
-        "upPct": 75,
-        "movePct": -0.0574,
-        "favN": 1,
-        "favPct": 0.0018,
-        "againstN": 2,
-        "againstPct": 0.1974
       },
       {
         "id": "sandwich+",
@@ -1379,6 +1379,19 @@
         "againstPct": 0.1989
       },
       {
+        "id": "minimos+",
+        "name": "Cierres iguales abajo",
+        "dir": 1,
+        "used": false,
+        "n": 2,
+        "upPct": 100,
+        "movePct": 0.0745,
+        "favN": 2,
+        "favPct": 0.0745,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "dentro-",
         "name": "Tres velas dentro, a la baja",
         "dir": -1,
@@ -1416,19 +1429,6 @@
         "favPct": -0.3908,
         "againstN": 1,
         "againstPct": -0.0857
-      },
-      {
-        "id": "minimos+",
-        "name": "Cierres iguales abajo",
-        "dir": 1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.0478,
-        "favN": 1,
-        "favPct": 0.0478,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "tresLineas+",
@@ -3854,6 +3854,30 @@
     },
     {
       "time": "2026-12-31T14:57:54.584Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:02:54.726Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:07:54.740Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:12:54.927Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:17:55.039Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:22:55.055Z",
+      "equity": 99.5244
+    },
+    {
+      "time": "2026-12-31T15:27:55.249Z",
       "equity": 99.5244
     }
   ],
