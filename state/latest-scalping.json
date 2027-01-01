@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T13:06:56.722Z",
+    "updatedAt": "2027-01-01T13:37:00.230Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49433.149999999994,
+      "price": 49546.850000000006,
       "spreadPct": 0.000202,
-      "imbalance": 0.37,
-      "flow": 0.49
+      "imbalance": 0.57,
+      "flow": 0.16
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1617.7849999999999,
-      "spreadPct": 0.000618,
-      "imbalance": 0.66,
-      "flow": -0.21
+      "price": 1623.0749999999998,
+      "spreadPct": 0.000616,
+      "imbalance": -0.51,
+      "flow": 0.44
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.875,
-      "spreadPct": 0.016428,
-      "imbalance": 0.14,
-      "flow": -0.37
+      "price": 61.004999999999995,
+      "spreadPct": 0.016393,
+      "imbalance": -0.13,
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -1268,13 +1268,26 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 560,
-    "movePct": -0.0239,
-    "favN": 173,
-    "favPct": -0.0152,
+    "n": 564,
+    "movePct": -0.0222,
+    "favN": 174,
+    "favPct": -0.0138,
     "againstN": 127,
     "againstPct": 0.0246,
     "patterns": [
+      {
+        "id": "cinturon+",
+        "name": "Cinturón alcista",
+        "dir": 1,
+        "used": true,
+        "n": 48,
+        "upPct": 58,
+        "movePct": 0.0422,
+        "favN": 8,
+        "favPct": 0.0582,
+        "againstN": 12,
+        "againstPct": 0.0552
+      },
       {
         "id": "cinturon-",
         "name": "Cinturón bajista",
@@ -1287,19 +1300,6 @@
         "favPct": -0.196,
         "againstN": 10,
         "againstPct": -0.0596
-      },
-      {
-        "id": "cinturon+",
-        "name": "Cinturón alcista",
-        "dir": 1,
-        "used": true,
-        "n": 45,
-        "upPct": 56,
-        "movePct": 0.0253,
-        "favN": 7,
-        "favPct": 0.0321,
-        "againstN": 12,
-        "againstPct": 0.0552
       },
       {
         "id": "hikkake-",
@@ -1406,6 +1406,19 @@
         "againstPct": 0.0986
       },
       {
+        "id": "martillo-",
+        "name": "Hombre colgado",
+        "dir": -1,
+        "used": false,
+        "n": 19,
+        "upPct": 58,
+        "movePct": 0.0451,
+        "favN": 4,
+        "favPct": 0.1738,
+        "againstN": 7,
+        "againstPct": 0.0429
+      },
+      {
         "id": "martillo+",
         "name": "Martillo",
         "dir": 1,
@@ -1430,19 +1443,6 @@
         "favPct": -0.091,
         "againstN": 2,
         "againstPct": 0.3436
-      },
-      {
-        "id": "martillo-",
-        "name": "Hombre colgado",
-        "dir": -1,
-        "used": false,
-        "n": 18,
-        "upPct": 61,
-        "movePct": 0.0494,
-        "favN": 4,
-        "favPct": 0.1738,
-        "againstN": 7,
-        "againstPct": 0.0429
       },
       {
         "id": "harami-",
@@ -5240,6 +5240,30 @@
     },
     {
       "time": "2027-01-01T13:04:40.683Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:09:40.912Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:14:41.175Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:19:41.475Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:24:41.680Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:29:41.861Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T13:34:42.238Z",
       "equity": 99.1715
     }
   ],
