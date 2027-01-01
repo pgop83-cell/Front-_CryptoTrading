@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T15:07:01.748Z",
+    "updatedAt": "2027-01-01T15:37:02.997Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 99.2,
-    "cash": 99.17,
-    "pnlUsd": -0.8,
-    "pnlPct": -0.8,
-    "todayPnlUsd": 0.0875,
+    "current": 99.27,
+    "cash": 99.27,
+    "pnlUsd": -0.73,
+    "pnlPct": -0.73,
+    "todayPnlUsd": 0.1609,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -77,59 +77,66 @@
     "bookAgainst": 33,
     "orders": 37,
     "missed": 8,
-    "closedTrades": 28,
-    "wins": 10,
-    "fees": 0.5922,
-    "gross": -0.2421,
-    "winPct": 36
+    "closedTrades": 29,
+    "wins": 11,
+    "fees": 0.5981,
+    "gross": -0.1299,
+    "winPct": 38
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 49005.05,
+      "price": 48929.95,
       "spreadPct": 0.000204,
-      "imbalance": 0.36,
-      "flow": 0.97
+      "imbalance": -0.31,
+      "flow": 0.12
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1610.4250000000002,
-      "spreadPct": 0.000621,
-      "imbalance": -0.55,
-      "flow": 0.29
+      "price": 1615.6149999999998,
+      "spreadPct": 0.000619,
+      "imbalance": 0.31,
+      "flow": 0.55
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.465,
-      "spreadPct": 0.01654,
-      "imbalance": -0.15,
-      "flow": -0.19
+      "price": 60.55,
+      "spreadPct": 0.033036,
+      "imbalance": -0.11,
+      "flow": 1
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [
+  "positions": [],
+  "trades": [
     {
       "id": "scp-93",
       "coin": "BTC",
+      "pair": "BTC/USDT",
       "dir": 1,
+      "side": "alza",
       "patterns": [
         "Cinturón alcista"
       ],
+      "openTime": "2027-01-01T14:45:06.221Z",
+      "time": "2027-01-01T15:20:14.692Z",
+      "timeMs": 1798816814692,
+      "holdMinutes": 35.1,
       "entry": 48950,
-      "price": 49005.05,
-      "take": 49137.1143,
-      "stop": 48825.2571,
+      "exit": 49137.114285714284,
       "notional": 29.37,
-      "openedAt": "2027-01-01T14:45:06.221Z",
-      "until": "2027-01-01T15:45:06.221Z",
-      "pnl": 0.0272
-    }
-  ],
-  "trades": [
+      "imbalance": 0.2554,
+      "flow": 0.0983,
+      "pnlGross": 0.112269,
+      "fees": 0.01177,
+      "pnlNet": 0.100498,
+      "pnlPct": 0.3422,
+      "reason": "objetivo"
+    },
     {
       "id": "scp-90",
       "coin": "ETH",
@@ -806,6 +813,15 @@
   ],
   "events": [
     {
+      "id": "sc-95",
+      "time": "2027-01-01T15:20:14.692Z",
+      "timeMs": 1798816814692,
+      "type": "cerrar",
+      "coin": "BTC",
+      "pnl": 0.100498,
+      "detail": "BTC a la alza: sale por objetivo a 49137,11 tras 35,1 min (+0,1005 $ con comisiones)."
+    },
+    {
       "id": "sc-94",
       "time": "2027-01-01T14:45:06.221Z",
       "timeMs": 1798814706221,
@@ -1293,10 +1309,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 576,
-    "movePct": -0.0229,
-    "favN": 179,
-    "favPct": -0.0095,
+    "n": 581,
+    "movePct": -0.0212,
+    "favN": 180,
+    "favPct": -0.0087,
     "againstN": 129,
     "againstPct": 0.0155,
     "patterns": [
@@ -1305,11 +1321,11 @@
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 51,
-        "upPct": 57,
-        "movePct": 0.046,
-        "favN": 8,
-        "favPct": 0.0582,
+        "n": 53,
+        "upPct": 58,
+        "movePct": 0.0529,
+        "favN": 9,
+        "favPct": 0.0678,
         "againstN": 13,
         "againstPct": 0.049
       },
@@ -1383,9 +1399,9 @@
         "name": "Hikkake alcista",
         "dir": 1,
         "used": false,
-        "n": 29,
-        "upPct": 59,
-        "movePct": 0.0065,
+        "n": 30,
+        "upPct": 60,
+        "movePct": 0.0167,
         "favN": 11,
         "favPct": 0,
         "againstN": 7,
@@ -1483,6 +1499,19 @@
         "againstPct": 0.3436
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 16,
+        "upPct": 31,
+        "movePct": -0.0882,
+        "favN": 9,
+        "favPct": -0.0655,
+        "againstN": 2,
+        "againstPct": 0.2355
+      },
+      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -1494,19 +1523,6 @@
         "favPct": 0.0015,
         "againstN": 2,
         "againstPct": -0.1427
-      },
-      {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 15,
-        "upPct": 33,
-        "movePct": -0.0815,
-        "favN": 9,
-        "favPct": -0.0655,
-        "againstN": 2,
-        "againstPct": 0.2355
       },
       {
         "id": "pinzas-",
@@ -1565,9 +1581,9 @@
         "name": "Línea penetrante",
         "dir": 1,
         "used": true,
-        "n": 11,
-        "upPct": 55,
-        "movePct": -0.0082,
+        "n": 12,
+        "upPct": 58,
+        "movePct": 0.0168,
         "favN": 3,
         "favPct": 0.2042,
         "againstN": 2,
@@ -5361,7 +5377,31 @@
     },
     {
       "time": "2027-01-01T15:04:46.664Z",
-      "equity": 99.1987
+      "equity": 99.237
+    },
+    {
+      "time": "2027-01-01T15:09:46.981Z",
+      "equity": 99.1978
+    },
+    {
+      "time": "2027-01-01T15:14:47.243Z",
+      "equity": 99.2405
+    },
+    {
+      "time": "2027-01-01T15:19:47.408Z",
+      "equity": 99.272
+    },
+    {
+      "time": "2027-01-01T15:24:47.545Z",
+      "equity": 99.272
+    },
+    {
+      "time": "2027-01-01T15:29:47.828Z",
+      "equity": 99.272
+    },
+    {
+      "time": "2027-01-01T15:34:48.040Z",
+      "equity": 99.272
     }
   ],
   "feed": "websocket"
