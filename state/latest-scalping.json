@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T04:36:47.810Z",
+    "updatedAt": "2027-01-01T05:06:49.901Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 124,
-    "noRoom": 56,
+    "signals": 127,
+    "noRoom": 59,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,25 +87,25 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49182.350000000006,
+      "price": 49149.95,
       "spreadPct": 0.000203,
-      "imbalance": 0.13,
-      "flow": 0.58
+      "imbalance": -0.42,
+      "flow": 0.28
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1590.1149999999998,
+      "price": 1590.4650000000001,
       "spreadPct": 0.000629,
-      "imbalance": -0.26,
-      "flow": -0.39
+      "imbalance": 0,
+      "flow": -0.15
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.815,
-      "spreadPct": 0.01672,
-      "imbalance": -0.25,
+      "price": 59.974999999999994,
+      "spreadPct": 0.016675,
+      "imbalance": -0.04,
       "flow": 1
     }
   ],
@@ -1268,12 +1268,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 469,
-    "movePct": -0.0238,
-    "favN": 143,
-    "favPct": -0.0074,
-    "againstN": 101,
-    "againstPct": 0.0297,
+    "n": 480,
+    "movePct": -0.0229,
+    "favN": 147,
+    "favPct": -0.0087,
+    "againstN": 105,
+    "againstPct": 0.0321,
     "patterns": [
       {
         "id": "cinturon-",
@@ -1306,13 +1306,13 @@
         "name": "Hikkake bajista",
         "dir": -1,
         "used": false,
-        "n": 30,
-        "upPct": 40,
-        "movePct": -0.1128,
+        "n": 32,
+        "upPct": 44,
+        "movePct": -0.1022,
         "favN": 14,
         "favPct": 0.0125,
-        "againstN": 7,
-        "againstPct": 0.05
+        "againstN": 8,
+        "againstPct": 0.0528
       },
       {
         "id": "envolvente-",
@@ -1384,13 +1384,26 @@
         "name": "Martillo",
         "dir": 1,
         "used": false,
-        "n": 17,
-        "upPct": 41,
-        "movePct": -0.0348,
+        "n": 18,
+        "upPct": 39,
+        "movePct": -0.0338,
         "favN": 8,
         "favPct": -0.0418,
         "againstN": 2,
         "againstPct": -0.1055
+      },
+      {
+        "id": "harami+",
+        "name": "Harami alcista",
+        "dir": 1,
+        "used": false,
+        "n": 17,
+        "upPct": 47,
+        "movePct": 0.0265,
+        "favN": 7,
+        "favPct": -0.118,
+        "againstN": 2,
+        "againstPct": 0.3436
       },
       {
         "id": "marubozu+",
@@ -1419,19 +1432,6 @@
         "againstPct": -0.2825
       },
       {
-        "id": "harami+",
-        "name": "Harami alcista",
-        "dir": 1,
-        "used": false,
-        "n": 16,
-        "upPct": 50,
-        "movePct": 0.0286,
-        "favN": 6,
-        "favPct": -0.1364,
-        "againstN": 2,
-        "againstPct": 0.3436
-      },
-      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -1443,6 +1443,19 @@
         "favPct": 0.0015,
         "againstN": 2,
         "againstPct": -0.1427
+      },
+      {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 13,
+        "upPct": 46,
+        "movePct": 0.0376,
+        "favN": 3,
+        "favPct": -0.1311,
+        "againstN": 3,
+        "againstPct": 0.1132
       },
       {
         "id": "soldados-",
@@ -1484,19 +1497,6 @@
         "againstPct": 0.5013
       },
       {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
-        "used": false,
-        "n": 12,
-        "upPct": 42,
-        "movePct": 0.0255,
-        "favN": 3,
-        "favPct": -0.1311,
-        "againstN": 2,
-        "againstPct": 0.0779
-      },
-      {
         "id": "harami-",
         "name": "Harami bajista",
         "dir": -1,
@@ -1508,6 +1508,32 @@
         "favPct": 0.4108,
         "againstN": 3,
         "againstPct": -0.0149
+      },
+      {
+        "id": "gancho-",
+        "name": "Gancho J bajista",
+        "dir": -1,
+        "used": false,
+        "n": 12,
+        "upPct": 50,
+        "movePct": -0.0604,
+        "favN": 4,
+        "favPct": 0.0107,
+        "againstN": 5,
+        "againstPct": -0.0547
+      },
+      {
+        "id": "penetrante+",
+        "name": "Línea penetrante",
+        "dir": 1,
+        "used": true,
+        "n": 11,
+        "upPct": 55,
+        "movePct": -0.0082,
+        "favN": 3,
+        "favPct": 0.2042,
+        "againstN": 2,
+        "againstPct": 0.0855
       },
       {
         "id": "pinzas-",
@@ -1523,41 +1549,15 @@
         "againstPct": 0.1721
       },
       {
-        "id": "penetrante+",
-        "name": "Línea penetrante",
-        "dir": 1,
-        "used": true,
-        "n": 10,
-        "upPct": 50,
-        "movePct": -0.0127,
-        "favN": 3,
-        "favPct": 0.2042,
-        "againstN": 1,
-        "againstPct": 0.1345
-      },
-      {
-        "id": "gancho-",
-        "name": "Gancho J bajista",
-        "dir": -1,
-        "used": false,
-        "n": 10,
-        "upPct": 40,
-        "movePct": -0.0838,
-        "favN": 4,
-        "favPct": 0.0107,
-        "againstN": 4,
-        "againstPct": -0.0865
-      },
-      {
         "id": "libelula+",
         "name": "Doji libélula",
         "dir": 1,
         "used": true,
-        "n": 8,
-        "upPct": 38,
-        "movePct": -0.2255,
-        "favN": 1,
-        "favPct": 0.0018,
+        "n": 10,
+        "upPct": 30,
+        "movePct": -0.1925,
+        "favN": 3,
+        "favPct": -0.0396,
         "againstN": 3,
         "againstPct": 0.035
       },
@@ -1627,6 +1627,19 @@
         "againstPct": 0.2535
       },
       {
+        "id": "marubozu-",
+        "name": "Marubozu bajista",
+        "dir": -1,
+        "used": false,
+        "n": 5,
+        "upPct": 20,
+        "movePct": -0.0231,
+        "favN": 2,
+        "favPct": -0.1166,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "minimos+",
         "name": "Cierres iguales abajo",
         "dir": 1,
@@ -1664,19 +1677,6 @@
         "favPct": 0.3175,
         "againstN": 2,
         "againstPct": 0.133
-      },
-      {
-        "id": "marubozu-",
-        "name": "Marubozu bajista",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 25,
-        "movePct": -0.0038,
-        "favN": 1,
-        "favPct": -0.1329,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "sandwich+",
@@ -4832,6 +4832,30 @@
     },
     {
       "time": "2027-01-01T04:33:57.757Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:38:58.737Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:43:59.743Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:48:59.824Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:53:59.840Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:59:00.773Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:04:01.721Z",
       "equity": 99.1715
     }
   ],
