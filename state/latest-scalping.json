@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T05:06:49.901Z",
+    "updatedAt": "2027-01-01T05:36:51.989Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 127,
-    "noRoom": 59,
+    "signals": 130,
+    "noRoom": 62,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49149.95,
+      "price": 49143.05,
       "spreadPct": 0.000203,
-      "imbalance": -0.42,
-      "flow": 0.28
+      "imbalance": -0.61,
+      "flow": 0.41
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1590.4650000000001,
-      "spreadPct": 0.000629,
-      "imbalance": 0,
-      "flow": -0.15
+      "price": 1592.43,
+      "spreadPct": 0.001256,
+      "imbalance": -0.09,
+      "flow": -1
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.974999999999994,
-      "spreadPct": 0.016675,
-      "imbalance": -0.04,
-      "flow": 1
+      "price": 59.855000000000004,
+      "spreadPct": 0.016708,
+      "imbalance": -0.21,
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -1268,38 +1268,38 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 480,
-    "movePct": -0.0229,
-    "favN": 147,
-    "favPct": -0.0087,
-    "againstN": 105,
-    "againstPct": 0.0321,
+    "n": 490,
+    "movePct": -0.0231,
+    "favN": 149,
+    "favPct": -0.0084,
+    "againstN": 112,
+    "againstPct": 0.0266,
     "patterns": [
-      {
-        "id": "cinturon-",
-        "name": "Cinturón bajista",
-        "dir": -1,
-        "used": false,
-        "n": 38,
-        "upPct": 53,
-        "movePct": -0.0672,
-        "favN": 10,
-        "favPct": -0.165,
-        "againstN": 8,
-        "againstPct": -0.0329
-      },
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 37,
-        "upPct": 54,
-        "movePct": 0.0225,
-        "favN": 5,
-        "favPct": 0.0236,
+        "n": 40,
+        "upPct": 53,
+        "movePct": 0.0183,
+        "favN": 6,
+        "favPct": 0.023,
+        "againstN": 10,
+        "againstPct": 0.0447
+      },
+      {
+        "id": "cinturon-",
+        "name": "Cinturón bajista",
+        "dir": -1,
+        "used": false,
+        "n": 39,
+        "upPct": 51,
+        "movePct": -0.0655,
+        "favN": 10,
+        "favPct": -0.165,
         "againstN": 8,
-        "againstPct": 0.0712
+        "againstPct": -0.0329
       },
       {
         "id": "hikkake-",
@@ -1315,6 +1315,19 @@
         "againstPct": 0.0528
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 28,
+        "upPct": 46,
+        "movePct": -0.0295,
+        "favN": 9,
+        "favPct": -0.0435,
+        "againstN": 6,
+        "againstPct": -0.0352
+      },
+      {
         "id": "envolvente-",
         "name": "Envolvente bajista",
         "dir": -1,
@@ -1326,19 +1339,6 @@
         "favPct": -0.1465,
         "againstN": 7,
         "againstPct": 0.0694
-      },
-      {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 27,
-        "upPct": 48,
-        "movePct": -0.0295,
-        "favN": 9,
-        "favPct": -0.0435,
-        "againstN": 5,
-        "againstPct": -0.0362
       },
       {
         "id": "fuera-",
@@ -1358,26 +1358,26 @@
         "name": "Hikkake alcista",
         "dir": 1,
         "used": false,
-        "n": 23,
-        "upPct": 61,
-        "movePct": 0.0177,
-        "favN": 10,
-        "favPct": -0.002,
-        "againstN": 5,
-        "againstPct": 0.0828
+        "n": 25,
+        "upPct": 60,
+        "movePct": 0.0134,
+        "favN": 11,
+        "favPct": 0,
+        "againstN": 6,
+        "againstPct": 0.0536
       },
       {
         "id": "fuera+",
         "name": "Tres velas fuera, al alza",
         "dir": 1,
         "used": false,
-        "n": 19,
-        "upPct": 47,
-        "movePct": -0.0441,
+        "n": 20,
+        "upPct": 45,
+        "movePct": -0.0465,
         "favN": 4,
         "favPct": -0.1522,
-        "againstN": 3,
-        "againstPct": -0.1003
+        "againstN": 4,
+        "againstPct": -0.0983
       },
       {
         "id": "martillo+",
@@ -1445,6 +1445,19 @@
         "againstPct": -0.1427
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 13,
+        "upPct": 31,
+        "movePct": -0.0806,
+        "favN": 7,
+        "favPct": -0.0594,
+        "againstN": 2,
+        "againstPct": 0.2355
+      },
+      {
         "id": "invertido+",
         "name": "Martillo invertido",
         "dir": 1,
@@ -1482,19 +1495,6 @@
         "favPct": 0.2015,
         "againstN": 7,
         "againstPct": 0.0429
-      },
-      {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 12,
-        "upPct": 33,
-        "movePct": -0.0848,
-        "favN": 7,
-        "favPct": -0.0594,
-        "againstN": 1,
-        "againstPct": 0.5013
       },
       {
         "id": "harami-",
@@ -1705,6 +1705,19 @@
         "againstPct": -0.0553
       },
       {
+        "id": "tresLineas-",
+        "name": "Golpe de tres líneas bajista",
+        "dir": -1,
+        "used": false,
+        "n": 2,
+        "upPct": 50,
+        "movePct": 0.0023,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": -0.0201
+      },
+      {
         "id": "estrellaDoji-",
         "name": "Estrella doji de la tarde",
         "dir": -1,
@@ -1742,19 +1755,6 @@
         "favPct": null,
         "againstN": 1,
         "againstPct": 0.567
-      },
-      {
-        "id": "tresLineas-",
-        "name": "Golpe de tres líneas bajista",
-        "dir": -1,
-        "used": false,
-        "n": 1,
-        "upPct": 100,
-        "movePct": 0.0247,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "metodos+",
@@ -4856,6 +4856,30 @@
     },
     {
       "time": "2027-01-01T05:04:01.721Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:09:01.911Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:14:01.992Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:19:02.972Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:24:03.968Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:29:04.951Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T05:34:05.799Z",
       "equity": 99.1715
     }
   ],
