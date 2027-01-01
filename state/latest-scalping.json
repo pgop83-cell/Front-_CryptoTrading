@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T01:06:46.405Z",
+    "updatedAt": "2027-01-01T01:36:48.535Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 110,
-    "noRoom": 42,
+    "signals": 115,
+    "noRoom": 47,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49237.45,
+      "price": 49199.95,
       "spreadPct": 0.000203,
-      "imbalance": 0.14,
-      "flow": -0.05
+      "imbalance": 0.89,
+      "flow": 0.21
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1594.5549999999998,
-      "spreadPct": 0.000627,
-      "imbalance": 0.07,
-      "flow": 0.94
+      "price": 1591.255,
+      "spreadPct": 0.000628,
+      "imbalance": 0.05,
+      "flow": 0.6
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.905,
-      "spreadPct": 0.016694,
-      "imbalance": -0.02,
-      "flow": 1
+      "price": 59.635000000000005,
+      "spreadPct": 0.01677,
+      "imbalance": -0.11,
+      "flow": 0.6
     }
   ],
   "waiting": [],
@@ -1268,12 +1268,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 429,
-    "movePct": -0.0252,
-    "favN": 134,
-    "favPct": -0.0079,
-    "againstN": 87,
-    "againstPct": 0.0328,
+    "n": 434,
+    "movePct": -0.0268,
+    "favN": 136,
+    "favPct": -0.0097,
+    "againstN": 90,
+    "againstPct": 0.026,
     "patterns": [
       {
         "id": "cinturon-",
@@ -1345,13 +1345,13 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 21,
-        "upPct": 48,
-        "movePct": -0.017,
+        "n": 22,
+        "upPct": 45,
+        "movePct": -0.0278,
         "favN": 7,
         "favPct": -0.0495,
-        "againstN": 4,
-        "againstPct": 0.0184
+        "againstN": 5,
+        "againstPct": -0.0362
       },
       {
         "id": "hikkake+",
@@ -1380,6 +1380,19 @@
         "againstPct": -0.1003
       },
       {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 16,
+        "upPct": 44,
+        "movePct": -0.027,
+        "favN": 8,
+        "favPct": -0.0418,
+        "againstN": 2,
+        "againstPct": -0.1055
+      },
+      {
         "id": "marubozu+",
         "name": "Marubozu alcista",
         "dir": 1,
@@ -1391,19 +1404,6 @@
         "favPct": 0.2637,
         "againstN": 3,
         "againstPct": -0.0706
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 15,
-        "upPct": 47,
-        "movePct": -0.019,
-        "favN": 7,
-        "favPct": -0.0267,
-        "againstN": 2,
-        "againstPct": -0.1055
       },
       {
         "id": "soldados+",
@@ -1484,6 +1484,19 @@
         "againstPct": 0.3436
       },
       {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 11,
+        "upPct": 36,
+        "movePct": 0.0132,
+        "favN": 2,
+        "favPct": -0.277,
+        "againstN": 2,
+        "againstPct": 0.0779
+      },
+      {
         "id": "pinzas-",
         "name": "Pinzas de techo",
         "dir": -1,
@@ -1495,19 +1508,6 @@
         "favPct": 0.1038,
         "againstN": 3,
         "againstPct": 0.1721
-      },
-      {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
-        "used": false,
-        "n": 10,
-        "upPct": 40,
-        "movePct": 0.0267,
-        "favN": 1,
-        "favPct": -0.4318,
-        "againstN": 2,
-        "againstPct": 0.0779
       },
       {
         "id": "martillo-",
@@ -1523,6 +1523,19 @@
         "againstPct": 0.0196
       },
       {
+        "id": "gancho-",
+        "name": "Gancho J bajista",
+        "dir": -1,
+        "used": false,
+        "n": 9,
+        "upPct": 44,
+        "movePct": -0.0835,
+        "favN": 4,
+        "favPct": 0.0107,
+        "againstN": 3,
+        "againstPct": -0.0864
+      },
+      {
         "id": "penetrante+",
         "name": "Línea penetrante",
         "dir": 1,
@@ -1536,17 +1549,17 @@
         "againstPct": null
       },
       {
-        "id": "gancho-",
-        "name": "Gancho J bajista",
-        "dir": -1,
-        "used": false,
+        "id": "libelula+",
+        "name": "Doji libélula",
+        "dir": 1,
+        "used": true,
         "n": 8,
         "upPct": 38,
-        "movePct": -0.098,
-        "favN": 4,
-        "favPct": 0.0107,
-        "againstN": 2,
-        "againstPct": -0.1459
+        "movePct": -0.2255,
+        "favN": 1,
+        "favPct": 0.0018,
+        "againstN": 3,
+        "againstPct": 0.035
       },
       {
         "id": "libelula-",
@@ -1560,19 +1573,6 @@
         "favPct": null,
         "againstN": 3,
         "againstPct": 0.252
-      },
-      {
-        "id": "libelula+",
-        "name": "Doji libélula",
-        "dir": 1,
-        "used": true,
-        "n": 7,
-        "upPct": 43,
-        "movePct": -0.2164,
-        "favN": 1,
-        "favPct": 0.0018,
-        "againstN": 2,
-        "againstPct": 0.1974
       },
       {
         "id": "penetrante-",
@@ -4651,6 +4651,30 @@
     },
     {
       "time": "2027-01-01T01:03:36.101Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:08:36.102Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:13:36.125Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:18:36.221Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:23:37.091Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:28:37.214Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:33:38.211Z",
       "equity": 99.1715
     }
   ],
