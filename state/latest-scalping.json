@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T10:06:56.361Z",
+    "updatedAt": "2027-01-01T10:36:53.694Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 142,
-    "noRoom": 74,
+    "signals": 143,
+    "noRoom": 75,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49534.05,
+      "price": 49474.95,
       "spreadPct": 0.000202,
-      "imbalance": -0.26,
-      "flow": -0.46
+      "imbalance": -0.11,
+      "flow": -0.3
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1613.4050000000002,
+      "price": 1613.8649999999998,
       "spreadPct": 0.00062,
-      "imbalance": 0.31,
-      "flow": -0.56
+      "imbalance": 0.07,
+      "flow": -0.77
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.795,
-      "spreadPct": 0.01645,
-      "imbalance": 0.13,
-      "flow": -0.32
+      "price": 60.705,
+      "spreadPct": 0.016474,
+      "imbalance": -0.1,
+      "flow": -0.53
     }
   ],
   "waiting": [],
@@ -1268,13 +1268,26 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 531,
-    "movePct": -0.0208,
-    "favN": 163,
-    "favPct": -0.0103,
-    "againstN": 121,
-    "againstPct": 0.0321,
+    "n": 537,
+    "movePct": -0.0221,
+    "favN": 166,
+    "favPct": -0.0128,
+    "againstN": 122,
+    "againstPct": 0.0296,
     "patterns": [
+      {
+        "id": "cinturon-",
+        "name": "Cinturón bajista",
+        "dir": -1,
+        "used": false,
+        "n": 44,
+        "upPct": 45,
+        "movePct": -0.0716,
+        "favN": 13,
+        "favPct": -0.1666,
+        "againstN": 9,
+        "againstPct": -0.0343
+      },
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
@@ -1287,19 +1300,6 @@
         "favPct": 0.023,
         "againstN": 12,
         "againstPct": 0.0552
-      },
-      {
-        "id": "cinturon-",
-        "name": "Cinturón bajista",
-        "dir": -1,
-        "used": false,
-        "n": 43,
-        "upPct": 47,
-        "movePct": -0.069,
-        "favN": 12,
-        "favPct": -0.1653,
-        "againstN": 9,
-        "againstPct": -0.0343
       },
       {
         "id": "hikkake-",
@@ -1319,9 +1319,9 @@
         "name": "Envolvente bajista",
         "dir": -1,
         "used": true,
-        "n": 29,
-        "upPct": 45,
-        "movePct": -0.065,
+        "n": 30,
+        "upPct": 43,
+        "movePct": -0.0659,
         "favN": 11,
         "favPct": -0.1469,
         "againstN": 7,
@@ -1332,11 +1332,11 @@
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
         "used": false,
-        "n": 29,
-        "upPct": 69,
-        "movePct": 0.1679,
-        "favN": 5,
-        "favPct": 0.0663,
+        "n": 30,
+        "upPct": 67,
+        "movePct": 0.1599,
+        "favN": 6,
+        "favPct": 0.0433,
         "againstN": 6,
         "againstPct": 0.1448
       },
@@ -1432,6 +1432,32 @@
         "againstPct": 0.3436
       },
       {
+        "id": "harami-",
+        "name": "Harami bajista",
+        "dir": -1,
+        "used": false,
+        "n": 16,
+        "upPct": 38,
+        "movePct": -0.1007,
+        "favN": 4,
+        "favPct": 0.2627,
+        "againstN": 5,
+        "againstPct": -0.0696
+      },
+      {
+        "id": "martillo-",
+        "name": "Hombre colgado",
+        "dir": -1,
+        "used": false,
+        "n": 16,
+        "upPct": 69,
+        "movePct": 0.0612,
+        "favN": 4,
+        "favPct": 0.1738,
+        "againstN": 7,
+        "againstPct": 0.0429
+      },
+      {
         "id": "soldados+",
         "name": "Tres soldados blancos",
         "dir": 1,
@@ -1456,32 +1482,6 @@
         "favPct": 0.0452,
         "againstN": 3,
         "againstPct": 0.1721
-      },
-      {
-        "id": "martillo-",
-        "name": "Hombre colgado",
-        "dir": -1,
-        "used": false,
-        "n": 15,
-        "upPct": 73,
-        "movePct": 0.0653,
-        "favN": 4,
-        "favPct": 0.1738,
-        "againstN": 7,
-        "againstPct": 0.0429
-      },
-      {
-        "id": "harami-",
-        "name": "Harami bajista",
-        "dir": -1,
-        "used": false,
-        "n": 14,
-        "upPct": 43,
-        "movePct": -0.082,
-        "favN": 3,
-        "favPct": 0.4108,
-        "againstN": 4,
-        "againstPct": -0.0168
       },
       {
         "id": "soldados-",
@@ -5096,6 +5096,30 @@
     },
     {
       "time": "2027-01-01T10:04:29.432Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:09:30.420Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:14:30.466Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:19:30.495Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:24:30.580Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:29:31.537Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T10:34:31.662Z",
       "equity": 99.1715
     }
   ],
