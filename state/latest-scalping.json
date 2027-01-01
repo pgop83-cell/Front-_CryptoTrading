@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T21:47:51.911Z",
+    "updatedAt": "2027-01-01T22:19:09.795Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 98.99,
-    "cash": 99.02,
-    "pnlUsd": -1.01,
-    "pnlPct": -1.01,
-    "todayPnlUsd": -0.121,
+    "current": 99.42,
+    "cash": 99.01,
+    "pnlUsd": -0.58,
+    "pnlPct": -0.58,
+    "todayPnlUsd": 0.3119,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -72,14 +72,14 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 169,
+    "signals": 172,
     "noRoom": 88,
-    "bookAgainst": 36,
-    "orders": 40,
+    "bookAgainst": 37,
+    "orders": 41,
     "missed": 8,
     "closedTrades": 31,
     "wins": 11,
-    "fees": 0.6537,
+    "fees": 0.6602,
     "gross": -0.3303,
     "winPct": 35
   },
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47591.2,
-      "spreadPct": 0.005463,
-      "imbalance": -0.16,
-      "flow": -0.02
+      "price": 47945.05,
+      "spreadPct": 0.0073,
+      "imbalance": 0.01,
+      "flow": 0.1
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1564.135,
-      "spreadPct": 0.008312,
-      "imbalance": -0.05,
-      "flow": -0.51
+      "price": 1576.025,
+      "spreadPct": 0.013326,
+      "imbalance": -0.19,
+      "flow": -0.23
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.175,
-      "spreadPct": 0.0169,
-      "imbalance": -0.03,
-      "flow": 0.53
+      "price": 59.535,
+      "spreadPct": 0.016798,
+      "imbalance": -0.11,
+      "flow": 0.91
     }
   ],
   "waiting": [],
@@ -120,13 +120,29 @@
         "Doji libélula"
       ],
       "entry": 1565.37,
-      "price": 1564.135,
+      "price": 1576.025,
       "take": 1578.0182,
       "stop": 1556.9379,
       "notional": 32.87,
       "openedAt": "2027-01-01T21:45:50.522Z",
       "until": "2027-01-01T22:45:50.522Z",
-      "pnl": -0.0325
+      "pnl": 0.2172
+    },
+    {
+      "id": "scp-104",
+      "coin": "SOL",
+      "dir": 1,
+      "patterns": [
+        "Envolvente alcista"
+      ],
+      "entry": 59.19,
+      "price": 59.535,
+      "take": 59.6711,
+      "stop": 58.8693,
+      "notional": 32.55,
+      "openedAt": "2027-01-01T21:55:38.037Z",
+      "until": "2027-01-01T22:55:38.037Z",
+      "pnl": 0.1832
     }
   ],
   "trades": [
@@ -878,6 +894,14 @@
   ],
   "events": [
     {
+      "id": "sc-105",
+      "time": "2027-01-01T21:55:38.037Z",
+      "timeMs": 1798840538037,
+      "type": "abrir",
+      "coin": "SOL",
+      "detail": "SOL a la alza a 59,19 con 32,55 $: Envolvente alcista. Objetivo 59,67, stop 58,87."
+    },
+    {
       "id": "sc-103",
       "time": "2027-01-01T21:45:50.522Z",
       "timeMs": 1798839950522,
@@ -1377,26 +1401,17 @@
       "type": "abrir",
       "coin": "ETH",
       "detail": "ETH a la alza a 1534,23 con 32,22 $: Envolvente alcista. Objetivo 1540,81, stop 1529,84."
-    },
-    {
-      "id": "sc-6",
-      "time": "2026-12-29T18:03:47.899Z",
-      "timeMs": 1798567427899,
-      "type": "cerrar",
-      "coin": "BTC",
-      "pnl": -0.090943,
-      "detail": "BTC a la alza: sale por stop a 47936,70 tras 8,5 min (−0,0909 $ con comisiones)."
     }
   ],
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 636,
-    "movePct": -0.0246,
-    "favN": 201,
-    "favPct": -0.0236,
-    "againstN": 138,
-    "againstPct": 0.0096,
+    "n": 647,
+    "movePct": -0.0263,
+    "favN": 203,
+    "favPct": -0.0273,
+    "againstN": 141,
+    "againstPct": 0.0151,
     "patterns": [
       {
         "id": "cinturon+",
@@ -1442,13 +1457,26 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 33,
-        "upPct": 42,
-        "movePct": -0.0483,
+        "n": 36,
+        "upPct": 47,
+        "movePct": -0.0313,
         "favN": 12,
         "favPct": -0.0633,
-        "againstN": 6,
-        "againstPct": -0.0352
+        "againstN": 7,
+        "againstPct": -0.015
+      },
+      {
+        "id": "hikkake+",
+        "name": "Hikkake alcista",
+        "dir": 1,
+        "used": false,
+        "n": 34,
+        "upPct": 62,
+        "movePct": 0.0118,
+        "favN": 13,
+        "favPct": 0.0218,
+        "againstN": 7,
+        "againstPct": 0.0504
       },
       {
         "id": "fuera-",
@@ -1464,19 +1492,6 @@
         "againstPct": 0.1309
       },
       {
-        "id": "hikkake+",
-        "name": "Hikkake alcista",
-        "dir": 1,
-        "used": false,
-        "n": 33,
-        "upPct": 64,
-        "movePct": 0.033,
-        "favN": 13,
-        "favPct": 0.0218,
-        "againstN": 7,
-        "againstPct": 0.0504
-      },
-      {
         "id": "envolvente-",
         "name": "Envolvente bajista",
         "dir": -1,
@@ -1490,6 +1505,19 @@
         "againstPct": 0.0694
       },
       {
+        "id": "fuera+",
+        "name": "Tres velas fuera, al alza",
+        "dir": 1,
+        "used": false,
+        "n": 29,
+        "upPct": 34,
+        "movePct": -0.1186,
+        "favN": 6,
+        "favPct": -0.234,
+        "againstN": 6,
+        "againstPct": -0.1267
+      },
+      {
         "id": "marubozu+",
         "name": "Marubozu alcista",
         "dir": 1,
@@ -1501,19 +1529,6 @@
         "favPct": 0.2129,
         "againstN": 5,
         "againstPct": -0.0049
-      },
-      {
-        "id": "fuera+",
-        "name": "Tres velas fuera, al alza",
-        "dir": 1,
-        "used": false,
-        "n": 24,
-        "upPct": 42,
-        "movePct": -0.0674,
-        "favN": 4,
-        "favPct": -0.1522,
-        "againstN": 6,
-        "againstPct": -0.1267
       },
       {
         "id": "harami+",
@@ -1542,6 +1557,19 @@
         "againstPct": 0.0986
       },
       {
+        "id": "martillo+",
+        "name": "Martillo",
+        "dir": 1,
+        "used": false,
+        "n": 20,
+        "upPct": 40,
+        "movePct": -0.0656,
+        "favN": 8,
+        "favPct": -0.0418,
+        "againstN": 4,
+        "againstPct": -0.2284
+      },
+      {
         "id": "martillo-",
         "name": "Hombre colgado",
         "dir": -1,
@@ -1553,19 +1581,6 @@
         "favPct": 0.1603,
         "againstN": 7,
         "againstPct": 0.0429
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 19,
-        "upPct": 37,
-        "movePct": -0.0899,
-        "favN": 8,
-        "favPct": -0.0418,
-        "againstN": 3,
-        "againstPct": -0.4369
       },
       {
         "id": "harami-",
@@ -1702,13 +1717,13 @@
         "name": "Doji libélula",
         "dir": 1,
         "used": true,
-        "n": 10,
-        "upPct": 30,
-        "movePct": -0.1925,
+        "n": 11,
+        "upPct": 36,
+        "movePct": -0.1483,
         "favN": 3,
         "favPct": -0.0396,
-        "againstN": 3,
-        "againstPct": 0.035
+        "againstN": 4,
+        "againstPct": 0.0995
       },
       {
         "id": "invertido-",
@@ -5779,7 +5794,31 @@
     },
     {
       "time": "2027-01-01T21:45:13.539Z",
-      "equity": 98.9901
+      "equity": 98.9725
+    },
+    {
+      "time": "2027-01-01T21:50:13.971Z",
+      "equity": 99.0718
+    },
+    {
+      "time": "2027-01-01T21:55:14.326Z",
+      "equity": 99.2422
+    },
+    {
+      "time": "2027-01-01T22:00:14.631Z",
+      "equity": 99.1557
+    },
+    {
+      "time": "2027-01-01T22:05:15.040Z",
+      "equity": 99.2003
+    },
+    {
+      "time": "2027-01-01T22:10:15.329Z",
+      "equity": 99.1452
+    },
+    {
+      "time": "2027-01-01T22:15:15.866Z",
+      "equity": 99.423
     }
   ],
   "feed": "websocket"
