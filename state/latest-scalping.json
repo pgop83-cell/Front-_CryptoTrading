@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T03:36:48.851Z",
+    "updatedAt": "2027-01-01T04:06:50.971Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49276.649999999994,
+      "price": 49189.149999999994,
       "spreadPct": 0.000203,
-      "imbalance": 0.64,
-      "flow": 1
+      "imbalance": -0.57,
+      "flow": 0.82
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1593.0749999999998,
-      "spreadPct": 0.000628,
-      "imbalance": 0.39,
-      "flow": 1
+      "price": 1591.6,
+      "spreadPct": 0.001257,
+      "imbalance": -0.4,
+      "flow": 0.36
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.065,
-      "spreadPct": 0.01665,
-      "imbalance": 0.18,
-      "flow": 1
+      "price": 59.97,
+      "spreadPct": 0.033356,
+      "imbalance": -0.11,
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -1268,12 +1268,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 463,
-    "movePct": -0.0237,
+    "n": 467,
+    "movePct": -0.0238,
     "favN": 142,
     "favPct": -0.0078,
-    "againstN": 100,
-    "againstPct": 0.0295,
+    "againstN": 101,
+    "againstPct": 0.0297,
     "patterns": [
       {
         "id": "cinturon-",
@@ -1319,13 +1319,26 @@
         "name": "Envolvente bajista",
         "dir": -1,
         "used": true,
-        "n": 27,
-        "upPct": 44,
-        "movePct": -0.0661,
+        "n": 28,
+        "upPct": 46,
+        "movePct": -0.0619,
         "favN": 10,
         "favPct": -0.1465,
-        "againstN": 6,
-        "againstPct": 0.0722
+        "againstN": 7,
+        "againstPct": 0.0694
+      },
+      {
+        "id": "fuera-",
+        "name": "Tres velas fuera, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 27,
+        "upPct": 67,
+        "movePct": 0.1738,
+        "favN": 5,
+        "favPct": 0.0663,
+        "againstN": 5,
+        "againstPct": 0.1614
       },
       {
         "id": "envolvente+",
@@ -1339,19 +1352,6 @@
         "favPct": -0.0553,
         "againstN": 5,
         "againstPct": -0.0362
-      },
-      {
-        "id": "fuera-",
-        "name": "Tres velas fuera, a la baja",
-        "dir": -1,
-        "used": false,
-        "n": 26,
-        "upPct": 69,
-        "movePct": 0.1816,
-        "favN": 5,
-        "favPct": 0.0663,
-        "againstN": 5,
-        "againstPct": 0.1614
       },
       {
         "id": "hikkake+",
@@ -1406,6 +1406,19 @@
         "againstPct": -0.0706
       },
       {
+        "id": "gancho+",
+        "name": "Gancho J alcista",
+        "dir": 1,
+        "used": false,
+        "n": 16,
+        "upPct": 56,
+        "movePct": 0.1077,
+        "favN": 5,
+        "favPct": 0.0998,
+        "againstN": 1,
+        "againstPct": -0.2825
+      },
+      {
         "id": "harami+",
         "name": "Harami alcista",
         "dir": 1,
@@ -1432,19 +1445,6 @@
         "againstPct": -0.1427
       },
       {
-        "id": "gancho+",
-        "name": "Gancho J alcista",
-        "dir": 1,
-        "used": false,
-        "n": 15,
-        "upPct": 60,
-        "movePct": 0.1227,
-        "favN": 5,
-        "favPct": 0.0998,
-        "againstN": 1,
-        "againstPct": -0.2825
-      },
-      {
         "id": "soldados-",
         "name": "Tres cuervos negros",
         "dir": -1,
@@ -1456,6 +1456,19 @@
         "favPct": null,
         "againstN": 1,
         "againstPct": -0.177
+      },
+      {
+        "id": "martillo-",
+        "name": "Hombre colgado",
+        "dir": -1,
+        "used": false,
+        "n": 13,
+        "upPct": 69,
+        "movePct": 0.0658,
+        "favN": 3,
+        "favPct": 0.2015,
+        "againstN": 7,
+        "againstPct": 0.0429
       },
       {
         "id": "pinzas+",
@@ -1495,19 +1508,6 @@
         "favPct": 0.4108,
         "againstN": 3,
         "againstPct": -0.0149
-      },
-      {
-        "id": "martillo-",
-        "name": "Hombre colgado",
-        "dir": -1,
-        "used": false,
-        "n": 12,
-        "upPct": 75,
-        "movePct": 0.0741,
-        "favN": 3,
-        "favPct": 0.2015,
-        "againstN": 7,
-        "againstPct": 0.0429
       },
       {
         "id": "pinzas-",
@@ -4784,6 +4784,30 @@
     },
     {
       "time": "2027-01-01T03:33:50.752Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T03:38:51.556Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T03:43:51.677Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T03:48:52.685Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T03:53:52.752Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T03:58:52.758Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T04:03:53.757Z",
       "equity": 99.1715
     }
   ],
