@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T12:06:59.311Z",
+    "updatedAt": "2027-01-01T12:36:58.574Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 144,
-    "noRoom": 76,
+    "signals": 145,
+    "noRoom": 77,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49507.95,
+      "price": 49417.95,
       "spreadPct": 0.000202,
-      "imbalance": -0.04,
-      "flow": 0.86
+      "imbalance": 0.28,
+      "flow": -0.01
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1615.005,
+      "price": 1614.565,
       "spreadPct": 0.000619,
-      "imbalance": -0.57,
-      "flow": -1
+      "imbalance": -0.08,
+      "flow": -0.44
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 60.715,
-      "spreadPct": 0.016472,
-      "imbalance": 0.11,
-      "flow": -0.26
+      "price": 60.735,
+      "spreadPct": 0.016466,
+      "imbalance": 0.12,
+      "flow": -1
     }
   ],
   "waiting": [],
@@ -1268,13 +1268,26 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 550,
-    "movePct": -0.0207,
+    "n": 553,
+    "movePct": -0.0206,
     "favN": 170,
     "favPct": -0.009,
     "againstN": 124,
     "againstPct": 0.0304,
     "patterns": [
+      {
+        "id": "cinturon+",
+        "name": "Cinturón alcista",
+        "dir": 1,
+        "used": true,
+        "n": 45,
+        "upPct": 56,
+        "movePct": 0.0253,
+        "favN": 7,
+        "favPct": 0.0321,
+        "againstN": 12,
+        "againstPct": 0.0552
+      },
       {
         "id": "cinturon-",
         "name": "Cinturón bajista",
@@ -1287,19 +1300,6 @@
         "favPct": -0.1666,
         "againstN": 9,
         "againstPct": -0.0343
-      },
-      {
-        "id": "cinturon+",
-        "name": "Cinturón alcista",
-        "dir": 1,
-        "used": true,
-        "n": 44,
-        "upPct": 57,
-        "movePct": 0.0259,
-        "favN": 7,
-        "favPct": 0.0321,
-        "againstN": 12,
-        "againstPct": 0.0552
       },
       {
         "id": "hikkake-",
@@ -1527,9 +1527,9 @@
         "name": "Gancho J bajista",
         "dir": -1,
         "used": false,
-        "n": 12,
-        "upPct": 50,
-        "movePct": -0.0604,
+        "n": 13,
+        "upPct": 46,
+        "movePct": -0.0564,
         "favN": 4,
         "favPct": 0.0107,
         "againstN": 5,
@@ -1614,6 +1614,19 @@
         "againstPct": 0.2089
       },
       {
+        "id": "marubozu-",
+        "name": "Marubozu bajista",
+        "dir": -1,
+        "used": false,
+        "n": 6,
+        "upPct": 17,
+        "movePct": -0.0208,
+        "favN": 2,
+        "favPct": -0.1166,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "minimos-",
         "name": "Cierres iguales arriba",
         "dir": -1,
@@ -1638,19 +1651,6 @@
         "favPct": -0.2234,
         "againstN": 1,
         "againstPct": -0.0904
-      },
-      {
-        "id": "marubozu-",
-        "name": "Marubozu bajista",
-        "dir": -1,
-        "used": false,
-        "n": 5,
-        "upPct": 20,
-        "movePct": -0.0231,
-        "favN": 2,
-        "favPct": -0.1166,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "minimos+",
@@ -5192,6 +5192,30 @@
     },
     {
       "time": "2027-01-01T12:04:38.222Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:09:38.487Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:14:38.606Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:19:38.814Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:24:39.028Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:29:39.314Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T12:34:39.577Z",
       "equity": 99.1715
     }
   ],
