@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T00:36:44.397Z",
+    "updatedAt": "2027-01-01T01:06:46.405Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,8 +72,8 @@
     "maxDrawdownPct": 1.25
   },
   "counters": {
-    "signals": 109,
-    "noRoom": 41,
+    "signals": 110,
+    "noRoom": 42,
     "bookAgainst": 29,
     "orders": 36,
     "missed": 8,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 49409.05,
-      "spreadPct": 0.000202,
-      "imbalance": -0.17,
-      "flow": -0.5
+      "price": 49237.45,
+      "spreadPct": 0.000203,
+      "imbalance": 0.14,
+      "flow": -0.05
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1600.4050000000002,
-      "spreadPct": 0.000625,
-      "imbalance": 0.24,
-      "flow": -0.56
+      "price": 1594.5549999999998,
+      "spreadPct": 0.000627,
+      "imbalance": 0.07,
+      "flow": 0.94
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 59.935,
-      "spreadPct": 0.016686,
-      "imbalance": -0.03,
-      "flow": -1
+      "price": 59.905,
+      "spreadPct": 0.016694,
+      "imbalance": -0.02,
+      "flow": 1
     }
   ],
   "waiting": [],
@@ -1268,10 +1268,10 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 422,
-    "movePct": -0.0273,
-    "favN": 132,
-    "favPct": -0.0106,
+    "n": 429,
+    "movePct": -0.0252,
+    "favN": 134,
+    "favPct": -0.0079,
     "againstN": 87,
     "againstPct": 0.0328,
     "patterns": [
@@ -1280,9 +1280,9 @@
         "name": "Cinturón bajista",
         "dir": -1,
         "used": false,
-        "n": 36,
-        "upPct": 50,
-        "movePct": -0.075,
+        "n": 37,
+        "upPct": 51,
+        "movePct": -0.07,
         "favN": 10,
         "favPct": -0.165,
         "againstN": 8,
@@ -1306,39 +1306,39 @@
         "name": "Hikkake bajista",
         "dir": -1,
         "used": false,
-        "n": 29,
-        "upPct": 41,
-        "movePct": -0.1146,
+        "n": 30,
+        "upPct": 40,
+        "movePct": -0.1128,
         "favN": 14,
         "favPct": 0.0125,
         "againstN": 7,
         "againstPct": 0.05
       },
       {
-        "id": "fuera-",
-        "name": "Tres velas fuera, a la baja",
-        "dir": -1,
-        "used": false,
-        "n": 24,
-        "upPct": 67,
-        "movePct": 0.186,
-        "favN": 5,
-        "favPct": 0.0663,
-        "againstN": 4,
-        "againstPct": 0.1804
-      },
-      {
         "id": "envolvente-",
         "name": "Envolvente bajista",
         "dir": -1,
         "used": true,
-        "n": 23,
-        "upPct": 35,
-        "movePct": -0.099,
-        "favN": 8,
-        "favPct": -0.2266,
+        "n": 26,
+        "upPct": 42,
+        "movePct": -0.07,
+        "favN": 10,
+        "favPct": -0.1465,
         "againstN": 6,
         "againstPct": 0.0722
+      },
+      {
+        "id": "fuera-",
+        "name": "Tres velas fuera, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 25,
+        "upPct": 68,
+        "movePct": 0.1854,
+        "favN": 5,
+        "favPct": 0.0663,
+        "againstN": 4,
+        "againstPct": 0.1804
       },
       {
         "id": "envolvente+",
@@ -1432,6 +1432,19 @@
         "againstPct": -0.2825
       },
       {
+        "id": "soldados-",
+        "name": "Tres cuervos negros",
+        "dir": -1,
+        "used": false,
+        "n": 13,
+        "upPct": 38,
+        "movePct": -0.0608,
+        "favN": 0,
+        "favPct": null,
+        "againstN": 1,
+        "againstPct": -0.177
+      },
+      {
         "id": "pinzas+",
         "name": "Pinzas de suelo",
         "dir": 1,
@@ -1469,19 +1482,6 @@
         "favPct": -0.1666,
         "againstN": 2,
         "againstPct": 0.3436
-      },
-      {
-        "id": "soldados-",
-        "name": "Tres cuervos negros",
-        "dir": -1,
-        "used": false,
-        "n": 12,
-        "upPct": 42,
-        "movePct": -0.0655,
-        "favN": 0,
-        "favPct": null,
-        "againstN": 1,
-        "againstPct": -0.177
       },
       {
         "id": "pinzas-",
@@ -4627,6 +4627,30 @@
     },
     {
       "time": "2027-01-01T00:33:34.017Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T00:38:34.120Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T00:43:34.149Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T00:48:35.075Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T00:53:35.156Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T00:58:35.181Z",
+      "equity": 99.1715
+    },
+    {
+      "time": "2027-01-01T01:03:36.101Z",
       "equity": 99.1715
     }
   ],
