@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-02T03:23:41.771Z",
+    "updatedAt": "2027-01-02T03:53:41.114Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,11 +72,11 @@
     "maxDrawdownPct": 2.1
   },
   "counters": {
-    "signals": 182,
+    "signals": 183,
     "noRoom": 88,
     "bookAgainst": 41,
-    "orders": 47,
-    "missed": 11,
+    "orders": 48,
+    "missed": 12,
     "closedTrades": 36,
     "wins": 12,
     "fees": 0.7639,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47217.850000000006,
+      "price": 47264.75,
       "spreadPct": 0.000212,
-      "imbalance": -0.42,
-      "flow": 0.45
+      "imbalance": -0.75,
+      "flow": -0.21
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1543.2649999999999,
+      "price": 1543.3649999999998,
       "spreadPct": 0.000648,
-      "imbalance": -0.14,
-      "flow": -0.01
+      "imbalance": 0.02,
+      "flow": -1
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 57.775000000000006,
-      "spreadPct": 0.01731,
-      "imbalance": -0.21,
-      "flow": -0.86
+      "price": 58.055,
+      "spreadPct": 0.017227,
+      "imbalance": 0.09,
+      "flow": 0.07
     }
   ],
   "waiting": [],
@@ -1495,21 +1495,21 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 680,
-    "movePct": -0.0245,
-    "favN": 220,
-    "favPct": -0.0246,
-    "againstN": 147,
-    "againstPct": 0.0187,
+    "n": 685,
+    "movePct": -0.0259,
+    "favN": 221,
+    "favPct": -0.0251,
+    "againstN": 148,
+    "againstPct": 0.0219,
     "patterns": [
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 62,
-        "upPct": 58,
-        "movePct": 0.0216,
+        "n": 63,
+        "upPct": 57,
+        "movePct": 0.0139,
         "favN": 15,
         "favPct": -0.0767,
         "againstN": 15,
@@ -1529,6 +1529,19 @@
         "againstPct": -0.0562
       },
       {
+        "id": "envolvente+",
+        "name": "Envolvente alcista",
+        "dir": 1,
+        "used": true,
+        "n": 41,
+        "upPct": 44,
+        "movePct": -0.0465,
+        "favN": 14,
+        "favPct": -0.0669,
+        "againstN": 8,
+        "againstPct": 0.0484
+      },
+      {
         "id": "hikkake-",
         "name": "Hikkake bajista",
         "dir": -1,
@@ -1540,19 +1553,6 @@
         "favPct": 0.0098,
         "againstN": 8,
         "againstPct": 0.0528
-      },
-      {
-        "id": "envolvente+",
-        "name": "Envolvente alcista",
-        "dir": 1,
-        "used": true,
-        "n": 38,
-        "upPct": 45,
-        "movePct": -0.0473,
-        "favN": 13,
-        "favPct": -0.0613,
-        "againstN": 7,
-        "againstPct": -0.015
       },
       {
         "id": "hikkake+",
@@ -1711,6 +1711,19 @@
         "againstPct": -0.1427
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 17,
+        "upPct": 29,
+        "movePct": -0.1104,
+        "favN": 9,
+        "favPct": -0.0655,
+        "againstN": 2,
+        "againstPct": 0.2355
+      },
+      {
         "id": "invertido+",
         "name": "Martillo invertido",
         "dir": 1,
@@ -1735,19 +1748,6 @@
         "favPct": null,
         "againstN": 2,
         "againstPct": -0.2072
-      },
-      {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 16,
-        "upPct": 31,
-        "movePct": -0.0882,
-        "favN": 9,
-        "favPct": -0.0655,
-        "againstN": 2,
-        "againstPct": 0.2355
       },
       {
         "id": "penetrante+",
@@ -6151,6 +6151,30 @@
     },
     {
       "time": "2027-01-02T03:20:41.394Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:25:41.784Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:30:42.191Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:35:42.460Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:40:42.905Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:45:43.281Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T03:50:43.640Z",
       "equity": 98.1984
     }
   ],
