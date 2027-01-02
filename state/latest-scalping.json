@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-01T23:51:11.261Z",
+    "updatedAt": "2027-01-02T00:23:16.142Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,18 +58,18 @@
   },
   "capital": {
     "initial": 100,
-    "current": 98.31,
-    "cash": 98.28,
-    "pnlUsd": -1.69,
-    "pnlPct": -1.69,
-    "todayPnlUsd": -0.167,
+    "current": 98.11,
+    "cash": 98.11,
+    "pnlUsd": -1.89,
+    "pnlPct": -1.89,
+    "todayPnlUsd": -0.3688,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
     "peak": 100.17,
-    "maxDrawdownPct": 1.97
+    "maxDrawdownPct": 2.05
   },
   "counters": {
     "signals": 175,
@@ -77,60 +77,67 @@
     "bookAgainst": 37,
     "orders": 44,
     "missed": 9,
-    "closedTrades": 34,
+    "closedTrades": 35,
     "wins": 11,
-    "fees": 0.7314,
-    "gross": -0.986,
-    "winPct": 32
+    "fees": 0.7509,
+    "gross": -1.1395,
+    "winPct": 31
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 47375.3,
-      "spreadPct": 0.010555,
-      "imbalance": -0.27,
-      "flow": -0.77
+      "price": 46932.149999999994,
+      "spreadPct": 0.000213,
+      "imbalance": 0.01,
+      "flow": 0.51
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1551.005,
-      "spreadPct": 0.000645,
-      "imbalance": 0.25,
-      "flow": 0.91
+      "price": 1538.4050000000002,
+      "spreadPct": 0.00065,
+      "imbalance": -0.16,
+      "flow": -0.14
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 58.595,
-      "spreadPct": 0.017068,
-      "imbalance": -0.08,
-      "flow": -0.01
+      "price": 57.754999999999995,
+      "spreadPct": 0.017316,
+      "imbalance": -0.18,
+      "flow": 0.14
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [
+  "positions": [],
+  "trades": [
     {
       "id": "scp-112",
       "coin": "ETH",
+      "pair": "ETH/USDT",
       "dir": 1,
+      "side": "alza",
       "patterns": [
         "Cinturón alcista",
         "Envolvente alcista"
       ],
+      "openTime": "2027-01-01T23:45:02.962Z",
+      "time": "2027-01-02T00:09:53.541Z",
+      "timeMs": 1798848593541,
+      "holdMinutes": 24.8,
       "entry": 1549.63,
-      "price": 1551.005,
-      "take": 1560.8436,
-      "stop": 1542.1543,
+      "exit": 1542.32,
       "notional": 32.54,
-      "openedAt": "2027-01-01T23:45:02.962Z",
-      "until": "2027-01-02T00:45:02.962Z",
-      "pnl": 0.0224
-    }
-  ],
-  "trades": [
+      "imbalance": 0.6581,
+      "flow": 0.8489,
+      "pnlGross": -0.15351,
+      "fees": 0.025942,
+      "pnlNet": -0.179452,
+      "pnlPct": -0.5514,
+      "reason": "stop"
+    },
     {
       "id": "scp-109",
       "coin": "SOL",
@@ -951,6 +958,15 @@
   ],
   "events": [
     {
+      "id": "sc-114",
+      "time": "2027-01-02T00:09:53.541Z",
+      "timeMs": 1798848593541,
+      "type": "cerrar",
+      "coin": "ETH",
+      "pnl": -0.179452,
+      "detail": "ETH a la alza: sale por stop a 1542,32 tras 24,8 min (−0,1795 $ con comisiones)."
+    },
+    {
       "id": "sc-113",
       "time": "2027-01-01T23:45:02.962Z",
       "timeMs": 1798847102962,
@@ -1451,23 +1467,15 @@
       "coin": "ETH",
       "pnl": -0.133105,
       "detail": "ETH a la baja: sale por stop a 1574,17 tras 9,9 min (−0,1331 $ con comisiones)."
-    },
-    {
-      "id": "sc-18",
-      "time": "2026-12-30T05:35:12.831Z",
-      "timeMs": 1798608912831,
-      "type": "abrir",
-      "coin": "BTC",
-      "detail": "BTC a la baja a 48576,00 con 29,15 $: Envolvente bajista. Objetivo 48355,01, stop 48723,33."
     }
   ],
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 656,
-    "movePct": -0.0303,
-    "favN": 206,
-    "favPct": -0.0327,
+    "n": 658,
+    "movePct": -0.0304,
+    "favN": 208,
+    "favPct": -0.0328,
     "againstN": 143,
     "againstPct": 0.0154,
     "patterns": [
@@ -1476,11 +1484,11 @@
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 59,
-        "upPct": 58,
-        "movePct": 0.0161,
-        "favN": 13,
-        "favPct": -0.0923,
+        "n": 60,
+        "upPct": 57,
+        "movePct": 0.0152,
+        "favN": 14,
+        "favPct": -0.0884,
         "againstN": 14,
         "againstPct": 0.0391
       },
@@ -1515,11 +1523,11 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 37,
-        "upPct": 46,
-        "movePct": -0.0475,
-        "favN": 12,
-        "favPct": -0.0633,
+        "n": 38,
+        "upPct": 45,
+        "movePct": -0.0473,
+        "favN": 13,
+        "favPct": -0.0613,
         "againstN": 7,
         "againstPct": -0.015
       },
@@ -5952,7 +5960,31 @@
     },
     {
       "time": "2027-01-01T23:50:22.850Z",
-      "equity": 98.3115
+      "equity": 98.2745
+    },
+    {
+      "time": "2027-01-01T23:55:23.446Z",
+      "equity": 98.2369
+    },
+    {
+      "time": "2027-01-02T00:00:23.939Z",
+      "equity": 98.1923
+    },
+    {
+      "time": "2027-01-02T00:05:24.357Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T00:10:24.818Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T00:15:25.290Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T00:20:25.808Z",
+      "equity": 98.1096
     }
   ],
   "feed": "websocket"
