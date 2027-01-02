@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-02T01:53:19.915Z",
+    "updatedAt": "2027-01-02T02:23:21.258Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,28 +58,28 @@
   },
   "capital": {
     "initial": 100,
-    "current": 98.11,
-    "cash": 98.11,
-    "pnlUsd": -1.89,
-    "pnlPct": -1.89,
-    "todayPnlUsd": -0.3688,
+    "current": 98.08,
+    "cash": 98.1,
+    "pnlUsd": -1.92,
+    "pnlPct": -1.92,
+    "todayPnlUsd": -0.4006,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
     "floorPct": 0.1,
     "floorHit": null,
     "peak": 100.17,
-    "maxDrawdownPct": 2.05
+    "maxDrawdownPct": 2.1
   },
   "counters": {
-    "signals": 179,
+    "signals": 180,
     "noRoom": 88,
     "bookAgainst": 40,
-    "orders": 45,
+    "orders": 46,
     "missed": 10,
     "closedTrades": 35,
     "wins": 11,
-    "fees": 0.7509,
+    "fees": 0.7574,
     "gross": -1.1395,
     "winPct": 31
   },
@@ -87,31 +87,48 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 47135.95,
-      "spreadPct": 0.000212,
-      "imbalance": 0.22,
-      "flow": -0.97
+      "price": 47296.65,
+      "spreadPct": 0.005286,
+      "imbalance": -0.05,
+      "flow": 0.05
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1546.085,
-      "spreadPct": 0.000647,
-      "imbalance": 0.1,
+      "price": 1548.815,
+      "spreadPct": 0.000646,
+      "imbalance": 0.32,
       "flow": 0.81
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 58.085,
-      "spreadPct": 0.017218,
-      "imbalance": 0.19,
+      "price": 58.155,
+      "spreadPct": 0.017197,
+      "imbalance": 0.15,
       "flow": 1
     }
   ],
   "waiting": [],
   "orders": [],
-  "positions": [],
+  "positions": [
+    {
+      "id": "scp-116",
+      "coin": "ETH",
+      "dir": -1,
+      "patterns": [
+        "Envolvente bajista"
+      ],
+      "entry": 1547.61,
+      "price": 1548.815,
+      "take": 1542.7671,
+      "stop": 1550.8386,
+      "notional": 32.5,
+      "openedAt": "2027-01-02T02:15:52.367Z",
+      "until": "2027-01-02T03:15:52.367Z",
+      "pnl": -0.0318
+    }
+  ],
   "trades": [
     {
       "id": "scp-112",
@@ -958,6 +975,14 @@
   ],
   "events": [
     {
+      "id": "sc-117",
+      "time": "2027-01-02T02:15:52.367Z",
+      "timeMs": 1798856152367,
+      "type": "abrir",
+      "coin": "ETH",
+      "detail": "ETH a la baja a 1547,61 con 32,50 $: Envolvente bajista. Objetivo 1542,77, stop 1550,84."
+    },
+    {
       "id": "sc-114",
       "time": "2027-01-02T00:09:53.541Z",
       "timeMs": 1798848593541,
@@ -1458,24 +1483,15 @@
       "coin": "BTC",
       "pnl": -0.121355,
       "detail": "BTC a la baja: sale por stop a 48739,30 tras 29,1 min (−0,1214 $ con comisiones)."
-    },
-    {
-      "id": "sc-19",
-      "time": "2026-12-30T05:45:03.757Z",
-      "timeMs": 1798609503757,
-      "type": "cerrar",
-      "coin": "ETH",
-      "pnl": -0.133105,
-      "detail": "ETH a la baja: sale por stop a 1574,17 tras 9,9 min (−0,1331 $ con comisiones)."
     }
   ],
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 670,
-    "movePct": -0.0244,
-    "favN": 215,
-    "favPct": -0.0251,
+    "n": 673,
+    "movePct": -0.0245,
+    "favN": 216,
+    "favPct": -0.0252,
     "againstN": 146,
     "againstPct": 0.0202,
     "patterns": [
@@ -1666,9 +1682,9 @@
         "name": "Harami bajista",
         "dir": -1,
         "used": false,
-        "n": 18,
-        "upPct": 39,
-        "movePct": -0.0781,
+        "n": 19,
+        "upPct": 37,
+        "movePct": -0.0776,
         "favN": 4,
         "favPct": 0.2627,
         "againstN": 5,
@@ -1831,6 +1847,19 @@
         "againstPct": -0.3494
       },
       {
+        "id": "estrella-",
+        "name": "Estrella de la tarde",
+        "dir": -1,
+        "used": true,
+        "n": 6,
+        "upPct": 17,
+        "movePct": -0.108,
+        "favN": 3,
+        "favPct": -0.2234,
+        "againstN": 1,
+        "againstPct": -0.0904
+      },
+      {
         "id": "minimos+",
         "name": "Cierres iguales abajo",
         "dir": 1,
@@ -1842,6 +1871,19 @@
         "favPct": -0.417,
         "againstN": 0,
         "againstPct": null
+      },
+      {
+        "id": "dentro-",
+        "name": "Tres velas dentro, a la baja",
+        "dir": -1,
+        "used": false,
+        "n": 5,
+        "upPct": 20,
+        "movePct": -0.0678,
+        "favN": 2,
+        "favPct": -0.0233,
+        "againstN": 1,
+        "againstPct": -0.0553
       },
       {
         "id": "minimos-",
@@ -1857,19 +1899,6 @@
         "againstPct": 0.0951
       },
       {
-        "id": "estrella-",
-        "name": "Estrella de la tarde",
-        "dir": -1,
-        "used": true,
-        "n": 5,
-        "upPct": 20,
-        "movePct": -0.1228,
-        "favN": 3,
-        "favPct": -0.2234,
-        "againstN": 1,
-        "againstPct": -0.0904
-      },
-      {
         "id": "estrella+",
         "name": "Estrella de la mañana",
         "dir": 1,
@@ -1881,19 +1910,6 @@
         "favPct": 0.2405,
         "againstN": 2,
         "againstPct": 0.133
-      },
-      {
-        "id": "dentro-",
-        "name": "Tres velas dentro, a la baja",
-        "dir": -1,
-        "used": false,
-        "n": 4,
-        "upPct": 25,
-        "movePct": -0.0732,
-        "favN": 1,
-        "favPct": 0,
-        "againstN": 1,
-        "againstPct": -0.0553
       },
       {
         "id": "sandwich+",
@@ -6057,6 +6073,30 @@
     {
       "time": "2027-01-02T01:50:33.621Z",
       "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T01:55:34.003Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T02:00:34.248Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T02:05:34.606Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T02:10:34.987Z",
+      "equity": 98.1096
+    },
+    {
+      "time": "2027-01-02T02:15:35.416Z",
+      "equity": 98.0875
+    },
+    {
+      "time": "2027-01-02T02:20:35.824Z",
+      "equity": 98.0778
     }
   ],
   "feed": "websocket"
