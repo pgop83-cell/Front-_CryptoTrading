@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-02T05:23:39.969Z",
+    "updatedAt": "2027-01-02T05:53:44.413Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -72,9 +72,9 @@
     "maxDrawdownPct": 2.1
   },
   "counters": {
-    "signals": 189,
+    "signals": 190,
     "noRoom": 94,
-    "bookAgainst": 41,
+    "bookAgainst": 42,
     "orders": 48,
     "missed": 12,
     "closedTrades": 36,
@@ -87,26 +87,26 @@
     {
       "coin": "BTC",
       "live": true,
-      "price": 46964.05,
-      "spreadPct": 0.000213,
-      "imbalance": -0.13,
-      "flow": 0.23
+      "price": 46929.2,
+      "spreadPct": 0.012786,
+      "imbalance": 0.01,
+      "flow": -0.36
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1531.935,
-      "spreadPct": 0.000653,
-      "imbalance": 0.34,
-      "flow": 0.92
+      "price": 1527.005,
+      "spreadPct": 0.000655,
+      "imbalance": -0.05,
+      "flow": 0.39
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 57.515,
-      "spreadPct": 0.017388,
-      "imbalance": 0.3,
-      "flow": -0.3
+      "price": 57.445,
+      "spreadPct": 0.017409,
+      "imbalance": 0,
+      "flow": 0.44
     }
   ],
   "waiting": [],
@@ -1495,12 +1495,12 @@
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 696,
+    "n": 702,
     "movePct": -0.0259,
     "favN": 221,
     "favPct": -0.0251,
-    "againstN": 151,
-    "againstPct": 0.0207,
+    "againstN": 153,
+    "againstPct": 0.0152,
     "patterns": [
       {
         "id": "cinturon+",
@@ -1529,6 +1529,19 @@
         "againstPct": -0.0562
       },
       {
+        "id": "hikkake-",
+        "name": "Hikkake bajista",
+        "dir": -1,
+        "used": false,
+        "n": 43,
+        "upPct": 40,
+        "movePct": -0.0758,
+        "favN": 19,
+        "favPct": 0.0098,
+        "againstN": 9,
+        "againstPct": 0.0572
+      },
+      {
         "id": "envolvente+",
         "name": "Envolvente alcista",
         "dir": 1,
@@ -1540,19 +1553,6 @@
         "favPct": -0.0669,
         "againstN": 8,
         "againstPct": 0.0484
-      },
-      {
-        "id": "hikkake-",
-        "name": "Hikkake bajista",
-        "dir": -1,
-        "used": false,
-        "n": 42,
-        "upPct": 38,
-        "movePct": -0.0845,
-        "favN": 19,
-        "favPct": 0.0098,
-        "againstN": 9,
-        "againstPct": 0.0572
       },
       {
         "id": "hikkake+",
@@ -1611,13 +1611,13 @@
         "name": "Harami alcista",
         "dir": 1,
         "used": false,
-        "n": 25,
-        "upPct": 48,
-        "movePct": -0.11,
+        "n": 26,
+        "upPct": 46,
+        "movePct": -0.1078,
         "favN": 11,
         "favPct": -0.2291,
-        "againstN": 4,
-        "againstPct": -0.037
+        "againstN": 5,
+        "againstPct": -0.0401
       },
       {
         "id": "marubozu+",
@@ -1663,9 +1663,9 @@
         "name": "Gancho J bajista",
         "dir": -1,
         "used": false,
-        "n": 20,
+        "n": 22,
         "upPct": 55,
-        "movePct": 0.1396,
+        "movePct": 0.1299,
         "favN": 6,
         "favPct": 0.1647,
         "againstN": 7,
@@ -1685,6 +1685,19 @@
         "againstPct": 0.0429
       },
       {
+        "id": "pinzas+",
+        "name": "Pinzas de suelo",
+        "dir": 1,
+        "used": true,
+        "n": 19,
+        "upPct": 32,
+        "movePct": -0.1312,
+        "favN": 9,
+        "favPct": -0.0655,
+        "againstN": 3,
+        "againstPct": -0.0946
+      },
+      {
         "id": "harami-",
         "name": "Harami bajista",
         "dir": -1,
@@ -1696,19 +1709,6 @@
         "favPct": 0.2627,
         "againstN": 5,
         "againstPct": -0.0696
-      },
-      {
-        "id": "pinzas+",
-        "name": "Pinzas de suelo",
-        "dir": 1,
-        "used": true,
-        "n": 18,
-        "upPct": 33,
-        "movePct": -0.0965,
-        "favN": 9,
-        "favPct": -0.0655,
-        "againstN": 2,
-        "againstPct": 0.2355
       },
       {
         "id": "invertido+",
@@ -1763,6 +1763,19 @@
         "againstPct": -0.2072
       },
       {
+        "id": "marubozu-",
+        "name": "Marubozu bajista",
+        "dir": -1,
+        "used": false,
+        "n": 16,
+        "upPct": 44,
+        "movePct": 0.2412,
+        "favN": 6,
+        "favPct": 0.1645,
+        "againstN": 0,
+        "againstPct": null
+      },
+      {
         "id": "pinzas-",
         "name": "Pinzas de techo",
         "dir": -1,
@@ -1774,19 +1787,6 @@
         "favPct": 0.0452,
         "againstN": 3,
         "againstPct": 0.1721
-      },
-      {
-        "id": "marubozu-",
-        "name": "Marubozu bajista",
-        "dir": -1,
-        "used": false,
-        "n": 15,
-        "upPct": 40,
-        "movePct": 0.2387,
-        "favN": 6,
-        "favPct": 0.1645,
-        "againstN": 0,
-        "againstPct": null
       },
       {
         "id": "libelula+",
@@ -6247,6 +6247,30 @@
     },
     {
       "time": "2027-01-02T05:20:51.679Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:25:52.041Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:30:52.298Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:35:52.708Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:40:53.079Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:45:53.594Z",
+      "equity": 98.1984
+    },
+    {
+      "time": "2027-01-02T05:50:54.002Z",
       "equity": 98.1984
     }
   ],
