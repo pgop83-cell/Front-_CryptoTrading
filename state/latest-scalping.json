@@ -8,7 +8,7 @@
     "currency": "USDT",
     "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
     "startedAt": "2026-12-29T13:19:57.422Z",
-    "updatedAt": "2027-01-02T14:24:54.818Z",
+    "updatedAt": "2027-01-02T14:54:53.095Z",
     "config": {
       "exchange": "BloFin",
       "strategy": "Patrones de velas de 5 min confirmados con el libro de órdenes",
@@ -58,11 +58,11 @@
   },
   "capital": {
     "initial": 100,
-    "current": 98.2,
-    "cash": 98.2,
-    "pnlUsd": -1.8,
-    "pnlPct": -1.8,
-    "todayPnlUsd": -0.2801,
+    "current": 98.11,
+    "cash": 98.11,
+    "pnlUsd": -1.89,
+    "pnlPct": -1.89,
+    "todayPnlUsd": -0.371,
     "dailyLossPct": 0.02,
     "dayStop": false,
     "floor": 90,
@@ -72,47 +72,71 @@
     "maxDrawdownPct": 2.1
   },
   "counters": {
-    "signals": 210,
+    "signals": 212,
     "noRoom": 108,
-    "bookAgainst": 46,
-    "orders": 50,
+    "bookAgainst": 47,
+    "orders": 51,
     "missed": 14,
-    "closedTrades": 36,
+    "closedTrades": 37,
     "wins": 12,
-    "fees": 0.7639,
-    "gross": -1.0378,
-    "winPct": 33
+    "fees": 0.7863,
+    "gross": -1.1062,
+    "winPct": 32
   },
   "market": [
     {
       "coin": "BTC",
       "live": true,
-      "price": 46761.7,
-      "spreadPct": 0.000428,
-      "imbalance": -0.22,
-      "flow": -0.08
+      "price": 46709.55,
+      "spreadPct": 0.000214,
+      "imbalance": -0.41,
+      "flow": 0.46
     },
     {
       "coin": "ETH",
       "live": true,
-      "price": 1510.705,
-      "spreadPct": 0.000662,
-      "imbalance": -0.11,
-      "flow": 0.47
+      "price": 1506.52,
+      "spreadPct": 0.003983,
+      "imbalance": 0.36,
+      "flow": -0.27
     },
     {
       "coin": "SOL",
       "live": true,
-      "price": 57.125,
-      "spreadPct": 0.017507,
-      "imbalance": -0.15,
-      "flow": 1
+      "price": 57.105000000000004,
+      "spreadPct": 0.017513,
+      "imbalance": 0.09,
+      "flow": 0.03
     }
   ],
   "waiting": [],
   "orders": [],
   "positions": [],
   "trades": [
+    {
+      "id": "scp-123",
+      "coin": "BTC",
+      "pair": "BTC/USDT",
+      "dir": 1,
+      "side": "alza",
+      "patterns": [
+        "Envolvente alcista"
+      ],
+      "openTime": "2027-01-02T14:25:22.645Z",
+      "time": "2027-01-02T14:48:19.073Z",
+      "timeMs": 1798901299073,
+      "holdMinutes": 22.9,
+      "entry": 46803.7,
+      "exit": 46689.6,
+      "notional": 28.08,
+      "imbalance": 0.4699,
+      "flow": 0.5504,
+      "pnlGross": -0.06846,
+      "fees": 0.022425,
+      "pnlNet": -0.090885,
+      "pnlPct": -0.3236,
+      "reason": "stop"
+    },
     {
       "id": "scp-116",
       "coin": "ETH",
@@ -982,6 +1006,23 @@
   ],
   "events": [
     {
+      "id": "sc-125",
+      "time": "2027-01-02T14:48:19.073Z",
+      "timeMs": 1798901299073,
+      "type": "cerrar",
+      "coin": "BTC",
+      "pnl": -0.090885,
+      "detail": "BTC a la alza: sale por stop a 46689,60 tras 22,9 min (−0,0909 $ con comisiones)."
+    },
+    {
+      "id": "sc-124",
+      "time": "2027-01-02T14:25:22.645Z",
+      "timeMs": 1798899922645,
+      "type": "abrir",
+      "coin": "BTC",
+      "detail": "BTC a la alza a 46803,70 con 28,08 $: Envolvente alcista. Objetivo 46974,54, stop 46689,81."
+    },
+    {
       "id": "sc-118",
       "time": "2027-01-02T02:26:48.408Z",
       "timeMs": 1798856808408,
@@ -1473,45 +1514,28 @@
       "type": "abrir",
       "coin": "ETH",
       "detail": "ETH a la alza a 1578,73 con 33,15 $: Cinturón alcista. Objetivo 1589,19, stop 1571,76."
-    },
-    {
-      "id": "sc-23",
-      "time": "2026-12-30T07:29:58.547Z",
-      "timeMs": 1798615798547,
-      "type": "cerrar",
-      "coin": "ETH",
-      "pnl": -0.097108,
-      "detail": "ETH a la alza: sale por stop a 1566,88 tras 13,7 min (−0,0971 $ con comisiones)."
-    },
-    {
-      "id": "sc-22",
-      "time": "2026-12-30T07:16:18.826Z",
-      "timeMs": 1798614978826,
-      "type": "abrir",
-      "coin": "ETH",
-      "detail": "ETH a la alza a 1570,25 con 32,98 $: Cinturón alcista + Envolvente alcista. Objetivo 1575,25, stop 1566,92."
     }
   ],
   "lab": {
     "minutes": 15,
     "costPct": 0.04,
-    "n": 763,
-    "movePct": -0.0231,
-    "favN": 237,
-    "favPct": -0.0258,
-    "againstN": 167,
-    "againstPct": 0.011,
+    "n": 774,
+    "movePct": -0.0225,
+    "favN": 238,
+    "favPct": -0.0251,
+    "againstN": 169,
+    "againstPct": 0.0104,
     "patterns": [
       {
         "id": "cinturon+",
         "name": "Cinturón alcista",
         "dir": 1,
         "used": true,
-        "n": 67,
-        "upPct": 55,
-        "movePct": 0.0164,
-        "favN": 16,
-        "favPct": -0.0743,
+        "n": 68,
+        "upPct": 56,
+        "movePct": 0.018,
+        "favN": 17,
+        "favPct": -0.0625,
         "againstN": 15,
         "againstPct": 0.0591
       },
@@ -1533,9 +1557,9 @@
         "name": "Envolvente alcista",
         "dir": 1,
         "used": true,
-        "n": 49,
-        "upPct": 43,
-        "movePct": -0.032,
+        "n": 51,
+        "upPct": 45,
+        "movePct": -0.0282,
         "favN": 15,
         "favPct": -0.0538,
         "againstN": 11,
@@ -1546,13 +1570,13 @@
         "name": "Hikkake alcista",
         "dir": 1,
         "used": false,
-        "n": 48,
-        "upPct": 52,
-        "movePct": -0.0107,
+        "n": 51,
+        "upPct": 51,
+        "movePct": -0.0136,
         "favN": 18,
         "favPct": 0.0085,
-        "againstN": 11,
-        "againstPct": 0.0474
+        "againstN": 12,
+        "againstPct": 0.0398
       },
       {
         "id": "hikkake-",
@@ -1581,6 +1605,19 @@
         "againstPct": 0.0445
       },
       {
+        "id": "fuera+",
+        "name": "Tres velas fuera, al alza",
+        "dir": 1,
+        "used": false,
+        "n": 36,
+        "upPct": 33,
+        "movePct": -0.1073,
+        "favN": 7,
+        "favPct": -0.234,
+        "againstN": 10,
+        "againstPct": -0.1125
+      },
+      {
         "id": "fuera-",
         "name": "Tres velas fuera, a la baja",
         "dir": -1,
@@ -1594,17 +1631,17 @@
         "againstPct": 0.1365
       },
       {
-        "id": "fuera+",
-        "name": "Tres velas fuera, al alza",
+        "id": "martillo+",
+        "name": "Martillo",
         "dir": 1,
         "used": false,
-        "n": 34,
-        "upPct": 32,
-        "movePct": -0.1149,
-        "favN": 7,
-        "favPct": -0.234,
-        "againstN": 9,
-        "againstPct": -0.1201
+        "n": 26,
+        "upPct": 42,
+        "movePct": -0.0632,
+        "favN": 9,
+        "favPct": -0.0921,
+        "againstN": 5,
+        "againstPct": -0.2227
       },
       {
         "id": "harami+",
@@ -1618,19 +1655,6 @@
         "favPct": -0.2291,
         "againstN": 5,
         "againstPct": -0.0401
-      },
-      {
-        "id": "martillo+",
-        "name": "Martillo",
-        "dir": 1,
-        "used": false,
-        "n": 25,
-        "upPct": 44,
-        "movePct": -0.0555,
-        "favN": 9,
-        "favPct": -0.0921,
-        "againstN": 5,
-        "againstPct": -0.2227
       },
       {
         "id": "marubozu+",
@@ -1659,6 +1683,19 @@
         "againstPct": 0.0429
       },
       {
+        "id": "invertido+",
+        "name": "Martillo invertido",
+        "dir": 1,
+        "used": false,
+        "n": 23,
+        "upPct": 43,
+        "movePct": 0.0023,
+        "favN": 4,
+        "favPct": -0.1256,
+        "againstN": 5,
+        "againstPct": 0.1233
+      },
+      {
         "id": "gancho+",
         "name": "Gancho J alcista",
         "dir": 1,
@@ -1683,19 +1720,6 @@
         "favPct": 0.1647,
         "againstN": 7,
         "againstPct": 0.0809
-      },
-      {
-        "id": "invertido+",
-        "name": "Martillo invertido",
-        "dir": 1,
-        "used": false,
-        "n": 21,
-        "upPct": 38,
-        "movePct": -0.0165,
-        "favN": 4,
-        "favPct": -0.1256,
-        "againstN": 5,
-        "againstPct": 0.1233
       },
       {
         "id": "pinzas+",
@@ -6679,7 +6703,31 @@
     },
     {
       "time": "2027-01-02T14:21:20.149Z",
-      "equity": 98.1984
+      "equity": 98.1954
+    },
+    {
+      "time": "2027-01-02T14:26:20.424Z",
+      "equity": 98.165
+    },
+    {
+      "time": "2027-01-02T14:31:20.800Z",
+      "equity": 98.2281
+    },
+    {
+      "time": "2027-01-02T14:36:21.183Z",
+      "equity": 98.22
+    },
+    {
+      "time": "2027-01-02T14:41:21.566Z",
+      "equity": 98.14
+    },
+    {
+      "time": "2027-01-02T14:46:21.822Z",
+      "equity": 98.1075
+    },
+    {
+      "time": "2027-01-02T14:51:22.275Z",
+      "equity": 98.1075
     }
   ],
   "feed": "websocket"
